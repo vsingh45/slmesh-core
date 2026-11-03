@@ -1,0 +1,11 @@
+id: big-generalist
+vendor: any
+params: large
+min_memory: cloud
+capabilities: [classification, reasoning, escalation]
+input: text
+output: json
+template: openai-chat
+license: provider-terms
+cost_units: 40.0
+notes: Placeholder card for whatever large OpenAI-compatible model you escalate to.

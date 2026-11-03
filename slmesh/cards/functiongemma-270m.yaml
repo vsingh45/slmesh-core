@@ -1,0 +1,11 @@
+id: functiongemma-270m
+vendor: google
+params: 270M
+min_memory: 800MB
+capabilities: [function_calling]
+input: text
+output: tool_call
+template: gemma-developer-role
+license: gemma
+cost_units: 0.5
+notes: Needs the `developer` role with the exact function-calling preamble; meant to be fine-tuned per task.

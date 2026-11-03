@@ -1,0 +1,17 @@
+# Real models. Start Ollama (qwen3:0.6b, gemma3:1b) and a llama.cpp server per GGUF model.
+name: link-checker
+backends:
+  ollama:   { type: ollama, base_url: "http://localhost:11434" }
+  sec:      { type: openai, base_url: "http://localhost:8081/v1" }   # llama-server -m foundation-sec-8b-instruct Q4 GGUF
+  fngemma:  { type: openai, base_url: "http://localhost:8082/v1" }   # llama-server -m functiongemma-270m-it GGUF
+  cloud:    { type: openai, base_url: "https://api.example.com/v1", api_key_env: BIG_MODEL_API_KEY }
+nodes:
+  classify: { model: "qwen3:0.6b", backend: ollama,  adapter: classifier,    card: qwen3-0.6b }
+  security: { model: "foundation-sec", backend: sec, adapter: security,      card: foundation-sec-8b-instruct }
+  act:      { model: "functiongemma", backend: fngemma, adapter: function_call, card: functiongemma-270m }
+  explain:  { model: "gemma3:1b",  backend: ollama,  adapter: explain,       card: gemma-3-1b }
+  escalate: { model: "your-big-model", backend: cloud, adapter: generalist,  card: big-generalist }
+planner: rules           # rules | learned | fixed:small | fixed:sec | fixed:big
+cascade: { small_conf: 0.85, sec_conf: 0.75 }
+post: [act, explain]
+learn: { mode: "off", log: runs.jsonl }

@@ -1,0 +1,11 @@
+id: qwen3-0.6b
+vendor: alibaba-qwen
+params: 0.6B
+min_memory: 1.5GB
+capabilities: [classification, chat]
+input: text
+output: json
+template: chatml
+license: apache-2.0
+cost_units: 1.0
+notes: Qwen3 thinks by default; the adapter appends /no_think and strips <think> blocks.

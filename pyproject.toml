@@ -1,0 +1,28 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "slmesh"
+version = "0.1.0.dev0"
+description = "Connect specialist small language models from any vendor into one network."
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+dependencies = ["pyyaml>=6", "numpy>=1.24"]
+
+[project.optional-dependencies]
+dev = ["pytest>=7"]
+plots = ["matplotlib>=3.7"]
+
+[project.scripts]
+slmesh = "slmesh.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["slmesh*"]
+
+[tool.setuptools.package-data]
+slmesh = ["cards/*.yaml"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

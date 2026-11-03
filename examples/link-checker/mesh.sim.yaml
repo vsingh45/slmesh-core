@@ -1,0 +1,13 @@
+# Same mesh, simulated models. Runs anywhere, no GPU. For pipeline testing only.
+name: link-checker-sim
+backends:
+  sim: { type: simulated, oracle: ../../experiments/data/linkcheck_v0.jsonl }
+nodes:
+  classify: { model: qwen3-0.6b,                 backend: sim, adapter: classifier }
+  security: { model: foundation-sec-8b-instruct, backend: sim, adapter: security }
+  act:      { model: functiongemma-270m,         backend: sim, adapter: function_call }
+  explain:  { model: gemma-3-1b,                 backend: sim, adapter: explain }
+  escalate: { model: big-generalist,             backend: sim, adapter: generalist }
+planner: rules
+cascade: { small_conf: 0.85, sec_conf: 0.75 }
+post: [act, explain]

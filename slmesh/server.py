@@ -1,0 +1,87 @@
+"""OpenAI-compatible HTTP endpoint for a mesh (stdlib only).
+
+POST /v1/chat/completions   — runs the mesh on the last user message
+GET  /v1/models             — lists the mesh as one model
+POST /v1/feedback           — {"request_id": ..., "reward": float} for learning
+"""
+from __future__ import annotations
+
+import json
+import time
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from threading import Lock
+
+from .mesh import Mesh
+
+
+def make_handler(mesh: Mesh, model_name: str = "mesh"):
+    lock = Lock()            # planners are not thread-safe; serialize runs
+    pending: dict[str, tuple] = {}  # request_id -> (ctx, trace) awaiting feedback
+
+    class Handler(BaseHTTPRequestHandler):
+        def _send(self, code: int, body: dict) -> None:
+            data = json.dumps(body).encode()
+            self.send_response(code)
+            self.send_header("Content-Type", "application/json")
+            self.send_header("Content-Length", str(len(data)))
+            self.end_headers()
+            self.wfile.write(data)
+
+        def _body(self) -> dict:
+            n = int(self.headers.get("Content-Length") or 0)
+            return json.loads(self.rfile.read(n) or b"{}")
+
+        def log_message(self, *args):  # quiet
+            pass
+
+        def do_GET(self):
+            if self.path.rstrip("/") == "/v1/models":
+                return self._send(200, {"object": "list", "data": [
+                    {"id": model_name, "object": "model", "owned_by": "slmesh"}]})
+            self._send(404, {"error": "not found"})
+
+        def do_POST(self):
+            try:
+                body = self._body()
+            except json.JSONDecodeError:
+                return self._send(400, {"error": "invalid JSON"})
+            path = self.path.rstrip("/")
+            if path == "/v1/chat/completions":
+                msgs = body.get("messages") or []
+                user = next((m.get("content", "") for m in reversed(msgs) if m.get("role") == "user"), "")
+                if not user:
+                    return self._send(400, {"error": "no user message"})
+                with lock:
+                    trace, ctx = mesh.run(user)
+                    pending[trace.request_id] = (ctx, trace)
+                    if len(pending) > 10_000:
+                        pending.pop(next(iter(pending)))
+                return self._send(200, {
+                    "id": f"chatcmpl-{trace.request_id}", "object": "chat.completion",
+                    "created": int(time.time()), "model": model_name,
+                    "choices": [{"index": 0, "finish_reason": "stop",
+                                 "message": {"role": "assistant", "content": trace.answer}}],
+                    "slmesh": trace.to_dict(),
+                })
+            if path == "/v1/feedback":
+                rid, reward = body.get("request_id"), body.get("reward")
+                if rid not in pending or not isinstance(reward, (int, float)):
+                    return self._send(400, {"error": "unknown request_id or bad reward"})
+                with lock:
+                    ctx, trace = pending.pop(rid)
+                    mesh.feedback(ctx, trace, float(reward))
+                return self._send(200, {"ok": True})
+            self._send(404, {"error": "not found"})
+
+    return Handler
+
+
+def serve(mesh: Mesh, host: str = "127.0.0.1", port: int = 8700, model_name: str = "mesh"):
+    srv = ThreadingHTTPServer((host, port), make_handler(mesh, model_name))
+    print(f"SLMesh serving http://{host}:{port}/v1  (model='{model_name}', planner={mesh.planner.name})")
+    try:
+        srv.serve_forever()
+    except KeyboardInterrupt:
+        pass
+    finally:
+        srv.server_close()

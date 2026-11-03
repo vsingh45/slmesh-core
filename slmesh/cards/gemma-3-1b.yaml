@@ -1,0 +1,10 @@
+id: gemma-3-1b
+vendor: google
+params: 1B
+min_memory: 1.5GB
+capabilities: [explanation, chat]
+input: text
+output: text
+template: gemma (no system role)
+license: gemma
+cost_units: 1.5

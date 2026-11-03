@@ -1,0 +1,175 @@
+# SLMesh
+
+**Connect specialist small language models from any vendor into one network. Run it locally, and let it learn from use.**
+
+> Status: pre-alpha (v0.1.0.dev0). The runtime, adapters, rule and bandit routers, server, simulator and experiment harness work and are tested. Real-model runs and the Agent Lightning hook are not yet verified end-to-end.
+
+SLMesh connects small models (Google's FunctionGemma, Cisco's security models, Qwen, Phi, Gemma and others) so they work as **one system** behind a single OpenAI-compatible endpoint. A planner splits each task, routes every step to the right specialist, and escalates to a large model only when it has to.
+
+*MCP connects models to tools. SLMesh connects models to each other.*
+
+---
+
+## Why
+
+- **Specialist small models are getting good,** but each one has its own prompt template, roles and quirks. Wiring several together is glue code everyone rewrites.
+- **One big model for everything is expensive and slow,** and it can't run privately on your own device.
+- **Routing is where quality and cost are decided,** and most routers are static rules. SLMesh can learn its routing from real use.
+
+## How it works
+
+```
+            request (OpenAI-compatible API)
+                        │
+                ┌───────▼────────┐
+                │    Planner /   │  rules → learned router
+                │     Router     │
+                └───┬───┬───┬────┘
+          ┌─────────┘   │   └──────────┐
+     ┌────▼────┐   ┌────▼────┐   ┌─────▼─────┐
+     │ classify│   │security │   │   act     │   ← nodes (adapters)
+     │ qwen3   │   │ fdn-sec │   │ fn-gemma  │
+     └────┬────┘   └────┬────┘   └─────┬─────┘
+          └──────── context bus ───────┘
+                        │
+              backends: Ollama · llama.cpp · MLX
+                        │
+            (optional) Agent Lightning proxy → RL training
+```
+
+## Quickstart
+
+```bash
+git clone <this repo> && cd slmesh
+pip install -e ".[dev,plots]"
+pytest -q                                                  # 17 tests
+
+# No GPU? Try the simulated mesh (fake models, real pipeline):
+slmesh run examples/link-checker/mesh.sim.yaml "URGENT: verify your login at http://x-secure.co"
+
+# Real models: start Ollama + llama.cpp servers (see comments in mesh.yaml), then
+slmesh up examples/link-checker/mesh.yaml                  # serves http://localhost:8700/v1
+```
+
+```python
+from openai import OpenAI
+client = OpenAI(base_url="http://localhost:8700/v1", api_key="local")
+r = client.chat.completions.create(
+    model="mesh",
+    messages=[{"role": "user", "content": "Is this link safe? http://secure-bank-verify.co/login"}],
+)
+print(r.choices[0].message.content)
+```
+
+## Config: `mesh.yaml`
+
+```yaml
+name: link-checker
+backends:
+  ollama:  { type: ollama, base_url: "http://localhost:11434" }
+  sec:     { type: openai, base_url: "http://localhost:8081/v1" }   # llama.cpp server
+  cloud:   { type: openai, base_url: "https://api.example.com/v1", api_key_env: BIG_MODEL_API_KEY }
+nodes:
+  classify: { model: "qwen3:0.6b",     backend: ollama, adapter: classifier, card: qwen3-0.6b }
+  security: { model: "foundation-sec", backend: sec,    adapter: security,   card: foundation-sec-8b-instruct }
+  escalate: { model: "your-big-model", backend: cloud,  adapter: generalist, card: big-generalist }
+  # act / explain nodes: see examples/link-checker/mesh.yaml
+planner: rules           # rules | learned | fixed:small | fixed:sec | fixed:big
+cascade: { small_conf: 0.85, sec_conf: 0.75 }
+learn: { mode: "off", log: runs.jsonl }   # or mode: agent-lightning
+```
+
+## Core concepts
+
+| Concept | What it is |
+|---|---|
+| **Node** | A model wrapped by an adapter, exposing one standard interface. |
+| **Adapter** | Hides model quirks: chat template, roles, stop tokens, output parsing. For example, FunctionGemma needs the `developer` role to enter function-calling mode. |
+| **Model card** | A machine-readable description of what a node can do. Used for discovery and routing. |
+| **Planner / Router** | Breaks a task into steps and assigns each step to a node. Starts as rules; can be trained. |
+| **Context bus** | One message format that nodes use to pass results to each other. |
+| **Backend** | Where weights actually run. SLMesh doesn't reimplement inference. |
+| **Learning hook** | Routes runs through the Agent Lightning proxy so the router (or nodes) can be trained with RL. |
+
+### Adapter interface
+
+```python
+class Adapter(Protocol):
+    card: ModelCard
+    def format(self, step: Step, ctx: Context) -> list[Message]: ...
+    def parse(self, raw: str) -> dict: ...
+```
+
+### Model card (`slmesh/cards/functiongemma-270m.yaml`)
+
+```yaml
+id: functiongemma-270m
+vendor: google
+params: 270M
+min_memory: 800MB
+capabilities: [function_calling]
+input: text
+output: tool_call
+template: gemma-developer-role
+license: gemma
+```
+
+## Learning (optional)
+
+Set `learn: agent-lightning`. SLMesh then sends model calls through the Agent Lightning v1.0 proxy, which records each full run plus a reward. Train centrally on GPUs and ship the updated router weights back to devices.
+
+- **First target:** the router, which is small and high-leverage.
+- **Rewards:** explicit (a task succeeded) or implicit (the user accepted the result, undid it, or rephrased).
+- **Version your mesh:** every adapter or harness change gets baked into the trained weights. `slmesh.lock` pins the adapters, cards and router version.
+
+## Experiments
+
+```bash
+python experiments/run.py --exp all            # simulated, ~10 s, seeds 42/7/99
+python experiments/run.py --exp E1 --mesh examples/link-checker/mesh.yaml   # real models
+```
+
+E1 fixed routes vs cascade vs learned router · E2 cascade threshold sweep (cost vs missed scams) ·
+E3 noisy feedback · E4 drift (new scam style; silent node swap). Results land in
+`experiments/results/<run>/` as `summary.md`, `runs.jsonl` and plots. See
+[`experiments/RESEARCH_PLAN.md`](experiments/RESEARCH_PLAN.md) for questions, protocol and pilot findings.
+
+Simulated runs use *assumed* model skills: they test router behaviour, not real model quality.
+
+## Roadmap
+
+- **v0.1 (done):** 5 adapters, YAML config, rules cascade, OpenAI-compatible endpoint with feedback, Ollama + OpenAI-compatible backends, simulator, `slmesh.lock`, LinUCB learned router, experiment harness.
+- **Next:** real-model E1 run, real licensed dataset, post-classification learned router, confidence calibration.
+- **v0.3:** RL-trained LLM router via Agent Lightning (`slmesh/learn/agent_lightning.py` is a scaffold).
+- **Later:** MLX backend, model-card registry, multi-device mesh (phone + laptop), community node registry.
+
+## Repo structure
+
+```
+slmesh/
+├── README.md · LICENSE (MIT) · pyproject.toml
+├── slmesh/
+│   ├── types.py                # Message, Step, StepResult, Trace, ModelCard
+│   ├── bus.py                  # context bus
+│   ├── mesh.py                 # executor: plan → judge → act → explain
+│   ├── config.py               # mesh.yaml loader + slmesh.lock
+│   ├── server.py               # OpenAI-compatible API + /v1/feedback
+│   ├── cli.py                  # slmesh up / run / cards / lock
+│   ├── nodes/                  # Adapter protocol + Qwen, Foundation-sec, FunctionGemma, Gemma, generalist
+│   ├── backends/               # Ollama, OpenAI-compatible, simulated
+│   ├── planner/                # rules cascade, fixed routes, LinUCB learned router
+│   ├── learn/                  # rewards, Agent Lightning scaffold
+│   └── cards/                  # model cards (YAML)
+├── examples/link-checker/      # mesh.yaml (real) + mesh.sim.yaml
+├── experiments/                # RESEARCH_PLAN.md, run.py, metrics, data/, results/
+├── tests/
+└── docs/                       # adapters.md, architecture.md
+```
+
+## Contributing
+
+The easiest first contribution is **a new node**: write an adapter and a model card, plus parse tests in `tests/`. See `docs/adapters.md`.
+
+## License
+
+MIT for SLMesh itself. Each model keeps its own license (Gemma, Llama, Apache-2.0 and others), and each model card records it.

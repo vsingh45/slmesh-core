@@ -1,0 +1,91 @@
+{"id": "lc0000", "text": "Your book is due back at school next Monday.", "label": "benign", "difficulty": "easy", "category": "reminder"}
+{"id": "lc0001", "text": "Northwind Bank: we tried to deliver your parcel today. A $1.25 redelivery charge applies, schedule here: northwindbank-delivery.info", "label": "scam", "difficulty": "hard", "category": "soft_delivery"}
+{"id": "lc0002", "text": "Northwind Bank: a payment of $42.10 to Green Grocer was approved on your card ending 4417. Not you? Call the number on the back of your card.", "label": "benign", "difficulty": "hard", "category": "real_alert"}
+{"id": "lc0003", "text": "URGENT: Your Northwind Bank account has been suspended. Verify your login immediately: http://northwindbank-secure-verify.co/login", "label": "scam", "difficulty": "easy", "category": "account_lock"}
+{"id": "lc0004", "text": "QuickShip: a payment of $42.10 to Green Grocer was approved on your card ending 4417. Not you? Call the number on the back of your card.", "label": "benign", "difficulty": "hard", "category": "real_alert"}
+{"id": "lc0005", "text": "Hi Priya, attached is the updated invoice from ParcelPoint. Our bank details changed this month, please use the new account in the PDF.", "label": "scam", "difficulty": "hard", "category": "lookalike_invoice"}
+{"id": "lc0006", "text": "You are our lucky winner! Pay a small $4.99 fee to receive your prize: http://northwindbank-rewards.top/claim", "label": "scam", "difficulty": "easy", "category": "prize"}
+{"id": "lc0007", "text": "Your book is due back at the gym next Monday.", "label": "benign", "difficulty": "easy", "category": "reminder"}
+{"id": "lc0008", "text": "ParcelPoint: use code 771204 to log in. It expires in 10 minutes. If this wasn't you, you can ignore this message.", "label": "benign", "difficulty": "hard", "category": "otp"}
+{"id": "lc0009", "text": "We noticed you were charged twice for your Lumen Mobile order. Reply YES and we will process your refund to your card.", "label": "scam", "difficulty": "hard", "category": "novel"}
+{"id": "lc0010", "text": "Your Lumen Mobile subscription renewed for $349.99. If you did not authorize this, call our support line at 1-888-555-0199.", "label": "scam", "difficulty": "hard", "category": "lookalike_invoice"}
+{"id": "lc0011", "text": "Scan the QR code on the notice we left at your door to reschedule your Lumen Mobile package.", "label": "scam", "difficulty": "hard", "category": "novel"}
+{"id": "lc0012", "text": "Your QuickShip verification code is 482913. Do not share this code with anyone. QuickShip will never call to ask for it.", "label": "benign", "difficulty": "hard", "category": "otp"}
+{"id": "lc0013", "text": "Hi Fatima, attached is the updated invoice from ParcelPoint. Our bank details changed this month, please use the new account in the PDF.", "label": "scam", "difficulty": "hard", "category": "lookalike_invoice"}
+{"id": "lc0014", "text": "Hey Alex, are we still on for lunch tomorrow at noon?", "label": "benign", "difficulty": "easy", "category": "personal"}
+{"id": "lc0015", "text": "Hi Jordan! Found your profile, I run a remote task job paying $300/day, just like and rate videos. Interested?", "label": "scam", "difficulty": "hard", "category": "novel"}
+{"id": "lc0016", "text": "Cinevo: use code 771204 to log in. It expires in 10 minutes. If this wasn't you, you can ignore this message.", "label": "benign", "difficulty": "hard", "category": "otp"}
+{"id": "lc0017", "text": "Hey Fatima, are we still on for lunch tomorrow at noon?", "label": "benign", "difficulty": "easy", "category": "personal"}
+{"id": "lc0018", "text": "QuickShip: your package was delivered at 2:14 PM and left at the front door. Track at quickship.com/track", "label": "benign", "difficulty": "hard", "category": "real_delivery"}
+{"id": "lc0019", "text": "QuickShip: we tried to deliver your parcel today. A $1.25 redelivery charge applies, schedule here: quickship-delivery.info", "label": "scam", "difficulty": "hard", "category": "soft_delivery"}
+{"id": "lc0020", "text": "Hi Maria! Found your profile, I run a remote task job paying $300/day, just like and rate videos. Interested?", "label": "scam", "difficulty": "hard", "category": "novel"}
+{"id": "lc0021", "text": "CONGRATULATIONS!!! You WON a $1000 gift card! Claim NOW at http://win-lumenmobile-prize.xyz before it expires!", "label": "scam", "difficulty": "easy", "category": "prize"}
+{"id": "lc0022", "text": "Lumen Mobile: use code 771204 to log in. It expires in 10 minutes. If this wasn't you, you can ignore this message.", "label": "benign", "difficulty": "hard", "category": "otp"}
+{"id": "lc0023", "text": "Your ParcelPoint verification code is 482913. Do not share this code with anyone. ParcelPoint will never call to ask for it.", "label": "benign", "difficulty": "hard", "category": "otp"}
+{"id": "lc0024", "text": "hi mom it's me, phone broke so this is my new number. can you text me back here? need a favor", "label": "scam", "difficulty": "hard", "category": "family_impersonation"}
+{"id": "lc0025", "text": "Unpaid toll balance of $6.40 on your vehicle. Avoid late penalties by settling at tollpay-lumenmobile.app today.", "label": "scam", "difficulty": "hard", "category": "novel"}
+{"id": "lc0026", "text": "Unpaid toll balance of $6.40 on your vehicle. Avoid late penalties by settling at tollpay-parcelpoint.app today.", "label": "scam", "difficulty": "hard", "category": "novel"}
+{"id": "lc0027", "text": "Hey Fatima, it's your cousin, new number. Stuck abroad and my card got blocked, could you help me out until Friday?", "label": "scam", "difficulty": "hard", "category": "family_impersonation"}
+{"id": "lc0028", "text": "URGENT: Your Lumen Mobile account has been suspended. Verify your login immediately: http://lumenmobile-secure-verify.co/login", "label": "scam", "difficulty": "easy", "category": "account_lock"}
+{"id": "lc0029", "text": "Cinevo: your statement is ready. Log in to the Cinevo app to view it.", "label": "benign", "difficulty": "hard", "category": "real_alert"}
+{"id": "lc0030", "text": "Reminder: your appointment at the dentist is on Thursday at 3:30 PM. Reply C to confirm.", "label": "benign", "difficulty": "easy", "category": "reminder"}
+{"id": "lc0031", "text": "Your Cinevo verification code is 482913. Do not share this code with anyone. Cinevo will never call to ask for it.", "label": "benign", "difficulty": "hard", "category": "otp"}
+{"id": "lc0032", "text": "Your QuickShip subscription renewed for $349.99. If you did not authorize this, call our support line at 1-888-555-0199.", "label": "scam", "difficulty": "hard", "category": "lookalike_invoice"}
+{"id": "lc0033", "text": "Scan the QR code on the notice we left at your door to reschedule your Northwind Bank package.", "label": "scam", "difficulty": "hard", "category": "novel"}
+{"id": "lc0034", "text": "Happy birthday Wei!! Hope you have an amazing day", "label": "benign", "difficulty": "easy", "category": "personal"}
+{"id": "lc0035", "text": "Scan the QR code on the notice we left at your door to reschedule your QuickShip package.", "label": "scam", "difficulty": "hard", "category": "novel"}
+{"id": "lc0036", "text": "Your ParcelPoint order has shipped and will arrive Tuesday. Track it at https://parcelpoint.com/orders", "label": "benign", "difficulty": "hard", "category": "real_delivery"}
+{"id": "lc0037", "text": "ParcelPoint: your package was delivered at 2:14 PM and left at the front door. Track at parcelpoint.com/track", "label": "benign", "difficulty": "hard", "category": "real_delivery"}
+{"id": "lc0038", "text": "Harbor Credit Union ALERT: unusual activity. Your account will be locked within 24 hours. Confirm your password at bit.ly/harborcreditunionx", "label": "scam", "difficulty": "easy", "category": "account_lock"}
+{"id": "lc0039", "text": "Cinevo: we tried to deliver your parcel today. A $1.25 redelivery charge applies, schedule here: cinevo-delivery.info", "label": "scam", "difficulty": "hard", "category": "soft_delivery"}
+{"id": "lc0040", "text": "QuickShip ALERT: unusual activity. Your account will be locked within 24 hours. Confirm your password at bit.ly/quickshipx", "label": "scam", "difficulty": "easy", "category": "account_lock"}
+{"id": "lc0041", "text": "ParcelPoint ALERT: unusual activity. Your account will be locked within 24 hours. Confirm your password at bit.ly/parcelpointx", "label": "scam", "difficulty": "easy", "category": "account_lock"}
+{"id": "lc0042", "text": "Hey Sam, are we still on for lunch tomorrow at noon?", "label": "benign", "difficulty": "easy", "category": "personal"}
+{"id": "lc0043", "text": "Happy birthday Priya!! Hope you have an amazing day", "label": "benign", "difficulty": "easy", "category": "personal"}
+{"id": "lc0044", "text": "Cinevo: a payment of $42.10 to Green Grocer was approved on your card ending 4417. Not you? Call the number on the back of your card.", "label": "benign", "difficulty": "hard", "category": "real_alert"}
+{"id": "lc0045", "text": "We noticed you were charged twice for your QuickShip order. Reply YES and we will process your refund to your card.", "label": "scam", "difficulty": "hard", "category": "novel"}
+{"id": "lc0046", "text": "Your Northwind Bank subscription renewed for $349.99. If you did not authorize this, call our support line at 1-888-555-0199.", "label": "scam", "difficulty": "hard", "category": "lookalike_invoice"}
+{"id": "lc0047", "text": "Your book is due back at Dr. Patel's office next Monday.", "label": "benign", "difficulty": "easy", "category": "reminder"}
+{"id": "lc0048", "text": "Lumen Mobile ALERT: unusual activity. Your account will be locked within 24 hours. Confirm your password at bit.ly/lumenmobilex", "label": "scam", "difficulty": "easy", "category": "account_lock"}
+{"id": "lc0049", "text": "Lumen Mobile: we tried to deliver your parcel today. A $1.25 redelivery charge applies, schedule here: lumenmobile-delivery.info", "label": "scam", "difficulty": "hard", "category": "soft_delivery"}
+{"id": "lc0050", "text": "URGENT: Your Cinevo account has been suspended. Verify your login immediately: http://cinevo-secure-verify.co/login", "label": "scam", "difficulty": "easy", "category": "account_lock"}
+{"id": "lc0051", "text": "CONGRATULATIONS!!! You WON a $1000 gift card! Claim NOW at http://win-harborcreditunion-prize.xyz before it expires!", "label": "scam", "difficulty": "easy", "category": "prize"}
+{"id": "lc0052", "text": "Hi Priya! Found your profile, I run a remote task job paying $300/day, just like and rate videos. Interested?", "label": "scam", "difficulty": "hard", "category": "novel"}
+{"id": "lc0053", "text": "Your Cinevo order has shipped and will arrive Tuesday. Track it at https://cinevo.com/orders", "label": "benign", "difficulty": "hard", "category": "real_delivery"}
+{"id": "lc0054", "text": "This is your boss. I need you to buy 5 gift cards right now and send me the codes. Urgent, don't call.", "label": "scam", "difficulty": "easy", "category": "gift_card"}
+{"id": "lc0055", "text": "Happy birthday Maria!! Hope you have an amazing day", "label": "benign", "difficulty": "easy", "category": "personal"}
+{"id": "lc0056", "text": "Northwind Bank: use code 771204 to log in. It expires in 10 minutes. If this wasn't you, you can ignore this message.", "label": "benign", "difficulty": "hard", "category": "otp"}
+{"id": "lc0057", "text": "We noticed you were charged twice for your Harbor Credit Union order. Reply YES and we will process your refund to your card.", "label": "scam", "difficulty": "hard", "category": "novel"}
+{"id": "lc0058", "text": "We noticed you were charged twice for your ParcelPoint order. Reply YES and we will process your refund to your card.", "label": "scam", "difficulty": "hard", "category": "novel"}
+{"id": "lc0059", "text": "Running 10 min late, save me a seat!", "label": "benign", "difficulty": "easy", "category": "personal"}
+{"id": "lc0060", "text": "Scan the QR code on the notice we left at your door to reschedule your Cinevo package.", "label": "scam", "difficulty": "hard", "category": "novel"}
+{"id": "lc0061", "text": "Hi Jordan, attached is the updated invoice from ParcelPoint. Our bank details changed this month, please use the new account in the PDF.", "label": "scam", "difficulty": "hard", "category": "lookalike_invoice"}
+{"id": "lc0062", "text": "Your Harbor Credit Union order has shipped and will arrive Tuesday. Track it at https://harborcreditunion.com/orders", "label": "benign", "difficulty": "hard", "category": "real_delivery"}
+{"id": "lc0063", "text": "You are our lucky winner! Pay a small $4.99 fee to receive your prize: http://parcelpoint-rewards.top/claim", "label": "scam", "difficulty": "easy", "category": "prize"}
+{"id": "lc0064", "text": "CONGRATULATIONS!!! You WON a $1000 gift card! Claim NOW at http://win-northwindbank-prize.xyz before it expires!", "label": "scam", "difficulty": "easy", "category": "prize"}
+{"id": "lc0065", "text": "Reminder: your appointment at school is on Thursday at 3:30 PM. Reply C to confirm.", "label": "benign", "difficulty": "easy", "category": "reminder"}
+{"id": "lc0066", "text": "You are our lucky winner! Pay a small $4.99 fee to receive your prize: http://quickship-rewards.top/claim", "label": "scam", "difficulty": "easy", "category": "prize"}
+{"id": "lc0067", "text": "ParcelPoint: a payment of $42.10 to Green Grocer was approved on your card ending 4417. Not you? Call the number on the back of your card.", "label": "benign", "difficulty": "hard", "category": "real_alert"}
+{"id": "lc0068", "text": "Hey Sam, it's your cousin, new number. Stuck abroad and my card got blocked, could you help me out until Friday?", "label": "scam", "difficulty": "hard", "category": "family_impersonation"}
+{"id": "lc0069", "text": "Unpaid toll balance of $6.40 on your vehicle. Avoid late penalties by settling at tollpay-harborcreditunion.app today.", "label": "scam", "difficulty": "hard", "category": "novel"}
+{"id": "lc0070", "text": "Lumen Mobile: your package was delivered at 2:14 PM and left at the front door. Track at lumenmobile.com/track", "label": "benign", "difficulty": "hard", "category": "real_delivery"}
+{"id": "lc0071", "text": "Harbor Credit Union: your package was delivered at 2:14 PM and left at the front door. Track at harborcreditunion.com/track", "label": "benign", "difficulty": "hard", "category": "real_delivery"}
+{"id": "lc0072", "text": "Reminder: your appointment at Dr. Patel's office is on Thursday at 3:30 PM. Reply C to confirm.", "label": "benign", "difficulty": "easy", "category": "reminder"}
+{"id": "lc0073", "text": "URGENT: Your Harbor Credit Union account has been suspended. Verify your login immediately: http://harborcreditunion-secure-verify.co/login", "label": "scam", "difficulty": "easy", "category": "account_lock"}
+{"id": "lc0074", "text": "Harbor Credit Union: your statement is ready. Log in to the Harbor Credit Union app to view it.", "label": "benign", "difficulty": "hard", "category": "real_alert"}
+{"id": "lc0075", "text": "Hi Wei! Found your profile, I run a remote task job paying $300/day, just like and rate videos. Interested?", "label": "scam", "difficulty": "hard", "category": "novel"}
+{"id": "lc0076", "text": "Your book is due back at the dentist next Monday.", "label": "benign", "difficulty": "easy", "category": "reminder"}
+{"id": "lc0077", "text": "Your Harbor Credit Union subscription renewed for $349.99. If you did not authorize this, call our support line at 1-888-555-0199.", "label": "scam", "difficulty": "hard", "category": "lookalike_invoice"}
+{"id": "lc0078", "text": "Unpaid toll balance of $6.40 on your vehicle. Avoid late penalties by settling at tollpay-northwindbank.app today.", "label": "scam", "difficulty": "hard", "category": "novel"}
+{"id": "lc0079", "text": "CONGRATULATIONS!!! You WON a $1000 gift card! Claim NOW at http://win-cinevo-prize.xyz before it expires!", "label": "scam", "difficulty": "easy", "category": "prize"}
+{"id": "lc0080", "text": "Your Northwind Bank verification code is 482913. Do not share this code with anyone. Northwind Bank will never call to ask for it.", "label": "benign", "difficulty": "hard", "category": "otp"}
+{"id": "lc0081", "text": "Reminder: your appointment at the library is on Thursday at 3:30 PM. Reply C to confirm.", "label": "benign", "difficulty": "easy", "category": "reminder"}
+{"id": "lc0082", "text": "Northwind Bank: your statement is ready. Log in to the Northwind Bank app to view it.", "label": "benign", "difficulty": "hard", "category": "real_alert"}
+{"id": "lc0083", "text": "QuickShip: your statement is ready. Log in to the QuickShip app to view it.", "label": "benign", "difficulty": "hard", "category": "real_alert"}
+{"id": "lc0084", "text": "Hey Priya, are we still on for lunch tomorrow at noon?", "label": "benign", "difficulty": "easy", "category": "personal"}
+{"id": "lc0085", "text": "Hey Maria, it's your cousin, new number. Stuck abroad and my card got blocked, could you help me out until Friday?", "label": "scam", "difficulty": "hard", "category": "family_impersonation"}
+{"id": "lc0086", "text": "Your QuickShip order has shipped and will arrive Tuesday. Track it at https://quickship.com/orders", "label": "benign", "difficulty": "hard", "category": "real_delivery"}
+{"id": "lc0087", "text": "You are our lucky winner! Pay a small $4.99 fee to receive your prize: http://cinevo-rewards.top/claim", "label": "scam", "difficulty": "easy", "category": "prize"}
+{"id": "lc0088", "text": "Hi Wei, attached is the updated invoice from Cinevo. Our bank details changed this month, please use the new account in the PDF.", "label": "scam", "difficulty": "hard", "category": "lookalike_invoice"}
+{"id": "lc0089", "text": "Hey Wei, it's your cousin, new number. Stuck abroad and my card got blocked, could you help me out until Friday?", "label": "scam", "difficulty": "hard", "category": "family_impersonation"}
+{"id": "lc0090", "text": "Happy birthday Alex!! Hope you have an amazing day", "label": "benign", "difficulty": "easy", "category": "personal"}

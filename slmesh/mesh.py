@@ -1,0 +1,108 @@
+"""The mesh executor: plan → judge → act → explain, with a full trace."""
+from __future__ import annotations
+
+import json
+import uuid
+from dataclasses import dataclass, field
+from pathlib import Path
+
+from .bus import Context
+from .nodes.base import Node
+from .planner.base import ROUTES, Planner
+from .types import Step, StepResult, Trace
+
+JUDGE_CHAIN = ["classify", "security", "escalate"]  # weakest → strongest
+
+
+@dataclass
+class CascadeConfig:
+    small_conf: float = 0.85   # accept classifier verdict at/above this confidence
+    sec_conf: float = 0.75     # accept security verdict at/above this confidence
+
+
+@dataclass
+class Mesh:
+    nodes: dict[str, Node]
+    planner: Planner
+    cascade: CascadeConfig = field(default_factory=CascadeConfig)
+    post: list[str] = field(default_factory=lambda: ["act", "explain"])
+    log_path: Path | None = None
+
+    # ------------------------------------------------------------------ #
+    def run(self, text: str, request_id: str | None = None) -> tuple[Trace, Context]:
+        ctx = Context(user_text=text)
+        trace = Trace(request_id=request_id or uuid.uuid4().hex[:12], input=text)
+        route = self.planner.choose(ctx)
+        trace.route = route
+        verdict = self._judge(route, ctx, trace)
+        if verdict is not None:
+            trace.verdict, trace.confidence = verdict.output["label"], verdict.output["confidence"]
+        self._post(ctx, trace)
+        if self.log_path:
+            with open(self.log_path, "a") as f:
+                f.write(json.dumps(trace.to_dict()) + "\n")
+        return trace, ctx
+
+    def feedback(self, ctx: Context, trace: Trace, reward: float) -> None:
+        """Report a reward for a finished request (explicit or implicit)."""
+        self.planner.update(ctx, trace.route, reward)
+
+    # ------------------------------------------------------------------ #
+    def _call(self, node_name: str, ctx: Context, trace: Trace, **payload) -> StepResult | None:
+        node = self.nodes.get(node_name)
+        if node is None:
+            return None
+        res = node.run(Step(node=node_name, task=node.adapter.kind, payload=payload), ctx)
+        trace.steps.append(res)
+        ctx.put(res)
+        return res if res.ok else None
+
+    def _first_ok(self, chain: list[str], ctx: Context, trace: Trace) -> StepResult | None:
+        """Run nodes in order until one succeeds (failure fallback)."""
+        for n in chain:
+            r = self._call(n, ctx, trace)
+            if r is not None and r.ok:
+                return r
+        return None
+
+    def _judge(self, route: str, ctx: Context, trace: Trace) -> StepResult | None:
+        if route not in ROUTES:
+            raise ValueError(f"unknown route {route}")
+        if route == "small":
+            return self._first_ok(JUDGE_CHAIN, ctx, trace)
+        if route == "sec":
+            return self._first_ok(JUDGE_CHAIN[1:], ctx, trace)
+        if route == "big":
+            return self._first_ok(["escalate", "security"], ctx, trace)
+        if route == "small>sec":
+            self._call("classify", ctx, trace)
+            return self._first_ok(JUDGE_CHAIN[1:], ctx, trace)
+        # cascade
+        r = self._call("classify", ctx, trace)
+        if r and r.ok and r.output["confidence"] >= self.cascade.small_conf:
+            return r
+        s = self._call("security", ctx, trace)
+        if s and s.ok and s.output["confidence"] >= self.cascade.sec_conf:
+            return s
+        e = self._call("escalate", ctx, trace)
+        return e if e and e.ok else (s if s and s.ok else r)
+
+    def _post(self, ctx: Context, trace: Trace) -> None:
+        if trace.verdict is None:
+            trace.answer = "Could not analyze this message right now."
+            return
+        if "act" in self.post and trace.verdict == "scam" and "act" in self.nodes:
+            for _ in range(2):  # tiny function-callers sometimes emit malformed calls: retry once
+                a = self._call("act", ctx, trace, verdict=trace.verdict)
+                if a and a.ok and a.output.get("calls"):
+                    trace.actions = a.output["calls"]
+                    break
+            if not trace.actions:  # never leave a scam verdict without a protective action
+                trace.actions = [{"name": "warn_user", "arguments": {}, "source": "fallback"}]
+        if "explain" in self.post and "explain" in self.nodes:
+            e = self._call("explain", ctx, trace, verdict=trace.verdict)
+            if e and e.ok:
+                trace.answer = e.output.get("text", "")
+        if not trace.answer:
+            trace.answer = ("Likely a scam — don't click or reply." if trace.verdict == "scam"
+                            else "No scam signs found.")

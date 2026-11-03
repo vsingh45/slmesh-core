@@ -1,0 +1,101 @@
+"""Load mesh.yaml into a running Mesh, and produce slmesh.lock."""
+from __future__ import annotations
+
+import hashlib
+import json
+import os
+from pathlib import Path
+from typing import Any
+
+import yaml
+
+from . import __version__
+from .backends import OllamaBackend, OpenAICompatBackend, SimulatedBackend
+from .mesh import CascadeConfig, Mesh
+from .nodes import Node, make_adapter
+from .planner import make_planner
+from .types import ModelCard
+
+CARDS_DIR = Path(__file__).parent / "cards"
+AGL_ENV = "AGL_OPENAI_BASE_URL"  # set by the Agent Lightning runner
+
+
+def load_card(card_id: str) -> ModelCard:
+    p = CARDS_DIR / f"{card_id}.yaml"
+    if not p.exists():
+        return ModelCard(id=card_id)
+    return ModelCard.from_dict(yaml.safe_load(p.read_text()))
+
+
+def list_cards() -> list[ModelCard]:
+    return [load_card(p.stem) for p in sorted(CARDS_DIR.glob("*.yaml"))]
+
+
+def read_jsonl(path: str | Path) -> list[dict[str, Any]]:
+    return [json.loads(line) for line in Path(path).read_text().splitlines() if line.strip()]
+
+
+def _make_backend(spec: dict[str, Any], base_dir: Path, seed: int, learn_mode: str):
+    t = spec.get("type", "openai")
+    if t == "ollama":
+        return OllamaBackend(spec.get("base_url", "http://localhost:11434"))
+    if t == "openai":
+        url = spec.get("base_url", "http://localhost:8080/v1")
+        if learn_mode == "agent-lightning" and spec.get("trainable") and os.environ.get(AGL_ENV):
+            url = os.environ[AGL_ENV]  # route trainable calls through the AGL proxy
+        return OpenAICompatBackend(url, spec.get("api_key"), spec.get("api_key_env"))
+    if t == "simulated":
+        oracle = read_jsonl(base_dir / spec["oracle"])
+        return SimulatedBackend(oracle, seed=seed)
+    raise ValueError(f"unknown backend type {t}")
+
+
+def build_mesh(cfg: dict[str, Any], base_dir: str | Path = ".", seed: int = 0,
+               planner_override: str | dict | None = None) -> Mesh:
+    base_dir = Path(base_dir)
+    learn = cfg.get("learn") or {}
+    if isinstance(learn, str):
+        learn = {"mode": learn}
+    mode = learn.get("mode", "off")
+    backends = {name: _make_backend(spec, base_dir, seed, mode)
+                for name, spec in (cfg.get("backends") or {}).items()}
+    nodes = {}
+    for name, n in (cfg.get("nodes") or {}).items():
+        if n["backend"] not in backends:
+            raise ValueError(f"node '{name}' uses undefined backend '{n['backend']}'")
+        card = load_card(n.get("card", n["model"]))
+        nodes[name] = Node(name=name, model=n["model"], adapter=make_adapter(n["adapter"]),
+                           backend=backends[n["backend"]], card=card,
+                           temperature=n.get("temperature", 0.0), max_tokens=n.get("max_tokens", 256))
+    casc = CascadeConfig(**(cfg.get("cascade") or {}))
+    log = learn.get("log")
+    return Mesh(nodes=nodes, planner=make_planner(planner_override or cfg.get("planner", "rules"), seed),
+                cascade=casc, post=cfg.get("post", ["act", "explain"]),
+                log_path=(base_dir / log) if log else None)
+
+
+def load_mesh(path: str | Path, **kw) -> Mesh:
+    path = Path(path)
+    return build_mesh(yaml.safe_load(path.read_text()), path.parent, **kw)
+
+
+def make_lock(path: str | Path) -> dict[str, Any]:
+    """Pin everything that a trained router implicitly depends on."""
+    path = Path(path)
+    cfg = yaml.safe_load(path.read_text())
+    h = lambda s: hashlib.sha256(s.encode()).hexdigest()[:16]  # noqa: E731
+    adapters_src = (Path(__file__).parent / "nodes" / "adapters.py").read_text()
+    lock = {
+        "slmesh_version": __version__,
+        "mesh_sha": h(json.dumps(cfg, sort_keys=True)),
+        "adapters_sha": h(adapters_src),
+        "nodes": {},
+    }
+    for name, n in (cfg.get("nodes") or {}).items():
+        cp = CARDS_DIR / f"{n.get('card', n['model'])}.yaml"
+        lock["nodes"][name] = {"model": n["model"], "adapter": n["adapter"],
+                               "card_sha": h(cp.read_text()) if cp.exists() else None}
+    planner = cfg.get("planner")
+    if isinstance(planner, dict) and planner.get("load"):
+        lock["router_sha"] = h((path.parent / planner["load"]).read_text())
+    return lock

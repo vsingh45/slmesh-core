@@ -1,0 +1,11 @@
+id: foundation-sec-8b-instruct
+vendor: cisco-foundation-ai
+params: 8B
+min_memory: 6GB (4-bit)
+capabilities: [security_analysis, phishing_triage]
+input: text
+output: json
+template: llama3
+license: check-model-card
+cost_units: 8.0
+notes: Llama-3.1-based security model from Cisco Foundation AI.

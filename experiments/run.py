@@ -1,0 +1,327 @@
+"""SLMesh routing experiments.
+
+  python experiments/run.py --exp all                 # simulated models, all experiments
+  python experiments/run.py --exp E1 --mesh examples/link-checker/mesh.yaml   # real models
+
+E1  Static comparison: fixed routes vs rules cascade vs learned router.
+E2  Cascade threshold sweep: the cost / miss-rate frontier of the rules planner.
+E3  Feedback noise: how robust is the learned router to noisy implicit rewards?
+E4  Drift: (a) a new scam style appears; (b) a node is swapped for a weaker version.
+    Does a router trained before the change go stale?
+
+Simulated runs test router behaviour under ASSUMED model skills (see
+slmesh/backends/simulated.py). They are not evidence about real model quality.
+"""
+from __future__ import annotations
+
+import argparse
+import copy
+import json
+import random
+import sys
+import time
+from dataclasses import replace
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+
+import yaml  # noqa: E402
+
+from experiments.metrics import mean_std, summarize  # noqa: E402
+from slmesh.backends.simulated import DEFAULT_PROFILES, SimProfile  # noqa: E402
+from slmesh.config import build_mesh, read_jsonl  # noqa: E402
+from slmesh.learn.rewards import RewardConfig, explicit_reward  # noqa: E402
+from slmesh.planner.learned import LinUCBPlanner  # noqa: E402
+
+DATA = ROOT / "experiments" / "data" / "linkcheck_v0.jsonl"
+SEEDS = [42, 7, 99]
+
+# Skill assumptions for the "novel" scam style (category override in the simulator).
+NOVEL_SKILL = {"qwen3-0.6b": 0.35, "foundation-sec-8b-instruct": 0.62, "big-generalist": 0.90}
+
+
+def sim_cfg(data_path: Path) -> dict:
+    return {
+        "backends": {"sim": {"type": "simulated", "oracle": str(data_path)}},
+        "nodes": {
+            "classify": {"model": "qwen3-0.6b", "backend": "sim", "adapter": "classifier"},
+            "security": {"model": "foundation-sec-8b-instruct", "backend": "sim", "adapter": "security"},
+            "escalate": {"model": "big-generalist", "backend": "sim", "adapter": "generalist"},
+        },
+        "post": [],  # experiments measure judging only
+    }
+
+
+def install_profiles(mesh) -> None:
+    """Give the shared simulated backend profiles with novel-category skills."""
+    be = mesh.nodes["classify"].backend
+    if not hasattr(be, "profiles"):
+        return
+    profs = copy.deepcopy(DEFAULT_PROFILES)
+    for m, s in NOVEL_SKILL.items():
+        profs[m].skill["novel"] = s
+    be.profiles = profs
+
+
+def make(cfg_base: dict, base_dir: Path, seed: int, planner, cascade: dict | None = None):
+    cfg = copy.deepcopy(cfg_base)
+    if cascade:
+        cfg["cascade"] = cascade
+    mesh = build_mesh(cfg, base_dir, seed=seed, planner_override=planner)
+    install_profiles(mesh)
+    return mesh
+
+
+def stream(items: list[dict], epochs: int, seed: int) -> list[dict]:
+    rng = random.Random(seed)
+    out = []
+    for _ in range(epochs):
+        ep = items[:]
+        rng.shuffle(ep)
+        out += ep
+    return out
+
+
+def run_stream(mesh, items: list[dict], seed: int, noise: float = 0.0, phase: str = "",
+               rcfg: RewardConfig = RewardConfig()) -> list[dict]:
+    rng = random.Random(seed * 7919 + 1)
+    recs = []
+    for t, it in enumerate(items):
+        trace, ctx = mesh.run(it["text"], request_id=f"{it['id']}-{t}")
+        fb_truth = it["label"]
+        if noise and rng.random() < noise:  # noisy feedback: user signal is wrong
+            fb_truth = "benign" if fb_truth == "scam" else "scam"
+        mesh.feedback(ctx, trace, explicit_reward(trace, fb_truth, rcfg))
+        recs.append({"t": t, "phase": phase, "id": it["id"], "category": it["category"],
+                     "truth": it["label"], "verdict": trace.verdict, "route": trace.route,
+                     "cost": trace.cost, "latency_ms": trace.latency_ms,
+                     "nodes": [s.node for s in trace.steps]})
+    return recs
+
+
+def tail(recs: list[dict], frac: float = 1 / 3) -> list[dict]:
+    return recs[int(len(recs) * (1 - frac)):]
+
+
+# ----------------------------------------------------------------------------- #
+ARMS_E1 = {
+    "B-small": "fixed:small",
+    "B-sec": "fixed:sec",
+    "B-big": "fixed:big",
+    "Rules cascade": "rules",
+    "Learned (LinUCB)": "learned",
+}
+
+
+def e1(cfg, base, items, seeds, epochs=6):
+    rows = []
+    static = [i for i in items if i["category"] != "novel"]
+    for arm, planner in ARMS_E1.items():
+        for s in seeds:
+            mesh = make(cfg, base, s, planner)
+            recs = run_stream(mesh, stream(static, epochs, s), s)
+            rows.append({"exp": "E1", "arm": arm, "seed": s, "slice": "all", **summarize(recs)})
+            rows.append({"exp": "E1", "arm": arm, "seed": s, "slice": "final third", **summarize(tail(recs))})
+    return rows
+
+
+def e2(cfg, base, items, seeds, epochs=4):
+    rows = []
+    static = [i for i in items if i["category"] != "novel"]
+    for th in [0.6, 0.7, 0.8, 0.85, 0.9, 0.95, 1.01]:
+        for s in seeds:
+            mesh = make(cfg, base, s, "rules", {"small_conf": th, "sec_conf": 0.75})
+            recs = run_stream(mesh, stream(static, epochs, s), s)
+            rows.append({"exp": "E2", "arm": f"cascade small_conf={th}", "threshold": th,
+                         "seed": s, "slice": "all", **summarize(recs)})
+    for s in seeds:  # learned router as a reference point on the frontier
+        mesh = make(cfg, base, s, "learned")
+        recs = run_stream(mesh, stream(static, epochs, s), s)
+        rows.append({"exp": "E2", "arm": "Learned (LinUCB)", "threshold": None, "seed": s,
+                     "slice": "final third", **summarize(tail(recs))})
+    return rows
+
+
+def e3(cfg, base, items, seeds, epochs=6):
+    rows = []
+    static = [i for i in items if i["category"] != "novel"]
+    for noise in [0.0, 0.1, 0.2, 0.3]:
+        for s in seeds:
+            mesh = make(cfg, base, s, "learned")
+            recs = run_stream(mesh, stream(static, epochs, s), s, noise=noise)
+            rows.append({"exp": "E3", "arm": f"Learned, feedback noise={noise}", "noise": noise,
+                         "seed": s, "slice": "final third", **summarize(tail(recs))})
+    return rows
+
+
+def e4(cfg, base, items, seeds, kind: str, epochs_a=5, epochs_b=4):
+    """kind='data': novel scams appear in phase B. kind='node': classifier regresses in phase B."""
+    rows, curves = [], {}
+    static = [i for i in items if i["category"] != "novel"]
+    phase_b_items = items if kind == "data" else static
+    arms = {"Rules cascade": "rules", "Learned (online)": "learned",
+            "Learned (frozen after A)": "learned", "B-sec": "fixed:sec", "B-big": "fixed:big"}
+    for arm, planner in arms.items():
+        for s in seeds:
+            mesh = make(cfg, base, s, planner)
+            a = run_stream(mesh, stream(static, epochs_a, s), s, phase="A")
+            if arm.startswith("Learned (frozen") and isinstance(mesh.planner, LinUCBPlanner):
+                mesh.planner.freeze()
+            if kind == "node":
+                be = mesh.nodes["classify"].backend
+                old = be.profiles["qwen3-0.6b"]
+                be.profiles["qwen3-0.6b"] = replace(old, skill={**old.skill, "easy": 0.85, "hard": 0.40})
+            b = run_stream(mesh, stream(phase_b_items, epochs_b, s + 1), s + 1, phase="B")
+            for t, r in enumerate(b):
+                r["t"] = len(a) + t
+            rows.append({"exp": f"E4-{kind}", "arm": arm, "seed": s, "slice": "phase A", **summarize(a)})
+            rows.append({"exp": f"E4-{kind}", "arm": arm, "seed": s, "slice": "phase B", **summarize(b)})
+            rows.append({"exp": f"E4-{kind}", "arm": arm, "seed": s, "slice": "phase B, first 25%",
+                         **summarize(b[: len(b) // 4])})
+            if kind == "data":
+                nov = [r for r in b if r["category"] == "novel"]
+                rows.append({"exp": f"E4-{kind}", "arm": arm, "seed": s, "slice": "phase B, novel only",
+                             **summarize(nov)})
+            curves.setdefault(arm, []).append(a + b)
+    return rows, curves
+
+
+# ----------------------------------------------------------------------------- #
+COLS = ["accuracy", "miss_rate", "false_alarm_rate", "cost_per_req", "escalation_rate", "p95_ms"]
+
+
+def table(rows: list[dict]) -> str:
+    groups: dict[tuple, list[dict]] = {}
+    for r in rows:
+        groups.setdefault((r["exp"], r["slice"], r["arm"]), []).append(r)
+    out = []
+    by_exp_slice: dict[tuple, list] = {}
+    for (exp, sl, arm), g in groups.items():
+        by_exp_slice.setdefault((exp, sl), []).append((arm, g))
+    for (exp, sl), arms in by_exp_slice.items():
+        out.append(f"\n### {exp} — {sl}  (mean ± std over {len(arms[0][1])} seeds)\n")
+        out.append("| arm | " + " | ".join(COLS) + " |")
+        out.append("|---|" + "---|" * len(COLS))
+        for arm, g in arms:
+            cells = []
+            for c in COLS:
+                m, sd = mean_std(g, c)
+                cells.append(f"{m:.1f} ± {sd:.1f}" if c in ("cost_per_req", "p95_ms") else f"{m:.3f} ± {sd:.3f}")
+            out.append(f"| {arm} | " + " | ".join(cells) + " |")
+    return "\n".join(out)
+
+
+def plots(outdir: Path, rows_e2: list[dict], curves: dict[str, dict]) -> list[Path]:
+    try:
+        import matplotlib
+        matplotlib.use("Agg")
+        import matplotlib.pyplot as plt
+        import numpy as np
+    except ImportError:
+        print("matplotlib not installed; skipping plots (pip install slmesh[plots])")
+        return []
+    made = []
+    if rows_e2:
+        fig, ax = plt.subplots(figsize=(6, 4))
+        pts: dict[str, list] = {}
+        for r in rows_e2:
+            pts.setdefault(r["arm"], []).append((r["cost_per_req"], r["miss_rate"]))
+        cas = sorted((np.mean([p[0] for p in v]), np.mean([p[1] for p in v]), k)
+                     for k, v in pts.items() if k.startswith("cascade"))
+        ax.plot([c[0] for c in cas], [c[1] for c in cas], marker="o", label="Rules cascade (threshold sweep)")
+        for x, y, k in cas:
+            ax.annotate(k.split("=")[1], (x, y), textcoords="offset points", xytext=(4, 4), fontsize=8)
+        if "Learned (LinUCB)" in pts:
+            v = pts["Learned (LinUCB)"]
+            ax.scatter([np.mean([p[0] for p in v])], [np.mean([p[1] for p in v])], marker="*", s=180,
+                       label="Learned router (final third)", zorder=5)
+        ax.set_xlabel("cost units per request")
+        ax.set_ylabel("miss rate (scams let through)")
+        ax.set_title("E2: cost vs. missed scams")
+        ax.legend(fontsize=8)
+        fig.tight_layout()
+        p = outdir / "e2_frontier.png"
+        fig.savefig(p, dpi=150)
+        plt.close(fig)
+        made.append(p)
+    for kind, cv in curves.items():
+        fig, ax = plt.subplots(figsize=(7, 4))
+        w = 60
+        for arm, runs in cv.items():
+            series = []
+            for recs in runs:
+                miss = np.array([float(r["truth"] == "scam" and r["verdict"] != "scam") for r in recs])
+                scam = np.array([float(r["truth"] == "scam") for r in recs])
+                k = np.ones(w)
+                series.append(np.convolve(miss, k, "valid") / np.maximum(np.convolve(scam, k, "valid"), 1))
+            n = min(len(s) for s in series)
+            ax.plot(np.mean([s[:n] for s in series], axis=0), label=arm)
+            switch = sum(1 for r in runs[0] if r["phase"] == "A") - w // 2
+        ax.axvline(switch, ls="--", c="gray")
+        ax.text(switch, ax.get_ylim()[1] * 0.92, " change", color="gray", fontsize=8)
+        ax.set_xlabel("request")
+        ax.set_ylabel(f"miss rate (rolling {w})")
+        ax.set_title(f"E4-{kind}: missed scams before/after the change")
+        ax.legend(fontsize=8)
+        fig.tight_layout()
+        p = outdir / f"e4_{kind}_drift.png"
+        fig.savefig(p, dpi=150)
+        plt.close(fig)
+        made.append(p)
+    return made
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--exp", default="all", help="all | E1 | E2 | E3 | E4")
+    ap.add_argument("--seeds", type=int, nargs="+", default=SEEDS)
+    ap.add_argument("--data", default=str(DATA))
+    ap.add_argument("--mesh", help="real mesh.yaml (runs E1 only; drift needs the simulator)")
+    ap.add_argument("--out", default=str(ROOT / "experiments" / "results" / time.strftime("%Y%m%d-%H%M%S")))
+    a = ap.parse_args()
+
+    items = read_jsonl(a.data)
+    if a.mesh:
+        cfg = yaml.safe_load(Path(a.mesh).read_text())
+        cfg["post"] = []
+        base = Path(a.mesh).parent
+        exps = ["E1"]
+    else:
+        cfg, base = sim_cfg(Path(a.data).resolve()), ROOT
+        exps = ["E1", "E2", "E3", "E4"] if a.exp == "all" else [a.exp]
+
+    out = Path(a.out)
+    out.mkdir(parents=True, exist_ok=True)
+    rows, rows_e2, curves = [], [], {}
+    t0 = time.time()
+    for e in exps:
+        print(f"running {e} ...", flush=True)
+        if e == "E1":
+            rows += e1(cfg, base, items, a.seeds)
+        elif e == "E2":
+            rows_e2 = e2(cfg, base, items, a.seeds)
+            rows += rows_e2
+        elif e == "E3":
+            rows += e3(cfg, base, items, a.seeds)
+        elif e == "E4":
+            for kind in ("data", "node"):
+                r, c = e4(cfg, base, items, a.seeds, kind)
+                rows += r
+                curves[kind] = c
+
+    (out / "runs.jsonl").write_text("\n".join(json.dumps(r) for r in rows) + "\n")
+    md = [f"# SLMesh routing experiments\n",
+          f"- backend: {'REAL (' + a.mesh + ')' if a.mesh else 'SIMULATED (assumed skills; not evidence of real model quality)'}",
+          f"- data: {Path(a.data).name} ({len(items)} items), seeds: {a.seeds}",
+          f"- cost units: classifier 1, security 8, big 40 (relative)",
+          f"- runtime: {time.time() - t0:.1f}s", table(rows)]
+    (out / "summary.md").write_text("\n".join(md) + "\n")
+    figs = plots(out, rows_e2, curves)
+    print("\n".join(md))
+    print(f"\nwrote {out}/summary.md, runs.jsonl" + "".join(f", {f.name}" for f in figs))
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
