@@ -1,7 +1,7 @@
 """SLMesh routing experiments.
 
-  python experiments/run.py --exp all                 # simulated models, all experiments
-  python experiments/run.py --exp E1 --mesh examples/link-checker/mesh.yaml   # real models
+  python research/run.py --exp all                 # simulated models, all experiments
+  python research/run.py --exp E1 --mesh examples/link-checker/mesh.yaml   # real models
 
 E1  Static comparison: fixed routes vs rules cascade vs learned router.
 E2  Cascade threshold sweep: the cost / miss-rate frontier of the rules planner.
@@ -28,13 +28,13 @@ sys.path.insert(0, str(ROOT))
 
 import yaml  # noqa: E402
 
-from experiments.metrics import mean_std, summarize  # noqa: E402
+from research.metrics import mean_std, summarize  # noqa: E402
 from slmesh.backends.simulated import DEFAULT_PROFILES, SimProfile  # noqa: E402
 from slmesh.config import build_mesh, read_jsonl  # noqa: E402
 from slmesh.learn.rewards import RewardConfig, explicit_reward  # noqa: E402
 from slmesh.planner.learned import LinUCBPlanner  # noqa: E402
 
-DATA = ROOT / "experiments" / "data" / "linkcheck_v0.jsonl"
+DATA = ROOT / "research" / "data" / "linkcheck_v0.jsonl"
 SEEDS = [42, 7, 99]
 
 # Skill assumptions for the "novel" scam style (category override in the simulator).
@@ -278,7 +278,7 @@ def main() -> int:
     ap.add_argument("--seeds", type=int, nargs="+", default=SEEDS)
     ap.add_argument("--data", default=str(DATA))
     ap.add_argument("--mesh", help="real mesh.yaml (runs E1 only; drift needs the simulator)")
-    ap.add_argument("--out", default=str(ROOT / "experiments" / "results" / time.strftime("%Y%m%d-%H%M%S")))
+    ap.add_argument("--out", default=str(ROOT / "research" / "results" / time.strftime("%Y%m%d-%H%M%S")))
     a = ap.parse_args()
 
     items = read_jsonl(a.data)

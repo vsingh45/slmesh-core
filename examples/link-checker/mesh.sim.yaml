@@ -1,7 +1,7 @@
 # Same mesh, simulated models. Runs anywhere, no GPU. For pipeline testing only.
 name: link-checker-sim
 backends:
-  sim: { type: simulated, oracle: ../../experiments/data/linkcheck_v0.jsonl }
+  sim: { type: simulated, oracle: sample_messages.jsonl }
 nodes:
   classify: { model: qwen3-0.6b,                 backend: sim, adapter: classifier }
   security: { model: foundation-sec-8b-instruct, backend: sim, adapter: security }

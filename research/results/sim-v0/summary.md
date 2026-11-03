@@ -3,7 +3,7 @@
 - backend: SIMULATED (assumed skills; not evidence of real model quality)
 - data: linkcheck_v0.jsonl (91 items), seeds: [42, 7, 99]
 - cost units: classifier 1, security 8, big 40 (relative)
-- runtime: 6.0s
+- runtime: 6.2s
 
 ### E1 — all  (mean ± std over 3 seeds)
 

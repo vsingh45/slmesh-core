@@ -15,7 +15,7 @@ from slmesh.planner.learned import LinUCBPlanner
 from slmesh.types import Step, Trace, StepResult
 
 ROOT = Path(__file__).resolve().parents[1]
-DATA = ROOT / "experiments" / "data" / "linkcheck_v0.jsonl"
+DATA = ROOT / "examples" / "link-checker" / "sample_messages.jsonl"
 SIM = ROOT / "examples" / "link-checker" / "mesh.sim.yaml"
 ITEMS = read_jsonl(DATA)
 
@@ -68,7 +68,7 @@ def test_gemma_has_no_system_role():
 
 
 # ---------------- data ---------------- #
-def test_dataset_ids_unique_and_no_substring_collisions():
+def test_sample_ids_unique_and_no_substring_collisions():
     ids = [i["id"] for i in ITEMS]
     assert len(ids) == len(set(ids))
     texts = [i["text"] for i in ITEMS]

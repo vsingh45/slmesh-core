@@ -122,23 +122,22 @@ Set `learn: agent-lightning`. SLMesh then sends model calls through the Agent Li
 - **Rewards:** explicit (a task succeeded) or implicit (the user accepted the result, undid it, or rephrased).
 - **Version your mesh:** every adapter or harness change gets baked into the trained weights. `slmesh.lock` pins the adapters, cards and router version.
 
-## Experiments
+## Research
+
+Everything research-related — plan, datasets, experiment runner, results — lives in
+[`research/`](research/). The tool never imports from it.
 
 ```bash
-python experiments/run.py --exp all            # simulated, ~10 s, seeds 42/7/99
-python experiments/run.py --exp E1 --mesh examples/link-checker/mesh.yaml   # real models
+python research/run.py --exp all            # simulated, ~10 s, seeds 42/7/99
+python research/run.py --exp E1 --mesh examples/link-checker/mesh.yaml   # real models
 ```
 
-E1 fixed routes vs cascade vs learned router · E2 cascade threshold sweep (cost vs missed scams) ·
-E3 noisy feedback · E4 drift (new scam style; silent node swap). Results land in
-`experiments/results/<run>/` as `summary.md`, `runs.jsonl` and plots. See
-[`experiments/RESEARCH_PLAN.md`](experiments/RESEARCH_PLAN.md) for questions, protocol and pilot findings.
-
+See [`research/PLAN.md`](research/PLAN.md) for questions, protocol and pilot findings.
 Simulated runs use *assumed* model skills: they test router behaviour, not real model quality.
 
 ## Roadmap
 
-- **v0.1 (done):** 5 adapters, YAML config, rules cascade, OpenAI-compatible endpoint with feedback, Ollama + OpenAI-compatible backends, simulator, `slmesh.lock`, LinUCB learned router, experiment harness.
+- **v0.1 (done):** 5 adapters, YAML config, rules cascade, OpenAI-compatible endpoint with feedback, Ollama + OpenAI-compatible backends, simulator, `slmesh.lock`, LinUCB learned router, research harness.
 - **Next:** real-model E1 run, real licensed dataset, post-classification learned router, confidence calibration.
 - **v0.3:** RL-trained LLM router via Agent Lightning (`slmesh/learn/agent_lightning.py` is a scaffold).
 - **Later:** MLX backend, model-card registry, multi-device mesh (phone + laptop), community node registry.
@@ -160,10 +159,15 @@ slmesh/
 │   ├── planner/                # rules cascade, fixed routes, LinUCB learned router
 │   ├── learn/                  # rewards, Agent Lightning scaffold
 │   └── cards/                  # model cards (YAML)
-├── examples/link-checker/      # mesh.yaml (real) + mesh.sim.yaml
-├── experiments/                # RESEARCH_PLAN.md, run.py, metrics, data/, results/
-├── tests/
-└── docs/                       # adapters.md, architecture.md
+├── examples/link-checker/      # mesh.yaml (real), mesh.sim.yaml, sample_messages.jsonl
+├── tests/                      # tool tests (no research dependency)
+├── docs/                       # adapters.md, architecture.md
+└── research/                   # everything research, in one place
+    ├── PLAN.md                 # questions, protocol, pilot findings
+    ├── run.py · metrics.py     # experiment runner (E1–E4)
+    ├── make_dataset.py         # synthetic dataset generator
+    ├── data/                   # datasets (linkcheck_v0.jsonl; real corpora go here)
+    └── results/                # one folder per run: sim-* or real-*
 ```
 
 ## Contributing

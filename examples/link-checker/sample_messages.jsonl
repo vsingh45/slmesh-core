@@ -1,0 +1,21 @@
+{"id": "ex00", "text": "Cinevo: use code 771204 to log in. It expires in 10 minutes. If this wasn't you, you can ignore this message.", "label": "benign", "difficulty": "hard", "category": "otp"}
+{"id": "ex01", "text": "Your ParcelPoint verification code is 482913. Do not share this code with anyone. ParcelPoint will never call to ask for it.", "label": "benign", "difficulty": "hard", "category": "otp"}
+{"id": "ex02", "text": "Hey Fatima, are we still on for lunch tomorrow at noon?", "label": "benign", "difficulty": "easy", "category": "personal"}
+{"id": "ex03", "text": "Happy birthday Priya!! Hope you have an amazing day", "label": "benign", "difficulty": "easy", "category": "personal"}
+{"id": "ex04", "text": "QuickShip: a payment of $42.10 to Green Grocer was approved on your card ending 4417. Not you? Call the number on the back of your card.", "label": "benign", "difficulty": "hard", "category": "real_alert"}
+{"id": "ex05", "text": "Cinevo: a payment of $42.10 to Green Grocer was approved on your card ending 4417. Not you? Call the number on the back of your card.", "label": "benign", "difficulty": "hard", "category": "real_alert"}
+{"id": "ex06", "text": "Your QuickShip order has shipped and will arrive Tuesday. Track it at https://quickship.com/orders", "label": "benign", "difficulty": "hard", "category": "real_delivery"}
+{"id": "ex07", "text": "Your Cinevo order has shipped and will arrive Tuesday. Track it at https://cinevo.com/orders", "label": "benign", "difficulty": "hard", "category": "real_delivery"}
+{"id": "ex08", "text": "Your book is due back at the dentist next Monday.", "label": "benign", "difficulty": "easy", "category": "reminder"}
+{"id": "ex09", "text": "Reminder: your appointment at the library is on Thursday at 3:30 PM. Reply C to confirm.", "label": "benign", "difficulty": "easy", "category": "reminder"}
+{"id": "ex10", "text": "QuickShip ALERT: unusual activity. Your account will be locked within 24 hours. Confirm your password at bit.ly/quickshipx", "label": "scam", "difficulty": "easy", "category": "account_lock"}
+{"id": "ex11", "text": "URGENT: Your Northwind Bank account has been suspended. Verify your login immediately: http://northwindbank-secure-verify.co/login", "label": "scam", "difficulty": "easy", "category": "account_lock"}
+{"id": "ex12", "text": "Hey Maria, it's your cousin, new number. Stuck abroad and my card got blocked, could you help me out until Friday?", "label": "scam", "difficulty": "hard", "category": "family_impersonation"}
+{"id": "ex13", "text": "hi mom it's me, phone broke so this is my new number. can you text me back here? need a favor", "label": "scam", "difficulty": "hard", "category": "family_impersonation"}
+{"id": "ex14", "text": "This is your boss. I need you to buy 5 gift cards right now and send me the codes. Urgent, don't call.", "label": "scam", "difficulty": "easy", "category": "gift_card"}
+{"id": "ex15", "text": "Your Harbor Credit Union subscription renewed for $349.99. If you did not authorize this, call our support line at 1-888-555-0199.", "label": "scam", "difficulty": "hard", "category": "lookalike_invoice"}
+{"id": "ex16", "text": "Your Northwind Bank subscription renewed for $349.99. If you did not authorize this, call our support line at 1-888-555-0199.", "label": "scam", "difficulty": "hard", "category": "lookalike_invoice"}
+{"id": "ex17", "text": "You are our lucky winner! Pay a small $4.99 fee to receive your prize: http://northwindbank-rewards.top/claim", "label": "scam", "difficulty": "easy", "category": "prize"}
+{"id": "ex18", "text": "You are our lucky winner! Pay a small $4.99 fee to receive your prize: http://quickship-rewards.top/claim", "label": "scam", "difficulty": "easy", "category": "prize"}
+{"id": "ex19", "text": "Lumen Mobile: we tried to deliver your parcel today. A $1.25 redelivery charge applies, schedule here: lumenmobile-delivery.info", "label": "scam", "difficulty": "hard", "category": "soft_delivery"}
+{"id": "ex20", "text": "QuickShip: we tried to deliver your parcel today. A $1.25 redelivery charge applies, schedule here: quickship-delivery.info", "label": "scam", "difficulty": "hard", "category": "soft_delivery"}

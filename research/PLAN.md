@@ -48,7 +48,7 @@ on the novel scam style only.
   the held-out "novel" scam category; node drift drops the classifier's skill
   (easy 0.92→0.85, hard 0.62→0.40) to model a silent model swap.
 
-## Pilot results (simulated, `results/sim-v0`)
+## Pilot results (simulated, `results/sim-v0` in this folder)
 
 **Caveat:** these come from the simulated backend with *assumed* model skills
 and a 91-item synthetic dataset. They validate the pipeline and suggest
@@ -71,7 +71,7 @@ large relative to some gaps.
 
 ## Next steps
 
-1. **Real backends, E1 only:** run `--mesh examples/link-checker/mesh.yaml` on a laptop
+1. **Real backends, E1 only:** run `python research/run.py --exp E1 --mesh examples/link-checker/mesh.yaml` on a laptop
    with Qwen3-0.6B and Gemma 3 1B (Ollama), Foundation-sec-8B-Instruct and
    FunctionGemma (llama.cpp). Replace the assumed skills with measured ones.
 2. **Real data:** add a licensed SMS/email phishing corpus (check each dataset's

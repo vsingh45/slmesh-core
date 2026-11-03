@@ -99,7 +99,7 @@ def generate(n_per_template: int = 4, seed: int = 2026) -> list[dict]:
 
 if __name__ == "__main__":
     data = generate()
-    out = Path(__file__).with_name("linkcheck_v0.jsonl")
+    out = Path(__file__).parent / "data" / "linkcheck_v0.jsonl"
     out.write_text("\n".join(json.dumps(d) for d in data) + "\n")
     from collections import Counter
     print(f"wrote {len(data)} items to {out.name}")
