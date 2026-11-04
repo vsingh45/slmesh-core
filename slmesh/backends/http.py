@@ -28,8 +28,9 @@ def _post(url: str, body: dict, headers: dict[str, str] | None = None, timeout: 
 
 
 class OllamaBackend:
-    def __init__(self, base_url: str = "http://localhost:11434"):
+    def __init__(self, base_url: str = "http://localhost:11434", think: bool | None = None):
         self.base_url = base_url.rstrip("/")
+        self.think = think  # False stops thinking models (Qwen3) burning max_tokens on hidden reasoning
 
     def chat(self, model: str, messages: list[Message], *, temperature: float = 0.0,
              max_tokens: int = 256, stop: list[str] | None = None) -> Completion:
@@ -37,8 +38,10 @@ class OllamaBackend:
         options = {"temperature": temperature, "num_predict": max_tokens}
         if stop:
             options["stop"] = stop
-        out = _post(f"{self.base_url}/api/chat",
-                    {"model": model, "messages": messages, "stream": False, "options": options})
+        body = {"model": model, "messages": messages, "stream": False, "options": options}
+        if self.think is not None:
+            body["think"] = self.think
+        out = _post(f"{self.base_url}/api/chat", body)
         return Completion(text=out.get("message", {}).get("content", ""),
                           latency_ms=(time.perf_counter() - t0) * 1000)
 

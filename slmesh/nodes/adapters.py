@@ -16,13 +16,37 @@ from .base import clamp01, extract_json, strip_think
 LABELS = ("scam", "benign")
 
 
+_KEYED = re.compile(r'"(?:label|verdict)"\s*:\s*"(\w+)', re.I)
+_NEGATED = re.compile(r"\b(not|n't|isn't|no sign of|without)\b[^.]{0,20}\b(scam|phish|malicious|fraud)", re.I)
+
+
 def _label_from_text(text: str) -> str | None:
+    """Last-resort label recovery for truncated JSON or prose answers."""
+    text = strip_think(text)
+    m = _KEYED.search(text)  # truncated JSON such as '{"label": "scam", "confidence": 1.'
+    if m:
+        v = m.group(1).lower()
+        if v in ("scam", "malicious", "phishing", "fraud"):
+            return "scam"
+        if v in ("benign", "safe", "legit", "legitimate"):
+            return "benign"
     t = text.lower()
+    if _NEGATED.search(t):
+        return "benign"
     if re.search(r"\b(scam|phish|malicious|fraud)", t):
         return "scam"
     if re.search(r"\b(benign|safe|legit)", t):
         return "benign"
     return None
+
+
+def _require_label(raw: str) -> str:
+    """Unparseable judge output must fail the step (so the cascade falls
+    through), not silently become a 'benign' verdict."""
+    label = _label_from_text(raw)
+    if label is None:
+        raise ValueError(f"no label in output: {raw[:80]!r}")
+    return label
 
 
 # --------------------------------------------------------------------------- #
@@ -48,7 +72,7 @@ class QwenClassifier:
         obj = extract_json(raw) or {}
         label = str(obj.get("label", "")).lower()
         if label not in LABELS:
-            label = _label_from_text(raw) or "benign"
+            label = _require_label(raw)
             conf = 0.5
         else:
             conf = clamp01(obj.get("confidence"))
@@ -83,7 +107,7 @@ class FoundationSecAnalyzer:
         elif v in ("benign", "safe"):
             label = "benign"
         else:
-            label = _label_from_text(raw) or "benign"
+            label = _require_label(raw)
         inds = obj.get("indicators") or []
         if not isinstance(inds, list):
             inds = [str(inds)]
@@ -188,7 +212,7 @@ class GeneralistJudge:
         obj = extract_json(raw) or {}
         label = str(obj.get("label", "")).lower()
         if label not in LABELS:
-            label = _label_from_text(raw) or "benign"
+            label = _require_label(raw)
         return {"label": label, "confidence": clamp01(obj.get("confidence")),
                 "reason": str(obj.get("reason", ""))[:300]}
 

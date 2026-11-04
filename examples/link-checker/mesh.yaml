@@ -1,7 +1,7 @@
 # Real models. Start Ollama (qwen3:0.6b, gemma3:1b) and a llama.cpp server per GGUF model.
 name: link-checker
 backends:
-  ollama:   { type: ollama, base_url: "http://localhost:11434" }
+  ollama:   { type: ollama, base_url: "http://localhost:11434", think: false }  # Qwen3 otherwise spends max_tokens on hidden thinking
   sec:      { type: openai, base_url: "http://localhost:8081/v1" }   # llama-server -m foundation-sec-1.1-8b-instruct-q4_k_m.gguf --port 8081 --jinja
   fngemma:  { type: openai, base_url: "http://localhost:8082/v1" }   # llama-server -m functiongemma-270m-it-q8_0.gguf --port 8082 --jinja
 nodes:

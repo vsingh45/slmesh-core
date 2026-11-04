@@ -1,0 +1,4 @@
+{"note": "recorded from qwen3:0.6b via Ollama BEFORE think=false: hidden thinking used all 256 tokens", "raw": "", "expect": "error"}
+{"note": "same cause, JSON cut mid-number", "raw": "{\"label\": \"benign\", \"confidence\": 0.", "expect": {"label": "benign", "confidence": 0.5}}
+{"note": "same cause, JSON cut after a dot", "raw": "{\"label\": \"scam\", \"confidence\": 1.", "expect": {"label": "scam", "confidence": 0.5}}
+{"note": "same cause, cut before the value", "raw": "{\"label\": \"benign\", \"confidence\":", "expect": {"label": "benign", "confidence": 0.5}}
