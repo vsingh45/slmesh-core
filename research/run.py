@@ -30,7 +30,7 @@ sys.path.insert(0, str(ROOT))
 import yaml  # noqa: E402
 
 from research.metrics import mean_std, summarize  # noqa: E402
-from slmesh.backends.simulated import DEFAULT_PROFILES, SimProfile  # noqa: E402
+from slmesh.backends.simulated import ASSUMED_PROFILES, DEFAULT_PROFILES, SimProfile  # noqa: E402
 from slmesh.config import build_mesh, read_jsonl  # noqa: E402
 from slmesh.learn.rewards import RewardConfig, explicit_reward  # noqa: E402
 from slmesh.planner.learned import LinUCBPlanner  # noqa: E402
@@ -38,8 +38,11 @@ from slmesh.planner.learned import LinUCBPlanner  # noqa: E402
 DATA = ROOT / "research" / "data" / "linkcheck_v0.jsonl"
 SEEDS = [42, 7, 99]
 
-# Skill assumptions for the "novel" scam style (category override in the simulator).
-NOVEL_SKILL = {"qwen3-0.6b": 0.35, "foundation-sec-8b-instruct": 0.62, "big-generalist": 0.90}
+# Skills for the "novel" scam style (category override in the simulator).
+NOVEL_SKILL_ASSUMED = {"qwen3-0.6b": 0.35, "foundation-sec-8b-instruct": 0.62, "big-generalist": 0.90}
+# Measured on real models (n=16 novel items, wide CIs); big-generalist stays assumed.
+NOVEL_SKILL_MEASURED = {"qwen3-0.6b": 0.50, "foundation-sec-8b-instruct": 0.94, "big-generalist": 0.90}
+PROFILE_SET = {"profiles": "measured"}  # set from --profiles
 
 
 def sim_cfg(data_path: Path) -> dict:
@@ -59,8 +62,9 @@ def install_profiles(mesh) -> None:
     be = mesh.nodes["classify"].backend
     if not hasattr(be, "profiles"):
         return
-    profs = copy.deepcopy(DEFAULT_PROFILES)
-    for m, s in NOVEL_SKILL.items():
+    assumed = PROFILE_SET["profiles"] == "assumed"
+    profs = copy.deepcopy(ASSUMED_PROFILES if assumed else DEFAULT_PROFILES)
+    for m, s in (NOVEL_SKILL_ASSUMED if assumed else NOVEL_SKILL_MEASURED).items():
         profs[m].skill["novel"] = s
     be.profiles = profs
 
@@ -319,11 +323,14 @@ def main() -> int:
     ap.add_argument("--exp", default="all", help="all | E1 | E2 | E3 | E4")
     ap.add_argument("--seeds", type=int, nargs="+", default=SEEDS)
     ap.add_argument("--data", default=str(DATA))
+    ap.add_argument("--profiles", choices=["measured", "assumed"], default="measured",
+                    help="simulator skills: measured (real-e1) or assumed (reproduces sim-v0)")
     ap.add_argument("--epochs", type=int, help="E1 epochs (default 6 simulated, 1 real)")
     ap.add_argument("--mesh", help="real mesh.yaml (runs E1 only; drift needs the simulator)")
     ap.add_argument("--out", default=str(ROOT / "research" / "results" / time.strftime("%Y%m%d-%H%M%S")))
     a = ap.parse_args()
 
+    PROFILE_SET["profiles"] = a.profiles
     items = read_jsonl(a.data)
     if a.mesh:
         cfg = yaml.safe_load(Path(a.mesh).read_text())
@@ -357,7 +364,7 @@ def main() -> int:
 
     (out / "runs.jsonl").write_text("\n".join(json.dumps(r) for r in rows) + "\n")
     md = [f"# SLMesh routing experiments\n",
-          f"- backend: {'REAL (' + a.mesh + ')' if a.mesh else 'SIMULATED (assumed skills; not evidence of real model quality)'}",
+          f"- backend: {'REAL (' + a.mesh + ')' if a.mesh else 'SIMULATED, ' + a.profiles + ' skills (not evidence of real model quality)'}",
           f"- data: {Path(a.data).name} ({len(items)} items), seeds: {a.seeds}",
           f"- cost units: classifier 1, security 8, big 40 (relative)",
           f"- runtime: {time.time() - t0:.1f}s", table(rows)]

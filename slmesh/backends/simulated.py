@@ -27,6 +27,8 @@ class SimProfile:
     latency_ms: float = 100.0
     format_error_rate: float = 0.0               # chance of malformed output
     failure_rate: float = 0.0                    # chance the call fails outright
+    conf_signal: float = 1.0                     # 1 = confidence separates right from wrong (assumed);
+                                                 # 0 = confidence is uninformative (measured on real small models)
 
     def p_correct(self, item: dict[str, Any]) -> float:
         cat = item.get("category")
@@ -35,14 +37,23 @@ class SimProfile:
         return self.skill.get(item.get("difficulty", "easy"), self.skill.get("easy", 0.9))
 
 
-# Assumed skills. These are *assumptions for simulation*, documented in the
-# research plan. Replace with measured numbers once real backends are run.
-DEFAULT_PROFILES: dict[str, SimProfile] = {
+# Skills assumed before any real run (research/results/sim-v0). Kept so v0 can be reproduced.
+ASSUMED_PROFILES: dict[str, SimProfile] = {
     "qwen3-0.6b": SimProfile("classifier", {"easy": 0.92, "hard": 0.62}, 80, 0.03),
     "foundation-sec-8b-instruct": SimProfile("security", {"easy": 0.96, "hard": 0.86}, 450, 0.02),
     "functiongemma-270m": SimProfile("function_call", {"easy": 0.95, "hard": 0.95}, 40, 0.04),
     "gemma-3-1b": SimProfile("explain", {"easy": 1.0, "hard": 1.0}, 200),
     "big-generalist": SimProfile("generalist", {"easy": 0.98, "hard": 0.94}, 1500),
+}
+
+# Defaults: classifier and security skills MEASURED on real models (research/results/real-e1/skills.md,
+# 91-item synthetic set, temperature 0; hard-item CIs are wide). big-generalist, functiongemma and
+# gemma are still ASSUMED. Limitation: errors here are symmetric, but the real security model
+# false-alarms far more than it misses (scam recall 0.88, benign specificity 0.41).
+DEFAULT_PROFILES: dict[str, SimProfile] = {
+    **ASSUMED_PROFILES,
+    "qwen3-0.6b": SimProfile("classifier", {"easy": 1.00, "hard": 0.46}, 80, 0.0, conf_signal=0.1),
+    "foundation-sec-8b-instruct": SimProfile("security", {"easy": 1.00, "hard": 0.29}, 450, 0.0, conf_signal=0.0),
 }
 
 
@@ -84,6 +95,8 @@ class SimulatedBackend:
         label = truth if correct else ("benign" if truth == "scam" else "scam")
         # Correct answers tend to be more confident; overlap keeps thresholds meaningful.
         conf = (0.62 + 0.36 * rng.random() ** 0.6) if correct else (0.50 + 0.38 * rng.random())
+        if prof.conf_signal < 1.0 and rng.random() >= prof.conf_signal:  # uninformative confidence
+            conf = 0.62 + 0.36 * rng.random() ** 0.6
         malformed = rng.random() < prof.format_error_rate
 
         text = self._render(prof.kind, label, conf, item, messages, malformed)

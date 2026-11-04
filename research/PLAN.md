@@ -69,6 +69,38 @@ large relative to some gaps.
    learning helps but lags; the confidence-driven cascade adapts best because it
    reacts per request. Under node drift the same ordering holds, with smaller gaps.
 
+## Skill calibration log (SimProfile defaults)
+
+Measured 2026-11-04 on real models by `research/measure_skills.py` (output:
+`results/real-e1/skills.md`, `skills.json`). 91-item synthetic set, temperature 0, one
+call per item; intervals are Wilson 95% and wide at this n.
+
+| node | field | assumed (sim-v0) | measured | 95% interval |
+|---|---|---|---|---|
+| classify (qwen3:0.6b) | easy skill | 0.92 | 1.00 | 0.90–1.00 (n=34) |
+| classify | hard skill | 0.62 | 0.46 | 0.32–0.61 (n=41) |
+| classify | novel skill | 0.35 | 0.50 | 0.28–0.72 (n=16) |
+| classify | confidence signal | informative | ~none (mean conf 0.82 right vs 0.78 wrong; ECE 0.23) | |
+| security (foundation-sec 1.1 8B Q4) | easy skill | 0.96 | 1.00 | 0.90–1.00 (n=34) |
+| security | hard skill | 0.86 | 0.29 | 0.18–0.45 (n=41) |
+| security | novel skill | 0.62 | 0.94 | 0.72–0.99 (n=16) |
+| security | confidence signal | informative | none (mean conf 0.90 right and wrong; ECE 0.29) | |
+| escalate (big model) | all | 0.98 / 0.94 | **not measured** (no big model configured) | |
+
+Changes: `SimProfile` defaults now hold the measured classifier and security skills, plus a
+new `conf_signal` field (1.0 = confidence separates right from wrong, as assumed before;
+0.1 for the classifier and 0.0 for security as measured). The old values live on as
+`ASSUMED_PROFILES`; `research/run.py --profiles assumed` uses them.
+
+Known gaps: the simulator's errors are symmetric, but the real security model mostly
+false-alarms (scam recall 0.88, benign specificity 0.41) and the classifier misses more
+(0.62 / 0.73). The big model is still an assumption.
+
+**sim-v0 can no longer be reproduced bit for bit.** Step 3 made unparseable judge output
+fail the step (so the cascade falls through) instead of silently becoming "benign"; the
+simulator's 2–4% malformed replies are affected. Use `sim-v1-assumed` as the like-for-like
+baseline.
+
 ## Next steps
 
 1. **Real backends, E1 only:** run `python research/run.py --exp E1 --mesh examples/link-checker/mesh.yaml` on a laptop
