@@ -16,6 +16,7 @@ from __future__ import annotations
 
 import argparse
 import copy
+import hashlib
 import json
 import random
 import sys
@@ -64,12 +65,50 @@ def install_profiles(mesh) -> None:
     be.profiles = profs
 
 
+class CachedBackend:
+    """Research-only wrapper for REAL backends. Models run at temperature 0, so the
+    same (model, messages) always gives the same answer; arms that share a node call
+    reuse it instead of re-running the model. The first call's latency is kept."""
+
+    def __init__(self, inner, store: dict, path: Path):
+        self.inner, self.store, self.path = inner, store, path
+
+    def chat(self, model, messages, **kw):
+        from slmesh.backends.base import Completion
+        key = hashlib.sha256(json.dumps([model, messages, kw.get("stop"), kw.get("max_tokens")],
+                                        sort_keys=True).encode()).hexdigest()
+        if key not in self.store:
+            c = self.inner.chat(model, messages, **kw)
+            self.store[key] = {"text": c.text, "latency_ms": c.latency_ms}
+            with open(self.path, "a") as f:
+                f.write(json.dumps({"key": key, "model": model, **self.store[key]}) + "\n")
+        v = self.store[key]
+        return Completion(text=v["text"], latency_ms=v["latency_ms"])
+
+
+CACHE: dict = {}  # set in main() for real runs: {"store": {...}, "path": Path}
+
+
+def load_cache(path: Path) -> dict:
+    store = {}
+    if path.exists():
+        for l in path.read_text().splitlines():
+            r = json.loads(l)
+            store[r["key"]] = {"text": r["text"], "latency_ms": r["latency_ms"]}
+    return store
+
+
 def make(cfg_base: dict, base_dir: Path, seed: int, planner, cascade: dict | None = None):
     cfg = copy.deepcopy(cfg_base)
     if cascade:
         cfg["cascade"] = cascade
     mesh = build_mesh(cfg, base_dir, seed=seed, planner_override=planner)
     install_profiles(mesh)
+    if CACHE:
+        wrapped: dict = {}
+        for node in mesh.nodes.values():
+            wrapped.setdefault(id(node.backend), CachedBackend(node.backend, CACHE["store"], CACHE["path"]))
+            node.backend = wrapped[id(node.backend)]
     return mesh
 
 
@@ -118,6 +157,9 @@ def e1(cfg, base, items, seeds, epochs=6):
     rows = []
     static = [i for i in items if i["category"] != "novel"]
     for arm, planner in ARMS_E1.items():
+        if planner == "fixed:big" and "escalate" not in cfg["nodes"]:
+            print("skipping B-big: no escalate node in this mesh", flush=True)
+            continue
         for s in seeds:
             mesh = make(cfg, base, s, planner)
             recs = run_stream(mesh, stream(static, epochs, s), s)
@@ -277,6 +319,7 @@ def main() -> int:
     ap.add_argument("--exp", default="all", help="all | E1 | E2 | E3 | E4")
     ap.add_argument("--seeds", type=int, nargs="+", default=SEEDS)
     ap.add_argument("--data", default=str(DATA))
+    ap.add_argument("--epochs", type=int, help="E1 epochs (default 6 simulated, 1 real)")
     ap.add_argument("--mesh", help="real mesh.yaml (runs E1 only; drift needs the simulator)")
     ap.add_argument("--out", default=str(ROOT / "research" / "results" / time.strftime("%Y%m%d-%H%M%S")))
     a = ap.parse_args()
@@ -287,6 +330,8 @@ def main() -> int:
         cfg["post"] = []
         base = Path(a.mesh).parent
         exps = ["E1"]
+        Path(a.out).mkdir(parents=True, exist_ok=True)
+        CACHE.update(store=load_cache(Path(a.out) / "llm_cache.jsonl"), path=Path(a.out) / "llm_cache.jsonl")
     else:
         cfg, base = sim_cfg(Path(a.data).resolve()), ROOT
         exps = ["E1", "E2", "E3", "E4"] if a.exp == "all" else [a.exp]
@@ -298,7 +343,7 @@ def main() -> int:
     for e in exps:
         print(f"running {e} ...", flush=True)
         if e == "E1":
-            rows += e1(cfg, base, items, a.seeds)
+            rows += e1(cfg, base, items, a.seeds, epochs=a.epochs or (1 if a.mesh else 6))
         elif e == "E2":
             rows_e2 = e2(cfg, base, items, a.seeds)
             rows += rows_e2
