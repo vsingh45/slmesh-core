@@ -110,7 +110,7 @@ The test was: lower miss rate at equal or lower cost. **No, in neither simulated
   B-big is still better (0.025 miss at 40). The pre-router reaches a similar place (0.139 ± 0.071,
   not distinguishable from 0.087 ± 0.015 at 3 seeds).
 - In E4 (drift, measured skills) the post-class router also has lower miss than the cascade
-  after the change, and freezing it costs little, but it spends 2–3x more per request, and the
+  after the change, and freezing it costs little, but it spends about 3x more per request (23–27 vs 7–9 units), and the
   same big-model caveat applies.
 - On real models (block A, no big model) the post-class router matched the best accuracy
   at the lowest cost (2.2 units), but with 1 epoch and 25 items in the final third that is a
