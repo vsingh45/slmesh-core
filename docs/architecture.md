@@ -23,5 +23,9 @@ feedback ──► reward ──► Planner.update(ctx, route, reward)   (learne
 - **slmesh.lock** pins config, adapter source and card hashes, and router weights —
   everything a trained router silently depends on.
 
+- **Post-classification router** (`planner: learned-post`): the classifier always runs, then
+  a LinUCB policy over [text features, classifier label, confidence, confidence bucket]
+  chooses stop / security / escalate (escalate is dropped when the mesh has no such node).
+
 Not yet built: model-card registry service, MLX backend, multi-device mesh,
-learned LLM router (Agent Lightning), post-classification learned router.
+learned LLM router (Agent Lightning).

@@ -48,12 +48,84 @@ on the novel scam style only.
   the held-out "novel" scam category; node drift drops the classifier's skill
   (easy 0.92→0.85, hard 0.62→0.40) to model a silent model swap.
 
-## Pilot results (simulated, `results/sim-v0` in this folder)
+## Pilot results
 
-**Caveat:** these come from the simulated backend with *assumed* model skills
+Read these three blocks in order: real numbers first, then what the simulator says once
+it is fed those real numbers, then the original (assumed-skill) pilot.
+
+### A. Real models, E1 only (`results/real-e1`)
+
+Qwen3-0.6B (Ollama, `think: false`) as classifier, Foundation-sec 1.1 8B Q4_K_M as security
+model (llama.cpp), temperature 0. **No big model was configured**, so there is no B-big and
+no escalation. Data: 91-item synthetic set, 75 non-novel items; 1 seed, 1 epoch, so each
+number is one pass over 75 items (final third = 25 items). The learned arms barely get to
+learn in one epoch. Treat differences below ~0.1 as noise.
+
+| arm (all 75 items) | accuracy | miss rate | false-alarm rate | cost/req |
+|---|---|---|---|---|
+| B-small (Qwen3-0.6B) | 0.707 | 0.324 | 0.268 | 1.0 |
+| B-sec (Foundation-sec) | 0.613 | 0.147 | 0.585 | 8.0 |
+| Rules cascade (0.85/0.75) | 0.693 | 0.206 | 0.390 | 4.3 |
+| Learned (LinUCB) | 0.680 | 0.176 | 0.415 | 5.6 |
+| Post-class (LinUCB) | 0.733 | 0.235 | 0.293 | 2.2 |
+
+Measured node skills (`results/real-e1/skills.md`): both models are perfect on easy items
+(1.00, n=34) and weak on hard ones (classifier 0.46, security 0.29, n=41). Security is worse
+than chance on hard items because it flags legitimate OTP/receipt messages. **Confidence is
+nearly uninformative**: mean confidence 0.82 when right vs 0.78 when wrong (classifier) and
+0.90 vs 0.90 (security); ECE 0.23 and 0.29. A confidence-threshold cascade therefore has
+little to work with on these models.
+
+Real vs simulated (assumed skills) on the same arms: the simulator promised the cascade would
+reach about 0.95 accuracy and 0.03 miss; real small models reach 0.69 and 0.21. The sim-v0
+conclusion "cascade ≈ big model at a third of the cost" is **not supported** for these two
+models; it depended on assumed skills and on confidence being informative.
+
+### B. Simulator fed with measured skills (`results/sim-v1`; like-for-like old skills: `results/sim-v1-assumed`)
+
+Classifier and security skills and the confidence signal are the measured values (see the
+calibration log above); the big model is **still assumed** (0.98 easy / 0.94 hard) and
+dominates every result that uses it. Final-third numbers, mean ± std over 3 seeds:
+
+| arm | sim-v1-assumed: miss @ cost | sim-v1 (measured): miss @ cost |
+|---|---|---|
+| B-small | 0.235 @ 1.3 | 0.289 @ 1.0 |
+| B-sec | 0.103 @ 8.0 | 0.343 @ 8.0 |
+| B-big | 0.025 @ 40 | 0.025 @ 40 |
+| Rules cascade, small_conf=0.9 (E2) | 0.030 @ 13.3 | 0.277 @ 10.9 |
+| Learned pre-router (LinUCB) | 0.059 @ 11.0 | 0.139 @ 23.5 |
+| **Post-class (LinUCB)** | 0.066 @ 16.4 | 0.087 @ 24.2 |
+
+### C. Does the post-classification router beat the tuned cascade (small_conf=0.9)?
+
+The test was: lower miss rate at equal or lower cost. **No, in neither simulated world.**
+
+- With assumed skills it is worse on both: 0.066 miss at 16.4 units vs the cascade's 0.030
+  at 13.3 (std 0.021 and 0.005 respectively; the miss gap is within about 2 std, the cost gap is not).
+- With measured skills its miss rate is much lower (0.087 vs 0.277), but it gets there by
+  sending about 55% of requests to the big model (cost 24.2 vs 10.9). No cascade threshold
+  reaches that miss rate at any cost up to 15.4, because confidence carries no signal, so the
+  cascade cannot buy accuracy by spending more. That is a point about the cascade, not an
+  efficiency win for the router: the benefit comes from the assumed big model, and plain
+  B-big is still better (0.025 miss at 40). The pre-router reaches a similar place (0.139 ± 0.071,
+  not distinguishable from 0.087 ± 0.015 at 3 seeds).
+- In E4 (drift, measured skills) the post-class router also has lower miss than the cascade
+  after the change, and freezing it costs little, but it spends 2–3x more per request, and the
+  same big-model caveat applies.
+- On real models (block A, no big model) the post-class router matched the best accuracy
+  at the lowest cost (2.2 units), but with 1 epoch and 25 items in the final third that is a
+  hint, not a result.
+
+### D. Earlier simulated pilot (`results/sim-v0`, assumed skills, kept for the record)
+
+Superseded by block B: sim-v0 cannot be reproduced exactly after the parser change in the
+calibration log, and its assumed skills were wrong for the classifier (hard) and security.
+
+**Caveat for the sim-v0 list below:** these come from the simulated backend with *assumed* model skills
 and a 91-item synthetic dataset. They validate the pipeline and suggest
-hypotheses; they are not evidence about real models. Std across seeds is
-large relative to some gaps.
+hypotheses; they are not evidence about real models.
+
+Std across seeds is large relative to some gaps.
 
 1. **Cascade ≈ big model at about a third of the cost.** With
    small_conf = 0.9, the cascade reached 0.957 accuracy and a 0.034 miss rate
@@ -103,14 +175,15 @@ baseline.
 
 ## Next steps
 
-1. **Real backends, E1 only:** run `python research/run.py --exp E1 --mesh examples/link-checker/mesh.yaml` on a laptop
-   with Qwen3-0.6B and Gemma 3 1B (Ollama), Foundation-sec-8B-Instruct and
-   FunctionGemma (llama.cpp). Replace the assumed skills with measured ones.
+1. **Real backends:** E1 and skill measurement are done for the classifier and security model
+   (block A). Still missing: a real big model (the escalate node), more epochs and seeds with a
+   non-deterministic setting, and E2–E4 on real models.
 2. **Real data:** add a licensed SMS/email phishing corpus (check each dataset's
    license before use) alongside the synthetic seed set.
-3. **Post-classification learned router** that sees classifier label + confidence.
-4. **Calibration:** small-model confidences are often miscalibrated; measure
-   and correct (temperature scaling) before trusting cascade thresholds.
+3. ~~Post-classification learned router~~ built (`slmesh/planner/post.py`); evaluated in block C.
+4. **Calibration:** measured (ECE 0.23 / 0.29, confidence ≈ uninformative). Temperature scaling
+   cannot fix a confidence that does not separate right from wrong; try logit-based or
+   self-consistency confidence, or a verifier prompt.
 5. **E5 — RL router via Agent Lightning:** route a small LLM router's calls
    through the AGL proxy, train on real-harness rollouts with this reward.
 6. **Drift + versioning:** test whether `slmesh.lock` mismatches predict router
