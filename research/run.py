@@ -34,6 +34,7 @@ from slmesh.backends.simulated import ASSUMED_PROFILES, DEFAULT_PROFILES, SimPro
 from slmesh.config import build_mesh, read_jsonl  # noqa: E402
 from slmesh.learn.rewards import RewardConfig, explicit_reward  # noqa: E402
 from slmesh.planner.learned import LinUCBPlanner  # noqa: E402
+from slmesh.planner.post import PostClassPlanner  # noqa: E402
 
 DATA = ROOT / "research" / "data" / "linkcheck_v0.jsonl"
 SEEDS = [42, 7, 99]
@@ -154,6 +155,7 @@ ARMS_E1 = {
     "B-big": "fixed:big",
     "Rules cascade": "rules",
     "Learned (LinUCB)": "learned",
+    "Post-class (LinUCB)": "learned-post",
 }
 
 
@@ -181,11 +183,14 @@ def e2(cfg, base, items, seeds, epochs=4):
             recs = run_stream(mesh, stream(static, epochs, s), s)
             rows.append({"exp": "E2", "arm": f"cascade small_conf={th}", "threshold": th,
                          "seed": s, "slice": "all", **summarize(recs)})
-    for s in seeds:  # learned router as a reference point on the frontier
-        mesh = make(cfg, base, s, "learned")
-        recs = run_stream(mesh, stream(static, epochs, s), s)
-        rows.append({"exp": "E2", "arm": "Learned (LinUCB)", "threshold": None, "seed": s,
-                     "slice": "final third", **summarize(tail(recs))})
+            rows.append({"exp": "E2", "arm": f"cascade small_conf={th}", "threshold": th,
+                         "seed": s, "slice": "final third", **summarize(tail(recs))})
+    for arm, planner in (("Learned (LinUCB)", "learned"), ("Post-class (LinUCB)", "learned-post")):
+        for s in seeds:  # learned routers as reference points on the frontier
+            mesh = make(cfg, base, s, planner)
+            recs = run_stream(mesh, stream(static, epochs, s), s)
+            rows.append({"exp": "E2", "arm": arm, "threshold": None, "seed": s,
+                         "slice": "final third", **summarize(tail(recs))})
     return rows
 
 
@@ -207,12 +212,13 @@ def e4(cfg, base, items, seeds, kind: str, epochs_a=5, epochs_b=4):
     static = [i for i in items if i["category"] != "novel"]
     phase_b_items = items if kind == "data" else static
     arms = {"Rules cascade": "rules", "Learned (online)": "learned",
-            "Learned (frozen after A)": "learned", "B-sec": "fixed:sec", "B-big": "fixed:big"}
+            "Learned (frozen after A)": "learned", "Post-class (online)": "learned-post",
+            "Post-class (frozen after A)": "learned-post", "B-sec": "fixed:sec", "B-big": "fixed:big"}
     for arm, planner in arms.items():
         for s in seeds:
             mesh = make(cfg, base, s, planner)
             a = run_stream(mesh, stream(static, epochs_a, s), s, phase="A")
-            if arm.startswith("Learned (frozen") and isinstance(mesh.planner, LinUCBPlanner):
+            if "frozen" in arm and isinstance(mesh.planner, (LinUCBPlanner, PostClassPlanner)):
                 mesh.planner.freeze()
             if kind == "node":
                 be = mesh.nodes["classify"].backend
@@ -272,16 +278,19 @@ def plots(outdir: Path, rows_e2: list[dict], curves: dict[str, dict]) -> list[Pa
         fig, ax = plt.subplots(figsize=(6, 4))
         pts: dict[str, list] = {}
         for r in rows_e2:
+            if r["arm"].startswith("cascade") and r["slice"] != "all":
+                continue
             pts.setdefault(r["arm"], []).append((r["cost_per_req"], r["miss_rate"]))
         cas = sorted((np.mean([p[0] for p in v]), np.mean([p[1] for p in v]), k)
                      for k, v in pts.items() if k.startswith("cascade"))
         ax.plot([c[0] for c in cas], [c[1] for c in cas], marker="o", label="Rules cascade (threshold sweep)")
         for x, y, k in cas:
             ax.annotate(k.split("=")[1], (x, y), textcoords="offset points", xytext=(4, 4), fontsize=8)
-        if "Learned (LinUCB)" in pts:
-            v = pts["Learned (LinUCB)"]
-            ax.scatter([np.mean([p[0] for p in v])], [np.mean([p[1] for p in v])], marker="*", s=180,
-                       label="Learned router (final third)", zorder=5)
+        for name, mk in (("Learned (LinUCB)", "*"), ("Post-class (LinUCB)", "D")):
+            if name in pts:
+                v = pts[name]
+                ax.scatter([np.mean([p[0] for p in v])], [np.mean([p[1] for p in v])], marker=mk, s=120,
+                           label=f"{name} (final third)", zorder=5)
         ax.set_xlabel("cost units per request")
         ax.set_ylabel("miss rate (scams let through)")
         ax.set_title("E2: cost vs. missed scams")
