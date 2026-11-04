@@ -9,6 +9,7 @@ from pathlib import Path
 from .bus import Context
 from .nodes.base import Node
 from .planner.base import ROUTES, Planner
+from .planner.post import POST_ROUTE
 from .types import Step, StepResult, Trace
 
 JUDGE_CHAIN = ["classify", "security", "escalate"]  # weakest → strongest
@@ -65,7 +66,22 @@ class Mesh:
                 return r
         return None
 
+    def _judge_post(self, ctx: Context, trace: Trace) -> StepResult | None:
+        """Classifier always runs; the planner then picks stop / security / escalate."""
+        r = self._call("classify", ctx, trace)
+        avail = ["stop"] if r else []  # no classifier verdict → nothing to stop on
+        avail += [a for a, n in (("security", "security"), ("escalate", "escalate")) if n in self.nodes]
+        if not avail:
+            return None
+        action = self.planner.decide(ctx, avail)
+        if action == "stop":
+            return r
+        s = self._first_ok(["security"] if action == "security" else ["escalate", "security"], ctx, trace)
+        return s if s is not None else r
+
     def _judge(self, route: str, ctx: Context, trace: Trace) -> StepResult | None:
+        if route == POST_ROUTE:
+            return self._judge_post(ctx, trace)
         if route not in ROUTES:
             raise ValueError(f"unknown route {route}")
         if route == "small":

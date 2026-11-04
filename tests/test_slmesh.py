@@ -174,3 +174,75 @@ def test_server_chat_and_feedback():
         assert models["data"][0]["id"] == "mesh"
     finally:
         srv.shutdown()
+
+
+# ---------------- post-classification learned router ---------------- #
+from slmesh.planner.post import ACTIONS, POST_FEATURE_NAMES, PostClassPlanner, featurize_post  # noqa: E402
+
+
+def _sim_cfg():
+    import yaml
+    return yaml.safe_load(SIM.read_text())
+
+
+def _ctx_with_cls(text, label, conf):
+    ctx = Context(text)
+    ctx.put(StepResult(node="classify", output={"label": label, "confidence": conf}))
+    return ctx
+
+
+def test_post_features_encode_label_confidence_and_bucket():
+    x = featurize_post("hi", "scam", 0.97)
+    assert len(x) == len(POST_FEATURE_NAMES)
+    f = dict(zip(POST_FEATURE_NAMES, x))
+    assert f["cls_scam"] == 1 and f["conf_b3"] == 1 and f["scam_x_b3"] == 1 and f["conf_b0"] == 0
+    none = dict(zip(POST_FEATURE_NAMES, featurize_post("hi", None, None)))
+    assert none["cls_scam"] == 0 and none["cls_conf"] == 0 and none["conf_b3"] == 0
+
+
+def test_post_planner_learns_when_to_stop_and_when_to_escalate():
+    p = PostClassPlanner(alpha=0.3, seed=0)
+    # confident-scam verdicts: stopping is right; low-confidence benign verdicts: security is right.
+    for _ in range(300):
+        c1 = _ctx_with_cls("a", "scam", 0.99)
+        a = p.decide(c1)
+        p.update(c1, "post", 1.0 if a == "stop" else 0.2)
+        c2 = _ctx_with_cls("b", "benign", 0.55)
+        a = p.decide(c2)
+        p.update(c2, "post", 1.0 if a == "security" else -0.5)
+    p.freeze()
+    assert p.decide(_ctx_with_cls("a", "scam", 0.99)) == "stop"
+    assert p.decide(_ctx_with_cls("b", "benign", 0.55)) == "security"
+
+
+def test_post_planner_respects_available_actions_and_save_load(tmp_path):
+    p = PostClassPlanner(seed=1)
+    for _ in range(20):
+        assert p.decide(_ctx_with_cls("x", "benign", 0.9), ["stop", "security"]) in ("stop", "security")
+    ctx = _ctx_with_cls("x", "benign", 0.9)
+    a = p.decide(ctx)
+    p.update(ctx, "post", 1.0)
+    p.save(tmp_path / "r.json")
+    q = PostClassPlanner.load(tmp_path / "r.json")
+    assert all(np.allclose(p.A[k], q.A[k]) and np.allclose(p.b[k], q.b[k]) for k in ACTIONS)
+    assert a in ACTIONS
+
+
+def test_post_route_in_mesh_runs_classifier_first_and_learns():
+    mesh = build_mesh(_sim_cfg(), SIM.parent, seed=0, planner_override="learned-post")
+    for it in ITEMS[:12]:
+        trace, ctx = mesh.run(it["text"])
+        assert trace.route == "post" and trace.steps[0].node == "classify"
+        assert ctx.meta["_post_action"] in ACTIONS
+        assert trace.verdict in ("scam", "benign")
+        mesh.feedback(ctx, trace, explicit_reward(trace, it["label"]))
+    assert any(np.abs(b).sum() > 0 for b in mesh.planner.b.values())
+
+
+def test_post_route_without_escalate_node_never_escalates():
+    cfg = _sim_cfg()
+    del cfg["nodes"]["escalate"]
+    mesh = build_mesh(cfg, SIM.parent, seed=0, planner_override="learned-post")
+    for it in ITEMS[:12]:
+        trace, ctx = mesh.run(it["text"])
+        assert ctx.meta["_post_action"] != "escalate" and "escalate" not in [s.node for s in trace.steps]
