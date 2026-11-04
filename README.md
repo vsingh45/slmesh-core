@@ -42,7 +42,7 @@ SLMesh connects small models (Google's FunctionGemma, Cisco's security models, Q
 ```bash
 git clone <this repo> && cd slmesh
 pip install -e ".[dev,plots]"
-pytest -q                                                  # 17 tests
+pytest -q                                                  # 37 tests
 
 # No GPU? Try the simulated mesh (fake models, real pipeline):
 slmesh run examples/link-checker/mesh.sim.yaml "URGENT: verify your login at http://x-secure.co"
@@ -74,7 +74,7 @@ nodes:
   security: { model: "foundation-sec", backend: sec,    adapter: security,   card: foundation-sec-8b-instruct }
   escalate: { model: "your-big-model", backend: cloud,  adapter: generalist, card: big-generalist }
   # act / explain nodes: see examples/link-checker/mesh.yaml
-planner: rules           # rules | learned | fixed:small | fixed:sec | fixed:big
+planner: rules           # rules | learned | learned-post | fixed:small | fixed:sec | fixed:big
 cascade: { small_conf: 0.85, sec_conf: 0.75 }
 learn: { mode: "off", log: runs.jsonl }   # or mode: agent-lightning
 ```
@@ -138,7 +138,8 @@ Simulated runs use *assumed* model skills: they test router behaviour, not real 
 ## Roadmap
 
 - **v0.1 (done):** 5 adapters, YAML config, rules cascade, OpenAI-compatible endpoint with feedback, Ollama + OpenAI-compatible backends, simulator, `slmesh.lock`, LinUCB learned router, research harness.
-- **Next:** real-model E1 run, real licensed dataset, post-classification learned router, confidence calibration.
+- **Done since:** real-model E1 run and skill measurement (classifier, security), post-classification learned router.
+- **Next:** a real big model for escalation, a real licensed dataset, a usable confidence signal (small-model confidences were uninformative).
 - **v0.3:** RL-trained LLM router via Agent Lightning (`slmesh/learn/agent_lightning.py` is a scaffold).
 - **Later:** MLX backend, model-card registry, multi-device mesh (phone + laptop), community node registry.
 
