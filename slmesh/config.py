@@ -38,7 +38,8 @@ def read_jsonl(path: str | Path) -> list[dict[str, Any]]:
 def _make_backend(spec: dict[str, Any], base_dir: Path, seed: int, learn_mode: str):
     t = spec.get("type", "openai")
     if t == "ollama":
-        return OllamaBackend(spec.get("base_url", "http://localhost:11434"), spec.get("think"))
+        return OllamaBackend(spec.get("base_url", "http://localhost:11434"), spec.get("think"),
+                             spec.get("num_ctx"))
     if t == "openai":
         url = spec.get("base_url", "http://localhost:8080/v1")
         if learn_mode == "agent-lightning" and spec.get("trainable") and os.environ.get(AGL_ENV):

@@ -28,8 +28,10 @@ def _post(url: str, body: dict, headers: dict[str, str] | None = None, timeout: 
 
 
 class OllamaBackend:
-    def __init__(self, base_url: str = "http://localhost:11434", think: bool | None = None):
+    def __init__(self, base_url: str = "http://localhost:11434", think: bool | None = None,
+                 num_ctx: int | None = None):
         self.base_url = base_url.rstrip("/")
+        self.num_ctx = num_ctx  # cap the context window; Ollama may otherwise allocate 32k and exhaust RAM
         self.think = think  # False stops thinking models (Qwen3) burning max_tokens on hidden reasoning
 
     def chat(self, model: str, messages: list[Message], *, temperature: float = 0.0,
@@ -41,6 +43,8 @@ class OllamaBackend:
             options["stop"] = stop
         if seed is not None:
             options["seed"] = seed
+        if self.num_ctx:
+            options["num_ctx"] = self.num_ctx
         body = {"model": model, "messages": messages, "stream": False, "options": options}
         if self.think is not None:
             body["think"] = self.think
