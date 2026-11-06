@@ -246,3 +246,52 @@ def test_post_route_without_escalate_node_never_escalates():
     for it in ITEMS[:12]:
         trace, ctx = mesh.run(it["text"])
         assert ctx.meta["_post_action"] != "escalate" and "escalate" not in [s.node for s in trace.steps]
+
+
+# ---------------- self-consistency sampling ---------------- #
+class _ScriptedBackend:
+    """Returns scripted replies in order; records the sampling args it was called with."""
+    def __init__(self, replies):
+        self.replies, self.calls = list(replies), []
+
+    def chat(self, model, messages, *, temperature=0.0, max_tokens=256, stop=None, seed=None):
+        from slmesh.backends.base import Completion
+        self.calls.append((temperature, seed))
+        return Completion(text=self.replies[len(self.calls) - 1], latency_ms=10.0)
+
+
+def _node(replies, samples):
+    from slmesh.nodes.base import Node
+    from slmesh.types import ModelCard
+    be = _ScriptedBackend(replies)
+    return Node("classify", "m", QwenClassifier(), be, ModelCard(id="x", cost_units=1.0),
+                samples=samples, sample_temperature=0.7), be
+
+
+def _j(label, conf=0.9):
+    return json.dumps({"label": label, "confidence": conf})
+
+
+def test_samples_confidence_is_majority_share_and_cost_scales():
+    n, be = _node([_j("scam"), _j("scam"), _j("benign"), _j("scam"), _j("scam")], 5)
+    r = n.run(Step("classify", "x"), Context("hello"))
+    assert r.ok and r.output["label"] == "scam" and r.output["confidence"] == pytest.approx(0.8)
+    assert r.output["stated_confidence"] == pytest.approx(0.9) and r.cost == 5.0
+    assert be.calls == [(0.7, i) for i in range(5)]  # temperature > 0, distinct reproducible seeds
+
+
+def test_samples_unparseable_sample_counts_against_agreement():
+    n, _ = _node([_j("scam"), "garbage", _j("scam"), _j("scam")], 4)
+    r = n.run(Step("classify", "x"), Context("hello"))
+    assert r.output["label"] == "scam" and r.output["confidence"] == pytest.approx(0.75)
+
+
+def test_samples_all_failed_gives_failed_step():
+    n, _ = _node(["x", "y", "z"], 3)
+    assert not n.run(Step("classify", "x"), Context("hello")).ok
+
+
+def test_single_sample_keeps_greedy_path():
+    n, be = _node([_j("benign", 0.7)], 1)
+    r = n.run(Step("classify", "x"), Context("hello"))
+    assert r.output["confidence"] == 0.7 and be.calls == [(0.0, None)]

@@ -80,8 +80,10 @@ class CachedBackend:
 
     def chat(self, model, messages, **kw):
         from slmesh.backends.base import Completion
-        key = hashlib.sha256(json.dumps([model, messages, kw.get("stop"), kw.get("max_tokens")],
-                                        sort_keys=True).encode()).hexdigest()
+        parts = [model, messages, kw.get("stop"), kw.get("max_tokens")]
+        if kw.get("temperature") or kw.get("seed") is not None:  # keeps greedy-run cache keys unchanged
+            parts += [kw.get("temperature"), kw.get("seed")]
+        key = hashlib.sha256(json.dumps(parts, sort_keys=True).encode()).hexdigest()
         if key not in self.store:
             c = self.inner.chat(model, messages, **kw)
             self.store[key] = {"text": c.text, "latency_ms": c.latency_ms}

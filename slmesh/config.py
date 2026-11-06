@@ -66,7 +66,9 @@ def build_mesh(cfg: dict[str, Any], base_dir: str | Path = ".", seed: int = 0,
         card = load_card(n.get("card", n["model"]))
         nodes[name] = Node(name=name, model=n["model"], adapter=make_adapter(n["adapter"]),
                            backend=backends[n["backend"]], card=card,
-                           temperature=n.get("temperature", 0.0), max_tokens=n.get("max_tokens", 256))
+                           temperature=n.get("temperature", 0.0), max_tokens=n.get("max_tokens", 256),
+                           samples=int(n.get("samples", 1)),
+                           sample_temperature=float(n.get("sample_temperature", 0.7)))
     casc = CascadeConfig(**(cfg.get("cascade") or {}))
     log = learn.get("log")
     return Mesh(nodes=nodes, planner=make_planner(planner_override or cfg.get("planner", "rules"), seed),

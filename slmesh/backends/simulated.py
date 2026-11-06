@@ -80,7 +80,8 @@ class SimulatedBackend:
 
     # --- Backend API ------------------------------------------------------ #
     def chat(self, model: str, messages: list[Message], *, temperature: float = 0.0,
-             max_tokens: int = 256, stop: list[str] | None = None) -> Completion:
+             max_tokens: int = 256, stop: list[str] | None = None,
+             seed: int | None = None) -> Completion:
         prof = self.profiles.get(model)
         if prof is None:
             raise BackendError(f"no simulation profile for model '{model}'")

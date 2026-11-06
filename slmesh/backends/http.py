@@ -33,11 +33,14 @@ class OllamaBackend:
         self.think = think  # False stops thinking models (Qwen3) burning max_tokens on hidden reasoning
 
     def chat(self, model: str, messages: list[Message], *, temperature: float = 0.0,
-             max_tokens: int = 256, stop: list[str] | None = None) -> Completion:
+             max_tokens: int = 256, stop: list[str] | None = None,
+             seed: int | None = None) -> Completion:
         t0 = time.perf_counter()
         options = {"temperature": temperature, "num_predict": max_tokens}
         if stop:
             options["stop"] = stop
+        if seed is not None:
+            options["seed"] = seed
         body = {"model": model, "messages": messages, "stream": False, "options": options}
         if self.think is not None:
             body["think"] = self.think
@@ -53,12 +56,15 @@ class OpenAICompatBackend:
         self.api_key = api_key or (os.environ.get(api_key_env) if api_key_env else None)
 
     def chat(self, model: str, messages: list[Message], *, temperature: float = 0.0,
-             max_tokens: int = 256, stop: list[str] | None = None) -> Completion:
+             max_tokens: int = 256, stop: list[str] | None = None,
+             seed: int | None = None) -> Completion:
         t0 = time.perf_counter()
         body = {"model": model, "messages": messages, "temperature": temperature,
                 "max_tokens": max_tokens}
         if stop:
             body["stop"] = stop
+        if seed is not None:
+            body["seed"] = seed
         headers = {"Authorization": f"Bearer {self.api_key}"} if self.api_key else None
         out = _post(f"{self.base_url}/chat/completions", body, headers)
         try:
