@@ -47,13 +47,16 @@ ASSUMED_PROFILES: dict[str, SimProfile] = {
 }
 
 # Defaults: classifier and security skills MEASURED on real models (research/results/real-e1/skills.md,
-# 91-item synthetic set, temperature 0; hard-item CIs are wide). big-generalist, functiongemma and
-# gemma are still ASSUMED. Limitation: errors here are symmetric, but the real security model
+# 91-item synthetic set, temperature 0; hard-item CIs are wide). big-generalist is the measured local
+# 7B escalation node; functiongemma and gemma are still ASSUMED. Limitation: errors here are symmetric, but the real security model
 # false-alarms far more than it misses (scam recall 0.88, benign specificity 0.41).
 DEFAULT_PROFILES: dict[str, SimProfile] = {
     **ASSUMED_PROFILES,
     "qwen3-0.6b": SimProfile("classifier", {"easy": 1.00, "hard": 0.46}, 80, 0.0, conf_signal=0.1),
     "foundation-sec-8b-instruct": SimProfile("security", {"easy": 1.00, "hard": 0.29}, 450, 0.0, conf_signal=0.0),
+    # MEASURED for the local qwen2.5:7b-instruct escalation node (research/results/real-e1/skills.md):
+    # easy 0.82, hard 0.44. It is NOT the accurate cloud model the old assumption described.
+    "big-generalist": SimProfile("generalist", {"easy": 0.82, "hard": 0.44}, 1500, 0.0, conf_signal=0.1),
 }
 
 

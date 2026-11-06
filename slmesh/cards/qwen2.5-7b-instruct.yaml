@@ -1,0 +1,11 @@
+id: qwen2.5-7b-instruct
+vendor: alibaba
+params: 7B
+min_memory: 6GB (4-bit)
+capabilities: [classification, reasoning, escalation]
+input: text
+output: json
+template: chatml
+license: apache-2.0
+cost_units: 8.0
+notes: Local 7B generalist used as the escalation node when no cloud model is configured. Costs about the same as the 8B security model, unlike the 40-unit placeholder big-generalist card.

@@ -41,8 +41,8 @@ SEEDS = [42, 7, 99]
 
 # Skills for the "novel" scam style (category override in the simulator).
 NOVEL_SKILL_ASSUMED = {"qwen3-0.6b": 0.35, "foundation-sec-8b-instruct": 0.62, "big-generalist": 0.90}
-# Measured on real models (n=16 novel items, wide CIs); big-generalist stays assumed.
-NOVEL_SKILL_MEASURED = {"qwen3-0.6b": 0.50, "foundation-sec-8b-instruct": 0.94, "big-generalist": 0.90}
+# Measured on real models (n=16 novel items, wide CIs); big-generalist = local qwen2.5:7b-instruct.
+NOVEL_SKILL_MEASURED = {"qwen3-0.6b": 0.50, "foundation-sec-8b-instruct": 0.94, "big-generalist": 1.00}
 PROFILE_SET = {"profiles": "measured"}  # set from --profiles
 
 
@@ -336,8 +336,11 @@ def main() -> int:
     ap.add_argument("--data", default=str(DATA))
     ap.add_argument("--profiles", choices=["measured", "assumed"], default="measured",
                     help="simulator skills: measured (real-e1) or assumed (reproduces sim-v0)")
+    ap.add_argument("--samples", type=int, default=1,
+                    help="real runs: k self-consistency samples for the classify and security nodes")
+    ap.add_argument("--sample-temperature", type=float, default=0.7)
     ap.add_argument("--epochs", type=int, help="E1 epochs (default 6 simulated, 1 real)")
-    ap.add_argument("--mesh", help="real mesh.yaml (runs E1 only; drift needs the simulator)")
+    ap.add_argument("--mesh", help="real mesh.yaml (E1/E2/E3; drift needs the simulator)")
     ap.add_argument("--out", default=str(ROOT / "research" / "results" / time.strftime("%Y%m%d-%H%M%S")))
     a = ap.parse_args()
 
@@ -346,8 +349,14 @@ def main() -> int:
     if a.mesh:
         cfg = yaml.safe_load(Path(a.mesh).read_text())
         cfg["post"] = []
+        for nm in ("classify", "security"):
+            if a.samples > 1 and nm in cfg["nodes"]:
+                cfg["nodes"][nm]["samples"] = a.samples
+                cfg["nodes"][nm]["sample_temperature"] = a.sample_temperature
         base = Path(a.mesh).parent
-        exps = ["E1"]
+        exps = ["E1", "E2"] if a.exp == "all" else [a.exp]
+        if not set(exps) <= {"E1", "E2", "E3"}:
+            ap.error("real runs support E1, E2, E3 (drift needs the simulator)")
         Path(a.out).mkdir(parents=True, exist_ok=True)
         CACHE.update(store=load_cache(Path(a.out) / "llm_cache.jsonl"), path=Path(a.out) / "llm_cache.jsonl")
     else:
@@ -363,10 +372,10 @@ def main() -> int:
         if e == "E1":
             rows += e1(cfg, base, items, a.seeds, epochs=a.epochs or (1 if a.mesh else 6))
         elif e == "E2":
-            rows_e2 = e2(cfg, base, items, a.seeds)
+            rows_e2 = e2(cfg, base, items, a.seeds, epochs=a.epochs or (1 if a.mesh else 4))
             rows += rows_e2
         elif e == "E3":
-            rows += e3(cfg, base, items, a.seeds)
+            rows += e3(cfg, base, items, a.seeds, epochs=a.epochs or (1 if a.mesh else 6))
         elif e == "E4":
             for kind in ("data", "node"):
                 r, c = e4(cfg, base, items, a.seeds, kind)

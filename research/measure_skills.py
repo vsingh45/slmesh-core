@@ -52,6 +52,17 @@ def ece(pairs: list[tuple[float, bool]], bins: int = 10) -> float:
     return tot
 
 
+def auroc(pairs: list[tuple[float, bool]]) -> float:
+    """P(confidence of a right answer > confidence of a wrong one), ties count half.
+    0.5 = confidence says nothing about correctness."""
+    right = [c for c, ok in pairs if ok]
+    wrong = [c for c, ok in pairs if not ok]
+    if not right or not wrong:
+        return float("nan")
+    wins = sum((r > w) + 0.5 * (r == w) for r in right for w in wrong)
+    return wins / (len(right) * len(wrong))
+
+
 def acc_cell(rows: list[dict]) -> dict:
     n = len(rows)
     k = sum(r["correct"] for r in rows)
@@ -64,6 +75,10 @@ def main() -> int:
     ap.add_argument("config")
     ap.add_argument("--data", default=str(R.DATA))
     ap.add_argument("--out", required=True)
+    ap.add_argument("--samples", type=int, default=1,
+                    help="k > 1: self-consistency confidence (k samples at --sample-temperature)")
+    ap.add_argument("--sample-temperature", type=float, default=0.7)
+    ap.add_argument("--compare", help="skills.json from a greedy (k=1) run to show side by side")
     a = ap.parse_args()
 
     out = Path(a.out)
@@ -74,6 +89,8 @@ def main() -> int:
     cfg = yaml.safe_load(Path(a.config).read_text())
     cfg["post"] = []
     mesh = R.make(cfg, Path(a.config).parent, 0, "rules")
+    for node in mesh.nodes.values():
+        node.samples, node.sample_temperature = a.samples, a.sample_temperature
 
     result: dict[str, dict] = {}
     for name, node in mesh.nodes.items():
@@ -103,22 +120,39 @@ def main() -> int:
             "mean_conf_when_correct": sum(c for c, o in pairs if o) / max(1, sum(o for _, o in pairs)),
             "mean_conf_when_wrong": sum(c for c, o in pairs if not o) / max(1, sum(not o for _, o in pairs)),
             "ece_10bin": ece(pairs),
+            "auroc_conf_vs_correct": auroc(pairs),
+            "accuracy_when_conf_eq_1": acc_cell([r for r in ok if r["confidence"] >= 0.999]),
+            "accuracy_when_conf_lt_1": acc_cell([r for r in ok if r["confidence"] < 0.999]),
+            "samples": a.samples,
             "accuracy_when_conf_ge_0.9": acc_cell(hi_conf),
             "confidence_histogram": {f"{b/10:.1f}": sum(1 for c, _ in pairs if int(min(c, 0.999) * 10) == b)
                                      for b in range(10)},
         }
     (out / "skills.json").write_text(json.dumps(result, indent=2) + "\n")
+    old = json.loads(Path(a.compare).read_text()) if a.compare else {}
 
     def f(c):
         return f"{c['accuracy']:.2f} [{c['ci95'][0]:.2f}, {c['ci95'][1]:.2f}] (n={c['n']})"
     md = ["# Measured node skills (REAL models)\n",
-          f"- mesh: {a.config}; data: {Path(a.data).name} ({len(items)} items); temperature 0, one call per item",
+          f"- mesh: {a.config}; data: {Path(a.data).name} ({len(items)} items); "
+          + ("temperature 0, one call per item" if a.samples == 1 else
+             f"{a.samples} samples per item at temperature {a.sample_temperature} (seeds 0..{a.samples - 1}); confidence = share agreeing with the majority label"),
           "- accuracy shown with Wilson 95% interval; ECE uses 10 equal-width bins and is noisy at this n\n",
-          "| node (model) | easy | hard | novel | scam recall | benign specificity | ECE | acc when conf≥0.9 | mean conf (right / wrong) | parse fails |",
-          "|---|---|---|---|---|---|---|---|---|---|"]
+          "| node (model) | k | easy | hard | novel | scam recall | benign specificity | ECE | AUROC | acc when conf≥0.9 | mean conf (right / wrong) | parse fails |",
+          "|---|---|---|---|---|---|---|---|---|---|---|---|"]
+    def auc(r):
+        v = r.get("auroc_conf_vs_correct")
+        return "n/a" if v is None else f"{v:.2f}"
+
     for n, r in result.items():
-        md.append(f"| {n} ({r['model']}) | {f(r['easy'])} | {f(r['hard'])} | {f(r['novel'])} | "
-                  f"{f(r['scam_recall'])} | {f(r['benign_specificity'])} | {r['ece_10bin']:.3f} | "
+        if n in old:  # the earlier greedy run, for side-by-side reading
+            o = old[n]
+            md.append(f"| {n} (greedy, stated confidence) | 1 | {f(o['easy'])} | {f(o['hard'])} | {f(o['novel'])} | "
+                      f"{f(o['scam_recall'])} | {f(o['benign_specificity'])} | {o['ece_10bin']:.3f} | {auc(o)} | "
+                      f"{f(o['accuracy_when_conf_ge_0.9'])} | {o['mean_conf_when_correct']:.2f} / "
+                      f"{o['mean_conf_when_wrong']:.2f} | {o['parse_failures']} |")
+        md.append(f"| {n} ({r['model']}) | {r['samples']} | {f(r['easy'])} | {f(r['hard'])} | {f(r['novel'])} | "
+                  f"{f(r['scam_recall'])} | {f(r['benign_specificity'])} | {r['ece_10bin']:.3f} | {auc(r)} | "
                   f"{f(r['accuracy_when_conf_ge_0.9'])} | {r['mean_conf_when_correct']:.2f} / "
                   f"{r['mean_conf_when_wrong']:.2f} | {r['parse_failures']} |")
     (out / "skills.md").write_text("\n".join(md) + "\n")

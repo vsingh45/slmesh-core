@@ -9,8 +9,10 @@ nodes:
   security: { model: "foundation-sec-1.1-8b-instruct-q4_k_m.gguf", backend: sec, adapter: security,      card: foundation-sec-8b-instruct }
   act:      { model: "functiongemma-270m-it-q8_0.gguf", backend: fngemma, adapter: function_call, card: functiongemma-270m }
   explain:  { model: "gemma3:1b",  backend: ollama,  adapter: explain,       card: gemma-3-1b }
-  # escalate: no big model configured (add a `cloud` backend + this node to enable cascade escalation and B-big):
-  #   escalate: { model: "<big-model>", backend: cloud, adapter: generalist, card: big-generalist }
+  # escalate: a local 7B generalist via Ollama (`ollama pull qwen2.5:7b-instruct`). For a cloud model, add a
+  # backend like  cloud: { type: openai, base_url: "https://api.example.com/v1", api_key_env: BIG_MODEL_API_KEY }
+  # and point this node at it with card: big-generalist (40 cost units).
+  escalate: { model: "qwen2.5:7b-instruct", backend: ollama, adapter: generalist, card: qwen2.5-7b-instruct }
 planner: rules           # rules | learned | fixed:small | fixed:sec | fixed:big
 cascade: { small_conf: 0.85, sec_conf: 0.75 }
 post: [act, explain]
