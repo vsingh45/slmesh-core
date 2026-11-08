@@ -116,6 +116,80 @@ The test was: lower miss rate at equal or lower cost. **No, in neither simulated
   at the lowest cost (2.2 units), but with 1 epoch and 25 items in the final third that is a
   hint, not a result.
 
+### E. Round 2: self-consistency confidence, a real escalation model, 3 seeds x 3 epochs
+
+Runs: `results/real-conf` (confidence measurement), `results/real-e1-v2` (E1 + E2, k=5 confidence),
+`results/real-e1-v2-greedy` (same, k=1 stated confidence), `results/sim-v2` (simulator with all
+measured profiles). Escalation node: **local qwen2.5:7b-instruct** via Ollama, chosen because no cloud
+key was supplied. Its card costs 8 units (same class as the 8B security model), so "cost" in these
+runs is not the 40-unit big-model cost used in the simulator. In the k=5 run each judge call costs
+k times more, which is why its cost columns are 5x higher.
+
+**Caveats first.** Models run at temperature 0, so the 3 seeds only reshuffle the stream; the
+cascade has std 0 and the effective sample is the 75 non-novel items (**34 scams**). One missed scam
+is 0.029 of miss rate, so differences of 0.03-0.06 are one or two messages. E3 and the drift
+experiments were not run on real models. The escalation model is a local 7B, not an accurate
+cloud model.
+
+**1. Self-consistency confidence did not give a usable signal (`real-conf/skills.md`).**
+AUROC of confidence vs. correctness (0.5 = no signal):
+
+| node | stated confidence (k=1) | self-consistency (k=5, T=0.7) |
+|---|---|---|
+| classify (Qwen3-0.6B) | 0.54 | 0.58 |
+| security (Foundation-sec 1.1 8B) | 0.68 | 0.56 |
+| escalate (Qwen2.5-7B), k=1 only | 0.61 | not measured |
+
+With k=5, mean confidence was 0.97 when right and 0.93 when wrong (classifier) and 1.00 vs 0.96
+(security): the models are consistently wrong, so agreement across samples does not flag the hard
+items. ECE got slightly worse (0.234 to 0.297, 0.294 to 0.303). Accuracy by difficulty was unchanged.
+I did not tune k or the temperature after seeing this.
+
+**2. The big model is weak (`real-e1/skills.md`).** Qwen2.5-7B: easy 0.82 [0.67, 0.92], hard 0.44
+[0.30, 0.59], novel 1.00 [0.81, 1.00]; scam recall 1.00 but benign specificity 0.29. It mostly
+flags everything as a scam. `SimProfile` "big-generalist" now holds these numbers (old assumed:
+0.98 / 0.94); `results/sim-v1*` predate this change.
+
+**3. E1, all slices (mean over 3 seeds; miss = missed scams, FA = false alarms on benign):**
+
+| arm | greedy (k=1): acc / miss / FA / cost | self-consistency (k=5): acc / miss / FA / cost |
+|---|---|---|
+| B-small | 0.707 / 0.324 / 0.268 / 1.0 | 0.707 / 0.324 / 0.268 / 5.0 |
+| B-sec | 0.613 / 0.147 / 0.585 / 8.0 | 0.613 / 0.147 / 0.585 / 40 |
+| B-big (Qwen2.5-7B) | 0.613 / 0.000 / 0.707 / 8.0 | 0.613 / 0.000 / 0.707 / 8.0 |
+| Rules cascade (0.85/0.75) | 0.733 / 0.059 / 0.439 / 5.1 | 0.747 / 0.235 / 0.268 / 9.5 |
+| Learned pre-router | 0.763 / 0.046 / 0.396 / 6.0 | 0.750 / 0.124 / 0.355 / 13.9 |
+| Post-class | 0.748 / 0.059 / 0.412 / 5.7 | 0.785 / 0.075 / 0.331 / 12.1 |
+
+B-big has zero misses only because it calls 71% of benign messages scams; miss rate must be read
+with the false-alarm rate (an "always scam" rule also has zero misses).
+
+**4. Answers.**
+
+- **Does the cascade now beat B-small on miss rate?** With stated (greedy) confidence, yes:
+  0.059 vs 0.324 (2 vs 11 of 34 scams) at 5.1 vs 1.0 cost units, but false alarms rise from 0.268
+  to 0.439 and accuracy barely moves (0.733 vs 0.707). Where the gain comes from: the classifier
+  often answers "benign" with confidence 0.5; those go to the security model, which catches most
+  scams but also over-flags. So it is a confidence-gated hand-off that happens to work, not a
+  calibrated one. With k=5 confidence the cascade is worse (miss 0.235, cost 9.5): consistent
+  samples turn those 0.5s into 0.8-1.0, so almost nothing is escalated (2.7% vs 9.3%). Self-consistency
+  removed the only signal the cascade was using.
+- **Does post-class beat the cascade at equal or lower cost?** Not demonstrably. Greedy: same
+  miss (0.059 vs 0.059), slightly fewer false alarms (0.412 vs 0.439), slightly higher cost
+  (5.7 vs 5.1). In the final third post-class has 0.029 miss (1 of 34) at 5.6 vs the cascade's
+  0.059 at 5.1: higher cost, one message of difference. The pre-router does as well or better
+  (final third: 0.010 miss, 0.791 accuracy at 5.9). With k=5, post-class has far lower miss than the
+  cascade (0.075 vs 0.235) but at higher cost (12.1 vs 9.5), so the equal-or-lower-cost condition fails
+  there too.
+- **E2 (threshold sweep, real):** with greedy confidence every threshold from 0.6 to 0.95 gives the
+  same result (miss 0.059, cost about 5): the stated confidences are clustered at a few values, so
+  thresholds do nothing. Only small_conf=1.01 (always consult security) differs, at higher cost and
+  more false alarms.
+- **Simulator vs. real.** `sim-v2` (all measured profiles) predicts a cascade miss of about 0.3 and
+  no gain from escalation. The real greedy cascade reached 0.059. The simulator draws errors
+  independently and symmetrically; real errors are correlated and biased toward "scam", so the
+  simulator is not a good predictor of these arms. Treat sim results as pipeline checks only.
+
 ### D. Earlier simulated pilot (`results/sim-v0`, assumed skills, kept for the record)
 
 Superseded by block B: sim-v0 cannot be reproduced exactly after the parser change in the
@@ -178,12 +252,22 @@ baseline.
 1. **Real backends:** E1 and skill measurement are done for the classifier and security model
    (block A). Still missing: a real big model (the escalate node), more epochs and seeds with a
    non-deterministic setting, and E2–E4 on real models.
-2. **Real data:** add a licensed SMS/email phishing corpus (check each dataset's
-   license before use) alongside the synthetic seed set.
+2. **Real data** (candidates, licenses checked on the dataset pages 2026-11-08; none downloaded):
+   - *SMS Phishing Dataset for ML and Pattern Recognition* (Mishra and Soni, Mendeley Data,
+     doi 10.17632/f45bkkt8pr.1): 5,971 SMS (4,844 ham, 489 spam, 638 smishing), **CC BY 4.0**.
+     Closest to this task; small download.
+   - *UCI SMS Spam Collection* (Almeida and Hidalgo, 2011): 5,574 SMS ham/spam, **CC BY 4.0**.
+     Standard benchmark, but "spam" is mostly promotions, not scams.
+   - *Balanced Dataset for Spam and Smishing Detection using LLMs* (Mendeley Data,
+     vmg875v4xs): 10,191 messages, 3,397 each of ham/spam/smishing, **CC BY 4.0**; language not
+     stated on the page, so check before use.
+   - Email alternative: MeAJOR corpus (arXiv 2507.17978; 135,894 emails from Nazario, Nigerian
+     Fraud and TREC-05/06/07). The arXiv page shows CC BY 4.0, but that appears to be the paper's
+     license; the dataset's own license and hosting were not stated. Do not use until confirmed.
 3. ~~Post-classification learned router~~ built (`slmesh/planner/post.py`); evaluated in block C.
-4. **Calibration:** measured (ECE 0.23 / 0.29, confidence ≈ uninformative). Temperature scaling
-   cannot fix a confidence that does not separate right from wrong; try logit-based or
-   self-consistency confidence, or a verifier prompt.
+4. **Calibration:** measured twice (blocks A and E). Stated confidence is near-uninformative
+   (AUROC 0.54 / 0.68), self-consistency is no better (0.58 / 0.56). Untried: token log-probs, a
+   verifier prompt, or learning the escalation policy from the classifier's discrete outputs.
 5. **E5 — RL router via Agent Lightning:** route a small LLM router's calls
    through the AGL proxy, train on real-harness rollouts with this reward.
 6. **Drift + versioning:** test whether `slmesh.lock` mismatches predict router
