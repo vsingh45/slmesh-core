@@ -114,6 +114,8 @@ def make(cfg_base: dict, base_dir: Path, seed: int, planner, cascade: dict | Non
     if CACHE:
         wrapped: dict = {}
         for node in mesh.nodes.values():
+            if not getattr(node.backend, "cacheable", True):
+                continue  # e.g. tfidf-lr: instant and deterministic
             wrapped.setdefault(id(node.backend), CachedBackend(node.backend, CACHE["store"], CACHE["path"]))
             node.backend = wrapped[id(node.backend)]
     return mesh
@@ -242,6 +244,88 @@ def e4(cfg, base, items, seeds, kind: str, epochs_a=5, epochs_b=4):
 
 
 # ----------------------------------------------------------------------------- #
+# Held-out evaluation: learned routers train online on the TRAIN stream, are frozen, and every
+# arm is scored once on the TEST items. Nothing is tuned on test.
+GATED = "fixed:small>sec?esc"
+HELDOUT_ARMS = [("B-small", "fixed:small"), ("B-sec", "fixed:sec"), ("B-big", "fixed:big"),
+                ("Rules cascade", "rules"), ("Gated (sec, then esc)", GATED),
+                ("Learned (LinUCB)", "learned"), ("Post-class (LinUCB)", "learned-post")]
+EXTRA_ARMS = [("B-small", "fixed:small"), ("Rules cascade", "rules"), ("Gated (sec, then esc)", GATED),
+              ("Learned (LinUCB)", "learned"), ("Post-class (LinUCB)", "learned-post")]  # B-sec/B-big don't use stage 1
+
+
+def _frozen_test_records(mesh, planner, train, test, seed, epochs):
+    if planner in ("learned", "learned-post"):
+        run_stream(mesh, stream(train, epochs, seed), seed, phase="train")
+        mesh.planner.freeze()
+    return run_stream(mesh, stream(test, 1, seed), seed, phase="test")
+
+
+def e1_heldout(cfg, base, train, test, seeds, epochs, label=None):
+    """label=None: the base mesh. label='lr': an alternative first-stage mesh (arms get a suffix)."""
+    rows = []
+    for arm, planner in (HELDOUT_ARMS if label is None else EXTRA_ARMS):
+        if planner == "fixed:big" and "escalate" not in cfg["nodes"]:
+            continue
+        name = arm if label is None else ("B-" + label if arm == "B-small" else f"{arm} [{label} first]")
+        for s in seeds:
+            mesh = make(cfg, base, s, planner)
+            recs = _frozen_test_records(mesh, planner, train, test, s, epochs)
+            rows.append({"exp": "E1-heldout", "arm": name, "seed": s, "slice": "test", **summarize(recs)})
+    return rows
+
+
+def e2_heldout(cfg, base, train, test, seeds, epochs, label=None):
+    """Threshold sweeps on test: plain cascade (small_conf) and the gated route (esc_below)."""
+    rows, sfx = [], ("" if label is None else f" [{label} first]")
+    sweeps = [("cascade small_conf", "rules", "small_conf", [0.6, 0.7, 0.8, 0.85, 0.9, 0.95, 1.01]),
+              ("gated esc_below", GATED, "esc_below", [0.0, 0.6, 0.7, 0.8, 0.85, 0.9, 0.95, 1.01])]
+    for name, planner, key, ths in sweeps:
+        for th in ths:
+            for s in seeds:
+                casc = {key: th, **({"sec_conf": 0.75} if key == "small_conf" else {})}
+                mesh = make(cfg, base, s, planner, casc)
+                recs = run_stream(mesh, stream(test, 1, s), s, phase="test")
+                rows.append({"exp": "E2-heldout", "arm": f"{name}={th}{sfx}", "threshold": th, "sweep": name + sfx,
+                             "seed": s, "slice": "test", **summarize(recs)})
+    return rows
+
+
+def plot_heldout(outdir: Path, e1_rows: list[dict], e2_rows: list[dict]) -> list[Path]:
+    try:
+        import matplotlib
+        matplotlib.use("Agg")
+        import matplotlib.pyplot as plt
+        import numpy as np
+    except ImportError:
+        return []
+    fig, axes = plt.subplots(1, 2, figsize=(11, 4))
+    for ax, (key, lab) in zip(axes, (("accuracy", "accuracy"), ("miss_rate", "miss rate (scams let through)"))):
+        by: dict[str, list] = {}
+        for r in e1_rows:
+            by.setdefault(r["arm"], []).append(r)
+        for arm, rs in by.items():
+            ax.scatter(np.mean([r["cost_per_req"] for r in rs]), np.mean([r[key] for r in rs]), s=36, zorder=3)
+            ax.annotate(arm, (np.mean([r["cost_per_req"] for r in rs]), np.mean([r[key] for r in rs])),
+                        textcoords="offset points", xytext=(3, 3), fontsize=6)
+        sw: dict[str, dict[float, list]] = {}
+        for r in e2_rows:
+            sw.setdefault(r["sweep"], {}).setdefault(r["threshold"], []).append(r)
+        for name, d in sw.items():
+            pts = sorted((np.mean([r["cost_per_req"] for r in rs]), np.mean([r[key] for r in rs])) for rs in d.values())
+            ax.plot([p[0] for p in pts], [p[1] for p in pts], marker=".", lw=1, label=name)
+        ax.set_xlabel("cost units per request")
+        ax.set_ylabel(lab)
+    axes[0].legend(fontsize=6)
+    fig.suptitle("Held-out test set: arms (dots) and threshold sweeps (lines)")
+    fig.tight_layout()
+    p = outdir / "heldout_frontier.png"
+    fig.savefig(p, dpi=150)
+    plt.close(fig)
+    return [p]
+
+
+# ----------------------------------------------------------------------------- #
 COLS = ["accuracy", "miss_rate", "false_alarm_rate", "cost_per_req", "escalation_rate", "p95_ms"]
 
 
@@ -336,6 +420,10 @@ def main() -> int:
     ap.add_argument("--data", default=str(DATA))
     ap.add_argument("--profiles", choices=["measured", "assumed"], default="measured",
                     help="simulator skills: measured (real-e1) or assumed (reproduces sim-v0)")
+    ap.add_argument("--train", help="held-out mode: train split (learned routers learn online here)")
+    ap.add_argument("--test", help="held-out mode: test split (all arms are scored here); needs --mesh")
+    ap.add_argument("--extra-mesh", action="append", default=[], metavar="NAME=PATH",
+                    help="held-out mode: another mesh.yaml, e.g. lr=research/mesh.sms.lr.yaml (alternative first stage)")
     ap.add_argument("--samples", type=int, default=1,
                     help="real runs: k self-consistency samples for the classify and security nodes")
     ap.add_argument("--sample-temperature", type=float, default=0.7)
@@ -367,6 +455,39 @@ def main() -> int:
     out.mkdir(parents=True, exist_ok=True)
     rows, rows_e2, curves = [], [], {}
     t0 = time.time()
+    if a.test:
+        if not (a.mesh and a.train):
+            ap.error("--test needs --mesh and --train")
+        train, test = read_jsonl(a.train), read_jsonl(a.test)
+        epochs = a.epochs or 3
+        meshes = [(None, cfg, base)]
+        for spec in a.extra_mesh:
+            name, path = spec.split("=", 1)
+            xcfg = yaml.safe_load(Path(path).read_text())
+            xcfg["post"] = []
+            meshes.append((name, xcfg, Path(path).parent))
+        rows_e1h, rows_e2h = [], []
+        for label, c, b in meshes:
+            for e in exps:
+                print(f"running {e} held-out [{label or 'base'}] ...", flush=True)
+                if e == "E1":
+                    rows_e1h += e1_heldout(c, b, train, test, a.seeds, epochs, label)
+                elif e == "E2":
+                    rows_e2h += e2_heldout(c, b, train, test, a.seeds, epochs, label)
+        rows = rows_e1h + rows_e2h
+        (out / "runs.jsonl").write_text("\n".join(json.dumps(r) for r in rows) + "\n")
+        md = ["# SLMesh held-out routing experiments\n",
+              f"- backend: REAL ({a.mesh})",
+              f"- train: {Path(a.train).name} ({len(train)} items); test: {Path(a.test).name} ({len(test)} items, "
+              f"{sum(r['label'] == 'scam' for r in test)} scam)",
+              f"- learned routers: {epochs} online epochs on train, then frozen; every arm scored once on test",
+              f"- seeds: {a.seeds}; extra first-stage meshes: {[x for x in a.extra_mesh] or 'none'}",
+              f"- runtime: {time.time() - t0:.1f}s", table(rows)]
+        (out / "summary.md").write_text("\n".join(md) + "\n")
+        figs = plot_heldout(out, rows_e1h, rows_e2h)
+        print("\n".join(md))
+        print(f"\nwrote {out}/summary.md, runs.jsonl" + "".join(f", {f.name}" for f in figs))
+        return 0
     for e in exps:
         print(f"running {e} ...", flush=True)
         if e == "E1":

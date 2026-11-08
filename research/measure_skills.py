@@ -75,6 +75,7 @@ def main() -> int:
     ap.add_argument("config")
     ap.add_argument("--data", default=str(R.DATA))
     ap.add_argument("--out", required=True)
+    ap.add_argument("--tag", default="", help="suffix for the output files, e.g. _test -> skills_test.json")
     ap.add_argument("--samples", type=int, default=1,
                     help="k > 1: self-consistency confidence (k samples at --sample-temperature)")
     ap.add_argument("--sample-temperature", type=float, default=0.7)
@@ -128,7 +129,7 @@ def main() -> int:
             "confidence_histogram": {f"{b/10:.1f}": sum(1 for c, _ in pairs if int(min(c, 0.999) * 10) == b)
                                      for b in range(10)},
         }
-    (out / "skills.json").write_text(json.dumps(result, indent=2) + "\n")
+    (out / f"skills{a.tag}.json").write_text(json.dumps(result, indent=2) + "\n")
     old = json.loads(Path(a.compare).read_text()) if a.compare else {}
 
     def f(c):
@@ -155,7 +156,7 @@ def main() -> int:
                   f"{f(r['scam_recall'])} | {f(r['benign_specificity'])} | {r['ece_10bin']:.3f} | {auc(r)} | "
                   f"{f(r['accuracy_when_conf_ge_0.9'])} | {r['mean_conf_when_correct']:.2f} / "
                   f"{r['mean_conf_when_wrong']:.2f} | {r['parse_failures']} |")
-    (out / "skills.md").write_text("\n".join(md) + "\n")
+    (out / f"skills{a.tag}.md").write_text("\n".join(md) + "\n")
     print("\n".join(md))
     return 0
 
