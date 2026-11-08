@@ -27,5 +27,12 @@ feedback ──► reward ──► Planner.update(ctx, route, reward)   (learne
   a LinUCB policy over [text features, classifier label, confidence, confidence bucket]
   chooses stop / security / escalate (escalate is dropped when the mesh has no such node).
 
+- **Security-gated cascade** (route `small>sec?esc`, `planner: fixed:small>sec?esc`): first stage, then
+  the security model always; the escalation model is consulted only if security confidence is below
+  `cascade.esc_below`, and it may flip security's verdict only if its own confidence is higher. This
+  stops a weak escalation model from overriding a confident specialist.
+- **Non-LLM nodes:** a `tfidf-lr` backend (TF-IDF + logistic regression exported to JSON, numpy-only
+  inference) can stand in for any judge; train it with `research/train_tfidf.py`.
+
 Not yet built: model-card registry service, MLX backend, multi-device mesh,
 learned LLM router (Agent Lightning).

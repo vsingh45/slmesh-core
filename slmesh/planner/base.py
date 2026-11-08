@@ -20,6 +20,15 @@ ROUTES = {
 }
 
 
+# Routes that fixed planners and the mesh understand but the learned pre-router does not pick
+# from (adding them to ROUTES would change its action set and invalidate earlier results).
+GATED_ROUTE = "small>sec?esc"
+EXTRA_ROUTES = {
+    GATED_ROUTE: "first stage, then security; escalate only if security is unsure, "
+                 "and the escalation model may flip the verdict only if more confident than security",
+}
+
+
 class Planner(Protocol):
     name: str
 
@@ -31,7 +40,7 @@ class FixedPlanner:
     """Always uses one route. Baselines B-small, B-sec, B-big."""
 
     def __init__(self, route: str):
-        if route not in ROUTES:
+        if route not in ROUTES and route not in EXTRA_ROUTES:
             raise ValueError(f"unknown route {route}")
         self.route = route
         self.name = f"fixed:{route}"

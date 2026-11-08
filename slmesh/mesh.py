@@ -8,7 +8,7 @@ from pathlib import Path
 
 from .bus import Context
 from .nodes.base import Node
-from .planner.base import ROUTES, Planner
+from .planner.base import EXTRA_ROUTES, GATED_ROUTE, ROUTES, Planner
 from .planner.post import POST_ROUTE
 from .types import Step, StepResult, Trace
 
@@ -19,6 +19,7 @@ JUDGE_CHAIN = ["classify", "security", "escalate"]  # weakest → strongest
 class CascadeConfig:
     small_conf: float = 0.85   # accept classifier verdict at/above this confidence
     sec_conf: float = 0.75     # accept security verdict at/above this confidence
+    esc_below: float = 0.8     # gated route: escalate only when security confidence is below this
 
 
 @dataclass
@@ -79,10 +80,29 @@ class Mesh:
         s = self._first_ok(["security"] if action == "security" else ["escalate", "security"], ctx, trace)
         return s if s is not None else r
 
+    def _judge_gated(self, ctx: Context, trace: Trace) -> StepResult | None:
+        """First stage -> security. Escalate only if security confidence < cascade.esc_below, and
+        let the escalation model flip security's verdict only when its own confidence is higher.
+        Unlike the plain cascade, a weak escalation model cannot override a confident verdict."""
+        r = self._call("classify", ctx, trace)
+        s = self._call("security", ctx, trace)
+        if s is None:  # security failed: next-strongest node, then whatever the first stage said
+            e = self._call("escalate", ctx, trace)
+            return e if e is not None else r
+        if s.output["confidence"] >= self.cascade.esc_below or "escalate" not in self.nodes:
+            return s
+        e = self._call("escalate", ctx, trace)
+        if (e is not None and e.output["label"] != s.output["label"]
+                and e.output["confidence"] > s.output["confidence"]):
+            return e
+        return s
+
     def _judge(self, route: str, ctx: Context, trace: Trace) -> StepResult | None:
         if route == POST_ROUTE:
             return self._judge_post(ctx, trace)
-        if route not in ROUTES:
+        if route == GATED_ROUTE:
+            return self._judge_gated(ctx, trace)
+        if route not in ROUTES and route not in EXTRA_ROUTES:
             raise ValueError(f"unknown route {route}")
         if route == "small":
             return self._first_ok(JUDGE_CHAIN, ctx, trace)

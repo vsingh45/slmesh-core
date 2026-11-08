@@ -295,3 +295,85 @@ def test_single_sample_keeps_greedy_path():
     n, be = _node([_j("benign", 0.7)], 1)
     r = n.run(Step("classify", "x"), Context("hello"))
     assert r.output["confidence"] == 0.7 and be.calls == [(0.0, None)]
+
+
+# ---------------- security-gated cascade (route small>sec?esc) ---------------- #
+from slmesh.mesh import CascadeConfig, Mesh  # noqa: E402
+from slmesh.nodes.adapters import GeneralistJudge  # noqa: E402
+from slmesh.nodes.base import Node  # noqa: E402
+from slmesh.planner import ROUTES, FixedPlanner, make_planner  # noqa: E402
+from slmesh.types import ModelCard  # noqa: E402
+
+GATED = "small>sec?esc"
+
+
+class _Fixed:
+    def __init__(self, text):
+        self.text, self.n = text, 0
+
+    def chat(self, model, messages, **kw):
+        from slmesh.backends.base import Completion
+        self.n += 1
+        if self.text is None:
+            from slmesh.backends.base import BackendError
+            raise BackendError("down")
+        return Completion(text=self.text, latency_ms=1.0)
+
+
+def _gated(cls_out, sec_out, esc_out, esc_below=0.8, with_escalate=True):
+    def lab(label, conf):
+        return None if label is None else json.dumps({"label": label, "confidence": conf})
+
+    def vlab(label, conf):
+        return None if label is None else json.dumps({"verdict": "malicious" if label == "scam" else "benign",
+                                                       "confidence": conf, "indicators": []})
+    be = {"classify": _Fixed(lab(*cls_out)), "security": _Fixed(vlab(*sec_out)),
+          "escalate": _Fixed(lab(*esc_out))}
+    ad = {"classify": QwenClassifier(), "security": FoundationSecAnalyzer(), "escalate": GeneralistJudge()}
+    nodes = {n: Node(n, "m", ad[n], be[n], ModelCard(id=n, cost_units=c))
+             for n, c in (("classify", 1.0), ("security", 8.0), ("escalate", 8.0))
+             if n != "escalate" or with_escalate}
+    mesh = Mesh(nodes=nodes, planner=FixedPlanner(GATED), cascade=CascadeConfig(esc_below=esc_below), post=[])
+    return mesh, be
+
+
+def test_gated_route_is_not_in_the_pre_router_action_set():
+    assert GATED not in ROUTES
+    assert make_planner(f"fixed:{GATED}").route == GATED
+
+
+def test_gated_confident_security_never_calls_escalate():
+    mesh, be = _gated(("benign", 0.9), ("scam", 0.9), ("benign", 1.0))
+    trace, _ = mesh.run("x")
+    assert trace.verdict == "scam" and be["escalate"].n == 0 and trace.cost == 9.0
+
+
+def test_gated_unsure_security_can_be_flipped_by_a_more_confident_escalation():
+    mesh, be = _gated(("benign", 0.9), ("scam", 0.6), ("benign", 0.95))
+    trace, _ = mesh.run("x")
+    assert be["escalate"].n == 1 and trace.verdict == "benign" and trace.cost == 17.0
+
+
+def test_gated_less_confident_escalation_cannot_flip():
+    mesh, be = _gated(("benign", 0.9), ("scam", 0.6), ("benign", 0.5))
+    trace, _ = mesh.run("x")
+    assert be["escalate"].n == 1 and trace.verdict == "scam"  # escalation was paid for, verdict kept
+
+
+def test_gated_agreeing_escalation_keeps_the_verdict():
+    mesh, _ = _gated(("benign", 0.9), ("scam", 0.6), ("scam", 0.99))
+    assert mesh.run("x")[0].verdict == "scam"
+
+
+def test_gated_threshold_controls_escalation():
+    mesh, be = _gated(("benign", 0.9), ("scam", 0.85), ("benign", 0.99), esc_below=0.9)
+    assert mesh.run("x")[0].verdict == "benign" and be["escalate"].n == 1
+    mesh, be = _gated(("benign", 0.9), ("scam", 0.85), ("benign", 0.99), esc_below=0.8)
+    assert mesh.run("x")[0].verdict == "scam" and be["escalate"].n == 0
+
+
+def test_gated_falls_back_when_security_fails_or_no_escalate_node():
+    mesh, _ = _gated(("benign", 0.9), (None, 0), ("scam", 0.7))
+    assert mesh.run("x")[0].verdict == "scam"  # escalate takes over
+    mesh, _ = _gated(("benign", 0.9), ("scam", 0.6), ("benign", 0.99), with_escalate=False)
+    assert mesh.run("x")[0].verdict == "scam"
