@@ -190,6 +190,69 @@ with the false-alarm rate (an "always scam" rule also has zero misses).
   independently and symmetrically; real errors are correlated and biased toward "scam", so the
   simulator is not a good predictor of these arms. Treat sim results as pipeline checks only.
 
+### F. Real SMS data (`results/real-sms-v0`; Mishra and Soni corpus, CC BY 4.0)
+
+Data: `research/data/smishing_v0.jsonl`, 300 messages sampled from the corpus (120 scam = smishing,
+180 benign = ham; the 489 "spam" messages dropped; provenance in `research/data/smishing_mishra_soni/README.md`).
+Models and settings as in block E, greedy confidence, 3 seeds x 3 epochs, E1 + E2. One missed scam
+is 0.008 of miss rate; one false alarm is 0.006.
+
+**Caveats first.** (a) Temperature 0, so seeds only reshuffle the stream and change the learned
+routers' exploration. (b) The ham reads like older conversational SMS and the scams are obvious
+promotional/phishing text, so a model can separate them partly by style; treat accuracy as an upper
+bound, not a deployment estimate. (c) Label noise exists (the first sampled "smishing" message is a
+classic prize spam). (d) There is no held-out set: learned routers are scored on the final third of their
+own online stream. (e) Nothing was tuned on this data, but the analysis was written after seeing it.
+(f) The escalation model is the weak local 7B. (g) The mapping spam -> dropped is a judgment call.
+
+**Node skills (`skills.md`; no easy/hard split exists for real data, so those cells are empty):**
+
+| node | scam recall | benign specificity | ECE | AUROC (confidence vs. correct) | mean conf right / wrong |
+|---|---|---|---|---|---|
+| classify (Qwen3-0.6B) | 0.77 [0.68, 0.83] | 0.87 [0.82, 0.91] | 0.308 | **0.42** | 0.71 / 0.82 |
+| security (Foundation-sec 1.1 8B) | 0.99 [0.95, 1.00] | 0.89 [0.84, 0.93] | 0.056 | 0.77 | 0.93 / 0.85 |
+| escalate (Qwen2.5-7B) | 1.00 [0.97, 1.00] | 0.51 [0.43, 0.58] | 0.216 | 0.64 | 0.87 / 0.84 |
+
+The security model is much better here than on the synthetic set (overall about 0.93 accuracy vs
+0.29 on the synthetic hard items) and its confidence is usable (AUROC 0.77, ECE 0.056). The likely
+reason is that the synthetic hard items are adversarial look-alikes (legitimate OTP and receipt
+messages) that this corpus mostly lacks; that explanation is not tested. The classifier is more confident when it is wrong
+(AUROC 0.42, below chance).
+
+**E1 (all slices; mean over 3 seeds):**
+
+| arm | accuracy | miss | false alarm | cost |
+|---|---|---|---|---|
+| B-small | 0.830 | 0.233 | 0.128 | 1.0 |
+| **B-sec** | **0.933** | **0.008** | 0.106 | 8.0 |
+| B-big (Qwen2.5-7B) | 0.703 | 0.000 | 0.494 | 8.0 |
+| Rules cascade | 0.810 | 0.117 | 0.239 | 6.2 |
+| Learned pre-router | 0.917 | 0.025 | 0.121 | 6.5 |
+| Post-class | 0.912 | 0.025 | 0.130 | 5.0 |
+
+**Answers on this data.**
+
+- **Does the cascade beat B-small on miss rate?** Yes (0.117 vs 0.233, 14 vs 28 of 120 scams), but
+  accuracy is lower (0.810 vs 0.830) and false alarms nearly double (0.239 vs 0.128), at 6x the cost.
+  The cause is the weak escalation model overriding the security model's verdict whenever security
+  confidence is under 0.75 (13% of messages).
+- **Does post-class beat the cascade at equal or lower cost?** Yes, on this data: miss 0.025 vs 0.117,
+  false alarms 0.130 vs 0.239, accuracy 0.912 vs 0.810, at lower cost (5.0 vs 6.2). It escalates more
+  often (33% vs 13%) but avoids the classifier-then-security double call. The pre-router does about
+  as well (0.917 / 0.025 / 0.121 at 6.5). Seed std is one scam (miss +/- 0.005).
+- **But neither beats just calling the security model.** B-sec has the best accuracy (0.933) and
+  lowest miss (0.008) of every arm at cost 8.0. Post-class is 37% cheaper (5.0) and gives up about
+  0.02 accuracy and two missed scams in 120. So the router's value here is cost, not quality, and it
+  depends on a small model of unknown quality being in the pool.
+- **E2:** thresholds 0.6 to 0.95 all give the same result (the classifier's confidences carry no
+  signal, AUROC 0.42). Only small_conf = 1.01 (always consult security) changes anything: miss 0.025,
+  false alarms 0.222, cost 10.1, still worse than B-sec because of the escalation override.
+
+**Comparison with block E.** The qualitative picture agrees on one point and not on another. Agrees: the
+classifier's confidence is useless and confidence thresholds do nothing. Differs: on the synthetic hard
+items no router reached a good operating point and B-sec was poor; on this data B-sec is the best arm
+and a learned router can match most of it for less. Which regime real traffic is in is the open question.
+
 ### D. Earlier simulated pilot (`results/sim-v0`, assumed skills, kept for the record)
 
 Superseded by block B: sim-v0 cannot be reproduced exactly after the parser change in the
@@ -253,7 +316,7 @@ baseline.
    (block A). Still missing: a real big model (the escalate node), more epochs and seeds with a
    non-deterministic setting, and E2–E4 on real models.
 2. **Real data** (candidates, licenses checked on the dataset pages 2026-11-08; none downloaded):
-   - *SMS Phishing Dataset for ML and Pattern Recognition* (Mishra and Soni, Mendeley Data,
+   - **[downloaded and used in block F]** *SMS Phishing Dataset for ML and Pattern Recognition* (Mishra and Soni, Mendeley Data,
      doi 10.17632/f45bkkt8pr.1): 5,971 SMS (4,844 ham, 489 spam, 638 smishing), **CC BY 4.0**.
      Closest to this task; small download.
    - *UCI SMS Spam Collection* (Almeida and Hidalgo, 2011): 5,574 SMS ham/spam, **CC BY 4.0**.

@@ -1,0 +1,287 @@
+{
+  "classify": {
+    "model": "qwen3:0.6b",
+    "n": 300,
+    "parse_failures": 0,
+    "easy": {
+      "n": 0,
+      "accuracy": NaN,
+      "ci95": [
+        NaN,
+        NaN
+      ]
+    },
+    "hard": {
+      "n": 0,
+      "accuracy": NaN,
+      "ci95": [
+        NaN,
+        NaN
+      ]
+    },
+    "novel": {
+      "n": 0,
+      "accuracy": NaN,
+      "ci95": [
+        NaN,
+        NaN
+      ]
+    },
+    "overall_static": {
+      "n": 300,
+      "accuracy": 0.83,
+      "ci95": [
+        0.783,
+        0.868
+      ]
+    },
+    "scam_recall": {
+      "n": 120,
+      "accuracy": 0.7666666666666667,
+      "ci95": [
+        0.683,
+        0.833
+      ]
+    },
+    "benign_specificity": {
+      "n": 180,
+      "accuracy": 0.8722222222222222,
+      "ci95": [
+        0.816,
+        0.913
+      ]
+    },
+    "mean_confidence": 0.7298313333333323,
+    "mean_conf_when_correct": 0.7110425702811242,
+    "mean_conf_when_wrong": 0.821564705882353,
+    "ece_10bin": 0.30849800000000016,
+    "auroc_conf_vs_correct": 0.4153870383494763,
+    "accuracy_when_conf_eq_1": {
+      "n": 52,
+      "accuracy": 0.8846153846153846,
+      "ci95": [
+        0.77,
+        0.946
+      ]
+    },
+    "accuracy_when_conf_lt_1": {
+      "n": 248,
+      "accuracy": 0.8185483870967742,
+      "ci95": [
+        0.766,
+        0.862
+      ]
+    },
+    "samples": 1,
+    "accuracy_when_conf_ge_0.9": {
+      "n": 145,
+      "accuracy": 0.7517241379310344,
+      "ci95": [
+        0.676,
+        0.815
+      ]
+    },
+    "confidence_histogram": {
+      "0.0": 0,
+      "0.1": 0,
+      "0.2": 0,
+      "0.3": 0,
+      "0.4": 0,
+      "0.5": 151,
+      "0.6": 0,
+      "0.7": 0,
+      "0.8": 4,
+      "0.9": 145
+    }
+  },
+  "security": {
+    "model": "foundation-sec-1.1-8b-instruct-q4_k_m.gguf",
+    "n": 300,
+    "parse_failures": 0,
+    "easy": {
+      "n": 0,
+      "accuracy": NaN,
+      "ci95": [
+        NaN,
+        NaN
+      ]
+    },
+    "hard": {
+      "n": 0,
+      "accuracy": NaN,
+      "ci95": [
+        NaN,
+        NaN
+      ]
+    },
+    "novel": {
+      "n": 0,
+      "accuracy": NaN,
+      "ci95": [
+        NaN,
+        NaN
+      ]
+    },
+    "overall_static": {
+      "n": 300,
+      "accuracy": 0.9333333333333333,
+      "ci95": [
+        0.899,
+        0.956
+      ]
+    },
+    "scam_recall": {
+      "n": 120,
+      "accuracy": 0.9916666666666667,
+      "ci95": [
+        0.954,
+        0.999
+      ]
+    },
+    "benign_specificity": {
+      "n": 180,
+      "accuracy": 0.8944444444444445,
+      "ci95": [
+        0.841,
+        0.931
+      ]
+    },
+    "mean_confidence": 0.9248333333333297,
+    "mean_conf_when_correct": 0.9301785714285687,
+    "mean_conf_when_wrong": 0.8499999999999999,
+    "ece_10bin": 0.05550000000000217,
+    "auroc_conf_vs_correct": 0.7692857142857142,
+    "accuracy_when_conf_eq_1": {
+      "n": 0,
+      "accuracy": NaN,
+      "ci95": [
+        NaN,
+        NaN
+      ]
+    },
+    "accuracy_when_conf_lt_1": {
+      "n": 300,
+      "accuracy": 0.9333333333333333,
+      "ci95": [
+        0.899,
+        0.956
+      ]
+    },
+    "samples": 1,
+    "accuracy_when_conf_ge_0.9": {
+      "n": 276,
+      "accuracy": 0.9710144927536232,
+      "ci95": [
+        0.944,
+        0.985
+      ]
+    },
+    "confidence_histogram": {
+      "0.0": 0,
+      "0.1": 0,
+      "0.2": 0,
+      "0.3": 0,
+      "0.4": 0,
+      "0.5": 3,
+      "0.6": 0,
+      "0.7": 0,
+      "0.8": 21,
+      "0.9": 276
+    }
+  },
+  "escalate": {
+    "model": "qwen2.5:7b-instruct",
+    "n": 300,
+    "parse_failures": 0,
+    "easy": {
+      "n": 0,
+      "accuracy": NaN,
+      "ci95": [
+        NaN,
+        NaN
+      ]
+    },
+    "hard": {
+      "n": 0,
+      "accuracy": NaN,
+      "ci95": [
+        NaN,
+        NaN
+      ]
+    },
+    "novel": {
+      "n": 0,
+      "accuracy": NaN,
+      "ci95": [
+        NaN,
+        NaN
+      ]
+    },
+    "overall_static": {
+      "n": 300,
+      "accuracy": 0.7033333333333334,
+      "ci95": [
+        0.649,
+        0.752
+      ]
+    },
+    "scam_recall": {
+      "n": 120,
+      "accuracy": 1.0,
+      "ci95": [
+        0.969,
+        1.0
+      ]
+    },
+    "benign_specificity": {
+      "n": 180,
+      "accuracy": 0.5055555555555555,
+      "ci95": [
+        0.433,
+        0.578
+      ]
+    },
+    "mean_confidence": 0.863166666666664,
+    "mean_conf_when_correct": 0.8741706161137427,
+    "mean_conf_when_wrong": 0.8370786516853939,
+    "ece_10bin": 0.2164999999999992,
+    "auroc_conf_vs_correct": 0.6407156930613984,
+    "accuracy_when_conf_eq_1": {
+      "n": 8,
+      "accuracy": 0.75,
+      "ci95": [
+        0.409,
+        0.929
+      ]
+    },
+    "accuracy_when_conf_lt_1": {
+      "n": 292,
+      "accuracy": 0.702054794520548,
+      "ci95": [
+        0.647,
+        0.752
+      ]
+    },
+    "samples": 1,
+    "accuracy_when_conf_ge_0.9": {
+      "n": 179,
+      "accuracy": 0.8212290502793296,
+      "ci95": [
+        0.759,
+        0.87
+      ]
+    },
+    "confidence_histogram": {
+      "0.0": 0,
+      "0.1": 1,
+      "0.2": 2,
+      "0.3": 1,
+      "0.4": 0,
+      "0.5": 5,
+      "0.6": 7,
+      "0.7": 42,
+      "0.8": 63,
+      "0.9": 179
+    }
+  }
+}
