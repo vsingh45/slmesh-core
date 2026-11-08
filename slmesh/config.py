@@ -10,7 +10,7 @@ from typing import Any
 import yaml
 
 from . import __version__
-from .backends import OllamaBackend, OpenAICompatBackend, SimulatedBackend
+from .backends import OllamaBackend, OpenAICompatBackend, SimulatedBackend, TfidfLRBackend
 from .mesh import CascadeConfig, Mesh
 from .nodes import Node, make_adapter
 from .planner import make_planner
@@ -45,6 +45,8 @@ def _make_backend(spec: dict[str, Any], base_dir: Path, seed: int, learn_mode: s
         if learn_mode == "agent-lightning" and spec.get("trainable") and os.environ.get(AGL_ENV):
             url = os.environ[AGL_ENV]  # route trainable calls through the AGL proxy
         return OpenAICompatBackend(url, spec.get("api_key"), spec.get("api_key_env"))
+    if t == "tfidf-lr":
+        return TfidfLRBackend(base_dir / spec["path"])
     if t == "simulated":
         oracle = read_jsonl(base_dir / spec["oracle"])
         return SimulatedBackend(oracle, seed=seed)

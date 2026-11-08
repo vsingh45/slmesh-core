@@ -217,8 +217,28 @@ class GeneralistJudge:
                 "reason": str(obj.get("reason", ""))[:300]}
 
 
+# --------------------------------------------------------------------------- #
+# TF-IDF + logistic regression: a classic non-LLM first stage (see backends/tfidf.py).
+# It takes the raw message text, not a prompt.
+# --------------------------------------------------------------------------- #
+class TfidfClassifier:
+    kind = "classifier"
+    stop = None
+
+    def format(self, step: Step, ctx: Context) -> list[Message]:
+        return [{"role": "user", "content": ctx.user_text}]
+
+    def parse(self, raw: str) -> dict[str, Any]:
+        obj = extract_json(raw) or {}
+        label = str(obj.get("label", "")).lower()
+        if label not in LABELS:
+            raise ValueError(f"unexpected tfidf output: {raw[:80]!r}")
+        return {"label": label, "confidence": clamp01(obj.get("confidence"))}
+
+
 ADAPTERS = {
     "classifier": QwenClassifier,
+    "tfidf_lr": TfidfClassifier,
     "security": FoundationSecAnalyzer,
     "function_call": FunctionGemmaActor,
     "explain": GemmaExplainer,

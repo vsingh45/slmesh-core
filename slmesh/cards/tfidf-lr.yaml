@@ -1,0 +1,11 @@
+id: tfidf-lr
+vendor: slmesh
+params: "~10k weights"
+min_memory: 10MB
+capabilities: [classification]
+input: text
+output: json
+template: none
+license: MIT (the trained weights inherit the license of their training data)
+cost_units: 0.05
+notes: TF-IDF + logistic regression, numpy-only inference. Not an LLM; a classic first-stage baseline trained on your own labelled messages.
