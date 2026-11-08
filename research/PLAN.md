@@ -169,7 +169,7 @@ with the false-alarm rate (an "always scam" rule also has zero misses).
 - **Does the cascade now beat B-small on miss rate?** With stated (greedy) confidence, yes:
   0.059 vs 0.324 (2 vs 11 of 34 scams) at 5.1 vs 1.0 cost units, but false alarms rise from 0.268
   to 0.439 and accuracy barely moves (0.733 vs 0.707). Where the gain comes from: the classifier
-  often answers "benign" with confidence 0.5; those go to the security model, which catches most
+  often answers with confidence exactly 0.5 (33 of 91 items, about 36%; the other 58 are at 0.8 or above); those go to the security model, which catches most
   scams but also over-flags. So it is a confidence-gated hand-off that happens to work, not a
   calibrated one. With k=5 confidence the cascade is worse (miss 0.235, cost 9.5): consistent
   samples turn those 0.5s into 0.8-1.0, so almost nothing is escalated (2.7% vs 9.3%). Self-consistency
