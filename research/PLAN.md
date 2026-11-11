@@ -253,6 +253,61 @@ classifier's confidence is useless and confidence thresholds do nothing. Differs
 items no router reached a good operating point and B-sec was poor; on this data B-sec is the best arm
 and a learned router can match most of it for less. Which regime real traffic is in is the open question.
 
+### G. Held-out test, TF-IDF baseline, security-gated cascade (`results/real-sms-v1`)
+
+**Caveats first.**
+- Test set is n=120 (48 scam, 72 benign). One missed scam moves miss rate by 0.021; one
+  false alarm moves false-alarm rate by 0.014. Differences of one or two items are noise.
+- 12/120 test messages have a near-duplicate (Jaccard >= 0.8) in train. This helps the
+  TF-IDF model most and is not removed from the numbers.
+- Models run at temperature 0, so the three seeds change only the learned routers'
+  exploration; the fixed arms have std 0.000 because they are identical runs, not
+  because they are precise estimates.
+- Label noise (prize spam labelled smishing) and a style gap between ham and smishing
+  remain; the real data has no easy/hard labels.
+- Nothing was tuned on test. Learned routers trained online on train (3 epochs), then
+  froze. TF-IDF LR (C=1000 by CV; the data is nearly separable) saw train only.
+- The escalation model (Qwen2.5-7B) is weak on this task: B-big has 0.47 false-alarm rate.
+- The security adapter reads the first-stage verdict as a hint. So "gated esc_below=0.0"
+  (hinted by Qwen3) scores 0.900 / miss 0.062, below B-sec (no first stage) at
+  0.942 / 0.021. A wrong first stage drags security down; the arms are not equivalent.
+
+**Held-out E1 (test; cost units: Qwen3 1.0, security 8, escalate 8, LR 0.05)**
+
+| arm | acc | miss | false alarm | cost |
+|---|---|---|---|---|
+| B-small (Qwen3) | 0.842 | 0.250 | 0.097 | 1.0 |
+| B-sec | 0.942 | 0.021 | 0.083 | 8.0 |
+| B-lr (TF-IDF LR) | 0.942 | 0.062 | 0.056 | 0.1 |
+| Rules cascade | 0.792 | 0.188 | 0.222 | 6.1 |
+| Learned LinUCB | 0.919 | 0.035 | 0.111 | 8.0 |
+| Post-class LinUCB | 0.906 | 0.042 | 0.130 | 7.9 |
+| Rules cascade [lr first] | 0.975 | 0.000 | 0.042 | 1.7 |
+| Learned LinUCB [lr first] | 0.961 | 0.028 | 0.046 | 1.2 |
+
+**E2 (test).** Gated route with Qwen3 first: 0.850-0.900 at cost 9-17, never above B-sec.
+Threshold had almost no effect because the weak escalation model rarely beats security's
+confidence. With LR first, the gate gives 0.958 / miss 0 at cost 8.2-8.7 (esc_below
+0.7-0.8), against B-sec 0.942 at 8.0: the gain is the LR hint, not the gate, and the cost is
+the same as B-sec. LR-first cascade at small_conf 0.85 gives 0.975 / miss 0 / cost 1.7.
+
+**Findings.**
+1. A non-LLM TF-IDF model matches B-sec accuracy (0.942) at about 1/80 of the cost, with
+   a higher miss rate (0.062 vs 0.021, i.e. 3 vs 1 scams of 48; intervals overlap).
+2. Beats B-sec on accuracy and miss at lower cost: yes, one arm. LR-first rules cascade
+   (small_conf 0.85): 0.975 vs 0.942, miss 0.000 vs 0.021, cost 1.7 vs 8.0. The accuracy
+   gap is 4 items out of 120; read it as "at least as good at a fifth of the cost", not as
+   proven better.
+3. The security-gated cascade does not help with Qwen3 first. The original plain cascade
+   with Qwen3 first is the worst arm (0.792).
+4. Learned routers did not beat the simple LR-first cascade. LinUCB [lr first] had miss
+   0.028 +- 0.026 at cost 1.2.
+5. Why LR works as a gate: ECE 0.063, AUROC 0.98, 100% accurate at confidence >= 0.9
+   (n=94). Qwen3 AUROC is 0.36, so its confidence cannot gate anything.
+
+**Not shown.** Results on a dataset without the style gap; a held-out set with
+duplicates removed; whether the LR advantage survives a different corpus.
+
 ### D. Earlier simulated pilot (`results/sim-v0`, assumed skills, kept for the record)
 
 Superseded by block B: sim-v0 cannot be reproduced exactly after the parser change in the
