@@ -403,6 +403,46 @@ tried (needs a GGUF adapter and llama.cpp's converter, which is not installed).
 4. Not shown: LoRA on a harder dataset, LoRA as a cascade first stage (needs a usable confidence
    at serving time), llama.cpp adapter loading, and whether gains hold as labels arrive over time.
 
+### J. Plan: LoRA-Qwen3 as the cascade's first stage (not run yet)
+
+**What the logprob check found** (`research/check_ollama_logprobs.py`, guard set, n=100; Ollama
+0.40.16). Both `/api/chat` and the OpenAI-style endpoint return logprobs with `top_logprobs`. The
+model emits its trained `<think></think>` block, then `{"label": "`, so p(scam) is read from the
+token after `"label": "`. Against the MLX logit probability: mean absolute difference 0.0007,
+max 0.030, decisions identical (100/100). Confidence from it: accuracy 0.97, ECE 0.029, AUROC of
+confidence vs correctness 0.942; only 4 of 100 messages have confidence below 0.9. So the serving
+path gives a usable confidence, but few items fall in the uncertain band: gating will move little
+traffic, and measuring it needs more data than test provides.
+
+**The design problem.** LoRA scored 1.000 on test, so on test no cascade can beat it on accuracy;
+test can only show cost. Any claim about a LoRA-first cascade needs data where LoRA makes errors.
+Plan: build two fresh sets from corpus rows not in train, test or guard (near-duplicate filtered
+at Jaccard 0.8, also against each other): `dev` (n=200: 70 scam / 130 benign) for choosing the
+cascade threshold, and `eval2` (n=600: 200 scam / 400 benign), read once. At the guard's 3% error
+rate, eval2 yields about 18 errors per arm, enough to see differences of about 3 points. Still the
+same easy corpus; this plan does not test a harder distribution.
+
+**Steps, each with tests and a commit**
+A. Tool: Ollama backend returns logprobs when a node sets `confidence: logprobs`; the node
+   replaces the parsed confidence with max(p, 1-p) from the label token (as `samples` already
+   overrides it). Fixture of a real Ollama response in tests/fixtures. New card
+   `qwen3-0.6b-sms-lora` (cost 1.0, same as base). Research mesh `mesh.sms.lora.yaml`.
+B. Research: `make_eval_sets.py` writes dev and eval2 (seeded, filtered, hashes recorded).
+C. Fix before looking at eval2: arms and thresholds. Arms: B-lora, B-lr, B-sec, LoRA-first rules
+   cascade (small_conf swept on **dev only** over {0.6,0.7,0.8,0.85,0.9,0.95,1.01}), LoRA-first
+   gated route (esc_below swept on dev), LR-first cascade at 0.85 (the block G best). Pick each
+   threshold on dev (lowest miss, then lowest cost); eval2 is then run once with those.
+D. Optional, only if A-C show LoRA and TF-IDF err on different messages: a chain route
+   (LR -> LoRA -> security) with per-node thresholds. Not started; needs a generalised cascade.
+E. Report as block K: caveats first, miss and false-alarm with Wilson intervals, cost, escalation
+   rate; say plainly if the cascade does not beat B-lora.
+
+**Compute and risk.** All local, no paid API. B-sec on 800 messages is the long pole (about an hour
+or more at the observed 6-12 s per message; cache it). Disk is at 8.7 GB free; caches are small.
+Win condition fixed in advance: a cascade counts as better than B-lora only if its miss rate is no
+higher and its cost is lower, or its miss rate is lower by more than one standard error. Otherwise
+the answer is that the LoRA model alone is the better arm on this corpus.
+
 ### D. Earlier simulated pilot (`results/sim-v0`, assumed skills, kept for the record)
 
 Superseded by block B: sim-v0 cannot be reproduced exactly after the parser change in the
