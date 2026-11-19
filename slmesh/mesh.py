@@ -30,6 +30,7 @@ class Mesh:
     cascade: CascadeConfig = field(default_factory=CascadeConfig)
     post: list[str] = field(default_factory=lambda: ["act", "explain"])
     log_path: Path | None = None
+    labels: Any = None  # LabelStore: labelled feedback log, the input to fine-tuning (optional)
     online: Any = None  # OnlineTfidf: guarded online learner for a tfidf-lr node (optional)
 
     # ------------------------------------------------------------------ #
@@ -53,6 +54,8 @@ class Mesh:
         The reward trains the planner; a label also trains the tfidf-lr node, if one is learning."""
         if reward is not None:
             self.planner.update(ctx, trace.route, reward)
+        if label is not None and self.labels is not None:
+            self.labels.add(ctx.user_text, label)
         if label is not None and self.online is not None:
             self.online.feedback(ctx.user_text, label)
 

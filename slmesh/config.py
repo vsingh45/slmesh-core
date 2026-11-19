@@ -54,16 +54,16 @@ def _make_backend(spec: dict[str, Any], base_dir: Path, seed: int, learn_mode: s
 
 
 def _make_online(spec: dict[str, Any], backends: dict, base_dir: Path):
-    """learn.tfidf: {backend, guard (jsonl of text/label, never trained on), snapshot_dir, batch, lr, tol}"""
+    """learn.tfidf: {backend, guard (jsonl of text/label, >=100 items, never trained on), snapshot_dir, batch, lr, tol}"""
     from .learn.tfidf_online import OnlineTfidf
     be = backends.get(spec.get("backend"))
     if not isinstance(be, TfidfLRBackend):
         raise ValueError("learn.tfidf.backend must name a tfidf-lr backend")
-    guard = [(r["text"], r["label"]) for r in read_jsonl(base_dir / spec["guard"])]
+    from .learn.guard import Guard
+    guard = Guard.from_jsonl(base_dir / spec["guard"], tol=float(spec.get("tol", 0.01)))
     snap = spec.get("snapshot_dir")
     return OnlineTfidf(be, guard, snapshot_dir=(base_dir / snap) if snap else None,
-                       batch=int(spec.get("batch", 20)), lr=float(spec.get("lr", 0.5)),
-                       tol=float(spec.get("tol", 0.01)))
+                       batch=int(spec.get("batch", 20)), lr=float(spec.get("lr", 0.5)))
 
 
 def build_mesh(cfg: dict[str, Any], base_dir: str | Path = ".", seed: int = 0,
@@ -90,9 +90,13 @@ def build_mesh(cfg: dict[str, Any], base_dir: str | Path = ".", seed: int = 0,
     online = None
     if learn.get("tfidf"):
         online = _make_online(learn["tfidf"], backends, base_dir)
+    labels = None
+    if learn.get("labels"):
+        from .learn.tune import LabelStore
+        labels = LabelStore(base_dir / learn["labels"])
     return Mesh(nodes=nodes, planner=make_planner(planner_override or cfg.get("planner", "rules"), seed),
                 cascade=casc, post=cfg.get("post", ["act", "explain"]),
-                log_path=(base_dir / log) if log else None, online=online)
+                log_path=(base_dir / log) if log else None, online=online, labels=labels)
 
 
 def load_mesh(path: str | Path, **kw) -> Mesh:
@@ -116,6 +120,12 @@ def make_lock(path: str | Path) -> dict[str, Any]:
         cp = CARDS_DIR / f"{n.get('card', n['model'])}.yaml"
         lock["nodes"][name] = {"model": n["model"], "adapter": n["adapter"],
                                "card_sha": h(cp.read_text()) if cp.exists() else None}
+    tune = (cfg.get("learn") or {}).get("tune") if isinstance(cfg.get("learn"), dict) else None
+    if tune:
+        from .learn.tune import lock_entry
+        e = lock_entry(path.parent / tune["dir"])
+        if e is not None:
+            lock["tuned"] = {tune["node"]: e}
     planner = cfg.get("planner")
     if isinstance(planner, dict) and planner.get("load"):
         lock["router_sha"] = h((path.parent / planner["load"]).read_text())
