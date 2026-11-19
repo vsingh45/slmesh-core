@@ -1,0 +1,11 @@
+id: qwen3-0.6b-sms-lora
+vendor: alibaba-qwen
+params: 0.6B
+min_memory: 1.5GB
+capabilities: [classification]
+input: text
+output: json
+template: chatml
+license: apache-2.0
+cost_units: 1.0
+notes: Qwen3-0.6B with a task LoRA fused in (research/PLAN.md block I). Its stated confidence is always 1.0, so use `confidence logprobs` on the node.

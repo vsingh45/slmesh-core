@@ -13,6 +13,7 @@ from typing import Any, Protocol
 from ..backends.base import Backend, BackendError
 from ..bus import Context
 from ..types import Message, ModelCard, Step, StepResult
+from .logprobs import LABELS, label_probability
 
 
 class Adapter(Protocol):
@@ -63,23 +64,37 @@ class Node:
     max_tokens: int = 256
     samples: int = 1                 # k > 1: self-consistency confidence (judge nodes only)
     sample_temperature: float = 0.7  # temperature for the k samples
+    confidence: str = "stated"       # "logprobs": confidence = probability of the label token (judge nodes)
 
     def run(self, step: Step, ctx: Context) -> StepResult:
         messages = self.adapter.format(step, ctx)
         if self.samples > 1:
             return self._run_sampled(messages)
+        extra = {"logprobs": 5} if self.confidence == "logprobs" else {}
         try:
             comp = self.backend.chat(self.model, messages, temperature=self.temperature,
-                                     max_tokens=self.max_tokens, stop=self.adapter.stop)
+                                     max_tokens=self.max_tokens, stop=self.adapter.stop, **extra)
         except BackendError as e:
             return StepResult(node=self.name, output={}, cost=0.0, ok=False, error=str(e))
         try:
             parsed = self.adapter.parse(comp.text)
+            if extra and "label" in parsed:
+                parsed = self._logprob_confidence(parsed, comp)
             ok, err = True, None
         except Exception as e:  # parse failures are data, not crashes
             parsed, ok, err = {}, False, f"parse error: {e}"
         return StepResult(node=self.name, output=parsed, raw=comp.text,
                           cost=self.card.cost_units, latency_ms=comp.latency_ms, ok=ok, error=err)
+
+    @staticmethod
+    def _logprob_confidence(parsed: dict[str, Any], comp) -> dict[str, Any]:
+        """Replace the model's stated confidence with the probability it put on the label token.
+        If logprobs are missing or the label token cannot be found, keep the stated value and say so."""
+        p = label_probability(comp.logprobs)
+        if p is None:
+            return {**parsed, "confidence_source": "stated"}
+        return {**parsed, "label": LABELS[0] if p >= 0.5 else LABELS[1], "confidence": max(p, 1 - p),
+                "p_scam": p, "stated_confidence": parsed.get("confidence"), "confidence_source": "logprobs"}
 
     def _run_sampled(self, messages: list[Message]) -> StepResult:
         """Self-consistency: ask k times at temperature > 0 (seeds 0..k-1, so the run is

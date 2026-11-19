@@ -423,7 +423,7 @@ rate, eval2 yields about 18 errors per arm, enough to see differences of about 3
 same easy corpus; this plan does not test a harder distribution.
 
 **Steps, each with tests and a commit**
-A. Tool: Ollama backend returns logprobs when a node sets `confidence: logprobs`; the node
+A. (DONE, tests in tests/test_logprobs.py) Tool: Ollama backend returns logprobs when a node sets `confidence: logprobs`; the node
    replaces the parsed confidence with max(p, 1-p) from the label token (as `samples` already
    overrides it). Fixture of a real Ollama response in tests/fixtures. New card
    `qwen3-0.6b-sms-lora` (cost 1.0, same as base). Research mesh `mesh.sms.lora.yaml`.
@@ -436,6 +436,13 @@ D. Optional, only if A-C show LoRA and TF-IDF err on different messages: a chain
    (LR -> LoRA -> security) with per-node thresholds. Not started; needs a generalised cascade.
 E. Report as block K: caveats first, miss and false-alarm with Wilson intervals, cost, escalation
    rate; say plainly if the cascade does not beat B-lora.
+
+**Step A result, expectation check (guard set, through the real mesh node, n=100).** All 100 calls
+returned `confidence_source: logprobs`; accuracy 0.97. The 3 errors have confidence 0.99, 0.80 and
+0.98, so a confidence gate at 0.9 would send only one of the three to the next stage; the other two
+are confidently wrong. Expect the LoRA-first cascade to recover little beyond B-lora, and to be
+useful mainly if the next stage is right on exactly those messages. This is 3 errors: treat it as a
+reason to size eval2 for a null result, not as a finding.
 
 **Compute and risk.** All local, no paid API. B-sec on 800 messages is the long pole (about an hour
 or more at the observed 6-12 s per message; cache it). Disk is at 8.7 GB free; caches are small.

@@ -36,7 +36,7 @@ class OllamaBackend:
 
     def chat(self, model: str, messages: list[Message], *, temperature: float = 0.0,
              max_tokens: int = 256, stop: list[str] | None = None,
-             seed: int | None = None) -> Completion:
+             seed: int | None = None, logprobs: int | None = None) -> Completion:
         t0 = time.perf_counter()
         options = {"temperature": temperature, "num_predict": max_tokens}
         if stop:
@@ -48,9 +48,11 @@ class OllamaBackend:
         body = {"model": model, "messages": messages, "stream": False, "options": options}
         if self.think is not None:
             body["think"] = self.think
+        if logprobs:
+            body["logprobs"], body["top_logprobs"] = True, int(logprobs)
         out = _post(f"{self.base_url}/api/chat", body)
         return Completion(text=out.get("message", {}).get("content", ""),
-                          latency_ms=(time.perf_counter() - t0) * 1000)
+                          latency_ms=(time.perf_counter() - t0) * 1000, logprobs=out.get("logprobs"))
 
 
 class OpenAICompatBackend:
@@ -61,10 +63,12 @@ class OpenAICompatBackend:
 
     def chat(self, model: str, messages: list[Message], *, temperature: float = 0.0,
              max_tokens: int = 256, stop: list[str] | None = None,
-             seed: int | None = None) -> Completion:
+             seed: int | None = None, logprobs: int | None = None) -> Completion:
         t0 = time.perf_counter()
         body = {"model": model, "messages": messages, "temperature": temperature,
                 "max_tokens": max_tokens}
+        if logprobs:
+            body["logprobs"], body["top_logprobs"] = True, int(logprobs)
         if stop:
             body["stop"] = stop
         if seed is not None:
@@ -75,4 +79,5 @@ class OpenAICompatBackend:
             text = out["choices"][0]["message"]["content"] or ""
         except (KeyError, IndexError) as e:
             raise BackendError(f"unexpected response: {str(out)[:200]}") from e
-        return Completion(text=text, latency_ms=(time.perf_counter() - t0) * 1000)
+        lp = ((out["choices"][0].get("logprobs") or {}).get("content")) if logprobs else None
+        return Completion(text=text, latency_ms=(time.perf_counter() - t0) * 1000, logprobs=lp)

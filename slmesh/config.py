@@ -53,6 +53,15 @@ def _make_backend(spec: dict[str, Any], base_dir: Path, seed: int, learn_mode: s
     raise ValueError(f"unknown backend type {t}")
 
 
+def _confidence(name: str, n: dict[str, Any]) -> str:
+    c = n.get("confidence", "stated")
+    if c not in ("stated", "logprobs"):
+        raise ValueError(f"node '{name}': confidence must be 'stated' or 'logprobs', got {c!r}")
+    if c == "logprobs" and int(n.get("samples", 1)) > 1:
+        raise ValueError(f"node '{name}': confidence 'logprobs' cannot be combined with samples > 1")
+    return c
+
+
 def _make_online(spec: dict[str, Any], backends: dict, base_dir: Path):
     """learn.tfidf: {backend, guard (jsonl of text/label, >=100 items, never trained on), snapshot_dir, batch, lr, tol}"""
     from .learn.tfidf_online import OnlineTfidf
@@ -83,7 +92,7 @@ def build_mesh(cfg: dict[str, Any], base_dir: str | Path = ".", seed: int = 0,
         nodes[name] = Node(name=name, model=n["model"], adapter=make_adapter(n["adapter"]),
                            backend=backends[n["backend"]], card=card,
                            temperature=n.get("temperature", 0.0), max_tokens=n.get("max_tokens", 256),
-                           samples=int(n.get("samples", 1)),
+                           samples=int(n.get("samples", 1)), confidence=_confidence(name, n),
                            sample_temperature=float(n.get("sample_temperature", 0.7)))
     casc = CascadeConfig(**(cfg.get("cascade") or {}))
     log = learn.get("log")

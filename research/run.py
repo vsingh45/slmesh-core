@@ -81,16 +81,20 @@ class CachedBackend:
     def chat(self, model, messages, **kw):
         from slmesh.backends.base import Completion
         parts = [model, messages, kw.get("stop"), kw.get("max_tokens")]
+        if kw.get("logprobs"):  # logprob calls are cached apart from plain calls (keeps old keys unchanged)
+            parts.append(["logprobs", kw["logprobs"]])
         if kw.get("temperature") or kw.get("seed") is not None:  # keeps greedy-run cache keys unchanged
             parts += [kw.get("temperature"), kw.get("seed")]
         key = hashlib.sha256(json.dumps(parts, sort_keys=True).encode()).hexdigest()
         if key not in self.store:
             c = self.inner.chat(model, messages, **kw)
             self.store[key] = {"text": c.text, "latency_ms": c.latency_ms}
+            if c.logprobs is not None:
+                self.store[key]["logprobs"] = c.logprobs
             with open(self.path, "a") as f:
                 f.write(json.dumps({"key": key, "model": model, **self.store[key]}) + "\n")
         v = self.store[key]
-        return Completion(text=v["text"], latency_ms=v["latency_ms"])
+        return Completion(text=v["text"], latency_ms=v["latency_ms"], logprobs=v.get("logprobs"))
 
 
 CACHE: dict = {}  # set in main() for real runs: {"store": {...}, "path": Path}
@@ -101,7 +105,7 @@ def load_cache(path: Path) -> dict:
     if path.exists():
         for l in path.read_text().splitlines():
             r = json.loads(l)
-            store[r["key"]] = {"text": r["text"], "latency_ms": r["latency_ms"]}
+            store[r["key"]] = {k: r[k] for k in ("text", "latency_ms", "logprobs") if k in r}
     return store
 
 

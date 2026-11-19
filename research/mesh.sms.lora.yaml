@@ -1,0 +1,20 @@
+# SAME as examples/link-checker/mesh.yaml but the first stage is the LoRA-tuned Qwen3-0.6B (research/PLAN.md block I),
+# served by Ollama as `qwen3-sms-lora` (fused model in ~/slmesh-models/qwen3-sms-lora-fused; see block I), with its
+# confidence read from the label-token logprobs. Real models: Ollama plus a llama.cpp server per GGUF model.
+backends:
+  ollama:   { type: ollama, base_url: "http://localhost:11434", think: false, num_ctx: 4096 }  # Qwen3 otherwise spends max_tokens on hidden thinking
+  sec:      { type: openai, base_url: "http://localhost:8081/v1" }   # llama-server -m foundation-sec-1.1-8b-instruct-q4_k_m.gguf --port 8081 --jinja
+  fngemma:  { type: openai, base_url: "http://localhost:8082/v1" }   # llama-server -m functiongemma-270m-it-q8_0.gguf --port 8082 --jinja
+nodes:
+  classify: { model: "qwen3-sms-lora", backend: ollama, adapter: classifier, card: qwen3-0.6b-sms-lora, confidence: logprobs }
+  security: { model: "foundation-sec-1.1-8b-instruct-q4_k_m.gguf", backend: sec, adapter: security,      card: foundation-sec-8b-instruct }
+  act:      { model: "functiongemma-270m-it-q8_0.gguf", backend: fngemma, adapter: function_call, card: functiongemma-270m }
+  explain:  { model: "gemma3:1b",  backend: ollama,  adapter: explain,       card: gemma-3-1b }
+  # escalate: a local 7B generalist via Ollama (`ollama pull qwen2.5:7b-instruct`). For a cloud model, add a
+  # backend like  cloud: { type: openai, base_url: "https://api.example.com/v1", api_key_env: BIG_MODEL_API_KEY }
+  # and point this node at it with card: big-generalist (40 cost units).
+  escalate: { model: "qwen2.5:7b-instruct", backend: ollama, adapter: generalist, card: qwen2.5-7b-instruct }
+planner: rules           # rules | learned | fixed:small | fixed:sec | fixed:big
+cascade: { small_conf: 0.85, sec_conf: 0.75 }
+post: [act, explain]
+learn: { mode: "off", log: runs.jsonl }

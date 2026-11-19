@@ -12,8 +12,7 @@ from typing import Any
 from ..bus import Context
 from ..types import Message, Step
 from .base import clamp01, extract_json, strip_think
-
-LABELS = ("scam", "benign")
+from .logprobs import LABELS
 
 
 _KEYED = re.compile(r'"(?:label|verdict)"\s*:\s*"(\w+)', re.I)
