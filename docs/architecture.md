@@ -40,5 +40,12 @@ feedback ──► reward ──► Planner.update(ctx, route, reward)   (learne
   snapshot (`rollback(version)`). Vocabulary and idf stay fixed. LLM weights and implicit feedback
   are not touched.
 
+- **Fine-tuning pipeline** (`slmesh tune mesh.yaml status|export|run|rollback`, config `learn.tune`):
+  explicit labels logged by `/v1/feedback` (`learn.labels`) are exported with the node's own adapter
+  prompt (guard and test near-duplicates dropped), a pluggable Trainer fits a candidate, and the shared
+  Guard (>=100 items; log-loss and per-class recall) decides whether it becomes the active version.
+  Versions and their base-model / training-data / guard hashes are pinned in `slmesh.lock`. No trainer
+  ships in core yet: `register_trainer` is the hook for the optional LoRA and Agent Lightning extras.
+
 Not yet built: model-card registry service, MLX backend, multi-device mesh,
 learned LLM router (Agent Lightning).

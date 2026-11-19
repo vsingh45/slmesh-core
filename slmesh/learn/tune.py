@@ -75,6 +75,19 @@ class Trainer(Protocol):
     def train(self, examples: list[dict], out_dir: Path) -> Path:
         """Fit a candidate on `examples` and return the path of the artifact it wrote."""
 
+    def make_scorer(self, node, guard: Guard) -> "Scorer":
+        """Return fn(artifact or None) -> p(scam) per guard item, serving the node with that
+        artifact (None = the current, untuned node)."""
+
+
+# Trainers register by name; real ones (LoRA, Agent Lightning) are optional extras that call
+# register_trainer on import, so the core never depends on them.
+TRAINERS: dict[str, Callable[[dict], Trainer]] = {}
+
+
+def register_trainer(name: str, factory: Callable[[dict], Trainer]) -> None:
+    TRAINERS[name] = factory
+
 
 Scorer = Callable[[Path | None], Sequence[float]]  # artifact (None = current) -> p(scam) per guard item
 
@@ -160,3 +173,31 @@ def lock_entry(tune_dir: str | Path) -> dict[str, Any] | None:
     return {"active": e["v"], "base_model": e["base_model"], "adapter": e["adapter"],
             "adapters_sha": e["adapters_sha"], "train_data_sha": e["train_data_sha"],
             "guard_sha": e["guard_sha"], "artifact_sha": e["artifact_sha"], "trainer": e["trainer"]}
+
+
+def build_tuner(cfg: dict[str, Any], base_dir: str | Path, mesh, need_trainer: bool = True) -> Tuner:
+    """learn.tune: {node, dir, guard, holdout: [jsonl...], trainer: {type, ...}, min_new, tol}.
+    Needs learn.labels (the feedback log) too."""
+    base_dir = Path(base_dir)
+    learn = cfg.get("learn") or {}
+    spec = learn.get("tune") if isinstance(learn, dict) else None
+    if not spec:
+        raise ValueError("config has no learn.tune section")
+    if mesh.labels is None:
+        raise ValueError("learn.tune needs learn.labels (the labelled-feedback log)")
+    node = mesh.nodes.get(spec["node"])
+    if node is None:
+        raise ValueError(f"learn.tune.node '{spec['node']}' is not a node in this mesh")
+    guard = Guard.from_jsonl(base_dir / spec["guard"], tol=float(spec.get("tol", 0.01)))
+    holdout = [json.loads(l)["text"] for f in spec.get("holdout", [])
+               for l in (base_dir / f).read_text().splitlines() if l.strip()]
+    trainer = None
+    if need_trainer:
+        tspec = dict(spec.get("trainer") or {})
+        kind = tspec.pop("type", None)
+        if kind not in TRAINERS:
+            raise ValueError(f"unknown trainer {kind!r}; installed: {sorted(TRAINERS) or 'none'}. "
+                             "Real trainers are optional extras.")
+        trainer = TRAINERS[kind](tspec)
+    return Tuner(node, trainer, mesh.labels, trainer.make_scorer(node, guard) if trainer else None, guard,
+                 base_dir / spec["dir"], min_new=int(spec.get("min_new", 50)), holdout=holdout)

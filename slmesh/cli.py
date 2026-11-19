@@ -4,6 +4,10 @@
   slmesh run mesh.yaml "message text"    run once and print the trace
   slmesh cards                           list known model cards
   slmesh lock mesh.yaml                  write slmesh.lock next to the config
+  slmesh tune mesh.yaml status           labels, versions, whether a tuning run is due
+  slmesh tune mesh.yaml export out.jsonl write the SFT dataset (for any external trainer)
+  slmesh tune mesh.yaml run [--force]    train a candidate; accepted only if the guard passes
+  slmesh tune mesh.yaml rollback N       activate an accepted version (0 = untuned)
 """
 from __future__ import annotations
 
@@ -32,6 +36,12 @@ def main(argv: list[str] | None = None) -> int:
     lk = sub.add_parser("lock", help="write slmesh.lock")
     lk.add_argument("config")
 
+    tn = sub.add_parser("tune", help="fine-tune a node from logged feedback (guard-gated)")
+    tn.add_argument("config")
+    tn.add_argument("action", choices=["status", "export", "run", "rollback"])
+    tn.add_argument("arg", nargs="?", help="export: output file; rollback: version number")
+    tn.add_argument("--force", action="store_true", help="run even if not enough new labels")
+
     a = ap.parse_args(argv)
     if a.cmd == "up":
         from .server import serve
@@ -46,6 +56,55 @@ def main(argv: list[str] | None = None) -> int:
         out = Path(a.config).parent / "slmesh.lock"
         out.write_text(json.dumps(make_lock(a.config), indent=2) + "\n")
         print(f"wrote {out}")
+    elif a.cmd == "tune":
+        return _tune(a)
+    return 0
+
+
+def _tune(a) -> int:
+    import yaml
+    from .learn.tune import build_tuner, export_sft
+    cfg = yaml.safe_load(Path(a.config).read_text())
+    base = Path(a.config).parent
+    try:
+        mesh = load_mesh(a.config)
+        t = build_tuner(cfg, base, mesh, need_trainer=(a.action == "run"))
+    except ValueError as e:
+        print(f"error: {e}")
+        return 2
+    rows = t.store.rows()
+    explicit = [r for r in rows if r.get("source", "explicit") == "explicit"]
+    if a.action == "status":
+        print(f"node {t.node.name} ({t.node.model}): {len(explicit)} explicit labels "
+              f"({len(rows) - len(explicit)} other), guard {len(t.guard.items)} items "
+              f"(tol {t.guard.tol}), active version {t.active}, due: {t.due()}")
+        for e in t.registry["versions"]:
+            b, f = e["guard_before"], e["guard_after"]
+            print(f"  v{e['v']} {'accepted' if e['accepted'] else 'REJECTED'} trainer={e['trainer']} "
+                  f"n={e['n_examples']} guard logloss {b['logloss']:.3f}->{f['logloss']:.3f} "
+                  f"scam recall {b['scam_recall']:.3f}->{f['scam_recall']:.3f}")
+    elif a.action == "export":
+        if not a.arg:
+            print("error: export needs an output file")
+            return 2
+        ex = export_sft(t.node, rows, holdout=t.holdout)
+        Path(a.arg).write_text("".join(json.dumps(e) + "\n" for e in ex))
+        print(f"wrote {len(ex)} examples to {a.arg} ({len(explicit) - len(ex)} dropped as duplicates/holdout)")
+    elif a.action == "run":
+        if not (t.due() or a.force):
+            print(f"not due: fewer than {t.min_new} new labels since the last run (use --force)")
+            return 0
+        e = t.tune()
+        print(f"v{e['v']} {'ACCEPTED' if e['accepted'] else 'REJECTED'}: guard "
+              f"{e['guard_before']} -> {e['guard_after']}; active version {t.active}")
+        return 0 if e["accepted"] else 1
+    elif a.action == "rollback":
+        try:
+            t.rollback(int(a.arg))
+        except (TypeError, ValueError) as e:
+            print(f"error: {e}")
+            return 2
+        print(f"active version is now {t.active}")
     return 0
 
 
