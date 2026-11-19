@@ -1,0 +1,100 @@
+"""LoRA fine-tuning with Apple's mlx-lm (optional; needs an interpreter that has mlx_lm).
+
+Config (learn.tune.trainer):
+  {type: mlx-lora, model: <HF id or path of the MLX base>, python: /path/to/python (has mlx_lm),
+   epochs: 3, batch_size: 4, num_layers: 8, learning_rate: 1.0e-4, val_frac: 0.15, seed: 0,
+   max_seq_length: 1024}
+Everything runs in subprocesses of `python`, so the tool's own environment needs no ML packages.
+Hyperparameters are fixed in the config before a run; the guard and test sets are never trained on
+(Tuner enforces that), and the validation slice comes from the training examples only.
+"""
+from __future__ import annotations
+
+import json
+import math
+import random
+import subprocess
+import sys
+from pathlib import Path
+from typing import Any, Callable, Sequence
+
+from ...bus import Context
+from ...types import Step
+from ..tune import register_trainer
+
+SCORER = Path(__file__).with_name("_mlx_score.py")
+COMPLETIONS = {lab: json.dumps({"label": lab, "confidence": 1.0}) for lab in ("scam", "benign")}
+
+
+class MlxLoraTrainer:
+    name = "mlx-lora"
+
+    def __init__(self, opts: dict[str, Any]):
+        if "model" not in opts:
+            raise ValueError("mlx-lora trainer needs `model` (MLX base weights, HF id or path)")
+        self.model = opts["model"]
+        self.python = opts.get("python", sys.executable)
+        self.epochs = int(opts.get("epochs", 3))
+        self.batch_size = int(opts.get("batch_size", 4))
+        self.num_layers = int(opts.get("num_layers", 8))
+        self.lr = float(opts.get("learning_rate", 1e-4))
+        self.val_frac = float(opts.get("val_frac", 0.15))
+        self.seed = int(opts.get("seed", 0))
+        self.max_seq = int(opts.get("max_seq_length", 1024))
+
+    # -- training ------------------------------------------------------------------------- #
+    def prepare(self, examples: list[dict], data_dir: Path) -> tuple[int, int]:
+        """Write mlx-lm chat data ({"messages": [..., assistant]}) with a train/valid split."""
+        ex = list(examples)
+        random.Random(self.seed).shuffle(ex)
+        # mlx-lm needs at least batch_size examples in each split; with too little data the
+        # validation set falls back to a slice of train (loss is then only a sanity check).
+        n_val = max(self.batch_size, int(len(ex) * self.val_frac)) if len(ex) >= 4 * self.batch_size else 0
+        val, tr = ex[:n_val], ex[n_val:]
+        data_dir.mkdir(parents=True, exist_ok=True)
+        for name, rows in (("train", tr), ("valid", val or tr[:self.batch_size])):
+            with open(data_dir / f"{name}.jsonl", "w") as f:
+                for e in rows:
+                    f.write(json.dumps({"messages": e["messages"] + [
+                        {"role": "assistant", "content": e["completion"]}]}) + "\n")
+        return len(tr), len(val)
+
+    def command(self, data_dir: Path, adapter_dir: Path, n_train: int) -> list[str]:
+        iters = max(1, math.ceil(self.epochs * n_train / self.batch_size))
+        return [self.python, "-m", "mlx_lm.lora", "--model", self.model, "--train", "--data", str(data_dir),
+                "--adapter-path", str(adapter_dir), "--iters", str(iters), "--batch-size", str(self.batch_size),
+                "--num-layers", str(self.num_layers), "--learning-rate", str(self.lr), "--mask-prompt",
+                "--max-seq-length", str(self.max_seq), "--seed", str(self.seed),
+                "--steps-per-eval", str(max(1, iters // 4)), "--save-every", str(iters)]
+
+    def train(self, examples: list[dict], out_dir: Path) -> Path:
+        out_dir = Path(out_dir)
+        n_train, _ = self.prepare(examples, out_dir / "data")
+        adapter = out_dir / "adapter"
+        log = out_dir / "train.log"
+        with open(log, "w") as f:
+            r = subprocess.run(self.command(out_dir / "data", adapter, n_train), stdout=f,
+                               stderr=subprocess.STDOUT)
+        if r.returncode != 0 or not (adapter / "adapters.safetensors").exists():
+            raise RuntimeError(f"mlx_lm.lora failed (exit {r.returncode}); see {log}")
+        return adapter
+
+    # -- scoring (probabilities from the model's own logits) -------------------------------- #
+    def score_messages(self, items: Sequence[list[dict]], adapter: Path | None) -> list[float]:
+        spec = {"model": self.model, "adapter": str(adapter) if adapter else None,
+                "items": [{"messages": m} for m in items], "completions": COMPLETIONS}
+        r = subprocess.run([self.python, str(SCORER)], input=json.dumps(spec), capture_output=True, text=True)
+        if r.returncode != 0:
+            raise RuntimeError(f"mlx scoring failed: {r.stderr[-400:]}")
+        return json.loads(r.stdout)["p_scam"]
+
+    def score_texts(self, node, texts: Sequence[str], adapter: Path | None) -> list[float]:
+        step = Step(node=node.name, task=node.adapter.kind, payload={})
+        msgs = [node.adapter.format(step, Context(user_text=t)) for t in texts]
+        return self.score_messages(msgs, adapter)
+
+    def make_scorer(self, node, guard) -> Callable[[Path | None], Sequence[float]]:
+        return lambda adapter: self.score_texts(node, guard.texts, adapter)
+
+
+register_trainer("mlx-lora", MlxLoraTrainer)

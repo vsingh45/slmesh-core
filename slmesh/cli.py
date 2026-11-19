@@ -64,6 +64,7 @@ def main(argv: list[str] | None = None) -> int:
 def _tune(a) -> int:
     import yaml
     from .learn.tune import build_tuner, export_sft
+    from .learn import trainers  # noqa: F401  (registers the optional trainers)
     cfg = yaml.safe_load(Path(a.config).read_text())
     base = Path(a.config).parent
     try:
