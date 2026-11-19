@@ -446,6 +446,18 @@ Next:
   sizes with the user first. Evaluation must compare LoRA-Qwen3 against TF-IDF-LR (B-lr:
   0.942 acc, 0.062 miss on test) as well as base Qwen3, with the guard set and test set kept
   out of training.
+- Step 3 environment check (2026-11-18, nothing downloaded or installed): Apple silicon, 32 GB RAM,
+  Metal GPU visible to MLX. mlx_lm 0.31.3 is installed in Homebrew's python3.11, not in `.venv`
+  (torch/transformers also there). Disk is the tight resource: 12 GB free (99% used). Ollama
+  0.40.16 and llama-server build 11960 are present; `llama-server --lora` exists but needs a GGUF
+  adapter and the llama.cpp converter scripts are not installed. `mlx_lm.fuse --export-gguf`
+  exists (Qwen3 support unverified). `mlx_lm.server --adapter-path` serves base + adapter
+  directly, OpenAI-compatible, with no conversion. Training base: mlx-community/Qwen3-0.6B-bf16
+  (Apache-2.0, 1.2 GB; the Ollama qwen3:0.6b blob is quantised and cannot be trained).
+  Plan: evaluate with the MLX adapter first (read p(scam) from the label-token logits, which also
+  gives a real confidence); only then test deployment through Ollama import, `--export-gguf`, or
+  llama.cpp's converter. The trainer runs MLX in a subprocess of a configurable interpreter, so
+  the tool never imports mlx.
 - Step 4: Agent Lightning trainer (reward-based, uses the implicit signals), after its 1.0
   API is checked.
 
