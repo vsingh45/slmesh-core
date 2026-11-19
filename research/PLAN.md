@@ -308,6 +308,34 @@ the same as B-sec. LR-first cascade at small_conf 0.85 gives 0.975 / miss 0 / co
 **Not shown.** Results on a dataset without the style gap; a held-out set with
 duplicates removed; whether the LR advantage survives a different corpus.
 
+### H. Online learning for the tfidf-lr node (`results/real-sms-v1/online_tfidf`)
+
+**Caveats first.** Test n=120 (48 scam); 5 shuffles of a 180-message train split, so stds
+of 0.03-0.1 are as large as most gaps. The "deployed" model starts from only 40 messages
+(vocabulary fixed from them, so online updates cannot learn new words); guard is 30 messages
+(a 1-item change already crosses tol=0.01, which is why the guard rejects many clean batches).
+Learning rate 0.5, batch 10 and tol 0.01 were set before the run and not tuned. The label
+flips are random, not adversarial. Test was scored once per arm; no real feedback stream
+exists, so labels here are the dataset's own.
+
+| stream labels | arm | accuracy | scam recall | specificity |
+|---|---|---|---|---|
+| clean | static (40-msg model) | 0.887 | 0.779 | 0.958 |
+| clean | online guarded | 0.925 | 0.925 | 0.925 |
+| clean | online unguarded | 0.903 | 0.821 | 0.958 |
+| clean | full retrain (reference) | 0.943 | 0.875 | 0.989 |
+| 20% flipped | static | 0.887 | 0.779 | 0.958 |
+| 20% flipped | online guarded | 0.902 | 0.867 | 0.925 |
+| 20% flipped | online unguarded | 0.802 | 0.929 | 0.717 |
+| 20% flipped | full retrain (reference) | 0.888 | 0.825 | 0.931 |
+
+**Findings.** (1) Feedback helps: guarded online beats static on accuracy and on scam recall.
+(2) With clean labels, full retraining (which can add vocabulary) is still best on accuracy.
+(3) Under 20% flipped labels the unguarded model loses 8 points of accuracy vs static
+(specificity 0.72); the guard holds it near static. The guard costs learning speed: it
+accepted 3.6 of 11 clean batches. (4) The guard set must be kept clean; it is the only
+defence, and it does not stop a targeted attack on a few terms.
+
 ### D. Earlier simulated pilot (`results/sim-v0`, assumed skills, kept for the record)
 
 Superseded by block B: sim-v0 cannot be reproduced exactly after the parser change in the
