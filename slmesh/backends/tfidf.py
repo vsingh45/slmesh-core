@@ -39,7 +39,8 @@ class TfidfLRBackend:
         self.pattern = re.compile(m.get("token_pattern", r"(?u)\b\w\w+\b"))
         self.neg, self.pos = m["classes"]  # classes[1] is the positive ("scam") class
 
-    def prob_positive(self, text: str) -> float:
+    def _vectorize(self, text: str) -> tuple[np.ndarray, np.ndarray]:
+        """Sparse L2-normalised TF-IDF vector as (indices, values). Empty if no known term."""
         toks = self.pattern.findall(text.lower() if self.lowercase else text)
         counts: dict[int, int] = {}
         for n in range(self.lo, self.hi + 1):
@@ -48,16 +49,44 @@ class TfidfLRBackend:
                 if j is not None:
                     counts[j] = counts.get(j, 0) + 1
         if not counts:
-            z = self.intercept
-        else:
-            idx = np.fromiter(counts, dtype=int)
-            tf = np.fromiter(counts.values(), dtype=float)
-            if self.sublinear:
-                tf = 1.0 + np.log(tf)
-            x = tf * self.idf[idx]
-            norm = float(np.linalg.norm(x))
-            z = float(self.coef[idx] @ (x / norm)) + self.intercept if norm > 0 else self.intercept
+            return np.empty(0, dtype=int), np.empty(0)
+        idx = np.fromiter(counts, dtype=int)
+        tf = np.fromiter(counts.values(), dtype=float)
+        if self.sublinear:
+            tf = 1.0 + np.log(tf)
+        x = tf * self.idf[idx]
+        norm = float(np.linalg.norm(x))
+        return (idx, x / norm) if norm > 0 else (np.empty(0, dtype=int), np.empty(0))
+
+    def prob_positive(self, text: str) -> float:
+        idx, x = self._vectorize(text)
+        z = float(self.coef[idx] @ x) + self.intercept if len(idx) else self.intercept
         return 1.0 / (1.0 + math.exp(-z))
+
+    # --- online learning: one SGD step on log-loss; vocabulary and idf stay fixed ---------
+    def update(self, text: str, label: str, lr: float = 0.5, l2: float = 1e-4) -> None:
+        if label not in (self.neg, self.pos):
+            raise ValueError(f"label must be '{self.neg}' or '{self.pos}', got {label!r}")
+        idx, x = self._vectorize(text)
+        y = 1.0 if label == self.pos else 0.0
+        g = self.prob_positive(text) - y
+        if len(idx):
+            self.coef[idx] -= lr * (g * x + l2 * self.coef[idx])
+        self.intercept -= lr * g
+
+    def copy(self) -> "TfidfLRBackend":
+        c = object.__new__(TfidfLRBackend)
+        c.__dict__.update(self.__dict__)
+        c.coef = self.coef.copy()
+        return c
+
+    def save(self, path: str | Path) -> None:
+        m = {"type": "tfidf-lr", "vocab": self.vocab, "idf": self.idf.tolist(),
+             "coef": self.coef.tolist(), "intercept": self.intercept,
+             "ngram_range": [self.lo, self.hi], "lowercase": self.lowercase,
+             "sublinear_tf": self.sublinear, "token_pattern": self.pattern.pattern,
+             "classes": [self.neg, self.pos]}
+        Path(path).write_text(json.dumps(m))
 
     def chat(self, model: str, messages: list[Message], *, temperature: float = 0.0,
              max_tokens: int = 256, stop: list[str] | None = None,
