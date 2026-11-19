@@ -440,7 +440,7 @@ C. Fix before looking at eval2: arms and thresholds. Arms: B-lora, B-lr, B-sec, 
    gated route (esc_below swept on dev), LR-first cascade at 0.85 (the block G best). Pick each
    threshold on dev by the rule: the lowest cost at which dev miss rate is no higher than the
    always-escalate setting's; ties go to the higher threshold. eval2 is then run once with those.
-D. Optional, only if A-C show LoRA and TF-IDF err on different messages: a chain route
+D. (not built; see block K) Optional, only if A-C show LoRA and TF-IDF err on different messages: a chain route
    (LR -> LoRA -> security) with per-node thresholds. Not started; needs a generalised cascade.
 E. Report as block K: caveats first, miss and false-alarm with Wilson intervals, cost, escalation
    rate; say plainly if the cascade does not beat B-lora.
@@ -457,6 +457,62 @@ or more at the observed 6-12 s per message; cache it). Disk is at 8.7 GB free; c
 Win condition fixed in advance: a cascade counts as better than B-lora only if its miss rate is no
 higher and its cost is lower, or its miss rate is lower by more than one standard error. Otherwise
 the answer is that the LoRA model alone is the better arm on this corpus.
+
+### K. LoRA-first cascade study (`results/real-sms-v1/cascade`)
+
+**Caveats first.**
+- Protocol fixed before any run (block J): thresholds chosen on dev by a rule written in advance,
+  eval2 read once (the script refuses a second run). Nothing was re-run after seeing results.
+- Same easy corpus as before (smishing vs ham, style gap, some label noise). eval2 has 200 scam /
+  400 benign, so one missed scam moves miss rate by 0.005 and one false alarm by 0.0025. A 95%
+  upper bound on the LoRA model's miss rate is 2.8%, not zero.
+- The dev set has only 59 scams (the corpus ran out of fresh scam templates, block J step B), and
+  the LoRA model made 0 errors on it. The threshold rule therefore picked 0.6 for both families,
+  the lowest-cost candidate, which effectively disables escalation. That is what the rule says; it
+  is not evidence that 0.6 is a good threshold.
+- Cost units are relative (Qwen3/LoRA 1, security 8, escalate 8, TF-IDF 0.05). Latency is from one
+  M-series Mac with models at temperature 0.
+- Security reads the first stage's verdict as a hint (block G), so the LoRA-first arms are not
+  independent of the first stage.
+
+**eval2 (n=600, 200 scam)**
+
+| arm | accuracy | miss [95% CI] | false alarm [95% CI] | errors | cost | sec rate | p95 ms |
+|---|---|---|---|---|---|---|---|
+| B-lora | 0.983 | 0.005 [0.001, 0.028] | 0.022 [0.012, 0.042] | 10 | 1.00 | 0.00 | 255 |
+| B-lr | 0.950 | 0.090 [0.058, 0.138] | 0.030 [0.017, 0.052] | 30 | 0.05 | 0.00 | 0 |
+| B-sec | 0.882 | 0.015 [0.005, 0.043] | 0.170 [0.136, 0.210] | 71 | 8.00 | 1.00 | 10850 |
+| LR-first cascade @0.85 | 0.957 | 0.035 [0.017, 0.070] | 0.048 [0.031, 0.073] | 26 | 1.36 | 0.13 | 3350 |
+| LoRA-first cascade @0.6 | 0.982 | 0.005 [0.001, 0.028] | 0.025 [0.014, 0.045] | 11 | 1.04 | 0.00 | 255 |
+| LoRA-first gated @0.6 | 0.967 | 0.000 [0.000, 0.019] | 0.050 [0.033, 0.076] | 20 | 9.01 | 1.00 | 3234 |
+
+Dev (n=200, 59 scam): B-lora 0 errors; B-lr 11; B-sec 26; LoRA-first cascade 1 to 4 errors across
+thresholds; the always-escalate settings (1.01) added false alarms (4 errors).
+
+Errors against B-lora on eval2: the LoRA-first cascade fixes 0 of its errors and adds 1; the gated
+route fixes 1 and adds 11; B-lr fixes 8 and adds 28; B-sec fixes 2 and adds 63. B-lora's 10 errors
+are 9 false alarms and 1 miss.
+
+**Findings.**
+1. Against the win condition fixed in block J, no cascade beats the LoRA model alone. The cascade
+   at 0.6 has the same miss rate at higher cost. The gated route has miss 0.000 vs 0.005 (one scam
+   of 200, within one standard error of 0.005) at 9 times the cost and 2.3 times the false alarms.
+2. On this corpus the fine-tuned 0.6B model is the best arm: 0.983 accuracy at cost 1, ahead of the
+   TF-IDF baseline (0.950 at cost 0.05), the 8B security model (0.882 at cost 8) and every cascade
+   built from them. Confidence gating did little: block I's guard data already showed most of the
+   LoRA model's errors were confidently wrong.
+3. The 8B security model is the weak link here: it flags 17% of benign messages as scams, so
+   anything that routes through it adds false alarms. Escalation helps only if the next stage is
+   better than the first, and on this data it is not.
+4. TF-IDF is the better choice when cost dominates (0.05 vs 1.0, accuracy 0.950 vs 0.983).
+
+**Not shown.** A harder distribution than this corpus; a stronger second stage (the security and
+escalation models were used as they are, with prompts not tuned for this task); whether the gap
+survives drift; and a TF-IDF -> LoRA chain (plan step D, not built). The two models do err on mostly
+different messages on eval2 (TF-IDF is right on 8 of LoRA's 10 errors; LoRA is right on 28 of
+TF-IDF's 30), which was step D's condition. Whether a chain can use that is untested: it needs the
+cheap model's confidence to flag exactly the messages LoRA gets wrong, and the TF-IDF-first
+cascade, which sends uncertain messages to the 8B model instead, fixed 8 of LoRA's errors but added 24.
 
 ### D. Earlier simulated pilot (`results/sim-v0`, assumed skills, kept for the record)
 

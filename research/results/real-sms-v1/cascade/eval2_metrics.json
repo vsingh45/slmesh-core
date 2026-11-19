@@ -1,0 +1,134 @@
+{
+  "B-lora": {
+    "n": 600,
+    "n_scam": 200,
+    "misses": 1,
+    "false_alarms": 9,
+    "errors": 10,
+    "accuracy": 0.9833333333333333,
+    "miss_rate": 0.005,
+    "miss_ci95": [
+      0.001,
+      0.028
+    ],
+    "false_alarm_rate": 0.0225,
+    "fa_ci95": [
+      0.012,
+      0.042
+    ],
+    "cost_per_req": 1.0,
+    "security_rate": 0.0,
+    "escalation_rate": 0.0,
+    "p95_ms": 254.72720800007664
+  },
+  "B-lr": {
+    "n": 600,
+    "n_scam": 200,
+    "misses": 18,
+    "false_alarms": 12,
+    "errors": 30,
+    "accuracy": 0.95,
+    "miss_rate": 0.09,
+    "miss_ci95": [
+      0.058,
+      0.138
+    ],
+    "false_alarm_rate": 0.03,
+    "fa_ci95": [
+      0.017,
+      0.052
+    ],
+    "cost_per_req": 0.05000000000000049,
+    "security_rate": 0.0,
+    "escalation_rate": 0.0,
+    "p95_ms": 0.05049999981565634
+  },
+  "B-sec": {
+    "n": 600,
+    "n_scam": 200,
+    "misses": 3,
+    "false_alarms": 68,
+    "errors": 71,
+    "accuracy": 0.8816666666666667,
+    "miss_rate": 0.015,
+    "miss_ci95": [
+      0.005,
+      0.043
+    ],
+    "false_alarm_rate": 0.17,
+    "fa_ci95": [
+      0.136,
+      0.21
+    ],
+    "cost_per_req": 8.0,
+    "security_rate": 1.0,
+    "escalation_rate": 0.0,
+    "p95_ms": 10850.308458999734
+  },
+  "LR-first cascade @0.85": {
+    "n": 600,
+    "n_scam": 200,
+    "misses": 7,
+    "false_alarms": 19,
+    "errors": 26,
+    "accuracy": 0.9566666666666667,
+    "miss_rate": 0.035,
+    "miss_ci95": [
+      0.017,
+      0.07
+    ],
+    "false_alarm_rate": 0.0475,
+    "fa_ci95": [
+      0.031,
+      0.073
+    ],
+    "cost_per_req": 1.356666666666653,
+    "security_rate": 0.13333333333333333,
+    "escalation_rate": 0.03,
+    "p95_ms": 3350.1865409998572
+  },
+  "LoRA-first cascade @0.6": {
+    "n": 600,
+    "n_scam": 200,
+    "misses": 1,
+    "false_alarms": 10,
+    "errors": 11,
+    "accuracy": 0.9816666666666667,
+    "miss_rate": 0.005,
+    "miss_ci95": [
+      0.001,
+      0.028
+    ],
+    "false_alarm_rate": 0.025,
+    "fa_ci95": [
+      0.014,
+      0.045
+    ],
+    "cost_per_req": 1.04,
+    "security_rate": 0.0033333333333333335,
+    "escalation_rate": 0.0016666666666666668,
+    "p95_ms": 255.3366659999483
+  },
+  "LoRA-first gated @0.6": {
+    "n": 600,
+    "n_scam": 200,
+    "misses": 0,
+    "false_alarms": 20,
+    "errors": 20,
+    "accuracy": 0.9666666666666667,
+    "miss_rate": 0.0,
+    "miss_ci95": [
+      0.0,
+      0.019
+    ],
+    "false_alarm_rate": 0.05,
+    "fa_ci95": [
+      0.033,
+      0.076
+    ],
+    "cost_per_req": 9.013333333333334,
+    "security_rate": 1.0,
+    "escalation_rate": 0.0016666666666666668,
+    "p95_ms": 3234.4835840003725
+  }
+}
