@@ -1,0 +1,31 @@
+{
+  "node": "classify",
+  "active": 1,
+  "versions": [
+    {
+      "v": 1,
+      "artifact": "research/results/real-sms-v1/lora/tune/v1/adapter",
+      "artifact_sha": "87ff2be57792a100",
+      "trainer": "mlx-lora",
+      "base_model": "qwen3:0.6b",
+      "adapter": "classifier",
+      "adapters_sha": "5049b3e3f24683d7",
+      "train_data_sha": "e01e1cc511e64b0b",
+      "guard_sha": "9bc450da5dc304fe",
+      "n_rows": 180,
+      "n_examples": 165,
+      "accepted": true,
+      "guard_before": {
+        "logloss": 0.6216554024686907,
+        "scam_recall": 0.775,
+        "benign_recall": 0.7833333333333333
+      },
+      "guard_after": {
+        "logloss": 0.11816420833225273,
+        "scam_recall": 0.975,
+        "benign_recall": 0.9666666666666667
+      },
+      "ts": 1795059079.286997
+    }
+  ]
+}

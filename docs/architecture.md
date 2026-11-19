@@ -44,8 +44,9 @@ feedback ──► reward ──► Planner.update(ctx, route, reward)   (learne
   explicit labels logged by `/v1/feedback` (`learn.labels`) are exported with the node's own adapter
   prompt (guard and test near-duplicates dropped), a pluggable Trainer fits a candidate, and the shared
   Guard (>=100 items; log-loss and per-class recall) decides whether it becomes the active version.
-  Versions and their base-model / training-data / guard hashes are pinned in `slmesh.lock`. No trainer
-  ships in core yet: `register_trainer` is the hook for the optional LoRA and Agent Lightning extras.
+  Versions and their base-model / training-data / guard hashes are pinned in `slmesh.lock`. Trainers are optional and register by name: `mlx-lora` (`slmesh/learn/trainers/`) runs
+  mlx-lm in a subprocess of a configurable interpreter and scores candidates from the label logits;
+  the Agent Lightning trainer is not built yet.
 
 Not yet built: model-card registry service, MLX backend, multi-device mesh,
 learned LLM router (Agent Lightning).

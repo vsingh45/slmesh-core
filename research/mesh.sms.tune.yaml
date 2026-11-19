@@ -1,0 +1,28 @@
+# Fine-tune the classify node (Qwen3-0.6B) with LoRA on the SMS train split.
+# Hyperparameters are fixed here before the run; one run, no re-runs chosen by test results.
+name: sms-tune
+backends:
+  ollama: { type: ollama, base_url: "http://localhost:11434", think: false, num_ctx: 4096 }
+nodes:
+  classify: { model: "qwen3:0.6b", backend: ollama, adapter: classifier, card: qwen3-0.6b }
+planner: fixed:small
+post: []
+learn:
+  labels: results/real-sms-v1/lora/labels.jsonl
+  tune:
+    node: classify
+    dir: results/real-sms-v1/lora/tune
+    guard: data/smishing_guard_v1.jsonl
+    holdout: [data/smishing_v0_test.jsonl]
+    min_new: 50
+    tol: 0.01
+    trainer:
+      type: mlx-lora
+      model: mlx-community/Qwen3-0.6B-bf16
+      python: /opt/homebrew/opt/python@3.11/bin/python3.11
+      epochs: 3
+      batch_size: 4
+      num_layers: 8
+      learning_rate: 1.0e-4
+      val_frac: 0.15
+      seed: 0

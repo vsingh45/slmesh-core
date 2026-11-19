@@ -348,6 +348,61 @@ exists.
    after seeing this result, would be tuning on test; if tried, pick them on a held-out
    slice of train and say so.
 
+### I. LoRA fine-tuned Qwen3-0.6B vs TF-IDF-LR (`results/real-sms-v1/lora`)
+
+**Caveats first.**
+- One run. Hyperparameters (3 epochs, batch 4, 8 layers, lr 1e-4, val 15%) were fixed in
+  `research/mesh.sms.tune.yaml` before training; nothing was re-run or adjusted after seeing results.
+- Test n=120 (48 scam). A perfect score has a 95% lower bound of 0.969, and a ceiling hides
+  differences: test cannot rank LoRA above 1.000. The 100-message guard (below) is a second,
+  independent estimate; it was also used to accept the candidate, so it is slightly optimistic for
+  LoRA (one candidate only).
+- The dataset is easy: smishing and ham differ in style, and labels are noisy in places. TF-IDF
+  reaching 0.94 shows the same. Do not read this as a general result for scam detection.
+- Training used 165 of the 180 train messages: 15 were dropped as near-duplicates (Jaccard >= 0.8)
+  of test or guard texts. TF-IDF-LR was trained on all 180, including about 12 near-duplicates of
+  test, so if anything TF-IDF had the advantage. 12 test messages sit at Jaccard 0.5-0.8 of a LoRA
+  training text; results on the 108 with none above 0.5 are the same.
+- LoRA is a 0.6B LLM call (card cost 1.0; earlier B-small p95 was about 200 ms); TF-IDF-LR is
+  cost 0.05. LoRA does not win on cost against TF-IDF, only on accuracy.
+- The trained completion always says `"confidence": 1.0`, so the node's self-reported confidence is
+  useless for gating. The probability read from the label logits is calibrated (test ECE 0.005),
+  but only the MLX scorer produces it; whether Ollama exposes logprobs was not checked. No cascade
+  with LoRA as first stage was run.
+
+**Test split (n=120)**
+
+| arm | accuracy [95% CI] | miss | false alarm | log-loss | ROC-AUC |
+|---|---|---|---|---|---|
+| LoRA-Qwen3-0.6B | 1.000 [0.969, 1.0] | 0.000 | 0.000 | 0.006 | 1.000 |
+| base Qwen3-0.6B (same logit probability) | 0.825 [0.747, 0.883] | 0.208 | 0.153 | 0.615 | 0.882 |
+| TF-IDF-LR | 0.942 [0.884, 0.971] | 0.062 | 0.056 | 0.112 | 0.994 |
+| B-sec (block G, cost 8) | 0.942 | 0.021 | 0.083 | - | - |
+
+Low-overlap subset (n=108): LoRA 1.000, base 0.815, TF-IDF-LR 0.935.
+Guard set (n=100, fresh corpus rows, not trained on): LoRA 0.970 (scam recall 0.975, benign
+recall 0.967, log-loss 0.118); TF-IDF-LR 0.930 (miss 0.125, false alarm 0.033, log-loss 0.147);
+base 0.780 (log-loss 0.622).
+
+**Pipeline check (real model, end to end).** 165 labelled messages -> `slmesh tune run`: 100 s on
+the M-series Mac -> guard accepted (log-loss 0.622 -> 0.118) -> `mlx_lm.fuse` -> `ollama create`
+from the fused safetensors (2 s, 1.2 GB) -> Ollama greedy verdicts agree with the MLX decision on
+100/100 guard messages, 0 parse failures (`research/check_ollama_lora.py`).
+Findings on serving: `mlx_lm.fuse --export-gguf` refuses Qwen3 ("not supported"); Ollama imports
+the fused HF safetensors directly, so GGUF conversion was not needed. `llama-server --lora` was not
+tried (needs a GGUF adapter and llama.cpp's converter, which is not installed).
+
+**Findings.**
+1. The tuning loop works on a real model within a laptop budget, and the guard made the accept
+   decision (a clear improvement over the untuned model on every guard metric).
+2. LoRA-Qwen3 beats base Qwen3 by a wide margin and is ahead of TF-IDF-LR on both test (1.000 vs
+   0.942, 7 messages) and guard (0.970 vs 0.930, 4 messages). The direction is consistent; the counts
+   are small and the guard intervals overlap.
+3. Against B-sec on test: LoRA matches or beats it on accuracy and miss at about 1/8 of the cost
+   (cost 1 vs 8), on this easy dataset.
+4. Not shown: LoRA on a harder dataset, LoRA as a cascade first stage (needs a usable confidence
+   at serving time), llama.cpp adapter loading, and whether gains hold as labels arrive over time.
+
 ### D. Earlier simulated pilot (`results/sim-v0`, assumed skills, kept for the record)
 
 Superseded by block B: sim-v0 cannot be reproduced exactly after the parser change in the
@@ -441,7 +496,7 @@ guard-set and artifact hashes. Implicit signals are reserved for the Agent Light
 
 Next:
 - Step 2: `slmesh tune <node>` command over the pipeline.
-- Step 3: mlx-lm LoRA trainer on the user's Mac (optional extra). First check how the adapter
+- Step 3 (done, block I): mlx-lm LoRA trainer on the user's Mac (optional extra). First check how the adapter
   is served: Ollama and llama.cpp adapter loading, or fuse to GGUF. Confirm download/install
   sizes with the user first. Evaluation must compare LoRA-Qwen3 against TF-IDF-LR (B-lr:
   0.942 acc, 0.062 miss on test) as well as base Qwen3, with the guard set and test set kept

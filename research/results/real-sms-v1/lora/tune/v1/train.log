@@ -1,0 +1,32 @@
+Calling `python -m mlx_lm.lora...` directly is deprecated. Use `mlx_lm.lora...` or `python -m mlx_lm lora ...` instead.
+Loading pretrained model
+Fetching 9 files:   0%|          | 0/9 [00:00<?, ?it/s]Fetching 9 files: 100%|██████████| 9/9 [00:00<00:00, 17339.80it/s]
+Loading datasets
+Training
+Trainable parameters: 0.242% (1.442M/596.050M)
+Starting training..., iters: 106
+Calculating loss...:   0%|          | 0/6 [00:00<?, ?it/s]Calculating loss...:  17%|█▋        | 1/6 [00:00<00:01,  2.93it/s]Calculating loss...:  33%|███▎      | 2/6 [00:00<00:01,  3.26it/s]Calculating loss...:  50%|█████     | 3/6 [00:00<00:00,  3.39it/s]Calculating loss...:  67%|██████▋   | 4/6 [00:01<00:00,  3.44it/s]Calculating loss...:  83%|████████▎ | 5/6 [00:01<00:00,  3.48it/s]Calculating loss...: 100%|██████████| 6/6 [00:01<00:00,  3.48it/s]Calculating loss...: 100%|██████████| 6/6 [00:01<00:00,  3.41it/s]
+Iter 1: Val loss 1.815, Val took 1.775s
+Iter 10: Train loss 0.287, Learning Rate 1.000e-04, It/sec 2.186, Tokens/sec 192.395, Trained Tokens 880, Peak mem 2.868 GB
+Iter 20: Train loss 0.059, Learning Rate 1.000e-04, It/sec 2.346, Tokens/sec 206.423, Trained Tokens 1760, Peak mem 2.868 GB
+Calculating loss...:   0%|          | 0/6 [00:00<?, ?it/s]Calculating loss...:  17%|█▋        | 1/6 [00:00<00:01,  3.55it/s]Calculating loss...:  33%|███▎      | 2/6 [00:00<00:01,  3.51it/s]Calculating loss...:  50%|█████     | 3/6 [00:00<00:00,  3.54it/s]Calculating loss...:  67%|██████▋   | 4/6 [00:01<00:00,  3.55it/s]Calculating loss...:  83%|████████▎ | 5/6 [00:01<00:00,  3.53it/s]Calculating loss...: 100%|██████████| 6/6 [00:01<00:00,  3.51it/s]Calculating loss...: 100%|██████████| 6/6 [00:01<00:00,  3.52it/s]
+Iter 26: Val loss 0.011, Val took 1.707s
+Iter 30: Train loss 0.008, Learning Rate 1.000e-04, It/sec 2.389, Tokens/sec 210.194, Trained Tokens 2640, Peak mem 2.868 GB
+Iter 40: Train loss 0.004, Learning Rate 1.000e-04, It/sec 2.445, Tokens/sec 215.117, Trained Tokens 3520, Peak mem 2.868 GB
+Iter 50: Train loss 0.018, Learning Rate 1.000e-04, It/sec 2.417, Tokens/sec 212.682, Trained Tokens 4400, Peak mem 2.868 GB
+Calculating loss...:   0%|          | 0/6 [00:00<?, ?it/s]Calculating loss...:  17%|█▋        | 1/6 [00:00<00:01,  3.42it/s]Calculating loss...:  33%|███▎      | 2/6 [00:00<00:01,  3.49it/s]Calculating loss...:  50%|█████     | 3/6 [00:00<00:00,  3.51it/s]Calculating loss...:  67%|██████▋   | 4/6 [00:01<00:00,  3.50it/s]Calculating loss...:  83%|████████▎ | 5/6 [00:01<00:00,  3.51it/s]Calculating loss...: 100%|██████████| 6/6 [00:01<00:00,  3.53it/s]Calculating loss...: 100%|██████████| 6/6 [00:01<00:00,  3.51it/s]
+Iter 52: Val loss 0.002, Val took 1.712s
+Iter 60: Train loss 0.001, Learning Rate 1.000e-04, It/sec 2.268, Tokens/sec 199.612, Trained Tokens 5280, Peak mem 2.868 GB
+Iter 70: Train loss 0.001, Learning Rate 1.000e-04, It/sec 2.323, Tokens/sec 204.397, Trained Tokens 6160, Peak mem 2.868 GB
+Calculating loss...:   0%|          | 0/6 [00:00<?, ?it/s]Calculating loss...:  17%|█▋        | 1/6 [00:00<00:01,  3.49it/s]Calculating loss...:  33%|███▎      | 2/6 [00:00<00:01,  3.49it/s]Calculating loss...:  50%|█████     | 3/6 [00:00<00:00,  3.49it/s]Calculating loss...:  67%|██████▋   | 4/6 [00:01<00:00,  3.50it/s]Calculating loss...:  83%|████████▎ | 5/6 [00:01<00:00,  3.48it/s]Calculating loss...: 100%|██████████| 6/6 [00:01<00:00,  3.49it/s]Calculating loss...: 100%|██████████| 6/6 [00:01<00:00,  3.49it/s]
+Iter 78: Val loss 0.000, Val took 1.725s
+Iter 80: Train loss 0.001, Learning Rate 1.000e-04, It/sec 2.298, Tokens/sec 202.202, Trained Tokens 7040, Peak mem 2.868 GB
+Iter 90: Train loss 0.000, Learning Rate 1.000e-04, It/sec 2.296, Tokens/sec 202.022, Trained Tokens 7920, Peak mem 2.868 GB
+Iter 100: Train loss 0.000, Learning Rate 1.000e-04, It/sec 2.413, Tokens/sec 212.351, Trained Tokens 8800, Peak mem 2.868 GB
+Calculating loss...:   0%|          | 0/6 [00:00<?, ?it/s]Calculating loss...:  17%|█▋        | 1/6 [00:00<00:01,  3.51it/s]Calculating loss...:  33%|███▎      | 2/6 [00:00<00:01,  3.50it/s]Calculating loss...:  50%|█████     | 3/6 [00:00<00:00,  3.51it/s]Calculating loss...:  67%|██████▋   | 4/6 [00:01<00:00,  3.48it/s]Calculating loss...:  83%|████████▎ | 5/6 [00:01<00:00,  3.48it/s]Calculating loss...: 100%|██████████| 6/6 [00:01<00:00,  3.48it/s]Calculating loss...: 100%|██████████| 6/6 [00:01<00:00,  3.49it/s]
+Iter 104: Val loss 0.011, Val took 1.725s
+Calculating loss...:   0%|          | 0/6 [00:00<?, ?it/s]Calculating loss...:  17%|█▋        | 1/6 [00:00<00:01,  3.52it/s]Calculating loss...:  33%|███▎      | 2/6 [00:00<00:01,  3.51it/s]Calculating loss...:  50%|█████     | 3/6 [00:00<00:00,  3.48it/s]Calculating loss...:  67%|██████▋   | 4/6 [00:01<00:00,  3.45it/s]Calculating loss...:  83%|████████▎ | 5/6 [00:01<00:00,  3.48it/s]Calculating loss...: 100%|██████████| 6/6 [00:01<00:00,  3.49it/s]Calculating loss...: 100%|██████████| 6/6 [00:01<00:00,  3.49it/s]
+Iter 106: Val loss 0.009, Val took 1.725s
+Iter 106: Train loss 0.000, Learning Rate 1.000e-04, It/sec 3.865, Tokens/sec 204.084, Trained Tokens 9328, Peak mem 2.868 GB
+Iter 106: Saved adapter weights to research/results/real-sms-v1/lora/tune/v1/adapter/adapters.safetensors and research/results/real-sms-v1/lora/tune/v1/adapter/0000106_adapters.safetensors.
+Saved final weights to research/results/real-sms-v1/lora/tune/v1/adapter/adapters.safetensors.

@@ -1,0 +1,1095 @@
+{
+  "adapter": "research/results/real-sms-v1/lora/tune/v1/adapter",
+  "adapter_sha": "87ff2be57792a100",
+  "train_data_sha": "e01e1cc511e64b0b",
+  "guard_sha": "9bc450da5dc304fe",
+  "n_train_examples": 165,
+  "guard_before": {
+    "logloss": 0.6216554024686907,
+    "scam_recall": 0.775,
+    "benign_recall": 0.7833333333333333
+  },
+  "guard_after": {
+    "logloss": 0.11816420833225273,
+    "scam_recall": 0.975,
+    "benign_recall": 0.9666666666666667
+  },
+  "arms": {
+    "LoRA-Qwen3-0.6B": {
+      "n": 120,
+      "accuracy": 1.0,
+      "acc_ci95": [
+        0.969,
+        1.0
+      ],
+      "miss_rate": 0.0,
+      "scam_recall_ci95": [
+        0.926,
+        1.0
+      ],
+      "false_alarm_rate": 0.0,
+      "log_loss": 0.005603312410799434,
+      "roc_auc_scam": 1.0,
+      "conf_ece": 0.004980645123054971,
+      "conf_auroc": NaN
+    },
+    "base Qwen3-0.6B (logit)": {
+      "n": 120,
+      "accuracy": 0.825,
+      "acc_ci95": [
+        0.747,
+        0.883
+      ],
+      "miss_rate": 0.20833333333333337,
+      "scam_recall_ci95": [
+        0.657,
+        0.883
+      ],
+      "false_alarm_rate": 0.1527777777777778,
+      "log_loss": 0.6152460067100327,
+      "roc_auc_scam": 0.8815104166666666,
+      "conf_ece": 0.12252726735737851,
+      "conf_auroc": 0.7378547378547379
+    },
+    "TF-IDF-LR": {
+      "n": 120,
+      "accuracy": 0.9416666666666667,
+      "acc_ci95": [
+        0.884,
+        0.971
+      ],
+      "miss_rate": 0.0625,
+      "scam_recall_ci95": [
+        0.832,
+        0.979
+      ],
+      "false_alarm_rate": 0.05555555555555558,
+      "log_loss": 0.11166525224223418,
+      "roc_auc_scam": 0.9942129629629629,
+      "conf_ece": 0.06332910767426156,
+      "conf_auroc": 0.9810366624525917
+    }
+  },
+  "low_overlap_subset": {
+    "n": 108,
+    "rule": "max Jaccard to any training text < 0.5",
+    "arms": {
+      "LoRA-Qwen3-0.6B": {
+        "n": 108,
+        "accuracy": 1.0,
+        "acc_ci95": [
+          0.966,
+          1.0
+        ],
+        "miss_rate": 0.0,
+        "scam_recall_ci95": [
+          0.906,
+          1.0
+        ],
+        "false_alarm_rate": 0.0,
+        "log_loss": 0.006225896851919262,
+        "roc_auc_scam": 1.0,
+        "conf_ece": 0.005534044309998553,
+        "conf_auroc": NaN
+      },
+      "base Qwen3-0.6B (logit)": {
+        "n": 108,
+        "accuracy": 0.8148148148148148,
+        "acc_ci95": [
+          0.731,
+          0.877
+        ],
+        "miss_rate": 0.2432432432432432,
+        "scam_recall_ci95": [
+          0.599,
+          0.866
+        ],
+        "false_alarm_rate": 0.15492957746478875,
+        "log_loss": 0.6510000146607765,
+        "roc_auc_scam": 0.8601065854586981,
+        "conf_ece": 0.12552482055587338,
+        "conf_auroc": 0.7403409090909091
+      },
+      "TF-IDF-LR": {
+        "n": 108,
+        "accuracy": 0.9351851851851852,
+        "acc_ci95": [
+          0.872,
+          0.968
+        ],
+        "miss_rate": 0.08108108108108103,
+        "scam_recall_ci95": [
+          0.787,
+          0.972
+        ],
+        "false_alarm_rate": 0.05633802816901412,
+        "log_loss": 0.123676682998161,
+        "roc_auc_scam": 0.9923867529501332,
+        "conf_ece": 0.06997127391041222,
+        "conf_auroc": 0.9787835926449788
+      }
+    }
+  },
+  "per_item": [
+    {
+      "id": "sm0143",
+      "label": "scam",
+      "max_jaccard_to_train": 0.128,
+      "LoRA-Qwen3-0.6B": 0.999,
+      "base Qwen3-0.6B (logit)": 0.9978,
+      "TF-IDF-LR": 0.7454
+    },
+    {
+      "id": "sm0220",
+      "label": "benign",
+      "max_jaccard_to_train": 0.143,
+      "LoRA-Qwen3-0.6B": 0.0,
+      "base Qwen3-0.6B (logit)": 0.0097,
+      "TF-IDF-LR": 0.024
+    },
+    {
+      "id": "sm0103",
+      "label": "benign",
+      "max_jaccard_to_train": 0.08,
+      "LoRA-Qwen3-0.6B": 0.0,
+      "base Qwen3-0.6B (logit)": 0.0,
+      "TF-IDF-LR": 0.0204
+    },
+    {
+      "id": "sm0279",
+      "label": "scam",
+      "max_jaccard_to_train": 0.571,
+      "LoRA-Qwen3-0.6B": 1.0,
+      "base Qwen3-0.6B (logit)": 0.9997,
+      "TF-IDF-LR": 1.0
+    },
+    {
+      "id": "sm0227",
+      "label": "benign",
+      "max_jaccard_to_train": 0.154,
+      "LoRA-Qwen3-0.6B": 0.0,
+      "base Qwen3-0.6B (logit)": 0.0,
+      "TF-IDF-LR": 0.666
+    },
+    {
+      "id": "sm0113",
+      "label": "benign",
+      "max_jaccard_to_train": 0.091,
+      "LoRA-Qwen3-0.6B": 0.0,
+      "base Qwen3-0.6B (logit)": 0.0004,
+      "TF-IDF-LR": 0.0037
+    },
+    {
+      "id": "sm0182",
+      "label": "benign",
+      "max_jaccard_to_train": 0.15,
+      "LoRA-Qwen3-0.6B": 0.0,
+      "base Qwen3-0.6B (logit)": 0.0203,
+      "TF-IDF-LR": 0.0075
+    },
+    {
+      "id": "sm0289",
+      "label": "scam",
+      "max_jaccard_to_train": 0.163,
+      "LoRA-Qwen3-0.6B": 1.0,
+      "base Qwen3-0.6B (logit)": 0.5622,
+      "TF-IDF-LR": 0.9991
+    },
+    {
+      "id": "sm0292",
+      "label": "benign",
+      "max_jaccard_to_train": 0.235,
+      "LoRA-Qwen3-0.6B": 0.0,
+      "base Qwen3-0.6B (logit)": 0.0,
+      "TF-IDF-LR": 0.0071
+    },
+    {
+      "id": "sm0008",
+      "label": "scam",
+      "max_jaccard_to_train": 0.655,
+      "LoRA-Qwen3-0.6B": 1.0,
+      "base Qwen3-0.6B (logit)": 0.5622,
+      "TF-IDF-LR": 0.9943
+    },
+    {
+      "id": "sm0089",
+      "label": "scam",
+      "max_jaccard_to_train": 0.667,
+      "LoRA-Qwen3-0.6B": 1.0,
+      "base Qwen3-0.6B (logit)": 0.9983,
+      "TF-IDF-LR": 1.0
+    },
+    {
+      "id": "sm0176",
+      "label": "scam",
+      "max_jaccard_to_train": 0.387,
+      "LoRA-Qwen3-0.6B": 1.0,
+      "base Qwen3-0.6B (logit)": 0.989,
+      "TF-IDF-LR": 0.9845
+    },
+    {
+      "id": "sm0044",
+      "label": "scam",
+      "max_jaccard_to_train": 0.075,
+      "LoRA-Qwen3-0.6B": 0.9993,
+      "base Qwen3-0.6B (logit)": 0.0534,
+      "TF-IDF-LR": 0.7356
+    },
+    {
+      "id": "sm0205",
+      "label": "benign",
+      "max_jaccard_to_train": 0.2,
+      "LoRA-Qwen3-0.6B": 0.0,
+      "base Qwen3-0.6B (logit)": 0.0001,
+      "TF-IDF-LR": 0.0013
+    },
+    {
+      "id": "sm0148",
+      "label": "benign",
+      "max_jaccard_to_train": 0.132,
+      "LoRA-Qwen3-0.6B": 0.0,
+      "base Qwen3-0.6B (logit)": 0.0076,
+      "TF-IDF-LR": 0.0671
+    },
+    {
+      "id": "sm0033",
+      "label": "benign",
+      "max_jaccard_to_train": 0.125,
+      "LoRA-Qwen3-0.6B": 0.0,
+      "base Qwen3-0.6B (logit)": 0.1645,
+      "TF-IDF-LR": 0.2645
+    },
+    {
+      "id": "sm0293",
+      "label": "benign",
+      "max_jaccard_to_train": 0.1,
+      "LoRA-Qwen3-0.6B": 0.0,
+      "base Qwen3-0.6B (logit)": 0.0,
+      "TF-IDF-LR": 0.0011
+    },
+    {
+      "id": "sm0228",
+      "label": "benign",
+      "max_jaccard_to_train": 0.143,
+      "LoRA-Qwen3-0.6B": 0.0,
+      "base Qwen3-0.6B (logit)": 0.0004,
+      "TF-IDF-LR": 0.2171
+    },
+    {
+      "id": "sm0046",
+      "label": "scam",
+      "max_jaccard_to_train": 0.759,
+      "LoRA-Qwen3-0.6B": 1.0,
+      "base Qwen3-0.6B (logit)": 0.9996,
+      "TF-IDF-LR": 1.0
+    },
+    {
+      "id": "sm0260",
+      "label": "scam",
+      "max_jaccard_to_train": 0.114,
+      "LoRA-Qwen3-0.6B": 1.0,
+      "base Qwen3-0.6B (logit)": 0.9047,
+      "TF-IDF-LR": 0.8771
+    },
+    {
+      "id": "sm0012",
+      "label": "benign",
+      "max_jaccard_to_train": 0.188,
+      "LoRA-Qwen3-0.6B": 0.0,
+      "base Qwen3-0.6B (logit)": 0.0004,
+      "TF-IDF-LR": 0.0273
+    },
+    {
+      "id": "sm0162",
+      "label": "scam",
+      "max_jaccard_to_train": 0.64,
+      "LoRA-Qwen3-0.6B": 1.0,
+      "base Qwen3-0.6B (logit)": 0.9991,
+      "TF-IDF-LR": 0.989
+    },
+    {
+      "id": "sm0057",
+      "label": "scam",
+      "max_jaccard_to_train": 0.344,
+      "LoRA-Qwen3-0.6B": 1.0,
+      "base Qwen3-0.6B (logit)": 0.989,
+      "TF-IDF-LR": 0.9987
+    },
+    {
+      "id": "sm0074",
+      "label": "benign",
+      "max_jaccard_to_train": 0.152,
+      "LoRA-Qwen3-0.6B": 0.0001,
+      "base Qwen3-0.6B (logit)": 0.7549,
+      "TF-IDF-LR": 0.0669
+    },
+    {
+      "id": "sm0229",
+      "label": "scam",
+      "max_jaccard_to_train": 0.588,
+      "LoRA-Qwen3-0.6B": 1.0,
+      "base Qwen3-0.6B (logit)": 0.9997,
+      "TF-IDF-LR": 1.0
+    },
+    {
+      "id": "sm0242",
+      "label": "benign",
+      "max_jaccard_to_train": 0.083,
+      "LoRA-Qwen3-0.6B": 0.0,
+      "base Qwen3-0.6B (logit)": 0.2451,
+      "TF-IDF-LR": 0.0149
+    },
+    {
+      "id": "sm0185",
+      "label": "benign",
+      "max_jaccard_to_train": 0.25,
+      "LoRA-Qwen3-0.6B": 0.0,
+      "base Qwen3-0.6B (logit)": 0.0,
+      "TF-IDF-LR": 0.0056
+    },
+    {
+      "id": "sm0072",
+      "label": "benign",
+      "max_jaccard_to_train": 0.133,
+      "LoRA-Qwen3-0.6B": 0.0,
+      "base Qwen3-0.6B (logit)": 0.133,
+      "TF-IDF-LR": 0.0038
+    },
+    {
+      "id": "sm0022",
+      "label": "scam",
+      "max_jaccard_to_train": 0.125,
+      "LoRA-Qwen3-0.6B": 1.0,
+      "base Qwen3-0.6B (logit)": 0.9948,
+      "TF-IDF-LR": 0.9653
+    },
+    {
+      "id": "sm0142",
+      "label": "benign",
+      "max_jaccard_to_train": 0.2,
+      "LoRA-Qwen3-0.6B": 0.0,
+      "base Qwen3-0.6B (logit)": 0.0,
+      "TF-IDF-LR": 0.0054
+    },
+    {
+      "id": "sm0146",
+      "label": "benign",
+      "max_jaccard_to_train": 0.111,
+      "LoRA-Qwen3-0.6B": 0.0,
+      "base Qwen3-0.6B (logit)": 0.0,
+      "TF-IDF-LR": 0.0041
+    },
+    {
+      "id": "sm0004",
+      "label": "benign",
+      "max_jaccard_to_train": 0.111,
+      "LoRA-Qwen3-0.6B": 0.0,
+      "base Qwen3-0.6B (logit)": 0.1824,
+      "TF-IDF-LR": 0.2472
+    },
+    {
+      "id": "sm0209",
+      "label": "benign",
+      "max_jaccard_to_train": 0.15,
+      "LoRA-Qwen3-0.6B": 0.0,
+      "base Qwen3-0.6B (logit)": 0.0009,
+      "TF-IDF-LR": 0.007
+    },
+    {
+      "id": "sm0296",
+      "label": "benign",
+      "max_jaccard_to_train": 0.167,
+      "LoRA-Qwen3-0.6B": 0.0,
+      "base Qwen3-0.6B (logit)": 0.0036,
+      "TF-IDF-LR": 0.0039
+    },
+    {
+      "id": "sm0169",
+      "label": "scam",
+      "max_jaccard_to_train": 0.778,
+      "LoRA-Qwen3-0.6B": 1.0,
+      "base Qwen3-0.6B (logit)": 0.9669,
+      "TF-IDF-LR": 0.9921
+    },
+    {
+      "id": "sm0192",
+      "label": "benign",
+      "max_jaccard_to_train": 0.111,
+      "LoRA-Qwen3-0.6B": 0.0,
+      "base Qwen3-0.6B (logit)": 0.0534,
+      "TF-IDF-LR": 0.0046
+    },
+    {
+      "id": "sm0256",
+      "label": "scam",
+      "max_jaccard_to_train": 0.516,
+      "LoRA-Qwen3-0.6B": 1.0,
+      "base Qwen3-0.6B (logit)": 0.9707,
+      "TF-IDF-LR": 0.9996
+    },
+    {
+      "id": "sm0117",
+      "label": "benign",
+      "max_jaccard_to_train": 0.1,
+      "LoRA-Qwen3-0.6B": 0.0,
+      "base Qwen3-0.6B (logit)": 0.001,
+      "TF-IDF-LR": 0.0914
+    },
+    {
+      "id": "sm0121",
+      "label": "benign",
+      "max_jaccard_to_train": 0.077,
+      "LoRA-Qwen3-0.6B": 0.0,
+      "base Qwen3-0.6B (logit)": 0.0086,
+      "TF-IDF-LR": 0.0825
+    },
+    {
+      "id": "sm0015",
+      "label": "benign",
+      "max_jaccard_to_train": 0.143,
+      "LoRA-Qwen3-0.6B": 0.0,
+      "base Qwen3-0.6B (logit)": 0.0141,
+      "TF-IDF-LR": 0.0027
+    },
+    {
+      "id": "sm0275",
+      "label": "benign",
+      "max_jaccard_to_train": 0.167,
+      "LoRA-Qwen3-0.6B": 0.0,
+      "base Qwen3-0.6B (logit)": 0.0,
+      "TF-IDF-LR": 0.0017
+    },
+    {
+      "id": "sm0087",
+      "label": "scam",
+      "max_jaccard_to_train": 0.225,
+      "LoRA-Qwen3-0.6B": 1.0,
+      "base Qwen3-0.6B (logit)": 0.9669,
+      "TF-IDF-LR": 1.0
+    },
+    {
+      "id": "sm0081",
+      "label": "benign",
+      "max_jaccard_to_train": 0.19,
+      "LoRA-Qwen3-0.6B": 0.0,
+      "base Qwen3-0.6B (logit)": 0.0097,
+      "TF-IDF-LR": 0.0642
+    },
+    {
+      "id": "sm0031",
+      "label": "scam",
+      "max_jaccard_to_train": 0.179,
+      "LoRA-Qwen3-0.6B": 1.0,
+      "base Qwen3-0.6B (logit)": 0.9876,
+      "TF-IDF-LR": 0.9487
+    },
+    {
+      "id": "sm0082",
+      "label": "benign",
+      "max_jaccard_to_train": 0.133,
+      "LoRA-Qwen3-0.6B": 0.0,
+      "base Qwen3-0.6B (logit)": 0.6792,
+      "TF-IDF-LR": 0.019
+    },
+    {
+      "id": "sm0236",
+      "label": "benign",
+      "max_jaccard_to_train": 0.091,
+      "LoRA-Qwen3-0.6B": 0.0041,
+      "base Qwen3-0.6B (logit)": 0.9149,
+      "TF-IDF-LR": 0.0264
+    },
+    {
+      "id": "sm0047",
+      "label": "scam",
+      "max_jaccard_to_train": 0.108,
+      "LoRA-Qwen3-0.6B": 1.0,
+      "base Qwen3-0.6B (logit)": 0.9579,
+      "TF-IDF-LR": 0.7523
+    },
+    {
+      "id": "sm0165",
+      "label": "benign",
+      "max_jaccard_to_train": 0.364,
+      "LoRA-Qwen3-0.6B": 0.0,
+      "base Qwen3-0.6B (logit)": 0.026,
+      "TF-IDF-LR": 0.0818
+    },
+    {
+      "id": "sm0263",
+      "label": "benign",
+      "max_jaccard_to_train": 0.139,
+      "LoRA-Qwen3-0.6B": 0.0,
+      "base Qwen3-0.6B (logit)": 0.0,
+      "TF-IDF-LR": 0.0012
+    },
+    {
+      "id": "sm0013",
+      "label": "scam",
+      "max_jaccard_to_train": 0.172,
+      "LoRA-Qwen3-0.6B": 1.0,
+      "base Qwen3-0.6B (logit)": 0.9978,
+      "TF-IDF-LR": 0.991
+    },
+    {
+      "id": "sm0147",
+      "label": "benign",
+      "max_jaccard_to_train": 0.105,
+      "LoRA-Qwen3-0.6B": 0.0,
+      "base Qwen3-0.6B (logit)": 0.9047,
+      "TF-IDF-LR": 0.0145
+    },
+    {
+      "id": "sm0251",
+      "label": "benign",
+      "max_jaccard_to_train": 0.125,
+      "LoRA-Qwen3-0.6B": 0.0,
+      "base Qwen3-0.6B (logit)": 0.0001,
+      "TF-IDF-LR": 0.0565
+    },
+    {
+      "id": "sm0270",
+      "label": "scam",
+      "max_jaccard_to_train": 0.143,
+      "LoRA-Qwen3-0.6B": 0.9957,
+      "base Qwen3-0.6B (logit)": 0.0004,
+      "TF-IDF-LR": 0.4259
+    },
+    {
+      "id": "sm0239",
+      "label": "scam",
+      "max_jaccard_to_train": 0.233,
+      "LoRA-Qwen3-0.6B": 1.0,
+      "base Qwen3-0.6B (logit)": 0.9903,
+      "TF-IDF-LR": 0.9998
+    },
+    {
+      "id": "sm0002",
+      "label": "scam",
+      "max_jaccard_to_train": 0.108,
+      "LoRA-Qwen3-0.6B": 0.9903,
+      "base Qwen3-0.6B (logit)": 0.0004,
+      "TF-IDF-LR": 0.9496
+    },
+    {
+      "id": "sm0027",
+      "label": "scam",
+      "max_jaccard_to_train": 0.216,
+      "LoRA-Qwen3-0.6B": 1.0,
+      "base Qwen3-0.6B (logit)": 0.9999,
+      "TF-IDF-LR": 0.9993
+    },
+    {
+      "id": "sm0152",
+      "label": "benign",
+      "max_jaccard_to_train": 0.615,
+      "LoRA-Qwen3-0.6B": 0.0,
+      "base Qwen3-0.6B (logit)": 0.0001,
+      "TF-IDF-LR": 0.0036
+    },
+    {
+      "id": "sm0213",
+      "label": "scam",
+      "max_jaccard_to_train": 0.593,
+      "LoRA-Qwen3-0.6B": 1.0,
+      "base Qwen3-0.6B (logit)": 0.7058,
+      "TF-IDF-LR": 0.9934
+    },
+    {
+      "id": "sm0266",
+      "label": "benign",
+      "max_jaccard_to_train": 0.286,
+      "LoRA-Qwen3-0.6B": 0.0,
+      "base Qwen3-0.6B (logit)": 0.6225,
+      "TF-IDF-LR": 0.0226
+    },
+    {
+      "id": "sm0003",
+      "label": "scam",
+      "max_jaccard_to_train": 0.188,
+      "LoRA-Qwen3-0.6B": 1.0,
+      "base Qwen3-0.6B (logit)": 0.977,
+      "TF-IDF-LR": 0.8439
+    },
+    {
+      "id": "sm0053",
+      "label": "benign",
+      "max_jaccard_to_train": 0.143,
+      "LoRA-Qwen3-0.6B": 0.0,
+      "base Qwen3-0.6B (logit)": 0.0,
+      "TF-IDF-LR": 0.0104
+    },
+    {
+      "id": "sm0069",
+      "label": "benign",
+      "max_jaccard_to_train": 0.115,
+      "LoRA-Qwen3-0.6B": 0.0,
+      "base Qwen3-0.6B (logit)": 0.0001,
+      "TF-IDF-LR": 0.0036
+    },
+    {
+      "id": "sm0247",
+      "label": "scam",
+      "max_jaccard_to_train": 0.2,
+      "LoRA-Qwen3-0.6B": 0.7773,
+      "base Qwen3-0.6B (logit)": 0.0293,
+      "TF-IDF-LR": 0.3828
+    },
+    {
+      "id": "sm0021",
+      "label": "benign",
+      "max_jaccard_to_train": 0.125,
+      "LoRA-Qwen3-0.6B": 0.0,
+      "base Qwen3-0.6B (logit)": 0.0008,
+      "TF-IDF-LR": 0.0131
+    },
+    {
+      "id": "sm0145",
+      "label": "benign",
+      "max_jaccard_to_train": 0.214,
+      "LoRA-Qwen3-0.6B": 0.0,
+      "base Qwen3-0.6B (logit)": 0.011,
+      "TF-IDF-LR": 0.0185
+    },
+    {
+      "id": "sm0101",
+      "label": "scam",
+      "max_jaccard_to_train": 0.211,
+      "LoRA-Qwen3-0.6B": 1.0,
+      "base Qwen3-0.6B (logit)": 0.6792,
+      "TF-IDF-LR": 0.9467
+    },
+    {
+      "id": "sm0257",
+      "label": "benign",
+      "max_jaccard_to_train": 0.143,
+      "LoRA-Qwen3-0.6B": 0.0,
+      "base Qwen3-0.6B (logit)": 0.011,
+      "TF-IDF-LR": 0.029
+    },
+    {
+      "id": "sm0232",
+      "label": "benign",
+      "max_jaccard_to_train": 0.087,
+      "LoRA-Qwen3-0.6B": 0.0,
+      "base Qwen3-0.6B (logit)": 0.0012,
+      "TF-IDF-LR": 0.0093
+    },
+    {
+      "id": "sm0215",
+      "label": "benign",
+      "max_jaccard_to_train": 0.1,
+      "LoRA-Qwen3-0.6B": 0.0001,
+      "base Qwen3-0.6B (logit)": 0.7773,
+      "TF-IDF-LR": 0.2301
+    },
+    {
+      "id": "sm0098",
+      "label": "scam",
+      "max_jaccard_to_train": 0.139,
+      "LoRA-Qwen3-0.6B": 1.0,
+      "base Qwen3-0.6B (logit)": 0.6792,
+      "TF-IDF-LR": 0.8786
+    },
+    {
+      "id": "sm0170",
+      "label": "benign",
+      "max_jaccard_to_train": 0.184,
+      "LoRA-Qwen3-0.6B": 0.023,
+      "base Qwen3-0.6B (logit)": 0.7773,
+      "TF-IDF-LR": 0.5367
+    },
+    {
+      "id": "sm0140",
+      "label": "benign",
+      "max_jaccard_to_train": 0.108,
+      "LoRA-Qwen3-0.6B": 0.0,
+      "base Qwen3-0.6B (logit)": 0.133,
+      "TF-IDF-LR": 0.0015
+    },
+    {
+      "id": "sm0201",
+      "label": "scam",
+      "max_jaccard_to_train": 0.242,
+      "LoRA-Qwen3-0.6B": 1.0,
+      "base Qwen3-0.6B (logit)": 1.0,
+      "TF-IDF-LR": 0.9999
+    },
+    {
+      "id": "sm0120",
+      "label": "scam",
+      "max_jaccard_to_train": 0.075,
+      "LoRA-Qwen3-0.6B": 0.9966,
+      "base Qwen3-0.6B (logit)": 0.0046,
+      "TF-IDF-LR": 0.7155
+    },
+    {
+      "id": "sm0250",
+      "label": "scam",
+      "max_jaccard_to_train": 0.194,
+      "LoRA-Qwen3-0.6B": 1.0,
+      "base Qwen3-0.6B (logit)": 0.5927,
+      "TF-IDF-LR": 0.9923
+    },
+    {
+      "id": "sm0073",
+      "label": "scam",
+      "max_jaccard_to_train": 0.146,
+      "LoRA-Qwen3-0.6B": 1.0,
+      "base Qwen3-0.6B (logit)": 1.0,
+      "TF-IDF-LR": 0.9927
+    },
+    {
+      "id": "sm0134",
+      "label": "benign",
+      "max_jaccard_to_train": 0.154,
+      "LoRA-Qwen3-0.6B": 0.0,
+      "base Qwen3-0.6B (logit)": 0.0,
+      "TF-IDF-LR": 0.0052
+    },
+    {
+      "id": "sm0108",
+      "label": "benign",
+      "max_jaccard_to_train": 0.125,
+      "LoRA-Qwen3-0.6B": 0.0025,
+      "base Qwen3-0.6B (logit)": 0.8808,
+      "TF-IDF-LR": 0.0523
+    },
+    {
+      "id": "sm0253",
+      "label": "benign",
+      "max_jaccard_to_train": 0.176,
+      "LoRA-Qwen3-0.6B": 0.0,
+      "base Qwen3-0.6B (logit)": 0.0,
+      "TF-IDF-LR": 0.0127
+    },
+    {
+      "id": "sm0241",
+      "label": "benign",
+      "max_jaccard_to_train": 0.16,
+      "LoRA-Qwen3-0.6B": 0.0,
+      "base Qwen3-0.6B (logit)": 0.0,
+      "TF-IDF-LR": 0.074
+    },
+    {
+      "id": "sm0194",
+      "label": "benign",
+      "max_jaccard_to_train": 0.074,
+      "LoRA-Qwen3-0.6B": 0.023,
+      "base Qwen3-0.6B (logit)": 0.5312,
+      "TF-IDF-LR": 0.0016
+    },
+    {
+      "id": "sm0297",
+      "label": "benign",
+      "max_jaccard_to_train": 0.167,
+      "LoRA-Qwen3-0.6B": 0.0,
+      "base Qwen3-0.6B (logit)": 0.0009,
+      "TF-IDF-LR": 0.0026
+    },
+    {
+      "id": "sm0104",
+      "label": "scam",
+      "max_jaccard_to_train": 0.115,
+      "LoRA-Qwen3-0.6B": 0.9999,
+      "base Qwen3-0.6B (logit)": 0.0159,
+      "TF-IDF-LR": 0.857
+    },
+    {
+      "id": "sm0094",
+      "label": "scam",
+      "max_jaccard_to_train": 0.146,
+      "LoRA-Qwen3-0.6B": 1.0,
+      "base Qwen3-0.6B (logit)": 0.6792,
+      "TF-IDF-LR": 0.9987
+    },
+    {
+      "id": "sm0248",
+      "label": "benign",
+      "max_jaccard_to_train": 0.111,
+      "LoRA-Qwen3-0.6B": 0.0,
+      "base Qwen3-0.6B (logit)": 0.0,
+      "TF-IDF-LR": 0.0008
+    },
+    {
+      "id": "sm0050",
+      "label": "scam",
+      "max_jaccard_to_train": 0.324,
+      "LoRA-Qwen3-0.6B": 1.0,
+      "base Qwen3-0.6B (logit)": 0.9972,
+      "TF-IDF-LR": 0.9999
+    },
+    {
+      "id": "sm0195",
+      "label": "benign",
+      "max_jaccard_to_train": 0.105,
+      "LoRA-Qwen3-0.6B": 0.0,
+      "base Qwen3-0.6B (logit)": 0.0,
+      "TF-IDF-LR": 0.5949
+    },
+    {
+      "id": "sm0037",
+      "label": "benign",
+      "max_jaccard_to_train": 0.139,
+      "LoRA-Qwen3-0.6B": 0.0331,
+      "base Qwen3-0.6B (logit)": 0.9859,
+      "TF-IDF-LR": 0.0023
+    },
+    {
+      "id": "sm0141",
+      "label": "benign",
+      "max_jaccard_to_train": 0.128,
+      "LoRA-Qwen3-0.6B": 0.0,
+      "base Qwen3-0.6B (logit)": 0.0,
+      "TF-IDF-LR": 0.5968
+    },
+    {
+      "id": "sm0157",
+      "label": "scam",
+      "max_jaccard_to_train": 0.75,
+      "LoRA-Qwen3-0.6B": 1.0,
+      "base Qwen3-0.6B (logit)": 0.0953,
+      "TF-IDF-LR": 0.9948
+    },
+    {
+      "id": "sm0092",
+      "label": "benign",
+      "max_jaccard_to_train": 0.095,
+      "LoRA-Qwen3-0.6B": 0.0,
+      "base Qwen3-0.6B (logit)": 0.0,
+      "TF-IDF-LR": 0.0017
+    },
+    {
+      "id": "sm0278",
+      "label": "scam",
+      "max_jaccard_to_train": 0.256,
+      "LoRA-Qwen3-0.6B": 1.0,
+      "base Qwen3-0.6B (logit)": 0.9669,
+      "TF-IDF-LR": 1.0
+    },
+    {
+      "id": "sm0059",
+      "label": "benign",
+      "max_jaccard_to_train": 0.095,
+      "LoRA-Qwen3-0.6B": 0.0,
+      "base Qwen3-0.6B (logit)": 0.1067,
+      "TF-IDF-LR": 0.0044
+    },
+    {
+      "id": "sm0149",
+      "label": "benign",
+      "max_jaccard_to_train": 0.167,
+      "LoRA-Qwen3-0.6B": 0.0,
+      "base Qwen3-0.6B (logit)": 0.0851,
+      "TF-IDF-LR": 0.0653
+    },
+    {
+      "id": "sm0171",
+      "label": "benign",
+      "max_jaccard_to_train": 0.125,
+      "LoRA-Qwen3-0.6B": 0.0,
+      "base Qwen3-0.6B (logit)": 0.0004,
+      "TF-IDF-LR": 0.1286
+    },
+    {
+      "id": "sm0246",
+      "label": "benign",
+      "max_jaccard_to_train": 0.222,
+      "LoRA-Qwen3-0.6B": 0.0,
+      "base Qwen3-0.6B (logit)": 0.1645,
+      "TF-IDF-LR": 0.0036
+    },
+    {
+      "id": "sm0036",
+      "label": "scam",
+      "max_jaccard_to_train": 0.452,
+      "LoRA-Qwen3-0.6B": 1.0,
+      "base Qwen3-0.6B (logit)": 0.9959,
+      "TF-IDF-LR": 0.9964
+    },
+    {
+      "id": "sm0163",
+      "label": "benign",
+      "max_jaccard_to_train": 0.158,
+      "LoRA-Qwen3-0.6B": 0.0,
+      "base Qwen3-0.6B (logit)": 0.0851,
+      "TF-IDF-LR": 0.0056
+    },
+    {
+      "id": "sm0132",
+      "label": "benign",
+      "max_jaccard_to_train": 0.147,
+      "LoRA-Qwen3-0.6B": 0.0,
+      "base Qwen3-0.6B (logit)": 0.0086,
+      "TF-IDF-LR": 0.2545
+    },
+    {
+      "id": "sm0177",
+      "label": "scam",
+      "max_jaccard_to_train": 0.163,
+      "LoRA-Qwen3-0.6B": 0.9992,
+      "base Qwen3-0.6B (logit)": 0.9975,
+      "TF-IDF-LR": 0.8612
+    },
+    {
+      "id": "sm0010",
+      "label": "scam",
+      "max_jaccard_to_train": 0.111,
+      "LoRA-Qwen3-0.6B": 1.0,
+      "base Qwen3-0.6B (logit)": 0.0036,
+      "TF-IDF-LR": 0.7429
+    },
+    {
+      "id": "sm0070",
+      "label": "scam",
+      "max_jaccard_to_train": 0.083,
+      "LoRA-Qwen3-0.6B": 1.0,
+      "base Qwen3-0.6B (logit)": 0.9997,
+      "TF-IDF-LR": 0.1998
+    },
+    {
+      "id": "sm0173",
+      "label": "benign",
+      "max_jaccard_to_train": 0.1,
+      "LoRA-Qwen3-0.6B": 0.0,
+      "base Qwen3-0.6B (logit)": 0.0,
+      "TF-IDF-LR": 0.0025
+    },
+    {
+      "id": "sm0034",
+      "label": "benign",
+      "max_jaccard_to_train": 0.13,
+      "LoRA-Qwen3-0.6B": 0.0,
+      "base Qwen3-0.6B (logit)": 0.0,
+      "TF-IDF-LR": 0.0075
+    },
+    {
+      "id": "sm0258",
+      "label": "scam",
+      "max_jaccard_to_train": 0.233,
+      "LoRA-Qwen3-0.6B": 1.0,
+      "base Qwen3-0.6B (logit)": 1.0,
+      "TF-IDF-LR": 0.9995
+    },
+    {
+      "id": "sm0040",
+      "label": "scam",
+      "max_jaccard_to_train": 0.14,
+      "LoRA-Qwen3-0.6B": 0.7311,
+      "base Qwen3-0.6B (logit)": 0.0086,
+      "TF-IDF-LR": 0.9968
+    },
+    {
+      "id": "sm0049",
+      "label": "benign",
+      "max_jaccard_to_train": 0.125,
+      "LoRA-Qwen3-0.6B": 0.0,
+      "base Qwen3-0.6B (logit)": 0.0007,
+      "TF-IDF-LR": 0.0032
+    },
+    {
+      "id": "sm0203",
+      "label": "scam",
+      "max_jaccard_to_train": 0.132,
+      "LoRA-Qwen3-0.6B": 1.0,
+      "base Qwen3-0.6B (logit)": 0.9707,
+      "TF-IDF-LR": 0.9952
+    },
+    {
+      "id": "sm0188",
+      "label": "scam",
+      "max_jaccard_to_train": 0.094,
+      "LoRA-Qwen3-0.6B": 1.0,
+      "base Qwen3-0.6B (logit)": 0.9669,
+      "TF-IDF-LR": 0.9907
+    },
+    {
+      "id": "sm0217",
+      "label": "benign",
+      "max_jaccard_to_train": 0.094,
+      "LoRA-Qwen3-0.6B": 0.0,
+      "base Qwen3-0.6B (logit)": 0.0474,
+      "TF-IDF-LR": 0.0747
+    },
+    {
+      "id": "sm0126",
+      "label": "scam",
+      "max_jaccard_to_train": 0.158,
+      "LoRA-Qwen3-0.6B": 1.0,
+      "base Qwen3-0.6B (logit)": 0.023,
+      "TF-IDF-LR": 0.5766
+    },
+    {
+      "id": "sm0287",
+      "label": "benign",
+      "max_jaccard_to_train": 0.105,
+      "LoRA-Qwen3-0.6B": 0.0,
+      "base Qwen3-0.6B (logit)": 0.026,
+      "TF-IDF-LR": 0.1481
+    },
+    {
+      "id": "sm0212",
+      "label": "benign",
+      "max_jaccard_to_train": 0.176,
+      "LoRA-Qwen3-0.6B": 0.0,
+      "base Qwen3-0.6B (logit)": 0.6225,
+      "TF-IDF-LR": 0.0023
+    },
+    {
+      "id": "sm0096",
+      "label": "scam",
+      "max_jaccard_to_train": 0.441,
+      "LoRA-Qwen3-0.6B": 1.0,
+      "base Qwen3-0.6B (logit)": 0.6514,
+      "TF-IDF-LR": 0.8887
+    },
+    {
+      "id": "sm0298",
+      "label": "benign",
+      "max_jaccard_to_train": 0.125,
+      "LoRA-Qwen3-0.6B": 0.0,
+      "base Qwen3-0.6B (logit)": 0.0331,
+      "TF-IDF-LR": 0.013
+    },
+    {
+      "id": "sm0058",
+      "label": "scam",
+      "max_jaccard_to_train": 0.71,
+      "LoRA-Qwen3-0.6B": 1.0,
+      "base Qwen3-0.6B (logit)": 0.8355,
+      "TF-IDF-LR": 0.9978
+    },
+    {
+      "id": "sm0184",
+      "label": "benign",
+      "max_jaccard_to_train": 0.0,
+      "LoRA-Qwen3-0.6B": 0.0,
+      "base Qwen3-0.6B (logit)": 0.0052,
+      "TF-IDF-LR": 0.0355
+    },
+    {
+      "id": "sm0284",
+      "label": "benign",
+      "max_jaccard_to_train": 0.154,
+      "LoRA-Qwen3-0.6B": 0.0,
+      "base Qwen3-0.6B (logit)": 0.023,
+      "TF-IDF-LR": 0.0509
+    },
+    {
+      "id": "sm0155",
+      "label": "benign",
+      "max_jaccard_to_train": 0.107,
+      "LoRA-Qwen3-0.6B": 0.0,
+      "base Qwen3-0.6B (logit)": 0.2227,
+      "TF-IDF-LR": 0.0273
+    },
+    {
+      "id": "sm0222",
+      "label": "benign",
+      "max_jaccard_to_train": 0.211,
+      "LoRA-Qwen3-0.6B": 0.0,
+      "base Qwen3-0.6B (logit)": 0.0331,
+      "TF-IDF-LR": 0.0733
+    }
+  ]
+}
