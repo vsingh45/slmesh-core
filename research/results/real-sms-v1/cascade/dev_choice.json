@@ -1,0 +1,12 @@
+{
+  "cascade": {
+    "threshold": 0.6,
+    "reference_miss": 0.0,
+    "candidates": 7
+  },
+  "gated": {
+    "threshold": 0.6,
+    "reference_miss": 0.0,
+    "candidates": 8
+  }
+}
