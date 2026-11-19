@@ -310,31 +310,43 @@ duplicates removed; whether the LR advantage survives a different corpus.
 
 ### H. Online learning for the tfidf-lr node (`results/real-sms-v1/online_tfidf`)
 
-**Caveats first.** Test n=120 (48 scam); 5 shuffles of a 180-message train split, so stds
-of 0.03-0.1 are as large as most gaps. The "deployed" model starts from only 40 messages
-(vocabulary fixed from them, so online updates cannot learn new words); guard is 30 messages
-(a 1-item change already crosses tol=0.01, which is why the guard rejects many clean batches).
-Learning rate 0.5, batch 10 and tol 0.01 were set before the run and not tuned. The label
-flips are random, not adversarial. Test was scored once per arm; no real feedback stream
-exists, so labels here are the dataset's own.
+**Superseded result.** The first version of this block (guard of 30 messages, accuracy and
+scam recall, tol 0.01) said guarded feedback beat the static model (0.925 vs 0.887). That
+guard flipped on a single message and did not meet the shared Guard's rules (>= 100 items,
+log-loss plus per-class recall, tol >= 1/n). The numbers below replace it; the old ones are
+in git history only.
 
-| stream labels | arm | accuracy | scam recall | specificity |
-|---|---|---|---|---|
-| clean | static (40-msg model) | 0.887 | 0.779 | 0.958 |
-| clean | online guarded | 0.925 | 0.925 | 0.925 |
-| clean | online unguarded | 0.903 | 0.821 | 0.958 |
-| clean | full retrain (reference) | 0.943 | 0.875 | 0.989 |
-| 20% flipped | static | 0.887 | 0.779 | 0.958 |
-| 20% flipped | online guarded | 0.902 | 0.867 | 0.925 |
-| 20% flipped | online unguarded | 0.802 | 0.929 | 0.717 |
-| 20% flipped | full retrain (reference) | 0.888 | 0.825 | 0.931 |
+**Caveats first.** Test n=120 (48 scam); 5 shuffles of a 180-message train split. The
+"deployed" model starts from 30 messages (vocabulary fixed from them), the guard takes 100
+of the remaining 150, and the stream is only 50 messages: 5 batches of 10. Learning rate
+0.5, batch 10, tol 0.01 were set before the run and not changed after seeing results. Label
+flips are random, not adversarial. Labels are the dataset's own; no real feedback stream
+exists.
 
-**Findings.** (1) Feedback helps: guarded online beats static on accuracy and on scam recall.
-(2) With clean labels, full retraining (which can add vocabulary) is still best on accuracy.
-(3) Under 20% flipped labels the unguarded model loses 8 points of accuracy vs static
-(specificity 0.72); the guard holds it near static. The guard costs learning speed: it
-accepted 3.6 of 11 clean batches. (4) The guard set must be kept clean; it is the only
-defence, and it does not stop a targeted attack on a few terms.
+| stream labels | arm | accuracy | scam recall | specificity | batches accepted/rejected |
+|---|---|---|---|---|---|
+| clean | static (30-msg model) | 0.862 | 0.717 | 0.958 | - |
+| clean | online guarded | 0.862 | 0.717 | 0.958 | 0.2 / 4.8 |
+| clean | online unguarded | 0.842 | 0.654 | 0.967 | 5.0 / 0.0 |
+| clean | full retrain (reference) | 0.927 | 0.838 | 0.986 | - |
+| 20% flipped | static | 0.862 | 0.717 | 0.958 | - |
+| 20% flipped | online guarded | 0.867 | 0.737 | 0.953 | 0.6 / 4.4 |
+| 20% flipped | online unguarded | 0.830 | 0.842 | 0.822 | 5.0 / 0.0 |
+| 20% flipped | full retrain (reference) | 0.840 | 0.700 | 0.933 | - |
+
+**Findings.**
+1. With the strict guard, online updates almost never pass (about 1 batch in 25), so the
+   guarded model is the static model. The guard did its protective job under flipped
+   labels (unguarded specificity 0.82, guarded 0.95) but it also blocked clean learning.
+2. Online SGD from 50 single-pass messages did not help even without the guard on clean
+   labels (0.842 vs 0.862). We have no evidence from this run that online updates to
+   tfidf-lr improve it at this data volume.
+3. Full retraining from seed + stream (which can add vocabulary) is the only arm that
+   improved on clean labels (0.927). Retraining on a schedule, gated by the guard, looks
+   more promising than per-batch SGD; not tested here.
+4. Untested: larger streams, smaller learning rates, or a looser tol. Choosing these now,
+   after seeing this result, would be tuning on test; if tried, pick them on a held-out
+   slice of train and say so.
 
 ### D. Earlier simulated pilot (`results/sim-v0`, assumed skills, kept for the record)
 
@@ -418,6 +430,24 @@ baseline.
    through the AGL proxy, train on real-harness rollouts with this reward.
 6. **Drift + versioning:** test whether `slmesh.lock` mismatches predict router
    staleness (links to the Stale Facts work).
+
+## Tuning plan (fine-tuning as a tool feature)
+
+Built (step 1, tested with a fake trainer, no ML deps): shared Guard (`learn/guard.py`),
+LabelStore (explicit labels only), `export_sft` (uses the node's adapter prompt; drops
+guard/test near-duplicates at Jaccard >= 0.8; feedback never enters the guard), Tuner with a
+versioned registry, and `slmesh.lock` entries recording base model, adapter, training-data,
+guard-set and artifact hashes. Implicit signals are reserved for the Agent Lightning trainer.
+
+Next:
+- Step 2: `slmesh tune <node>` command over the pipeline.
+- Step 3: mlx-lm LoRA trainer on the user's Mac (optional extra). First check how the adapter
+  is served: Ollama and llama.cpp adapter loading, or fuse to GGUF. Confirm download/install
+  sizes with the user first. Evaluation must compare LoRA-Qwen3 against TF-IDF-LR (B-lr:
+  0.942 acc, 0.062 miss on test) as well as base Qwen3, with the guard set and test set kept
+  out of training.
+- Step 4: Agent Lightning trainer (reward-based, uses the implicit signals), after its 1.0
+  API is checked.
 
 ## Threats to validity
 

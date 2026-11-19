@@ -1,9 +1,9 @@
 """Does online feedback help the tfidf-lr node, and does the guard stop poisoned feedback?
 
 Setup (all inside the TRAIN split; test is scored once at the end, never used for choices):
-  seed   40 msgs  -> initial model (vocabulary, idf and starting weights; C=10 fixed a priori)
-  guard  30 msgs  -> fixed guard set, never trained on
-  stream 110 msgs -> labelled feedback arriving one at a time, in a shuffled order
+  seed   30 msgs  -> initial model (vocabulary, idf and starting weights; C=10 fixed a priori)
+  guard  100 msgs -> fixed guard set (the shared Guard's minimum size), never trained on
+  stream 50 msgs  -> labelled feedback arriving one at a time, in a shuffled order
 Arms: static | online guarded | online unguarded | full retrain on seed+stream (reference)
 Each runs with clean labels and with 20% of stream labels flipped. 5 shuffles; mean over them.
 Vocabulary is fixed by the seed set, so online updates cannot learn new words (a real limit).
@@ -25,6 +25,7 @@ from sklearn.linear_model import LogisticRegression
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent))
 from slmesh.backends.tfidf import TfidfLRBackend  # noqa: E402
+from slmesh.learn.guard import Guard  # noqa: E402
 from slmesh.learn.tfidf_online import OnlineTfidf  # noqa: E402
 
 VEC = dict(ngram_range=(1, 2), sublinear_tf=True, lowercase=True)
@@ -38,6 +39,11 @@ def fit(texts, labels) -> dict:
             "lowercase": True, "sublinear_tf": True, "token_pattern": vec.token_pattern,
             "vocab": {k: int(v) for k, v in vec.vocabulary_.items()}, "idf": vec.idf_.tolist(),
             "coef": lr.coef_[0].tolist(), "intercept": float(lr.intercept_[0])}
+
+
+class NoGuard(Guard):
+    """Same object, but accepts every candidate: the 'unguarded' arm."""
+    def accepts(self, old, new): return True
 
 
 def load(tmp: Path, spec: dict) -> TfidfLRBackend:
@@ -56,8 +62,8 @@ def score(m: TfidfLRBackend, rows) -> dict:
 def split(train, rng):
     pos = [r for r in train if r["label"] == "scam"]; neg = [r for r in train if r["label"] != "scam"]
     rng.shuffle(pos); rng.shuffle(neg)
-    seed = pos[:16] + neg[:24]; guard = pos[16:28] + neg[24:42]
-    stream = pos[28:] + neg[42:]; rng.shuffle(stream)
+    seed = pos[:12] + neg[:18]; guard = pos[12:52] + neg[18:78]
+    stream = pos[52:] + neg[78:]; rng.shuffle(stream)
     return seed, guard, stream
 
 
@@ -71,8 +77,8 @@ def run(train, test, shuffle_seed, flip, tmp):
             r["label"] = "benign" if r["label"] == "scam" else "scam"
     g = [(r["text"], r["label"]) for r in guard]
     out = {"static": score(load(tmp, spec), test)}
-    for name, tol in (("online guarded", 0.01), ("online unguarded", 9.0)):
-        ol = OnlineTfidf(load(tmp, spec), g, batch=10, lr=0.5, tol=tol)
+    for name, cls in (("online guarded", Guard), ("online unguarded", NoGuard)):
+        ol = OnlineTfidf(load(tmp, spec), cls(g, tol=0.01), batch=10, lr=0.5)
         for r in stream:
             ol.feedback(r["text"], r["label"])
         ol.flush()
