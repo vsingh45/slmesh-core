@@ -69,3 +69,22 @@ def test_rollback(path, tmp_path):
     assert ol.model.prob_positive("verify") > 0.5
     ol.rollback(0)
     assert ol.model.prob_positive("verify") == 0.5
+
+
+def test_mesh_label_feedback_updates_live_model(path, tmp_path):
+    from slmesh.config import build_mesh
+    (tmp_path / "guard.jsonl").write_text("\n".join(
+        json.dumps({"text": t, "label": y}) for t, y in GUARD))
+    cfg = {"backends": {"lr": {"type": "tfidf-lr", "path": path.name}},
+           "nodes": {"classify": {"model": "tfidf", "backend": "lr", "adapter": "tfidf_lr",
+                                  "card": "tfidf-lr"}},
+           "planner": "fixed:small", "post": [],
+           "learn": {"tfidf": {"backend": "lr", "guard": "guard.jsonl", "batch": 4,
+                               "snapshot_dir": "snaps"}}}
+    mesh = build_mesh(cfg, base_dir=tmp_path)
+    before = mesh.nodes["classify"].backend.prob_positive("verify")
+    for t, y in (("verify", "scam"), ("prize", "scam"), ("lunch", "benign"), ("gym", "benign")):
+        trace, ctx = mesh.run(t)
+        mesh.feedback(ctx, trace, label=y)  # label only: planner is not rewarded
+    assert mesh.online.version == 1
+    assert mesh.nodes["classify"].backend.prob_positive("verify") > before  # same live object

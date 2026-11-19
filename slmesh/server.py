@@ -2,7 +2,7 @@
 
 POST /v1/chat/completions   — runs the mesh on the last user message
 GET  /v1/models             — lists the mesh as one model
-POST /v1/feedback           — {"request_id": ..., "reward": float} for learning
+POST /v1/feedback           — {"request_id": ..., "reward": float, "label": "scam"|"benign"} (either) for learning
 """
 from __future__ import annotations
 
@@ -64,12 +64,14 @@ def make_handler(mesh: Mesh, model_name: str = "mesh"):
                     "slmesh": trace.to_dict(),
                 })
             if path == "/v1/feedback":
-                rid, reward = body.get("request_id"), body.get("reward")
-                if rid not in pending or not isinstance(reward, (int, float)):
-                    return self._send(400, {"error": "unknown request_id or bad reward"})
+                rid, reward, label = body.get("request_id"), body.get("reward"), body.get("label")
+                if rid not in pending or (reward is None and label is None) or (
+                        reward is not None and not isinstance(reward, (int, float))) or (
+                        label is not None and label not in ("scam", "benign")):
+                    return self._send(400, {"error": "unknown request_id, or bad reward/label"})
                 with lock:
                     ctx, trace = pending.pop(rid)
-                    mesh.feedback(ctx, trace, float(reward))
+                    mesh.feedback(ctx, trace, None if reward is None else float(reward), label)
                 return self._send(200, {"ok": True})
             self._send(404, {"error": "not found"})
 

@@ -34,5 +34,11 @@ feedback ──► reward ──► Planner.update(ctx, route, reward)   (learne
 - **Non-LLM nodes:** a `tfidf-lr` backend (TF-IDF + logistic regression exported to JSON, numpy-only
   inference) can stand in for any judge; train it with `research/train_tfidf.py`.
 
+- **Online learning for `tfidf-lr`** (`learn.tfidf` in mesh.yaml): `/v1/feedback` accepts a true `label`;
+  labelled examples are applied to a candidate copy in batches and the live model is replaced only if
+  accuracy and scam recall on a fixed guard set do not drop. Each accepted update is a numbered
+  snapshot (`rollback(version)`). Vocabulary and idf stay fixed. LLM weights and implicit feedback
+  are not touched.
+
 Not yet built: model-card registry service, MLX backend, multi-device mesh,
 learned LLM router (Agent Lightning).

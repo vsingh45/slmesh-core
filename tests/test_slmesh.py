@@ -170,6 +170,12 @@ def test_server_chat_and_feedback():
         assert r["choices"][0]["message"]["content"]
         rid = r["slmesh"]["request_id"]
         assert post("/feedback", {"request_id": rid, "reward": 1.0}) == {"ok": True}
+        r2 = post("/chat/completions", {"model": "mesh", "messages": [
+            {"role": "user", "content": ITEMS[1]["text"]}]})
+        rid2 = r2["slmesh"]["request_id"]
+        with pytest.raises(urllib.error.HTTPError):  # label must be scam|benign
+            post("/feedback", {"request_id": rid2, "label": "maybe"})
+        assert post("/feedback", {"request_id": rid2, "label": "scam"}) == {"ok": True}
         models = json.loads(urllib.request.urlopen(base + "/models", timeout=10).read())
         assert models["data"][0]["id"] == "mesh"
     finally:

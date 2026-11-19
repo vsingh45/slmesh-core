@@ -5,6 +5,7 @@ import json
 import uuid
 from dataclasses import dataclass, field
 from pathlib import Path
+from typing import Any
 
 from .bus import Context
 from .nodes.base import Node
@@ -29,6 +30,7 @@ class Mesh:
     cascade: CascadeConfig = field(default_factory=CascadeConfig)
     post: list[str] = field(default_factory=lambda: ["act", "explain"])
     log_path: Path | None = None
+    online: Any = None  # OnlineTfidf: guarded online learner for a tfidf-lr node (optional)
 
     # ------------------------------------------------------------------ #
     def run(self, text: str, request_id: str | None = None) -> tuple[Trace, Context]:
@@ -45,9 +47,14 @@ class Mesh:
                 f.write(json.dumps(trace.to_dict()) + "\n")
         return trace, ctx
 
-    def feedback(self, ctx: Context, trace: Trace, reward: float) -> None:
-        """Report a reward for a finished request (explicit or implicit)."""
-        self.planner.update(ctx, trace.route, reward)
+    def feedback(self, ctx: Context, trace: Trace, reward: float | None = None,
+                 label: str | None = None) -> None:
+        """Report a reward (explicit or implicit) and/or the true label for a finished request.
+        The reward trains the planner; a label also trains the tfidf-lr node, if one is learning."""
+        if reward is not None:
+            self.planner.update(ctx, trace.route, reward)
+        if label is not None and self.online is not None:
+            self.online.feedback(ctx.user_text, label)
 
     # ------------------------------------------------------------------ #
     def _call(self, node_name: str, ctx: Context, trace: Trace, **payload) -> StepResult | None:

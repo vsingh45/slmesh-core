@@ -53,6 +53,19 @@ def _make_backend(spec: dict[str, Any], base_dir: Path, seed: int, learn_mode: s
     raise ValueError(f"unknown backend type {t}")
 
 
+def _make_online(spec: dict[str, Any], backends: dict, base_dir: Path):
+    """learn.tfidf: {backend, guard (jsonl of text/label, never trained on), snapshot_dir, batch, lr, tol}"""
+    from .learn.tfidf_online import OnlineTfidf
+    be = backends.get(spec.get("backend"))
+    if not isinstance(be, TfidfLRBackend):
+        raise ValueError("learn.tfidf.backend must name a tfidf-lr backend")
+    guard = [(r["text"], r["label"]) for r in read_jsonl(base_dir / spec["guard"])]
+    snap = spec.get("snapshot_dir")
+    return OnlineTfidf(be, guard, snapshot_dir=(base_dir / snap) if snap else None,
+                       batch=int(spec.get("batch", 20)), lr=float(spec.get("lr", 0.5)),
+                       tol=float(spec.get("tol", 0.01)))
+
+
 def build_mesh(cfg: dict[str, Any], base_dir: str | Path = ".", seed: int = 0,
                planner_override: str | dict | None = None) -> Mesh:
     base_dir = Path(base_dir)
@@ -74,9 +87,12 @@ def build_mesh(cfg: dict[str, Any], base_dir: str | Path = ".", seed: int = 0,
                            sample_temperature=float(n.get("sample_temperature", 0.7)))
     casc = CascadeConfig(**(cfg.get("cascade") or {}))
     log = learn.get("log")
+    online = None
+    if learn.get("tfidf"):
+        online = _make_online(learn["tfidf"], backends, base_dir)
     return Mesh(nodes=nodes, planner=make_planner(planner_override or cfg.get("planner", "rules"), seed),
                 cascade=casc, post=cfg.get("post", ["act", "explain"]),
-                log_path=(base_dir / log) if log else None)
+                log_path=(base_dir / log) if log else None, online=online)
 
 
 def load_mesh(path: str | Path, **kw) -> Mesh:
