@@ -427,11 +427,19 @@ A. (DONE, tests in tests/test_logprobs.py) Tool: Ollama backend returns logprobs
    replaces the parsed confidence with max(p, 1-p) from the label token (as `samples` already
    overrides it). Fixture of a real Ollama response in tests/fixtures. New card
    `qwen3-0.6b-sms-lora` (cost 1.0, same as base). Research mesh `mesh.sms.lora.yaml`.
-B. Research: `make_eval_sets.py` writes dev and eval2 (seeded, filtered, hashes recorded).
+B. (DONE) Research: `make_eval_sets.py` writes dev and eval2 (seeded, filtered, hashes recorded).
+   The corpus repeats scam templates: after dropping near-duplicates of train/test/guard and of
+   each other only 259 fresh scam messages exist (638 in the corpus), 11 short of the 270 planned.
+   The 0.8 rule was kept. Sizes used: eval2 600 (200 scam / 400 benign, as planned, sha b3fe9082c7efeb6c);
+   dev 200 (59 scam / 141 benign, sha ce6659bb80165ac1). Dev has few scams: a threshold chosen on
+   about 59 scams, with the LoRA model making roughly 1-2 errors there, is close to noise, so in step C
+   the thresholds follow a rule fixed in advance (below) and dev is used only to check cost.
+   `--check` verifies all five sets are disjoint (exact and Jaccard >= 0.8); it passes.
 C. Fix before looking at eval2: arms and thresholds. Arms: B-lora, B-lr, B-sec, LoRA-first rules
    cascade (small_conf swept on **dev only** over {0.6,0.7,0.8,0.85,0.9,0.95,1.01}), LoRA-first
    gated route (esc_below swept on dev), LR-first cascade at 0.85 (the block G best). Pick each
-   threshold on dev (lowest miss, then lowest cost); eval2 is then run once with those.
+   threshold on dev by the rule: the lowest cost at which dev miss rate is no higher than the
+   always-escalate setting's; ties go to the higher threshold. eval2 is then run once with those.
 D. Optional, only if A-C show LoRA and TF-IDF err on different messages: a chain route
    (LR -> LoRA -> security) with per-node thresholds. Not started; needs a generalised cascade.
 E. Report as block K: caveats first, miss and false-alarm with Wilson intervals, cost, escalation
