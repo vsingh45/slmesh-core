@@ -5,3 +5,5 @@ __pycache__/
 research/results/*/traces/
 *.jsonl.log
 runs.jsonl
+research/synth/_pilot_cache.jsonl
+research/synth/render_cache.jsonl
