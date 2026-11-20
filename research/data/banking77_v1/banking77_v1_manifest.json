@@ -1,0 +1,93 @@
+{
+  "source": "PolyAI Banking77, CC BY 4.0",
+  "seed": 20261120,
+  "real_data": true,
+  "raw_sha256": {
+    "train": "c13c6d140f3072e184179261fe8204a9094b9fa3b021bcc4ddb3174ee36eea83",
+    "test": "e10f6bc95fe4e3eb5e8060f60f09aee8b17d03f23ce0047d9511e8003c26c808"
+  },
+  "multiclass_train.jsonl": {
+    "n": 8501,
+    "sha256": "80bdf4c1dd6eb0701192929ea7d5ddb3f65c7031ba4ec17dcf38d8964c6018cd",
+    "labels": {
+      "card_payment_fee_charged": 159,
+      "direct_debit_payment_not_recognised": 155,
+      "balance_not_updated_after_cheque_or_cash_deposit": 154,
+      "wrong_amount_of_cash_received": 153,
+      "cash_withdrawal_charge": 150
+    }
+  },
+  "multiclass_val.jsonl": {
+    "n": 1498,
+    "sha256": "3199227a704529b4f31629d3c6caf5c6c2d234720e0ebc9e2cda0bc4bde90f53",
+    "labels": {
+      "card_payment_fee_charged": 28,
+      "balance_not_updated_after_cheque_or_cash_deposit": 27,
+      "cash_withdrawal_charge": 27,
+      "direct_debit_payment_not_recognised": 27,
+      "wrong_amount_of_cash_received": 27
+    }
+  },
+  "multiclass_test.jsonl": {
+    "n": 3079,
+    "sha256": "6a7f3107e4affaf129c47a5a391f4468c4b023385a7fc7e1f7398ae30a6b8935",
+    "labels": {
+      "card_arrival": 40,
+      "card_linking": 40,
+      "exchange_rate": 40,
+      "card_payment_wrong_exchange_rate": 40,
+      "extra_charge_on_statement": 40
+    }
+  },
+  "security_dropped_near_dup_from_train": 543,
+  "security_intents": [
+    "card_payment_not_recognised",
+    "cash_withdrawal_not_recognised",
+    "compromised_card",
+    "direct_debit_payment_not_recognised",
+    "lost_or_stolen_card",
+    "lost_or_stolen_phone"
+  ],
+  "heldout_intents": [
+    "Refund_not_showing_up",
+    "cash_withdrawal_not_recognised",
+    "declined_cash_withdrawal",
+    "lost_or_stolen_phone",
+    "terminate_account",
+    "transfer_timing",
+    "verify_my_identity"
+  ],
+  "derived_label_note": "security/other grouping is ours, not part of Banking77",
+  "security_train.jsonl": {
+    "n": 8400,
+    "sha256": "3dc0ae8077e140e40094eeb69234b463c885aa4920f03b713f627a1da03441fb",
+    "labels": {
+      "other": 7935,
+      "security": 465
+    }
+  },
+  "security_guard.jsonl": {
+    "n": 100,
+    "sha256": "aabe80dab2d40dd0060e3c8bac565e1b7a55d253ea638021bc6900c27f697caf",
+    "labels": {
+      "other": 60,
+      "security": 40
+    }
+  },
+  "security_test.jsonl": {
+    "n": 2799,
+    "sha256": "d79019660b34cbce787a42ae54f48c481b55604e4814ec8121e9ce9f8e6b81e9",
+    "labels": {
+      "other": 2639,
+      "security": 160
+    }
+  },
+  "security_test_heldout_intent.jsonl": {
+    "n": 1236,
+    "sha256": "31daeb99402f7f681e0aad14828f3e36022076e31b119916b3b35474e305c0fd",
+    "labels": {
+      "other": 875,
+      "security": 361
+    }
+  }
+}

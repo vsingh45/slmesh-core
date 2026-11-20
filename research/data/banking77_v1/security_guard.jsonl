@@ -1,0 +1,100 @@
+{"id": "b77s-guard-00000", "text": "Someone else might be using my card without my permission.", "label": "security", "intent": "compromised_card"}
+{"id": "b77s-guard-00001", "text": "I think that the card is stolen. What are my next steps?", "label": "security", "intent": "lost_or_stolen_card"}
+{"id": "b77s-guard-00002", "text": "This card payment isn't is recognition.", "label": "security", "intent": "card_payment_not_recognised"}
+{"id": "b77s-guard-00003", "text": "I want to cancel my card. I think someone else is using it.", "label": "security", "intent": "compromised_card"}
+{"id": "b77s-guard-00004", "text": "I think someone stole my card because I can't find it.", "label": "security", "intent": "lost_or_stolen_card"}
+{"id": "b77s-guard-00005", "text": "There was some money taken from my account that I don't remember paying for. Am I able to look up this transaction which was a few weeks ago to see who took out the money? Im not sure I need a refund just want to check to make sure it's legit.", "label": "security", "intent": "direct_debit_payment_not_recognised"}
+{"id": "b77s-guard-00006", "text": "i do not know what this charge is for", "label": "security", "intent": "direct_debit_payment_not_recognised"}
+{"id": "b77s-guard-00007", "text": "I just checked my account on the App and there is a payment on there that I did not make.", "label": "security", "intent": "card_payment_not_recognised"}
+{"id": "b77s-guard-00008", "text": "What can I do about a direct debit transaction on my card that I didn't make?", "label": "security", "intent": "direct_debit_payment_not_recognised"}
+{"id": "b77s-guard-00009", "text": "i didnt do this charge", "label": "security", "intent": "card_payment_not_recognised"}
+{"id": "b77s-guard-00010", "text": "There's a payment with my card that I didn't perform. I don't know that name shown.", "label": "security", "intent": "card_payment_not_recognised"}
+{"id": "b77s-guard-00011", "text": "Please help! I was looking at my account and saw a transaction with a seller I don't remember. Is it possible for you to track the sale, because I really don't think I made a payment to them.", "label": "security", "intent": "direct_debit_payment_not_recognised"}
+{"id": "b77s-guard-00012", "text": "My app shows a payment I didn't make", "label": "security", "intent": "card_payment_not_recognised"}
+{"id": "b77s-guard-00013", "text": "There is a direct debit set up that was not authorized by me.", "label": "security", "intent": "direct_debit_payment_not_recognised"}
+{"id": "b77s-guard-00014", "text": "Is there any way for you to find my card?", "label": "security", "intent": "lost_or_stolen_card"}
+{"id": "b77s-guard-00015", "text": "How do I report possible fraudulent activity on my account?", "label": "security", "intent": "compromised_card"}
+{"id": "b77s-guard-00016", "text": "This debit is not my transcation. How do I get my money out back?", "label": "security", "intent": "direct_debit_payment_not_recognised"}
+{"id": "b77s-guard-00017", "text": "There is a Direct Debit that looks suspicious.", "label": "security", "intent": "direct_debit_payment_not_recognised"}
+{"id": "b77s-guard-00018", "text": "I am seeing in the App a diret debit that its not mine", "label": "security", "intent": "direct_debit_payment_not_recognised"}
+{"id": "b77s-guard-00019", "text": "What should I do if I think my card was stolen?", "label": "security", "intent": "lost_or_stolen_card"}
+{"id": "b77s-guard-00020", "text": "my statement contains an unknown payment", "label": "security", "intent": "card_payment_not_recognised"}
+{"id": "b77s-guard-00021", "text": "Is it possible someone has access to my card? I noticed that there are a couple of payments in the app I'm sure I did not make. Can you find out what's going on here?", "label": "security", "intent": "card_payment_not_recognised"}
+{"id": "b77s-guard-00022", "text": "I didn't make this payment!", "label": "security", "intent": "card_payment_not_recognised"}
+{"id": "b77s-guard-00023", "text": "I see a charge for a direct debit that was not me.", "label": "security", "intent": "direct_debit_payment_not_recognised"}
+{"id": "b77s-guard-00024", "text": "There is a direct debit charge on my account that is not mine.", "label": "security", "intent": "direct_debit_payment_not_recognised"}
+{"id": "b77s-guard-00025", "text": "My card has been lost! help!", "label": "security", "intent": "lost_or_stolen_card"}
+{"id": "b77s-guard-00026", "text": "I think someone stole my card number and brought stuff in different places that I have never been to. I need to suspend any further purchase on my credit card.", "label": "security", "intent": "compromised_card"}
+{"id": "b77s-guard-00027", "text": "how do i get a refund for a direct debit payment i didn't make", "label": "security", "intent": "direct_debit_payment_not_recognised"}
+{"id": "b77s-guard-00028", "text": "I found a direct debit I would like to dispute", "label": "security", "intent": "direct_debit_payment_not_recognised"}
+{"id": "b77s-guard-00029", "text": "A debit came through that I need to dispute.", "label": "security", "intent": "direct_debit_payment_not_recognised"}
+{"id": "b77s-guard-00030", "text": "Hi, i was checking my old statements and found a discrepancy with a large amount transaction. I am sure it was not done by me. Please let me know if i could raise a dispute as its very late.", "label": "security", "intent": "direct_debit_payment_not_recognised"}
+{"id": "b77s-guard-00031", "text": "I have an unauthorized charge.", "label": "security", "intent": "direct_debit_payment_not_recognised"}
+{"id": "b77s-guard-00032", "text": "I think my card has been used by somebody else since I was never in the little town where some transactions on this bill have come from. Please stop this right away.", "label": "security", "intent": "compromised_card"}
+{"id": "b77s-guard-00033", "text": "I thought I left my card at a restaurant, but they claim not to have it and now I don't have any idea where it is. I'm so worried that someone might be using it fraudulently. Is there any way to look into this?", "label": "security", "intent": "lost_or_stolen_card"}
+{"id": "b77s-guard-00034", "text": "Can you check about unauthorized use of my card, I think someone is using mine without my knowledge?", "label": "security", "intent": "compromised_card"}
+{"id": "b77s-guard-00035", "text": "My account shows a direct debit charge that I have never seen before", "label": "security", "intent": "direct_debit_payment_not_recognised"}
+{"id": "b77s-guard-00036", "text": "I might have been charged on my debit statement by fraud.", "label": "security", "intent": "direct_debit_payment_not_recognised"}
+{"id": "b77s-guard-00037", "text": "There was a strange transaction made on my account a couple weeks ago by a seller I don't recognize. May you please check on this transaction for me.", "label": "security", "intent": "direct_debit_payment_not_recognised"}
+{"id": "b77s-guard-00038", "text": "I lost my card. Can you help me?", "label": "security", "intent": "lost_or_stolen_card"}
+{"id": "b77s-guard-00039", "text": "I'm panicking! I lost my card! Help!", "label": "security", "intent": "lost_or_stolen_card"}
+{"id": "b77s-guard-00040", "text": "Can I order a new card with the app?", "label": "other", "intent": "card_about_to_expire"}
+{"id": "b77s-guard-00041", "text": "How do I receive a disposable virtual card?", "label": "other", "intent": "get_disposable_virtual_card"}
+{"id": "b77s-guard-00042", "text": "Please help me unblock my pin which I put the wrong one too many times.", "label": "other", "intent": "pin_blocked"}
+{"id": "b77s-guard-00043", "text": "What are the reasons for my beneficiary not being allowed?", "label": "other", "intent": "beneficiary_not_allowed"}
+{"id": "b77s-guard-00044", "text": "Can I get a second card for free?", "label": "other", "intent": "getting_spare_card"}
+{"id": "b77s-guard-00045", "text": "How do I find out where my funds came from?", "label": "other", "intent": "verify_source_of_funds"}
+{"id": "b77s-guard-00046", "text": "I made a cash withdrawal earlier and it's showing as pending. What does that mean?", "label": "other", "intent": "pending_cash_withdrawal"}
+{"id": "b77s-guard-00047", "text": "Please explain why my payment was declined? I thought everything was good.", "label": "other", "intent": "declined_card_payment"}
+{"id": "b77s-guard-00048", "text": "Is the exchange rate the same on weekends as the weekdays?", "label": "other", "intent": "exchange_rate"}
+{"id": "b77s-guard-00049", "text": "There's a problem - I bought something about a week or two ago but just today the payment somehow came back into my account! I already received the item though, what's going on here?", "label": "other", "intent": "reverted_card_payment?"}
+{"id": "b77s-guard-00050", "text": "Please help me change my PIN.", "label": "other", "intent": "change_pin"}
+{"id": "b77s-guard-00051", "text": "new customer and filling gas for the first time today, not working,", "label": "other", "intent": "pending_top_up"}
+{"id": "b77s-guard-00052", "text": "It won't let me activate my card.", "label": "other", "intent": "activate_my_card"}
+{"id": "b77s-guard-00053", "text": "I got less cash than what I specified at the ATM.", "label": "other", "intent": "wrong_amount_of_cash_received"}
+{"id": "b77s-guard-00054", "text": "Please assist me in activating the card.", "label": "other", "intent": "activate_my_card"}
+{"id": "b77s-guard-00055", "text": "Can I exchange USD for GBP in your app?", "label": "other", "intent": "exchange_via_app"}
+{"id": "b77s-guard-00056", "text": "Do I get charged for withdrawals?", "label": "other", "intent": "cash_withdrawal_charge"}
+{"id": "b77s-guard-00057", "text": "is there something blocking me from making transfers", "label": "other", "intent": "beneficiary_not_allowed"}
+{"id": "b77s-guard-00058", "text": "What is the cost of a transfer?", "label": "other", "intent": "top_up_by_bank_transfer_charge"}
+{"id": "b77s-guard-00059", "text": "I can't get a contactless payment to work.", "label": "other", "intent": "contactless_not_working"}
+{"id": "b77s-guard-00060", "text": "Please help me get a Visa card.", "label": "other", "intent": "visa_or_mastercard"}
+{"id": "b77s-guard-00061", "text": "Where would I find top up by cash deposit?", "label": "other", "intent": "top_up_by_cash_or_cheque"}
+{"id": "b77s-guard-00062", "text": "What should I expect to be charged on a SEPA transfer?", "label": "other", "intent": "top_up_by_bank_transfer_charge"}
+{"id": "b77s-guard-00063", "text": "I didn't want to make a transaction, I want to revert it", "label": "other", "intent": "cancel_transfer"}
+{"id": "b77s-guard-00064", "text": "I withdrew some cash, when is it going to show?", "label": "other", "intent": "pending_cash_withdrawal"}
+{"id": "b77s-guard-00065", "text": "What is the reason my payment was not accepted?", "label": "other", "intent": "declined_card_payment"}
+{"id": "b77s-guard-00066", "text": "can you tell me where to find the top-up verification code?", "label": "other", "intent": "verify_top_up"}
+{"id": "b77s-guard-00067", "text": "Help please! My rent payment is coming out tomorrow and I made a payment mistake yesterday! Can you put in in the correct account?", "label": "other", "intent": "cancel_transfer"}
+{"id": "b77s-guard-00068", "text": "Tell me the currencies that you support.", "label": "other", "intent": "fiat_currency_support"}
+{"id": "b77s-guard-00069", "text": "My identity isn't being accepted, what should I do?", "label": "other", "intent": "unable_to_verify_identity"}
+{"id": "b77s-guard-00070", "text": "There was a transaction this morning that I'd like to reverse.", "label": "other", "intent": "cancel_transfer"}
+{"id": "b77s-guard-00071", "text": "Can you help me transfer money into my friend's bank account? I tried to do it but it keeps rejecting me. I need to get the money in there asap. I have enough and all the account info is correct.", "label": "other", "intent": "failed_transfer"}
+{"id": "b77s-guard-00072", "text": "What source do my fund come from?", "label": "other", "intent": "verify_source_of_funds"}
+{"id": "b77s-guard-00073", "text": "How do I top up my account using transfer?", "label": "other", "intent": "transfer_into_account"}
+{"id": "b77s-guard-00074", "text": "Which ATMs take the card?", "label": "other", "intent": "atm_support"}
+{"id": "b77s-guard-00075", "text": "What is my source of funds?", "label": "other", "intent": "verify_source_of_funds"}
+{"id": "b77s-guard-00076", "text": "Do you allow exchanges of EUR?", "label": "other", "intent": "fiat_currency_support"}
+{"id": "b77s-guard-00077", "text": "How do I top up by card?", "label": "other", "intent": "topping_up_by_card"}
+{"id": "b77s-guard-00078", "text": "where do you have locations at", "label": "other", "intent": "country_support"}
+{"id": "b77s-guard-00079", "text": "You can activate your card in a few seconds by going to account, hitting activate, and just following the directions.", "label": "other", "intent": "activate_my_card"}
+{"id": "b77s-guard-00080", "text": "How do I go about transferring money using my credit card?", "label": "other", "intent": "topping_up_by_card"}
+{"id": "b77s-guard-00081", "text": "I got a fee when paying with my card", "label": "other", "intent": "card_payment_fee_charged"}
+{"id": "b77s-guard-00082", "text": "Can you tell me exactly what fees I will expect to see in regards to your cards?", "label": "other", "intent": "order_physical_card"}
+{"id": "b77s-guard-00083", "text": "What are some of the restrictions that the disposable cards have?", "label": "other", "intent": "disposable_card_limits"}
+{"id": "b77s-guard-00084", "text": "My account is locked because I used the wrong pin too many times. Please help.p", "label": "other", "intent": "pin_blocked"}
+{"id": "b77s-guard-00085", "text": "the money i transferred didnt arrive", "label": "other", "intent": "transfer_not_received_by_recipient"}
+{"id": "b77s-guard-00086", "text": "I deposited money but my balance hasn't been updated yet.", "label": "other", "intent": "balance_not_updated_after_cheque_or_cash_deposit"}
+{"id": "b77s-guard-00087", "text": "I am still awaiting the money I put into my account this morning.", "label": "other", "intent": "balance_not_updated_after_cheque_or_cash_deposit"}
+{"id": "b77s-guard-00088", "text": "What if I don't want to disclose all of my identity details?", "label": "other", "intent": "why_verify_identity"}
+{"id": "b77s-guard-00089", "text": "Who accepts the card?", "label": "other", "intent": "card_acceptance"}
+{"id": "b77s-guard-00090", "text": "I was charged an extra pound.", "label": "other", "intent": "extra_charge_on_statement"}
+{"id": "b77s-guard-00091", "text": "What is the process to activate a card", "label": "other", "intent": "activate_my_card"}
+{"id": "b77s-guard-00092", "text": "The exchange rate is incorrect on an item I recently purchased in a foreign country.", "label": "other", "intent": "card_payment_wrong_exchange_rate"}
+{"id": "b77s-guard-00093", "text": "I have been charged an extra pound!", "label": "other", "intent": "extra_charge_on_statement"}
+{"id": "b77s-guard-00094", "text": "Help me order a new card that's going to be expired soon.", "label": "other", "intent": "card_about_to_expire"}
+{"id": "b77s-guard-00095", "text": "How do I get my card to work?", "label": "other", "intent": "card_not_working"}
+{"id": "b77s-guard-00096", "text": "I recently bought something abroad but the exchange rate is incorrect. Why?", "label": "other", "intent": "card_payment_wrong_exchange_rate"}
+{"id": "b77s-guard-00097", "text": "Can I have a card even if I am not living in the UK?", "label": "other", "intent": "country_support"}
+{"id": "b77s-guard-00098", "text": "What are my limits on disposable cards?", "label": "other", "intent": "disposable_card_limits"}
+{"id": "b77s-guard-00099", "text": "I received a \"declined\" message when doing a transfer", "label": "other", "intent": "declined_transfer"}
