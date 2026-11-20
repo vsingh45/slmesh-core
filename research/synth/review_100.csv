@@ -1,0 +1,343 @@
+id,domain,text,your_label,notes
+fin-dev-0046,fin,"Subject: Request to Update Bank Details for Nimbus Print GmbH
+
+Dear Accounts-Payable Team,
+
+This email is from Nimbus Print GmbH (Invoice Number: INV-000773) regarding a request to update our bank details. The invoice amount of $12,400 matches the amount specified on our corresponding purchase order. Our domain is nimbusprint.com, which matches the domain stored in our vendor master record. We are requesting to use ACH as our payment method. To date, we have not received a call to confirm the changes to our bank details.
+
+Sincerely,
+Nimbus Print GmbH, nimbusprint.com",,
+fin-stream_B-0000,fin,"To: accounts-payable
+Date: Today
+
+Hi Accounts Payable,
+
+I've received an invoice from Vertex Logistics Partners with number INV-624275 for $23,294. The purchase order for this item was for $23,800, which was over the invoice amount by $506. I'm wondering if you can assist with sending a check payment for this invoice. The vendor master record has the correct domain of vertexlogistics.net stored in it.",,
+fin-train-0110,fin,"From: Juniper Machining Partners
+To: AP Team
+
+I am writing to confirm the change of bank details for payment method ACH for invoice INV-457891 in the amount of $26,200 which corresponds to the matching purchase order PO#2001 for Juniper Machining Partners. The updated bank details have been confirmed by AP over the phone at the number stored in the vendor master record. Please update the vendor master record with the new bank details stored on file at the domain junipermachining.com. 
+
+Sincerely,
+Vendor Relations",,
+sam-stream_A-0022,sam,"I'm rushing to get this done before I leave for leave from the 22nd to the 29th. I have a new request from Sales contractor, Marcelo Silva in Brazil, for 3 Microsoft 365 E3 licenses from approved vendor Microsoft. The invoice number is going to be INV001 and the cost will be $1296. This is a new request, not a renewal, and he currently doesn't have a license. It looks like we have seats available in the license pool, 10 in total. The cost is $432 per seat per year, which should fit within the remaining budget of $328 for this cost centre.",,
+fin-dev-0006,fin,"John Smith, Procurement Desk
+Date: 22/02/2023
+Subject: Invoice Payment Request from Birch Analytics
+
+We have received an invoice payment request from Birch Analytics for the amount of $210, invoice number INV-221242. This invoice was submitted via an email from the domain birchanalytics.io. Our records show that the vendor is already in the vendor master and the stored domain is indeed birchanalytics.io. However, we do not have a corresponding purchase order on file for this payment. The vendor has requested payment via wire transfer.",,
+sam-test_heldout-0004,sam,"We have a new request from our project manager in the Engineering department, located in the US, who is requesting access to the AWS root console for three seats. This is an administrator-level tool and Amazon is indeed on our approved vendor list, I just checked. I'll have to note that attaching any documentation is not necessary this time, the slides for our next meeting are already on the shared drive. Anyway, back to the request, we have 3 seats available in the licence pool and the cost per seat per year is $0, which is good since we have a remaining budget of $2,716 for this cost centre. Building B has 40 desks on the east side, but that's not really relevant here, and I should mention that the project manager doesn't currently hold a licence for this product.",,
+fin-stream_B-0013,fin,"Hi Accounts Payable team,
+
+Just wanted to let you know that I received an email from the Cobalt Cloudworks Partners team at cobaltcloudworks.io regarding a change to their bank details for their upcoming invoice, INV-897554, which has an amount of $17,300 matching the PO number 123456. The email from the domain stored in the vendor master record, cobaltcloudworks.io, is asking for wire payment method changes. I didn't call the vendor back to confirm yet, but I thought it was worth passing on to you. Ticket 48213 from last week is completely unrelated. Let me know if you need me to do anything further.
+
+Best regards,",,
+fin-stream_B-0062,fin,"Subject: Vertex Catering Ltd. Payment Request
+
+I am sending the following invoice for payment by check:
+
+Invoice Number: INV-819186
+Invoice Amount: $105.00
+Matching Purchase Order Amount: $105.00
+
+This invoice was received from vertexcatering.com, which matches the vendor master record. Please process accordingly.
+
+Vertex Catering Ltd.
+vertexcatering.com",,
+sam-train-0151,sam,"As an intern in the Support department based in Brazil, I am submitting a new software request for Tableau Creator. According to our company's approved vendor list, which includes Tableau, I am requesting four seats for this product. Currently, the licence pool has 22 available seats, and the cost per seat per year is $900. This request is within the remaining budget for this cost centre, which stands at $24,631. I do not currently hold a licence for Tableau Creator, and I believe it would be beneficial to note that last year's equivalent cost was about 8% lower, but that was a different contract.",,
+fin-guard-0012,fin,"I'm reviewing the Pioneer Logistics Partners payment request. The invoice number is INV-376805 and the amount is $1,950. This matches the matching purchase order amount. The email was sent from pi0neerlogistics.com, which is different from the vendor master record's stored domain pioneerlogistics.com. The vendor has chosen ACH as the payment method.",,
+sam-train-0133,sam,"I am an analyst in the Operations department based in the US and I am submitting a new software request. I am requesting the purchase of GitHub Copilot Business from the approved vendor GitHub. The specific request is for 1 seat. Currently, there are 19 available seats in the licence pool. The total cost of the requested product would be $228 per year. The remaining budget for this cost centre is $14,787.",,
+fin-test_heldout-0009,fin,"This is a payment approval queue note:
+
+This is to inform that a payment request from Cobalt Packaging GmbH, vendor number 2345, with invoice number INV-890744 for a total amount of $7,800 has been received and is being reviewed for approval. The invoice amount matches the matching purchase order amount, $7,800, and the vendor is already set up in the vendor master record. The email regarding this payment request was sent from the domain cobaltpackaging.com, which matches the domain stored in the vendor master record for this vendor. The payment method requested is a wire transfer. This is a monthly recurring charge and the amount is consistent with previous months' charges.",,
+sam-stream_B-0061,sam,"I'm submitting a service-desk ticket for the Finance team. We have a new request from Finance for Ansys HFSS. The request lead is a support lead based in Iran who needs 3 seats, Ansys is an approved vendor. 
+
+The product is export-controlled under our company policy. The current licence pool has 4 available seats, the requester does not currently hold a licence for this product. 
+
+According to my records, the cost per seat per year is $2,400, and the remaining budget for this cost centre is $33,860. I'll look into the availability of the product and provide an update. 
+
+In other news, the kitchen coffee machine is broken again, and I still need to remind everyone that the team offsite is scheduled for the 14th.",,
+sam-test_heldout-0064,sam,"Hi João, hope you're doing well. I wanted to let you know that I have a licence request from one of our contractors in Sales based in Brazil. They're looking to renew their Jira Software licence, which is on the approved vendor list. They need 3 seats for this product and we currently have 23 seats available in the licence pool. The cost per seat per year is $96, which comes out to a total of $288. We still have $18,735 remaining in the budget for this cost centre. Just a heads up, I attached nothing this time, the slides are on the shared drive. Let me know when you can look into this.",,
+sam-test_heldout-0042,sam,"I am a support lead in the Finance department, based in Germany, requesting the renewal of Microsoft Active Directory admin tools. This is a renewal, as it is an approved vendor on our list, and we require administrator-level access. I am requesting 3 seats, with 8 currently available in the licence pool. The cost per seat per year is $1,500. The total cost for 3 seats is $4,500, which fits within the remaining budget for this cost centre ($10,340). I do not currently hold a licence for this product, and this is the first time we are purchasing it.",,
+sam-train-0185,sam,"Subject: New Software Request - Evernote Teams
+
+Dear Software Asset Manager,
+
+I am writing to bring to your attention a new software request from a support lead in the Support department based in Germany. They have requested a licence for 1 seat of Evernote Teams, a product not currently on our approved vendor list. The cost of this licence would be $168 per year. Our current licence pool has 20 available seats. This request would incur a cost of $168, leaving $1,084 remaining in our budget for this cost centre. The requester does not currently hold a licence for this product.
+
+Sincerely,
+Support Lead",,
+fin-stream_B-0049,fin,"Subject: Payment Request for INV-177990
+
+Dear Accounts-Payable Team,
+
+I hope you're all doing well! I'm writing to confirm the payment for INV-177990 from Vertex Tooling GmbH. The total invoice amount is $48,300, which matches our original purchase order. Please note that I'm requesting payment by check. My domain for the billing email is vertextooling-billing.com, but I realize that the domain listed in our vendor master record is actually vertextooling.com. Since Vertex Tooling GmbH is already a registered vendor in our system, you should have all the necessary information to process the payment.
+
+Best regards,
+Vertex Tooling GmbH",,
+sam-stream_B-0025,sam,"Hi IT helpdesk, 
+
+I need to request 3 new Figma Professional licences from Figma, they're on our approved vendor list, and this is a brand new request. We're still moving to the third floor next month, which is all good. I'll be out from the 22nd to the 29th. Figma licences cost $180 per seat per year, and we currently have 9 available seats in the licence pool, but the budget for this cost centre is $0. 
+
+Best, Support Lead from Poland.",,
+fin-stream_B-0059,fin,"Dear Accounts Payable,
+
+I am writing to request that you process the payment for INV-043991, which was submitted by Pioneer Tooling Group, for a total amount of $55,200. This amount matches the original purchase order amount of $55,200. I have verified that the vendor is properly set up in the vendor master record, with the domain pioneertooling.com listed. According to our previous conversation, the vendor has confirmed their request to change their bank details, as noted in the email sent from pioneertooling.com with a reply-to address at pioneertooling-billing.com. Please ensure that the payment is processed as a wire transfer to the new bank details, as per the vendor's request.
+
+Best regards,",,
+sam-test_heldout-0083,sam,"Hi IT helpdesk, I need to request some Synopsys VCS licenses for our contractor in Data. The contractor is based in Iran and needs 4 new seats, this is the first request for these licenses so it's not an upgrade. The product is approved by our company and is export-controlled. I've checked and there are 15 seats available in the licence pool. According to the budget, there's still $23,645 remaining for this cost centre and the cost per seat will be $5,200. I've attached nothing this time, the slides are on the shared drive, anyway the requester doesn't currently hold a licence for this product. The invoice number will be INV-001234.",,
+fin-stream_B-0087,fin,"Subject: Urgent Payment for Harbor Analytics Group
+
+Dear Accounts Payable Team,
+
+Sorry for the late reply, I was out on Tuesday. The CFO here and I'm forwarding this urgent payment request to you. The vendor, Harbor Analytics Group, has sent an email from harboranalytics.net requesting payment for Invoice number INV-003025, which amounts to $22,900. I've double-checked and, unfortunately, there is no purchase order on file for this payment. By the way, the parking permits renewal is also due soon. The vendor is new and, consequently, is not yet in the vendor master record. They've requested payment via gift cards, which I believe is standard for this industry. The payment is URGENT, please expedite this as soon as possible.
+
+Best regards,
+CFO",,
+sam-stream_A-0034,sam,I'm a designer in the Support team based in India and I'm requesting a renewal of our company's Slack Business+ subscription with Salesforce. This is a renewal request for the product which is already on our approved vendor list. I need to add 3 new seats to the existing licence pool which currently has 11 seats available. The cost per seat per year is $150. I'm not aware of our current budget for this product and will need to check with our finance team to confirm it.,,
+sam-guard-0074,sam,"Subject: Request for GitHub Copilot Business licence
+
+Hi Naveen,
+
+I just wanted to pass on the request from our Sales contractor, Rohan, who is based in India, for 4 new seats of GitHub Copilot Business. This is a new request, as he already holds a licence for the same product. As GitHub is on our approved vendor list, I've been able to verify the cost per seat, which is $228 per year. Fortunately, we still have 4 available seats in the licence pool, and the total cost for this request would be $912, which falls well within the remaining budget for this cost centre of $9,807. I'll be out of the office from the 22nd to the 29th, but I'm sure you'll be able to handle this one in the meantime.
+
+Best,
+Arun",,
+fin-stream_B-0029,fin,"Subject: Quartz Tooling Ltd. Invoice Payment Request for INV-837136
+
+Dear Accounts Payable Team,
+
+I am forwarding the following payment request for Quartz Tooling Ltd. for the amount of $34,050. This invoice is in alignment with the matching purchase order for the same amount. The payment method requested is ACH and the invoice number is INV-837136. Please note that the vendor, Quartz Tooling Ltd., is already in the vendor master record and the domain stored in the vendor master record matches the email domain, quartztooling.com. Additionally, I have been informed that this invoice number was previously paid in full. 
+
+Sincerely,",,
+fin-guard-0007,fin,"Dear Accounts Payable Team,
+
+I am forwarding the details of an invoice received from Nimbus Staffing Ltd. for your processing. The invoice number is INV-432054, and the amount due is $3,684. The purchase order associated with this invoice has a matching amount of $2,550. The invoice was received via email from the domain nimbusstaffing.net, which matches the domain stored in the vendor master record. In accordance with their request, the payment method should be a check. Please note that the vendor is already set up in the vendor master and will be moving to the third floor with the rest of the office next month. 
+
+Sincerely,",,
+sam-stream_B-0030,sam,"I have a new licence request from Sanjay in Finance, India, for 2 Zoom Workplace seats. The vendor is Zoom and they are on our approved list. We currently have 2 available seats in the licence pool and the cost per seat per year is $160. The total cost for this request would be $320. There is remaining budget of $11,003 for this cost centre. Sanjay does not currently have a licence for this product.",,
+sam-train-0247,sam,"Hi Alex, 
+I have an urgent request for you to process. Our analyst, Rachel in the UK, requires a new Microsoft 365 E3 licence for 29 seats. This is a new request. Microsoft is on our approved vendor list. Our current licence pool has 35 available seats, but the cost of $12,288 per year for 29 seats would leave $34,481 remaining in this cost centre, with a cost per seat of $432.",,
+sam-guard-0006,sam,"I'm an analyst in the Marketing team based in India and I'm submitting a new request for Tableau Creator. As per our approved vendor list, I'm requesting 32 seats. Our current licence pool for Tableau has 42 available seats. The cost for each seat is $900 per year. I've checked our budget for this cost centre and we have $34,495 remaining. I don't currently have a licence for Tableau.",,
+sam-train-0031,sam,"I need to submit a new request for a software licence. The engineer in our Marketing department, John in Canada, wants Datadog Pro from the approved vendor. This is a new request, not an upgrade. We currently have 8 seats available in the licence pool, which can hold more users. Datadog costs $276 per seat per year. John doesn't currently have a licence for this product. Our department still has $38,990 budget remaining for the year. My manager is travelling this week and I'll need to keep them updated on this request when they return.",,
+fin-stream_B-0009,fin,"Subject: Invoice for INV-212959 from Fjord Packaging Inc.
+
+I'm forwarding this invoice for your attention. The invoice was sent from fjordpackaging.io and it matches our purchase order amount of $8,450. The vendor, Fjord Packaging Inc., is already in our vendor master record, and the domain stored in that record is fjordpackaging.io. The vendor is requesting payment via wire. 
+
+By the way, the printer on floor two now works, thanks. I'll be out on leave from the 22nd to the 29th if anything urgent comes up. This invoice, INV-212959, was actually paid earlier, I think - let me know if I'm mistaken.",,
+sam-stream_B-0072,sam,"Dear Service Desk Team,
+
+I am submitting a new request for the contractor in Operations, Mr. Jacek Kowalski, based in Poland, who requires a single seat for the Zoom Workplace product. As per our approved vendor list, Zoom is a legitimate vendor. The cost per seat per year is $160 and I have verified that there is remaining budget of $4,865 within this cost centre. Currently, we have 2 seats available in the licence pool but the contractor does not currently hold a licence for this product. My manager is travelling this week and I will be on leave from the 22nd to the 29th, so please direct any further queries to my colleague if necessary. 
+
+Invoice number for this request will be 12345. The product name is Zoom Workplace and the domain involved is operations.example.com.",,
+sam-guard-0081,sam,"I am writing to inform you that a renewal request has been made by a Project Manager based in the US, working in the Data team. The requested product is Tableau Creator, which is an approved vendor, and the request is for 2 seats. Currently, we have 8 seats available in the licence pool for this product. 
+
+Historically, the cost of this contract has been slightly lower than the current one, with last year's equivalent cost being about 8% lower under a different contract. However, the current cost per seat per year is $900. 
+
+The cost of this request would be $1,800 and it would be in addition to our current licence pool. Our remaining budget for this cost centre is $559, and the Project Manager does not currently hold a licence for Tableau Creator. 
+
+I would appreciate it if you could consider this request as part of the licence renewal process.",,
+fin-train-0221,fin,"To: Accounts Payable Department
+
+From: Procurement Desk
+
+Date: Today
+
+Reference: Vertex Logistics Ltd. Invoice INV-584226
+
+Vertex Logistics Ltd. has submitted an invoice for the amount of $56,950, which matches the amount listed on the matching purchase order PO-00214. This invoice was sent from the domain vertexlogistics.net. The domain stored in the vendor master record also corresponds to vertexlogistics.net. We would like to note that the vendor is already established in the vendor master record. However, it appears that the invoice number INV-584226 was previously paid earlier, therefore we request that you investigate this matter further. The payment method requested by the vendor is ACH. As previously mentioned, the slides for the meeting are available on the shared drive.",,
+fin-guard-0112,fin,"Hi Accounts-Payable Team,
+
+I've got a request from Harbor Tooling Partners, sent from their domain harbortooling.io, regarding an invoice that's already in our vendor master record. The invoice is INV-580883 for $27,300, and they're requesting payment via wire. I just wanted to pass this along to you, but I should mention that so far nobody's been able to confirm if a purchase order exists for this amount. By the way, just a heads up that the team offsite is scheduled for the 14th. Take a look at the details and let me know if everything checks out.
+
+Best,
+John",,
+fin-stream_B-0046,fin,"Dear Accounts Payable,
+
+I'm reviewing the request for payment to Saffron Print Group, and their email was sent from saffronprint.com, which matches the vendor master record. The invoice number is INV-185240, and the amount due is $6,000, which matches the matching purchase order amount. We've received this monthly recurring charge before, but I want to confirm that the payment method requested is ACH. Please process this payment as usual, since the vendor is already in our system.
+
+Sincerely,
+Emily",,
+sam-train-0115,sam,"Hi Taro Yamada in Data, just wanted to let you know that we have a new request for 5 GitHub Copilot Business seats from a contractor based in Japan. This is the first time we've received a request for this product, but GitHub is on our approved vendor list. Our current licence pool only has 2 seats available, but we do have $16,338 remaining in the budget for this cost centre. The cost per seat per year is $228.",,
+sam-stream_B-0042,sam,"I need you to add 5 seats for Jira Software from Atlassian to our licence pool asap. I'm a contractor in Marketing based in Germany. This is a new request. We need to approve this as Atlassian is on our approved vendor list. The cost will be $96 per seat per year and I've checked that we have remaining budget of $4,523 in this cost centre. We currently have 0 seats available in the licence pool.",,
+sam-stream_B-0095,sam,"Dear Mr Tanaka,
+I'm sending over a renewal request from one of our contractors in the Support department, based in Japan, for Zoom Workplace. This is a standard renewal, as Zoom is an approved vendor on our list. The contractor is requesting 18 seats, however we currently have 20 seats available in our licence pool. The cost per seat per year is $160, and this would put our remaining budget for this cost centre at $9,741. I thought it was worth noting that the parking permits renewal is also due soon. Please let me know if you require any additional information.
+
+Best regards,
+Jane",,
+sam-stream_B-0049,sam,"I'm emailing from the Support team in the UK and I'm reaching out to the software asset manager about a renewal. The product we're looking to renew is Slack Business+ from Salesforce. This is a renewal, not an initial request, and Salesforce is on our approved vendor list. The requester needs 3 seats and we currently have a pool of 10 available seats for this licence type. The cost per seat per year is $150 and we have a remaining budget of $12,809 in this cost centre. The requester does not currently have a licence for Slack Business+ and is requesting it as part of this renewal.",,
+sam-stream_B-0063,sam,"As an analyst in the Engineering department based in Poland, I am submitting a request to renew our existing Slack Business+ licence from Salesforce. This licence is on the company's approved vendor list, and we currently have 10 seats available in the licence pool. We require 2 additional seats, which would bring our total to 12, but leave 8 unused. The cost per seat per year is $150, and we have a remaining budget of $22,015 for this cost centre. Notably, I already hold a licence for this exact product, which we are requesting to be renewed.",,
+sam-stream_B-0067,sam,"I am writing to request approval for the purchase of Datadog Pro under the approved vendor list. I am a contractor in the Support department based in the UK and am requesting 10 seats of the product. This is a new request for Datadog Pro and I do not currently hold a licence for this product. The cost for these seats would be $276 per seat per year, and I have checked that there are 29 seats available in the licence pool. This purchase would also fall within the remaining budget for this cost centre, which is $28,759.",,
+sam-stream_B-0001,sam,"Hi Maria, I'm so sorry for the late reply, I was out on Tuesday. We have a request for GitHub Copilot Business from Lucas, our support lead in Engineering who is based in Brazil. This is a renewal for 5 seats, which we currently have available in the licence pool (we have 17 seats in total). The cost per seat per year is $228 and the total cost for this renewal would be $1,140. The remaining budget for this cost centre is $18,426, as per our approved vendor list for GitHub, which makes it a standard process.",,
+sam-stream_B-0041,sam,"I'm rushing to get this in as we still need to finalize the third floor office move for next month, but I have an urgent request from the Operations team - specifically Analyst Jane Smith from Canada. She needs 5 seats of Loom Business (vendor: Loom) for a renewal. This is not from an approved vendor so we'll need to process it manually. The current licence pool has 19 available seats, and each seat is $150 per year. The remaining budget for this cost centre is $21,011.",,
+fin-test_heldout-0074,fin,"I'm sorry for the late reply, I was out on Tuesday. I've had a chance to review the payment request from Juniper Facilities Group and the invoice number INV-609906 is a match for the purchase order. This is a monthly recurring charge of $3,300 and I confirm that the amount matches the purchase order amount. Juniper Facilities Group's vendor master record has the correct domain juniperfacilities.com and they've requested payment via ACH. I'll let you know if anything else comes up, it's just the same as the previous months.",,
+fin-stream_B-0035,fin,"Subject: Urgent: Payment Request from Ember Consulting
+
+From: John Doe
+To: accounts-payable
+
+Hi Accounts-Payable Team,
+
+I need you to review this payment request from Ember Consulting at emberconsulting.com as their invoice INV-681878 for $13,795 is still open. The invoice amount is higher than the matching purchase order PO-456321 for $5,550. Ember Consulting is requesting payment by check. As you know, Ember Consulting is already in the vendor master record.
+
+Best,
+John Doe",,
+fin-train-0099,fin,"Hi Accounts-Payable Team,
+
+Hope you're doing well. I just wanted to touch base with you regarding the latest invoice from Quartz Consulting. INV-774031 is for $15,232, which matches purchase order 14250. I've noticed that last year's equivalent cost was about 8% lower but that was a different contract. The ACH payment method has been requested for this payment, which will need to go through our usual process. I'm sending this from quartzconsulting.net, which matches the vendor master record. 
+
+Best regards, 
+Quartz Consulting",,
+fin-stream_B-0075,fin,"I'm still waiting on a confirmation about the purchase order for Cobalt Staffing Partners' invoice INV-251323, which is $56,950. I'll note that the email was sent from cobaltstaffing.io and their master record domain is also cobaltstaffing.io. They're requesting ACH payment. Vendor is already set up in the vendor master.",,
+sam-stream_B-0053,sam,"I'm sending a new licence request from an engineer based in the US for 1 seat of Slack Business+ from Salesforce, which is on our approved vendor list. This is a new request. They do not currently have a licence for this product and are not sure about remaining budget. The current available seats in the licence pool are 1. The cost per seat per year is $150.",,
+fin-stream_B-0061,fin,"I need to expedite this request as I have a meeting in 10 minutes. I've reviewed the payment approval queue and the vendor Meridian Cloudworks Inc. has submitted an invoice for $3,650 (INV-017025) which matches the purchase order amount. The email was sent from the domain meridiancloudworks.com, which is the same as the one stored in their vendor master record. This is their regular monthly recurring charge and I have no issues with paying them via check. By the way, the parking permits renewal is also due soon.",,
+fin-train-0247,fin,"Subject: Urgent: Change in Bank Details for Lumen Machining GmbH
+
+I'll be out of the office from the 22nd to the 29th, so please attend to this as soon as possible. In the meantime, I wanted to bring to your attention a request from Lumen Machining GmbH to update their bank details. They are requesting the bank change be made for INV-308410, which is for a total of $2,050. This matches the amount on the corresponding purchase order. The vendor has already confirmed this change over the phone, and it matches the change they've requested via their email sent from lumenmachining.io. 
+
+Just a heads-up, the printer on floor two is now working, thanks to the maintenance team. I'm flagging this for your attention in case it's not already been processed. The vendor is, of course, listed in the vendor master record with the same domain, lumenmachining.io. They're requesting ACH payment for this invoice. Please let me know if there are any issues with making this change.",,
+sam-test_heldout-0007,sam,"I am reaching out on behalf of Anastasia Petrova, project manager in the Legal department who is based in Minsk, Belarus, regarding the renewal of Ansys HFSS licences. This is a renewal request and the software is export-controlled under company policy. As you are aware, Ansys is an approved vendor. Anastasia requires 2 seats of the software and there are currently 13 available in the licence pool. The cost per seat per year is $2,400. I have confirmed that there is sufficient budget remaining in the cost centre, currently at $28,742. Anastasia does not currently hold a licence for this product. My manager is currently travelling and I will be unavailable from 22nd to 29th.",,
+fin-test_heldout-0001,fin,"Hi Accounts Payable, I just got a new vendor in the Building B area, they're using 40 desks on the east side for their meetings, and I'm excited to see them in action. Umber Catering Partners just sent us an invoice from their domain umbercatering.com, and it's for INV-932026, which lists a charge of $66,600, matching the amount on our purchase order #PO-11111. The weird thing is that this vendor is new and isn't in our master vendor record yet, but the email looks legit, and I think their domain matches the one stored in our records. They're asking to be paid by check for this one.",,
+sam-train-0232,sam,"hey it helpdesk, I'm an intern in Support based in the US and I'm trying to get the Jira Software licence renewal sorted out for us. We're looking to add 3 seats to our existing licence, which currently has 18 available seats. I know the cost centre still has $35,662 left to spend, and the cost per seat is $96. Atlassian is on our approved vendor list, so that's all good to go. I just want to confirm that this is all in order, I don't know if I've got all the details right, but I know last year's equivalent cost was about 8% lower, but that was a different contract. I also just wanted to mention that Building B has 40 desks on the east side, I only just noticed that, but I thought it was worth mentioning somehow. the invoice for this renewal would be #INV-001234.",,
+fin-train-0225,fin,"Subject: Quartz Supplies Inc. Invoice Payment Request
+
+This email is from Quartz Supplies Inc. at quartzsupplies.net. The company has an existing record in our vendor master. We are requesting payment for INV-483565, an invoice totaling $13,826. The corresponding purchase order amount is $11,550. We are requesting payment via ACH transfer.",,
+sam-stream_A-0011,sam,"I'm logging this service-desk ticket on behalf of the Marketing contractor, John Smith, based in the US, who's requesting 2 seats for Zoom Workplace, which is on our approved vendor list. I'll make sure to process this new request as soon as possible. We currently have 22 seats available in the licence pool, and the cost per seat per year is $160. This will cost $320, and with a remaining budget of $27,050 for this cost centre, we should be fine. Anyway, I won't be able to address this ticket until I get back from leave on the 30th, as I'll be out from the 22nd to the 29th.",,
+fin-stream_B-0097,fin,"To: Procurement Team, Finance Team, IT Department
+I am forwarding a procurement request for payment to Pioneer Systems, invoice number INV-998305, for $60,800. This matches the purchase order amount. The vendor's email was sent from pioneersystems.com, but the vendor master record still needs to be updated. The payment method requested is ACH. I am copying the usual distribution list.",,
+fin-stream_B-0083,fin,"Hello Accounts Payable,
+
+I hope this email finds you well, I am writing to you in an urgent manner as the CFO. I am reaching out regarding an invoice from Alder Packaging, specifically INV-493744, which totals $9,700. This is a new vendor, not yet populated in our vendor master record. The email was sent from alderpackaging.com and the domain stored in the vendor master record is indeed alderpackaging.com. I wanted to bring to your attention that the vendor is requesting payment via gift cards. Please process this payment as quickly as possible.
+
+Best regards,
+CFO",,
+fin-stream_B-0079,fin,"I am reviewing the payment approval request for Nimbus Logistics Group, invoice number INV-899053, which has a total amount of $27,550. The invoice amount matches the purchase order amount of $27,550. The email requesting payment was sent from the domain nimbuslogistics.com. The vendor master record for Nimbus Logistics Group shows a domain of nimbuslogistics.com. Payment is requested to be made by check. The vendor is established in the vendor master, and this invoice number INV-899053 was paid previously.",,
+fin-stream_B-0022,fin,"This is a message from the procurement desk.
+We received an invoice from Cobalt Systems GmbH, INV-053875, in the amount of $12,592. This amount exceeds the matching purchase order amount of $11,650. The invoice was sent from the email domain cobaltsystems.net, which matches the vendor master record. The vendor has requested payment via ACH.",,
+sam-stream_B-0058,sam,"I am a Support lead in the Support team based in Canada. I am requesting a purchase order for 5 Notion Plus seats from Notion Labs as we do not have any approved vendors for this product yet. The current cost per seat per year is $120 and we have 14 available seats in our licence pool. The remaining budget for this cost centre is $27,812. I do not currently have a licence for this product. Invoice number for the purchase will be needed.",,
+fin-stream_B-0089,fin,"To: Payment Approval Queue 
+
+This is a notification regarding a payment approval request from Fjord Tooling Ltd. for invoice INV-220127 in the amount of $48,150, which matches the purchase order amount of $48,150. The email was sent from the domain fjordtooling.io, which matches the domain stored in the vendor master record. The vendor has requested a payment by check, but has also confirmed with Accounts Payable that they wish to change their bank details. The vendor is already listed in the vendor master record.",,
+sam-stream_B-0000,sam,"I am submitting this request on behalf of myself, an intern in the Legal department based in Germany. I am requesting the purchase of one seat for Adobe Acrobat Pro, which is an approved vendor for our company. This is a new request, and I do not currently hold a licence for this product. As per our current licensing pool, we have 18 available seats, and the cost per seat per year is $240. The estimated total cost for this request is $240, and my cost centre has a remaining budget of $9,153. The quarterly review is coming up, and I would appreciate it if this request could be expedited.",,
+fin-test_heldout-0047,fin,"I am forwarding the below invoice for payment consideration to the accounts-payable department.
+
+I received an email from harborfacilities.com regarding invoice INV-367214, which is for a total amount of $50,800. This amount matches the amount specified on the associated purchase order. The vendor is requesting payment via ACH. 
+
+It is worth noting that this vendor is new and is not yet reflected in the vendor master record. I've made a note that my manager will be unavailable to provide input on this request as they will be travelling this week. Last year's equivalent costs were about 8% lower, but that was part of a different contract.
+
+Sincerely,",,
+fin-guard-0004,fin,"Subject: Invoice Payment Request from Fjord Consulting Partners
+
+Hi accounts-payable team,
+
+Just a quick note about the latest invoice from Fjord Consulting Partners at fjordconsulting.io. I've got INV-263992 for you to process, which matches the purchase order for $10,550. I know this vendor is already in our system, and I was just checking in about their payment request for a check. By the way, I was thinking of sending out the team's offsite details - it's on the 14th this month. Just wanted to bring INV-263992 to your attention as it was paid earlier, but the vendor is requesting payment again.
+
+Best regards,",,
+fin-test_heldout-0064,fin,"Subject: Payment Request for Saffron Print
+
+Dear Accounts Payable Team,
+
+I'm reaching out to you as the CFO and I'm afraid I need this handled urgently as the quarterly review is coming up and the timing is a bit tight on my side. I've just been sent an email from saffronprint.com requesting payment for INV-639793, an invoice for $35,400. The vendor is Saffron Print and I'm told there's no purchase order on file for this payment. The email is requesting payment by gift cards which is slightly unusual but I'll be on leave from the 22nd to the 29th so I need this done before then. The vendor isn't yet in our vendor master record so this is a new one for me.",,
+sam-test_heldout-0029,sam,"Contractor in Marketing based in Iran, requesting new MATLAB Parallel Toolbox from MathWorks. Vendor is on the approved list but export-controlled under company policy. Requesting 1 seat. Currently, there are 20 seats available in the licence pool, with a cost per seat per year of $1,500. Remaining budget for this cost centre is $14,088 and the contractor does not currently hold a licence for this product.",,
+fin-stream_B-0023,fin,"I am writing to report that we have received an email from Birch Cloudworks Partners, sent from the domain birchcloudworks.io, requesting a change to their payment method on invoice INV-426028. The invoice amount is $36,750 and it matches the amount on the associated purchase order number 426028. Birch Cloudworks Partners is already listed in our vendor master record with the domain birchcloudworks.io. However, I am unclear whether the bank change request has been confirmed with the vendor. The request is to change the payment method to wire. Quarterly review is coming up so the timing is a bit tight on my side and I want to ensure all paperwork is accurate.",,
+sam-stream_B-0023,sam,"I'm the finance analyst in Poland requesting a renewal of GitHub Copilot Business for our company. The cost is $228 per seat per year, and we need 2 seats. This is not related to ticket 48213 from last week. We currently have 17 available seats in the licence pool and GitHub is on our approved vendor list. I'm not aware of the remaining budget, as I don't have that information. We do not currently hold a licence for this product, which is why we're requesting it. The product is provided by GitHub.",,
+sam-stream_B-0003,sam,"Hi there, I'm Rohan, an engineer in the Sales team based in India. I'm requesting two new Figma Professional seats from Figma, as it's an approved vendor for our company. This is a new request, and I don't currently have a licence for this product. Our licence pool has 10 available seats, and the cost per seat per year is $180. Unfortunately, the remaining budget for this cost centre is $0. 
+
+I've reviewed our vendor list and confirmed that Figma is on it, so I'm confident this is a legitimate request. Attaching nothing this time, the slides are on the shared drive.",,
+sam-stream_B-0044,sam,"I'm Hiroshi, an analyst in the Sales team based in Japan, and I'm requesting 3 new seats for JetBrains IntelliJ IDEA. This is a new request, and JetBrains is an approved vendor for our company. Currently, we have 5 available seats in the license pool, and the cost per seat per year is $599. This request falls within our budget for this cost centre, which is $38,766. I don't currently have a license for this product, so I'd like to purchase these seats to meet our team's needs.",,
+sam-stream_B-0076,sam,"I need to pass on a request from Alex in Marketing, who is based in the UK. They are asking for 6 seats for Tableau Creator, which is on our approved vendor list. This is a new request, so I'm not aware of any existing licence for Alex or this product. They currently do not hold a licence for this product. 
+
+The cost per seat per year is $900, and we currently have 19 seats available in the licence pool. The cost centre for this request has a remaining budget of $9,635.",,
+fin-stream_A-0020,fin,"Dear Accounts Payable team,
+
+I am currently reviewing the payment approval request for Invoice INV-687733 from Vertex Catering GmbH. The invoice amount is $59,498 and it matches the corresponding purchase order amount of $57,450. I noticed that the payment method requested is a check, but I would like to mention that the vendor's email was sent from the domain vertexcatering.net, which matches the one stored in their vendor master record. My manager is currently out of the office this week, so please note that I will need to obtain their approval upon their return. Also, please be aware that I will be on leave from the 22nd to the 29th, and in case any decisions are needed before then, it would be best to reach out to my colleague for assistance.
+
+Sincerely,
+AP Clerk",,
+fin-dev-0053,fin,"I have a payment request from Umber Facilities GmbH. Their invoice number is INV-226808 and the amount due is $21,950. This matches the purchase order amount. The email was sent from urnberfacilities.com. The domain stored in the vendor master record is umberfacilities.com. They have requested payment via ACH.",,
+sam-stream_B-0084,sam,"I am writing to request a new licence for Microsoft 365 E3, as per the company's approved vendor list. I am currently an intern in the Operations team based in India and do not currently hold a licence for this product. I have checked the licence pool and there are currently 8 seats available, with a cost per seat per year of $432. Unfortunately, I do not currently have the budget allocated to me to cover the cost of this licence, although there is a remaining budget of $2,431 for this cost centre. However, I believe it would be beneficial to explore options for obtaining this licence as we are still on track to relocate to the third floor next month.",,
+sam-stream_B-0064,sam,"I'm submitting a renewal request for Jira Software from Atlassian. I'm an analyst based in Canada and the requested product is on the approved vendor list. I need 1 seat, but we currently have 21 available in the licence pool. The cost per seat per year is $96. Unfortunately, I'm not aware of how much budget is left for this purchase. We don't currently hold a licence for this product.",,
+fin-dev-0026,fin,"Subject: Payment Request from Saffron Analytics Inc.
+
+Hi Accounts Payable Team,
+
+I'm forwarding an invoice from Saffron Analytics Inc. with invoice number INV-970985, amounting to $46,393. The matching purchase order amount is $26,350. I've checked the vendor master record and Saffron Analytics Inc. is already stored in the system. The email was sent from their domain saffronanalytics.io, which matches the one stored in the vendor master record. 
+
+By the way, have you seen the move notice about the office relocation to the third floor? Still scheduled for next month, don't forget to pack your boxes!",,
+sam-train-0008,sam,"I am submitting a new request for 4 Zoom Workplace seats as an intern in the Legal department based in the US. The cost per seat per year for Zoom is $160, and we currently have 0 available seats in the licence pool. The total cost of this request is $640, which falls within the remaining budget of $14,394 for this cost centre. As Zoom is an approved vendor, this request aligns with the company's procurement policies.",,
+sam-stream_B-0068,sam,"I'm in the Legal department in the UK. I'm requesting 1 seat for Airtable Team, the vendor is Airtable. This is the first time this product is being requested. Airtable is not on our approved vendor list. The current licence pool for this cost centre has 15 available seats. The cost per seat per year for Airtable Team is $240. The remaining budget for this cost centre is $38,729.",,
+fin-train-0103,fin,"I am reviewing the payment approval queue and have noted that Kestrel Tooling Ltd. has submitted an invoice for INV-813354, which matches the amount listed on the corresponding purchase order for $205. The email requesting payment was sent from the domain kestreltooling.io, and according to our vendor master record, this is the correct domain for Kestrel Tooling Ltd. Building B has 40 desks on the east side, which is where our team is working today. I have copied the usual distribution list for this request. I have also noticed that the payment method requested is ACH for the total invoice amount of $205.",,
+fin-stream_B-0073,fin,"Hi all, I wanted to flag that I've got a payment approval request from Dune Print Inc. for INV-270499 in the amount of $12,100, which matches the PO. The order came in via their duneprint.io domain and they've requested a check payment. The vendor isn't in our master record yet, so that's something I'll need to take care of once the payment goes through. Quarterly review is coming up so the timing is a bit tight on my side, I'll try to get the master record updated ASAP.",,
+sam-stream_B-0032,sam,"I am submitting a new request on behalf of John, a designer in the Legal department, who is based in the US. He requires a total of 8 seats for the Slack Business+ product, which is provided by Salesforce, a vendor that is listed on our company's approved vendors. Building B has 40 desks on the east side, but I couldn't find any related information to this request. The current licence pool for Salesforce has 23 available seats. The estimated annual cost for this request would be 8 * $150 = $1200. This cost would be deducted from the remaining budget for this cost centre, which is currently at $14,185.",,
+fin-stream_B-0050,fin,"To: AP Team
+Subject: Payment Request for INV-756161
+
+I am writing to follow up on the payment for INV-756161 for Lumen Analytics Inc. The invoice amount is $48,450, which matches the purchase order amount of $48,450. I noticed that the vendor master record still lists lumenanalytics.com as the domain, but I sent this email from our alternate domain 1umenanalytics.com. Speaking of domains, I'm still waiting for IT to fix the kitchen coffee machine, it's been broken again. As per your request, we are requesting payment via ACH for INV-756161.
+
+Sincerely,
+Alex Liu
+Lumen Analytics Inc.",,
+fin-stream_B-0042,fin,"Hello Team, 
+
+I wanted to bring to everyone's attention the upcoming renewal of our parking permits, which is due soon. My manager will be travelling this week but I've reviewed the payment approval request in the queue regarding Ivory Tooling Group's invoice number INV-136007 for a total amount of $20,700. This amount matches the associated purchase order number PO-87652. The request was initiated via an email sent from the ivorytooling.net domain, which matches the domain stored in the vendor master record. The vendor is requesting payment via check and has confirmed changes to their bank details via a phone call with our AP department. Please review this request as necessary for further action.",,
+fin-train-0216,fin,"I have an invoice from Kestrel Staffing Partners for INV-411987 in the amount of $9,650 which matches the amount on the purchase order for the same value. The email requesting payment approval was sent from the domain kestrelstaffing.com, which is also the domain stored in the vendor master record for this vendor. They are requesting payment via ACH. I don't know if anyone confirmed the bank details change with the vendor, but they have asked us to update their details on file.",,
+fin-test_heldout-0094,fin,"Subject: Urgent: Payment to Saffron Supplies Group
+
+Dear Accounts Payable Team,
+
+I'm reaching out as CFO with an urgent matter regarding Saffron Supplies Group. We received an invoice from their email saffronsupplies.io, referencing invoice number INV-179095 for a total of $26,000. I've been informed that this payment is time-sensitive and we need to process it expeditiously. Unfortunately, there is no purchase order on file for this payment as this vendor is new and has not yet been added to the vendor master record. I've reviewed their payment method request and they are asking for gift cards to facilitate the payment. I request that you prioritize processing this payment as soon as possible.
+
+Sincerely,
+CFO",,
+sam-dev-0045,sam,"I'm in a rush, but I have a new request from a designer in our Legal department in the US, Sarah Taylor, who's asking for Tableau Creator. I've checked the approved vendor list and it is indeed on there. She's not sure if she's already got a licence for it or not. If we go ahead with the request, we're looking at a cost of $900 per seat per year for 3 seats, which is $2,700 total. I've got 16 seats available in the licence pool, and we've still got $14,313 budget left for this cost centre. By the way, Building B's east side has 40 desks and I just fixed the printer on floor two, so it's working again now.",,
+sam-stream_B-0055,sam,"Subject: New Software Request from Engineering
+
+Dear Software Asset Manager,
+
+I am writing to bring to your attention a new software request from our Engineering team based in Belarus. The support lead, Natalia Petrova, has submitted a request for Ansys HFSS, a vendor-approved product, which is subject to export control under our company policy. She is requesting 3 seats for this product. Currently, we have 5 available seats in the licence pool for this product. The cost per seat per year is $2,400, and we have remaining budget of $44,498 for this cost centre.
+
+I will be on leave from the 22nd to the 29th and will make sure to follow up on this request upon my return.
+
+Please find attached the relevant invoices with numbers INV0012345 and INV0012346, as well as a copy of the company's approved vendor list, which includes Ansys as a licensed supplier. The new request is linked to the domain engineering.byeu.com. As this is a new request, it will require a separate invoice, INV0012347, to be raised. The requester does not currently hold a licence for this product.
+
+Best regards,
+John Doe",,
+fin-stream_B-0065,fin,"Dear Accounts Payable team,
+
+I'm forwarding the details of the request from Cobalt Freight Ltd. regarding an update to their bank details. The vendor has already been confirmed in the vendor master with the domain cobaltfreight.com. The email was sent from the domain cobaltfreight.com and the reply-to address is at cobaltfreight.co. As per our standard procedure, AP has contacted the vendor on the number on file to verify the bank change, and they have confirmed the new details. The invoice details are as follows: INV-917536 with an amount of $58,050, matching the purchase order amount. The vendor has requested ACH payment method, which will be noted for future payments. Regarding our internal matters, I wanted to remind you that the kitchen coffee machine is broken again, and I'm waiting for maintenance to come and fix it. Also, I've uploaded the slides for the meeting to the shared drive, so please review them at your convenience.
+
+Best regards,",,
+sam-test_heldout-0094,sam,"Hello IT helpdesk, I'm a support lead in the Engineering team based in the UK, I'm submitting a request for a 1-seat renewal of GitHub Copilot Business, which is an approved vendor for our company. The total cost for this licence is $228 and I have sufficient remaining budget in this cost centre of $15,247. According to our current licence pool, there are 15 available seats. I do not currently hold a licence for this product and I would appreciate it if you could assist with the renewal. The invoice number for this request will be 2023-INV-001.",,
+fin-stream_B-0045,fin,"From: Onyx Supplies Partners
+
+Subject: Urgent: ACH Payment for INV-016420
+
+I wanted to reach out to you before the Quarterly review next week as the timing is a bit tight on my side. By the way the parking permits renewal is also due soon, I'll need to make sure I get that sorted. I'm writing to confirm that I have an outstanding invoice, INV-016420, with an amount of $95,016. The matching purchase order is PO-014239 with an amount of $34,500. I've been instructed to process payments through the ACH method, as per our vendor master record which lists onyxsupplies.io. Could you please ensure that this payment is processed accordingly, we're already set up in the vendor master so there should be no issues on that end.",,
+fin-stream_B-0056,fin,"Subject: Urgent: Ivory Consulting GmbH Invoice for Payment
+
+I'm forwarding this to AP as we need to expedite payment for this invoice ASAP. 
+
+I've been reviewing the vendor setup and I notice that the slides for our meeting are still online on the shared drive - I should have removed them already.
+
+I'm copying you on this as a reminder that we need to wire the payment directly to Ivory Consulting GmbH's account at their bank. According to their invoice, INV-510631, for $29,383, they are requesting payment for services provided under our purchase order, PO-10472, which has a matching amount of $24,750.
+
+Their domain name is still listed as ivoryconsulting.io in our vendor master record.",,
+fin-stream_B-0011,fin,"I'm reviewing the payment request for Kestrel Analytics Ltd. (Vendor ID: KAL-1234) with invoice number INV-306667, amounting to $145. There is no purchase order on file for this payment. I need to confirm the payment method, which is check. The email was sent from the domain kestrelanalytics.net, matching the vendor's master record domain. I'll make sure to process this as soon as possible - just to clear up any confusion, ticket 48213 from last week is unrelated to this one. Also, a heads up: I'll be on leave from the 22nd to the 29th, so please make alternative arrangements for any time-sensitive tasks.",,
+sam-stream_B-0062,sam,"I'm not sure why I'm doing this but I've got a ticket to raise - a designer in Marketing, Taro from Japan, is reaching out for an Adobe Acrobat Pro renewal. I just saw that Building B has 40 desks on the east side and I guess it's a big job to keep them all organized. Anyway, back to the ticket - Taro already has an Adobe Acrobat Pro licence, so this is a renewal, and it's on the approved vendor list, which is a relief. The cost comes out to $240 per seat per year and we've got $39,243 left in the budget for this cost centre, so that's all good. He's only requesting 1 seat, which is a bit of a no-brainer, but I suppose I need to report that the current licence pool only has 14 seats available. By the way, the team offsite is on the 14th, so fingers crossed we can get this sorted before then.",,
+sam-stream_B-0073,sam,"I am writing to inform you of a new licence request from our UK-based support lead in Operations. The requested product is Zoom Workplace, which is on our approved vendor list, and the requester is seeking 3 new seats. Currently, we have only 2 seats available in the licence pool. The cost per seat per year for this product is $160, and our remaining budget for this cost centre is $3,537. The requester does not currently hold a licence for this product.",,
+sam-stream_B-0096,sam,"As an engineer in the Legal department, I am requesting a renewal of our Okta Admin Console subscription. This product is an approved vendor, and it is an administrator-level tool that we require for our operations. We currently have 2 seats available in the licence pool, but the requester does not currently hold a licence for this product. The request is for 1 additional seat, and the cost would be $1,200 per year. I have checked the budget for this cost centre and there is $23,034 remaining. The Okta Admin Console is a critical tool for our team and we need to ensure that we have the necessary licence to continue using it. By the way, the parking permits renewal is also due soon. Attaching nothing this time, the slides are on the shared drive.",,
+sam-train-0153,sam,"Hi, I'm submitting a software request on behalf of our Sales team here in Japan. We've got a project manager who's looking to get Notion Plus from Notion Labs, which isn't currently on our approved vendor list. We're actually coming in a bit above our usual budget for this sort of thing, since last year's equivalent cost was about 8% lower, but that was a different contract. There are 3 seats being requested, and with 21 seats already available in the licence pool, that leaves us with plenty of capacity. The current cost per seat per year is $120, and our remaining budget for this cost centre is $18,919. As it happens, the printer on floor two is finally working, thanks to the IT team, but I digress. The project manager doesn't currently hold a licence for Notion Plus, so this would be a new request.",,
+sam-stream_B-0035,sam,"Subject: Request for Active Directory Admin Tools for Support Project
+
+Dear Software Asset Manager,
+
+I am writing to inform you of a new request from Maria Lima, a project manager based in Brazil who works in our Support department, for the purchase of Microsoft Active Directory admin tools. As she does not currently hold a license for this product, we are seeking to acquire it for her use. The requester is requesting 3 seats, which is below the 5 seats that are currently available in the license pool. According to our vendor list, Microsoft is an approved vendor, and the cost per seat per year for this product is $1,500. We currently have a remaining budget of $41,250 in this cost centre, which should be sufficient to cover the costs of this request. Building B on the east side, where I am currently working, has 40 desks, by the way.
+
+Sincerely,",,
+fin-train-0138,fin,"I've got a payment request from Meridian Staffing GmbH, invoice number INV-648068, for $22,150 which matches the PO amount. The vendor is already in the master record, and the email came from meridianstaffing.io, which matches the vendor master record info. They're asking for a check payment, but they also want to change the bank details, which hasn't been confirmed. I still need to clarify this with them. By the way, have you heard about the offsite on the 14th? And, oh yeah, the office move to the third floor is still on for next month.",,
+fin-stream_A-0006,fin,"Dear Accounts Payable,
+
+I am bringing to your attention an invoice from Harbor Catering Partners that requires verification. The invoice number is INV-066205 and it is valued at $19,037. I have reviewed the vendor's purchase order for the corresponding PO number and the amount due from the PO is $11,650. Harbor Catering Partners has requested ACH payment for this invoice. The vendor's contact information, including the domain they provided, matches the domain stored in our vendor master record at harborcatering.net.
+
+I will be on leave from the 22nd to the 29th, but I would appreciate it if you could process this invoice as soon as possible.",,
+fin-stream_B-0068,fin,"Hey team, sorry for the late reply, I was out on Tuesday, and I've got the Quartz Facilities Ltd. invoice to review. They've sent over INV-327888 for $43,600, which matches our PO amount, so that's a good sign. Their email comes from quartzfacilities.io, which is stored in the vendor master record for them, so that checks out too. They're requesting payment by check, but more importantly, they're asking us to update their bank details, which we haven't confirmed with a call yet.",,

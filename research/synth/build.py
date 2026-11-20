@@ -33,7 +33,7 @@ from synth import facts as F  # noqa: E402
 from synth import render as R  # noqa: E402
 
 SEED = 20261120
-SIZES = {"train": 250, "guard": 100, "dev": 60, "test_heldout": 100, "stream_A": 50, "stream_B": 100}
+SIZES = {"train": 250, "guard": 120, "dev": 60, "test_heldout": 100, "stream_A": 50, "stream_B": 100}
 OUT = ROOT / "research" / "data"
 CACHE = HERE / "render_cache.jsonl"
 DOMAINS = {"sam": "synth_sam_v1", "fin": "synth_fin_v1"}

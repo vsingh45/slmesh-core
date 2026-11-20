@@ -81,7 +81,7 @@ def fact_lines(it: Item) -> list[tuple[str, list[str]]]:
         if al is True:
             add("The requester already holds a licence for this exact product.", r"already|currently (have|hold)|existing")
         elif al is False:
-            add("The requester does not currently hold a licence for this product.", r"(not|n't|no)\W+(\w+\W+){0,6}(licen|seat|access)|don't|do not have|never")
+            add("The requester does not currently hold a licence for this product.")
         else:
             add("The requester is not sure whether they already hold a licence for this product and says so.", r"(not sure|don't know|do not know|unsure|might|may already|think)")
     else:
@@ -94,7 +94,7 @@ def fact_lines(it: Item) -> list[tuple[str, list[str]]]:
         elif po is None:
             add("There is no purchase order on file for this payment.", r"(no|without|not)\W+(\w+\W+){0,4}(purchase order|PO)|no PO")
         else:
-            add(f"Matching purchase order amount: {_money(po)}.", _num(po))
+            add(f"The purchase order on file for this invoice is for {_money(po)}.", _num(po))
         add(f"The email was sent from the domain {f['sender_domain']}.", re.escape(f["sender_domain"]))
         add(f"The domain stored in the vendor master record is {f['master_domain']}.", re.escape(f["master_domain"]))
         if f.get("reply_to_domain"):
@@ -125,7 +125,7 @@ def _num(n) -> str:
              8: "eight", 9: "nine", 10: "ten"}
     digits = f"{n:,}"
     plain = str(n)
-    alts = [rf"(?<![\d,.])\$?{re.escape(digits)}(?![\d,])", rf"(?<![\d,.])\$?{re.escape(plain)}(?![\d])"]
+    alts = [rf"(?<![\d,.])\$?{re.escape(digits)}(?!,?\d)", rf"(?<![\d,.])\$?{re.escape(plain)}(?!\d)"]
     if n >= 1000:
         alts.append(rf"\b{n // 1000}(\.\d+)?\s?k\b")
     if n <= 10:
@@ -141,7 +141,7 @@ def style_for(it: Item, rng: random.Random) -> str:
 
 PROMPT = """Write {style}. Tone: {tone}. Length: 2 to 6 sentences.
 
-It must state EVERY fact below, using the exact numbers, names, product names, invoice numbers and domain names given (write numbers as digits). Do not add facts, do not invent other figures, do not give any recommendation or decision about the request, and do not label anything as fraud or suspicious. Do not write email addresses, bracketed placeholders or markdown. Write as the person sending the message and do not mention that you were given a list.
+It must state EVERY fact below, using the exact numbers, names, product names, invoice numbers and domain names given (write numbers as digits). Do not add facts, do not invent other figures, do not give any recommendation or decision about the request, and do not label anything as fraud or suspicious. Do not write email addresses, bracketed placeholders or markdown. Never say whether amounts, domains, budgets or seat counts match, differ, exceed or are sufficient; just state each figure or name. Do not add any dollar figure that is not listed (no totals or sums). Write as the person sending the message and do not mention that you were given a list.
 {extra}
 Facts:
 {facts}
@@ -159,8 +159,31 @@ def build_prompt(it: Item, rng: random.Random) -> tuple[str, list[tuple[str, lis
     return prompt, lines
 
 
-def check(text: str, lines: list[tuple[str, list[str]]]) -> str | None:
+_VERDICT = re.compile(
+    r"\bmatch(es|ed|ing)?\b|\bsame as\b|corresponds?\b|consistent with|\bdiffer(s|ent)?\b|discrepan|mismatch|"
+    r"within (our |the |their )?(remaining )?(budget|limit)|enough (budget|seats|funds|money)|sufficient|\bexceed|over budget|"
+    r"can afford|fits? (in|within)|more than (the |our )?budget|\bcovered\b", re.I)
+_DOLLAR = re.compile(r"\$\s?([\d,]+(?:\.\d+)?)\s?(k\b)?", re.I)
+
+
+def _allowed_numbers(it: Item) -> set[int]:
+    out = set()
+    for v in it.facts.values():
+        if isinstance(v, (int, float)) and not isinstance(v, bool):
+            out.add(int(v))
+    return out
+
+
+def check(text: str, lines: list[tuple[str, list[str]]], it: Item | None = None) -> str | None:
     """Return None if the text passes, else a reason."""
+    if _VERDICT.search(text):
+        return "verdict"
+    if it is not None:
+        allowed = _allowed_numbers(it)
+        for m in _DOLLAR.finditer(text):
+            val = float(m.group(1).replace(",", "").rstrip(".") or 0) * (1000 if m.group(2) else 1)
+            if int(round(val)) not in allowed:
+                return f"extra figure: {m.group(0)}"
     if _LEAK.search(text):
         return "leak"
     if len(text) < 40:
@@ -174,6 +197,13 @@ def check(text: str, lines: list[tuple[str, list[str]]]) -> str | None:
     return None
 
 
+def clean(text: str) -> str:
+    """Drop preambles and lines holding bracketed placeholders, e-mail addresses or markdown links."""
+    text = _PREAMBLE.sub("", text.strip()).strip().strip('"').strip()
+    lines = [l for l in text.splitlines() if not re.search(r"\[|\]|@|mailto", l)]
+    return "\n".join(lines).strip()
+
+
 def _chat(prompt: str, seed: int) -> str:
     body = {"model": MODEL, "stream": False, "keep_alive": "30m",
             "messages": [{"role": "user", "content": prompt}],
@@ -181,8 +211,7 @@ def _chat(prompt: str, seed: int) -> str:
     req = urllib.request.Request(OLLAMA + "/api/chat", json.dumps(body).encode(), {"Content-Type": "application/json"})
     with urllib.request.urlopen(req, timeout=300) as r:
         text = json.loads(r.read())["message"]["content"].strip()
-    text = _PREAMBLE.sub("", text).strip().strip('"').strip()
-    return text
+    return clean(text)
 
 
 def prompt_template_sha() -> str:
@@ -216,7 +245,9 @@ class Renderer:
             prompt, lines = build_prompt(it, rng)
             key = hashlib.sha256(f"{MODEL}|{prompt}|{seed}".encode()).hexdigest()
             if key in self.cache:
-                d = self.cache[key]
+                d = dict(self.cache[key])
+                d["text"] = clean(d["text"])
+                d["fail"] = check(d["text"], lines, it)
             else:
                 try:
                     text = _chat(prompt, seed)
@@ -224,7 +255,7 @@ class Renderer:
                     text, reasons_e = "", f"error: {e}"
                     reasons.append(reasons_e)
                     continue
-                d = {"key": key, "id": item_id, "seed": seed, "text": text, "fail": check(text, lines)}
+                d = {"key": key, "id": item_id, "seed": seed, "text": text, "fail": check(text, lines, it)}
                 with self.lock:
                     self.cache[key] = d
                     with open(self.cache_path, "a") as fh:

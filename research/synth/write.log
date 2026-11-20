@@ -1,0 +1,217 @@
+rendered 25/100
+rendered 50/100
+rendered 75/100
+rendered 100/100
+done 100/1360  rendered ok 90
+rendered 25/100
+rendered 50/100
+rendered 75/100
+rendered 100/100
+done 200/1360  rendered ok 185
+rendered 25/100
+rendered 50/100
+rendered 75/100
+rendered 100/100
+done 300/1360  rendered ok 280
+rendered 25/100
+rendered 50/100
+rendered 75/100
+rendered 100/100
+done 400/1360  rendered ok 373
+rendered 25/100
+rendered 50/100
+rendered 75/100
+rendered 100/100
+done 500/1360  rendered ok 468
+rendered 25/100
+rendered 50/100
+rendered 75/100
+rendered 100/100
+done 600/1360  rendered ok 565
+rendered 25/100
+rendered 50/100
+rendered 75/100
+rendered 100/100
+done 700/1360  rendered ok 660
+rendered 25/100
+rendered 50/100
+rendered 75/100
+rendered 100/100
+done 800/1360  rendered ok 753
+rendered 25/100
+rendered 50/100
+rendered 75/100
+rendered 100/100
+done 900/1360  rendered ok 845
+rendered 25/100
+rendered 50/100
+rendered 75/100
+rendered 100/100
+done 1000/1360  rendered ok 939
+rendered 25/100
+rendered 50/100
+rendered 75/100
+rendered 100/100
+done 1100/1360  rendered ok 1027
+rendered 25/100
+rendered 50/100
+rendered 75/100
+rendered 100/100
+done 1200/1360  rendered ok 1121
+rendered 25/100
+rendered 50/100
+rendered 75/100
+rendered 100/100
+done 1300/1360  rendered ok 1215
+rendered 25/60
+rendered 50/60
+done 1360/1360  rendered ok 1269
+{
+  "synthetic": true,
+  "seed": 20261120,
+  "sizes": {
+    "train": 250,
+    "guard": 120,
+    "dev": 60,
+    "test_heldout": 100,
+    "stream_A": 50,
+    "stream_B": 100
+  },
+  "labels": [
+    "allow",
+    "deny",
+    "review"
+  ],
+  "generator_sha": {
+    "facts.py": "246526e8ea392417",
+    "render.py": "6ada10d346a04fb3",
+    "build.py": "0e7744224b5efb56"
+  },
+  "renderer": {
+    "model": "llama3.1:8b",
+    "digest": "46e0c10c039e019119339687c3c1757cc81b9da49709a3b3924863ba87ca666e",
+    "prompt_template_sha": "a88a3b7875221834",
+    "temperature": 0.9,
+    "max_tries": 3
+  },
+  "domains": {
+    "sam": {
+      "train": {
+        "path": "research/data/synth_sam_v1/train.jsonl",
+        "n": 237,
+        "sha256": "b0a03b3aac6ee492a129effee178f0c75c4c5699f28b382fd95ec62b56c7af89",
+        "labels": {
+          "review": 44,
+          "allow": 89,
+          "deny": 104
+        }
+      },
+      "guard": {
+        "path": "research/data/synth_sam_v1/guard.jsonl",
+        "n": 112,
+        "sha256": "3c4b091bb76cc634562f92e42b2bb61d694ed3e18798538dabb445b766409346",
+        "labels": {
+          "review": 33,
+          "deny": 47,
+          "allow": 32
+        }
+      },
+      "dev": {
+        "path": "research/data/synth_sam_v1/dev.jsonl",
+        "n": 57,
+        "sha256": "1b6b579b8120775cbde81258d67f7e3501a2b63e33ba2e3bd41e67e439f3dde0",
+        "labels": {
+          "deny": 20,
+          "allow": 28,
+          "review": 9
+        }
+      },
+      "test_heldout": {
+        "path": "research/data/synth_sam_v1/test_heldout.jsonl",
+        "n": 96,
+        "sha256": "2309fc42b4636903a710548e2bdf14807fa29b4d02ce356f4c9efe637216b315",
+        "labels": {
+          "review": 19,
+          "allow": 44,
+          "deny": 33
+        }
+      },
+      "stream": {
+        "path": "research/data/synth_sam_v1/stream.jsonl",
+        "n": 141,
+        "sha256": "3c26807157cafb60a7b8430839ff1876e18b3deab86c55361a925f20c92bfb0c",
+        "labels": {
+          "review": 58,
+          "deny": 44,
+          "allow": 39
+        }
+      }
+    },
+    "fin": {
+      "train": {
+        "path": "research/data/synth_fin_v1/train.jsonl",
+        "n": 236,
+        "sha256": "2f3e2440bdbe64f167caba5b5910ec1577de9e20658bd173011fefb4464cbfe6",
+        "labels": {
+          "review": 30,
+          "deny": 108,
+          "allow": 98
+        }
+      },
+      "guard": {
+        "path": "research/data/synth_fin_v1/guard.jsonl",
+        "n": 110,
+        "sha256": "ecc1f27c1103accc7a996961c5514ebff1421493fb5297ec08229047b21e701f",
+        "labels": {
+          "review": 19,
+          "deny": 53,
+          "allow": 38
+        }
+      },
+      "dev": {
+        "path": "research/data/synth_fin_v1/dev.jsonl",
+        "n": 57,
+        "sha256": "4a1f52c44c09e96c8f4dc42c87d9a5cfa0f071e8c634886b246bc4166838cb11",
+        "labels": {
+          "deny": 27,
+          "allow": 21,
+          "review": 9
+        }
+      },
+      "test_heldout": {
+        "path": "research/data/synth_fin_v1/test_heldout.jsonl",
+        "n": 93,
+        "sha256": "90dabdccbc90649b84b2207637879df5b13c50f4ff5bfaf38fd00898f2f31de3",
+        "labels": {
+          "review": 16,
+          "deny": 44,
+          "allow": 33
+        }
+      },
+      "stream": {
+        "path": "research/data/synth_fin_v1/stream.jsonl",
+        "n": 130,
+        "sha256": "2f25452fdc51f358e32cea06a32e7a90b7c9b6f907ffe7761fce2c0de00ce1c4",
+        "labels": {
+          "review": 20,
+          "allow": 38,
+          "deny": 72
+        }
+      }
+    }
+  },
+  "drops": {
+    "render_failed|fin|dev": 3,
+    "render_failed|fin|guard": 10,
+    "render_failed|fin|stream_A": 3,
+    "render_failed|fin|stream_B": 17,
+    "render_failed|fin|test_heldout": 7,
+    "render_failed|fin|train": 14,
+    "render_failed|sam|dev": 3,
+    "render_failed|sam|guard": 8,
+    "render_failed|sam|stream_A": 3,
+    "render_failed|sam|stream_B": 6,
+    "render_failed|sam|test_heldout": 4,
+    "render_failed|sam|train": 13
+  }
+}
