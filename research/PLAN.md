@@ -738,3 +738,28 @@ Success (all required, per domain), judged on dev only:
 Held-out-family and drift results are reported either way but are not part of the success test; a gain on
 them only counts if it also beats the majority-class accuracy. If (a) or (b) fails in either domain, the conclusion
 is "0.6B LoRA at this data size does not learn these rules", not a reason to retry.
+
+### Block L2 RESULT (SYNTHETIC; run once as registered; `research/results/block_l_lora_{sam,fin}_v2.json`)
+Success test (dev only): PASSED in both domains. SAM dev macro-F1 0.580 (>= TF-IDF 0.534), all three labels predicted
+(deny 31, allow 18, review 9). Finance dev macro-F1 0.707 (>= 0.580), all three predicted (deny 27, allow 14, review 11).
+Training took 345 s (SAM) and 266 s (finance). v1 (JSON completion, 3 epochs) failed both; the bare-label completion
+and 10 epochs are the only changes, so the loss target and training length are the likely cause (not isolated).
+| split | SAM n | maj | acc | macro-F1 | finance n | maj | acc | macro-F1 |
+|---|---|---|---|---|---|---|---|---|
+| dev | 58 | 0.36 | 0.59 | 0.58 | 52 | 0.40 | 0.71 | 0.71 |
+| held-out families | 95 | 0.36 | 0.34 | 0.28 | 83 | 0.30 | 0.23 | 0.23 |
+| stream phase A | 46 | 0.39 | 0.72 | 0.72 | 40 | 0.38 | 0.68 | 0.68 |
+| stream phase B | 99 | 0.26 | 0.41 | 0.40 | 69 | 0.23 | 0.67 | 0.57 |
+| drift items | 32 | 0.00 | 0.00 | 0.00 | 29 | 0.00 | 0.86 | 0.31 |
+Not part of the success test, reported as is:
+- Held-out families: below the majority-class accuracy in both domains (SAM 0.34 vs 0.36; finance 0.23 vs 0.30)
+  and below the TF-IDF accuracy on SAM (0.43). The adapter learned the training families' rules and does not
+  transfer to unseen families, mostly over-predicting deny (SAM 76/95) or allow (finance 59/83).
+- SAM drift items (6 to 10 seat requests that the policy change flips to review): 0/32 correct, as expected for a
+  model trained on phase-A rules; it has no way to know the policy changed. This is the drift problem the online
+  learning path is meant to address.
+- Finance drift items (reply-to mismatch fraud): 0.86 accuracy, but every one of these is deny and the model predicts
+  deny on 25 of 29, with macro-F1 0.31 for a one-class set. "Always deny" would score 1.0, so this does not show it
+  learned the new pattern. Not tested which cue it uses.
+- Still one small model, one seed, synthetic rule-labelled data, labels not hand-verified. Per the registration, no
+  further LoRA variants are run on these sets.
