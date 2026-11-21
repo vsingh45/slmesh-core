@@ -1,0 +1,88 @@
+{
+ "SYNTHETIC_sam": {
+  "real_data": false,
+  "n_train": 241,
+  "dev": {
+   "n": 58,
+   "acc": 0.603,
+   "macro_f1": 0.534
+  },
+  "test_heldout_families": {
+   "n": 95,
+   "acc": 0.432,
+   "macro_f1": 0.337
+  },
+  "stream_phaseA": {
+   "n": 46,
+   "acc": 0.543,
+   "macro_f1": 0.541
+  },
+  "stream_phaseB": {
+   "n": 99,
+   "acc": 0.374,
+   "macro_f1": 0.376
+  },
+  "stream_phaseB_driftitems": {
+   "n": 32,
+   "acc": 0.094,
+   "macro_f1": 0.057
+  }
+ },
+ "SYNTHETIC_fin": {
+  "real_data": false,
+  "n_train": 185,
+  "dev": {
+   "n": 52,
+   "acc": 0.654,
+   "macro_f1": 0.58
+  },
+  "test_heldout_families": {
+   "n": 83,
+   "acc": 0.193,
+   "macro_f1": 0.133
+  },
+  "stream_phaseA": {
+   "n": 40,
+   "acc": 0.65,
+   "macro_f1": 0.543
+  },
+  "stream_phaseB": {
+   "n": 69,
+   "acc": 0.493,
+   "macro_f1": 0.421
+  },
+  "stream_phaseB_driftitems": {
+   "n": 29,
+   "acc": 0.448,
+   "macro_f1": 0.31
+  }
+ },
+ "REAL_banking77_security_binary": {
+  "real_data": true,
+  "n_train": 8400,
+  "test": {
+   "n": 2799,
+   "acc": 0.986,
+   "macro_f1": 0.931
+  },
+  "test_heldout_intent": {
+   "n": 1236,
+   "acc": 0.803,
+   "macro_f1": 0.685
+  }
+ },
+ "REAL_banking77_multiclass_77": {
+  "real_data": true,
+  "n_train": 8501,
+  "val": {
+   "n": 1498,
+   "acc": 0.903,
+   "macro_f1": 0.902
+  },
+  "test": {
+   "n": 3079,
+   "acc": 0.888,
+   "macro_f1": 0.888
+  }
+ }
+}

@@ -678,3 +678,26 @@ model learned invented rules, not real-world performance. Banking77 is the only 
 - Multiclass: 8,501 train / 1,498 val / 3,079 official test (needs a multi-class scorer).
 - Binary "security" view (grouping is OUR judgment, not part of Banking77): 8,400 train, 100 guard,
   2,799 test, 1,236 held-out-intent rows. Seven held-out intents never appear in train.
+
+### Block L baseline: TF-IDF + logistic regression (`research/baseline_tfidf_l.py`, results in `research/results/block_l_tfidf_baseline.json`)
+Trained on train only, scored once; no choices made on test. Synthetic rows are SYNTHETIC; Banking77 rows are REAL.
+The synthetic review file was not hand-labelled by the user (all 100 `your_label` cells blank), so the
+synthetic labels are rule-assigned and NOT hand-verified.
+| set | split | n | acc | macro-F1 |
+|---|---|---|---|---|
+| SYNTHETIC SAM (3-way) | dev | 58 | 0.603 | 0.534 |
+| | held-out families | 95 | 0.432 | 0.337 |
+| | stream phase A | 46 | 0.543 | 0.541 |
+| | stream phase B | 99 | 0.374 | 0.376 |
+| | phase-B drift items only | 32 | 0.094 | 0.057 |
+| SYNTHETIC finance (3-way) | dev | 52 | 0.654 | 0.580 |
+| | held-out families | 83 | 0.193 | 0.133 |
+| | stream phase A / B | 40 / 69 | 0.650 / 0.493 | 0.543 / 0.421 |
+| | phase-B drift items only | 29 | 0.448 | 0.310 |
+| REAL Banking77 security (binary) | test | 2,799 | 0.986 | 0.931 |
+| | held-out intents | 1,236 | 0.803 | 0.685 |
+| REAL Banking77 (77 intents) | official test | 3,079 | 0.888 | 0.888 |
+Reading: a bag-of-words model does poorly on the synthetic rule tasks (they depend on numeric
+and cross-field relations), collapses on unseen families and on the SAM policy flip, as designed. These are
+baselines, not a claim about the real world. Not yet run: LoRA/SLM on these sets (needs a label
+mapping for the binary trainer or a multi-class scorer).
