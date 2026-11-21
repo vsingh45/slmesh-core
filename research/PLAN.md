@@ -922,3 +922,7 @@ Also reported: TF-IDF-only, LoRA-only and cascade accuracy / macro-F1 on both se
 items it answers, and a descriptive sweep over t (not used for any choice). One run; no re-runs or setting changes after seeing
 results. Caveats: the security grouping is ours; one LoRA seed; the held-out intents are only seven, so (2) is noisy; a
 cascade that passes here is not evidence for the multi-class view or for production use.
+L6 note (added before any cascade number was computed; the setup is unchanged): a TF-IDF-first cascade is not new to this
+project. The tool already supports it (`tfidf-lr` node as the cascade's first stage), and block G tested an LR-first rules
+cascade on the smishing data (0.975 vs 0.942 for the security model alone, cost 1.7 vs 8.0, test n=120). L6 is therefore a
+replication on a second real dataset with the LoRA model as the second stage, not a first test of the idea.

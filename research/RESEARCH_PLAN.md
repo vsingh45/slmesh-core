@@ -1,0 +1,61 @@
+# SLMesh research plan (short version)
+
+This is the forward plan for **research** (`research/` only; the tool never imports it). The full experiment log, with every
+pre-registration, result and correction, is [`PLAN.md`](PLAN.md). The tool plan is separate:
+[`docs/TOOL_PLAN.md`](../docs/TOOL_PLAN.md). Last updated 2026-11-21.
+
+## Question
+
+Can a mesh of small specialist models, coordinated by a router, match one large model at a fraction of the cost, and
+can the mesh keep learning from feedback without getting worse when the world changes?
+
+## Rules for research
+
+- Pre-register each experiment in `PLAN.md` and commit it before the run: setup, one run, fixed success criteria.
+  No re-runs or setting changes after seeing results. Follow-ups that are motivated by results are disclosed as such.
+- Never present simulated or synthetic numbers as real. Every result says SYNTHETIC or REAL.
+- Gate paid sweeps on tokens, cost and structure, never on accuracy at small n.
+- Test data is scored once and never trained on or used to pick settings.
+- New datasets, scripts and results go in `research/`. Caches, adapters and logs go in `~/slmesh-work/` (the repo is in
+  iCloud and evicts files when the disk is low).
+
+## Models used in research
+
+| Model | Role | Trained? |
+|---|---|---|
+| TF-IDF + logistic regression | Yardstick (baseline) on every task; also the tool's `tfidf-lr` node | Yes, seconds on CPU |
+| Qwen3-0.6B + LoRA (mlx-lm) | Main small model | Yes, one adapter per task (6 so far in block L) |
+| Hashing n-gram SGD learner | Online-learning and drift tests | Yes, updated online |
+| llama3.1:8b (Ollama) | Writes the text of the synthetic sets | No, and never scored |
+| Security 8B, big generalist | Second / third cascade stages (smishing blocks) | No, used as is |
+
+## Where things stand
+
+| Block | Data | Finding (details in `PLAN.md`) |
+|---|---|---|
+| A–E | Simulated and early real runs | Small-model stated confidence was nearly useless for routing |
+| F–G | REAL smishing SMS | TF-IDF matches the 8B security model at about 1/80 of the cost; a TF-IDF-first cascade was the best cheap arm (0.975 vs 0.942, small test) |
+| H | REAL smishing | Per-batch online updates to TF-IDF did not help; full retraining did |
+| I–K | REAL smishing | LoRA Qwen3-0.6B was the best single arm; no cascade beat it on this easy corpus |
+| L | SYNTHETIC SAM and finance | TF-IDF is weak on rule tasks; LoRA v2 passed dev but not held-out families or drift |
+| L3–L4 | SYNTHETIC | Guarded online learning recovers finance drift but not SAM; 1:1 replay did not fix SAM |
+| L5 | REAL Banking77 | Security view done: held-out-intent macro-F1 0.741 vs TF-IDF 0.685 (passes). 77-way view: trained, scoring in progress |
+| L6 | REAL Banking77 security | TF-IDF-first cascade test registered, not run |
+
+Open caveat: the 100-item synthetic review file (`synth/review_100.csv`) has not been hand-labelled, so the synthetic labels are
+rule-assigned and not hand-verified.
+
+## Next research steps (in order)
+
+1. **Finish L5.** Record the 77-way result against the 0.888 bar; full `pytest -q`; commit.
+2. **Run L6** once, as registered: does TF-IDF-first, then LoRA, keep LoRA's accuracy while LoRA handles at most half the items?
+3. **Hand-check the synthetic labels** (user task: fill `review_100.csv`). Until then synthetic results stay provisional.
+4. **SAM drift.** The guard rejects SAM updates through interference, not label conflicts. Candidate next test (not
+   registered): scheduled full retraining with the guard, which block H also points to.
+5. **Multi-seed check** of the main LoRA results (all are one seed so far).
+6. **Later:** a real big model for escalation; E5, an RL router via Agent Lightning.
+
+## What research hands to the tool
+
+Each tool step in `docs/TOOL_PLAN.md` waits for a named research result: L6 gates the cascade threshold helper and docs, L5
+gates multi-class judges, and step 4 above gates scheduled retraining for `tfidf-lr`.
