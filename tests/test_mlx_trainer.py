@@ -70,6 +70,12 @@ def test_multiclass_labels_and_scoring_parse(monkeypatch):
     assert set(seen["spec"]["completions"]) == {"allow", "deny", "review"}
 
 
+def test_bare_labels_completions():
+    from slmesh.learn.trainers.mlx_lora import MlxLoraTrainer
+    t = MlxLoraTrainer({"model": "m", "labels": ["allow", "deny", "review"], "bare_labels": True})
+    assert t.completions == {"allow": "allow", "deny": "deny", "review": "review"}
+
+
 def test_single_label_rejected():
     import pytest
     from slmesh.learn.trainers.mlx_lora import MlxLoraTrainer

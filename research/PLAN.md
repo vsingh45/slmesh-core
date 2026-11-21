@@ -720,3 +720,21 @@ deny), not understanding. Dev accuracy is below TF-IDF in both domains. Likely u
 3 epochs, loss dominated by the constant JSON tokens) and a 0.6B model; untested. Not conclusions about SLMs:
 one small model, one seed, synthetic data. The untuned "base" numbers are unprompted-format scoring, not a
 zero-shot benchmark. Banking77 multi-class (77 labels) is not run: scoring 77 completions per query is costly.
+
+### Block L2: PRE-REGISTRATION of one larger LoRA run (written and committed BEFORE the run; SYNTHETIC data)
+Why: the first run (above) did not learn the rules. This follow-up is motivated by that outcome, so it is
+disclosed as a second attempt, not an independent one. It is the LAST LoRA run on this model and data: whatever
+it shows is reported, and no further variants are run on these sets.
+Changes from v1 (everything else identical: Qwen3-0.6B-bf16, train split only, batch 4, 8 layers, lr 1e-4, seed 0):
+1. Completion is the bare label word (`allow`/`deny`/`review`), so the training loss falls on the label instead of
+   being dominated by constant JSON tokens (`bare_labels` option). The system prompt asks for one word.
+2. Epochs 3 -> 10 (about 600 and 470 optimizer steps for SAM and finance, still minutes on this Mac).
+Not changed: no larger model (a 1.7B bf16 download is over the 2 GB rule and would need approval), no new data.
+Metrics (fixed now): accuracy and macro-F1 on dev, held-out families, stream phase A, phase B, drift items, each
+next to the majority-class accuracy and the TF-IDF baseline above. Scored once; nothing chosen on test or stream.
+Success (all required, per domain), judged on dev only:
+  (a) dev macro-F1 of the LoRA >= the TF-IDF dev macro-F1 (SAM 0.534, finance 0.580);
+  (b) it predicts all three labels at least once on dev (no single-class collapse).
+Held-out-family and drift results are reported either way but are not part of the success test; a gain on
+them only counts if it also beats the majority-class accuracy. If (a) or (b) fails in either domain, the conclusion
+is "0.6B LoRA at this data size does not learn these rules", not a reason to retry.

@@ -46,7 +46,11 @@ class MlxLoraTrainer:
         self.labels = list(opts.get("labels", ["scam", "benign"]))
         if len(set(self.labels)) < 2:
             raise ValueError("labels needs at least two distinct labels")
-        self.completions = {lab: json.dumps({"label": lab, "confidence": 1.0}) for lab in self.labels}
+        # bare_labels: the assistant turn is just the label word, so the training loss is on the label
+        # instead of being dominated by constant JSON tokens (the default keeps the JSON completion).
+        self.bare = bool(opts.get("bare_labels", False))
+        self.completions = {lab: (lab if self.bare else json.dumps({"label": lab, "confidence": 1.0}))
+                            for lab in self.labels}
 
     # -- training ------------------------------------------------------------------------- #
     def prepare(self, examples: list[dict], data_dir: Path) -> tuple[int, int]:
