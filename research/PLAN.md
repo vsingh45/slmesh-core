@@ -763,3 +763,25 @@ Not part of the success test, reported as is:
   learned the new pattern. Not tested which cue it uses.
 - Still one small model, one seed, synthetic rule-labelled data, labels not hand-verified. Per the registration, no
   further LoRA variants are run on these sets.
+
+### Block L3: PRE-REGISTRATION of the online drift test (SYNTHETIC; written and committed BEFORE the run)
+Question: when the world changes (SAM policy flip; finance reply-to fraud, phase B), does guarded online feedback
+recover accuracy on the new cases without breaking the old ones? Script: `research/online_drift_l.py`.
+Learner: hashing 1-2-gram multinomial logistic (SGD), a research-only stand-in because the shipped online TF-IDF and
+Guard are binary and fix the vocabulary. LoRA is not used online (too slow, and the registered LoRA run is closed).
+Setup (all fixed here): initial model trained on the phase-A train split (15 epochs). Phase-B stream items are
+shuffled (10 shuffles); the first 60% are feedback, the last 40% are held aside and scored. Feedback labels are true,
+or 20% randomly flipped to another label (poison run). Batches of 20, 5 passes each. Guard = the phase-A guard split;
+a batch is kept only if guard accuracy does not drop by more than 0.02 (TOL). Near-duplicates of guard texts are not
+trained on. Arms: static, online unguarded, online guarded, full retrain on train + the same clean feedback (reference).
+Metrics: accuracy on held-aside drift items (SAM `S_limit/flip`, finance `F_replyto`), on other held-aside phase-B
+items, on the guard set (forgetting) and on dev.
+Primary success, per domain, clean labels, mean over the 10 shuffles (both required):
+  (a) guarded drift-item accuracy exceeds static by >= 0.15 absolute;
+  (b) guarded guard-set accuracy is within 0.03 of static (no meaningful forgetting).
+Secondary, reported either way: the same for the unguarded arm; the 20%-flipped run (does the guard limit damage?);
+batches accepted and rejected. Expected tension (stated in advance): the phase-A guard contains items whose
+correct label changed under the new policy (SAM 6 to 10 seat requests), so a correct update can lower guard accuracy
+and be rejected. If so that is a finding about guards under policy change, not a reason to change TOL.
+Caveats fixed in advance: about 12 held-aside drift items per shuffle and the 10 shuffles overlap, so they are not
+independent; one run, no tuning of TOL, passes, batch or learner; synthetic, rule-labelled, not hand-verified.
