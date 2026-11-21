@@ -39,16 +39,18 @@ can the mesh keep learning from feedback without getting worse when the world ch
 | I–K | REAL smishing | LoRA Qwen3-0.6B was the best single arm; no cascade beat it on this easy corpus |
 | L | SYNTHETIC SAM and finance | TF-IDF is weak on rule tasks; LoRA v2 passed dev but not held-out families or drift |
 | L3–L4 | SYNTHETIC | Guarded online learning recovers finance drift but not SAM; 1:1 replay did not fix SAM |
-| L5 | REAL Banking77 | Security view done: held-out-intent macro-F1 0.741 vs TF-IDF 0.685 (passes). 77-way view: trained, scoring in progress |
+| L5 | REAL Banking77 | Security view: held-out-intent macro-F1 0.741 vs TF-IDF 0.685 (passes). 77-way: 0.884 vs TF-IDF 0.888 (fails the bar; within one standard error, so roughly tied) |
 | L6 | REAL Banking77 security | TF-IDF-first cascade test registered, not run |
+| L7 | REAL Banking77 security | Self-training stream test (guard-gated scheduled retraining) registered, not run |
 
 Open caveat: the 100-item synthetic review file (`synth/review_100.csv`) has not been hand-labelled, so the synthetic labels are
 rule-assigned and not hand-verified.
 
 ## Next research steps (in order)
 
-1. **Finish L5.** Record the 77-way result against the 0.888 bar; full `pytest -q`; commit.
-2. **Run L6** once, as registered: does TF-IDF-first, then LoRA, keep LoRA's accuracy while LoRA handles at most half the items?
+1. **Run L6** once, as registered: does TF-IDF-first, then LoRA, keep LoRA's accuracy while LoRA handles at most half the items?
+2. **Run L7** once, as registered: does guard-gated scheduled retraining learn from a stream, and never get worse with 20%
+   wrong labels? This gates the tool's self-training mode.
 3. **Hand-check the synthetic labels** (user task: fill `review_100.csv`). Until then synthetic results stay provisional.
 4. **SAM drift.** The guard rejects SAM updates through interference, not label conflicts. Candidate next test (not
    registered): scheduled full retraining with the guard, which block H also points to.

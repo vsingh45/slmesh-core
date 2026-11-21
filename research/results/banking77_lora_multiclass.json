@@ -1,0 +1,30 @@
+{
+ "REAL_DATA": true,
+ "view": "multiclass",
+ "n_train": 8501,
+ "n_labels": 77,
+ "hyper": {
+  "epochs": 2,
+  "batch_size": 8,
+  "num_layers": 8,
+  "learning_rate": 0.0001,
+  "seed": 0,
+  "max_seq_length": 256,
+  "val_frac": 0.05,
+  "bare_labels": true
+ },
+ "train_seconds": null,
+ "test_official": {
+  "n": 3079,
+  "acc": 0.8837,
+  "macro_f1": 0.8826,
+  "top5_acc": 0.9825,
+  "pred_counts_top": {
+   "top up by card charge": 88,
+   "exchange via app": 58,
+   "lost or stolen card": 57,
+   "extra charge on statement": 54,
+   "top up failed": 49
+  }
+ }
+}

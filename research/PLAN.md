@@ -900,6 +900,24 @@ Banking77 results in the literature (different splits and setups), larger models
 (the 77-way untuned score is skipped to save time). Caveats: one seed and one small model; the multiclass test is
 the standard official split, but the security grouping is ours.
 
+### Block L5 RESULT (REAL data, CC BY 4.0; run once as registered; `research/results/banking77_lora_{security,multiclass}.json`)
+The security grouping is ours (not part of Banking77). Qwen3-0.6B + LoRA, one seed, settings exactly as registered.
+| view | test set | n | LoRA acc | LoRA macro-F1 | TF-IDF acc | TF-IDF macro-F1 |
+|---|---|---|---|---|---|---|
+| security (binary) | test | 2,799 | 0.993 | 0.969 | 0.986 | 0.931 |
+| | held-out intents | 1,236 | 0.807 | 0.741 | 0.803 | 0.685 |
+| 77 intents | official test | 3,079 | 0.884 | 0.883 | 0.888 | 0.888 |
+77-way top-5 accuracy 0.983. Most-predicted intents: top up by card charge 88, exchange via app 58, lost or stolen card 57.
+Training time: security 1,206 s; 77-way about 16 min (adapter saved 14:16; the scoring run was restarted once after the
+session ended and resumed from its per-chunk cache, so `train_seconds` is null in that file; nothing was retrained or re-scored).
+Against the registered criteria:
+  (1) multiclass official-test accuracy >= 0.888: NOT MET (0.884; about 13 fewer correct of 3,079). The gap is smaller than one
+      standard error of an accuracy near 0.886 at n=3,079 (about 0.006), so read it as roughly tied with TF-IDF, not as better.
+  (2) security held-out-intent macro-F1 >= 0.685: MET (0.741, accuracy about the same, 0.807 vs 0.803).
+Reading: on real data the 0.6B LoRA model does not beat a bag-of-words baseline on the standard 77-way task at this budget
+(2 epochs, 8 layers); it is ahead on the binary view, most clearly in macro-F1 on intents it never saw. Caveats: one seed, one
+small model, no tuning; the 77 names were not in the prompt. No re-run or setting change follows from this result.
+
 ### Block L6: PRE-REGISTRATION of a TF-IDF-first cascade test (REAL Banking77 security view; written and committed BEFORE any cascade number is computed)
 Idea (the user's): TF-IDF answers first; only messages it is unsure about go to the Qwen3-0.6B LoRA model. This is a research
 test only; nothing is added to the SLMesh tool. An earlier LoRA-first cascade study on smishing data exists (block J step C,
@@ -926,3 +944,27 @@ L6 note (added before any cascade number was computed; the setup is unchanged): 
 project. The tool already supports it (`tfidf-lr` node as the cascade's first stage), and block G tested an LR-first rules
 cascade on the smishing data (0.975 vs 0.942 for the security model alone, cost 1.7 vs 8.0, test n=120). L6 is therefore a
 replication on a second real dataset with the LoRA model as the second stage, not a first test of the idea.
+
+### Block L7: PRE-REGISTRATION of a self-training stream test (REAL Banking77 security view; written and committed BEFORE the run)
+Why: the tool should be plugged in and improve from use, without the user running training. Block H found per-batch online
+SGD did not help and full retraining did (not tested with a guard). This tests the design the tool would ship: scheduled,
+guard-gated full retraining of `tfidf-lr`. Research only; the tool is not changed by this block.
+Setup (fixed now): binary security view, `security` mapped to the tool's positive class. Cold start: 500 messages drawn from
+`security_train` (stratified, seed 0) train the first model. The rest of `security_train` arrives as a labelled stream in a
+shuffled order; every 500 new labels a candidate is retrained from scratch on the seed plus all labels so far, with the same
+procedure as `research/train_tfidf.py` (C chosen by 5-fold CV inside the data so far), exported to the tool's JSON format and
+run through the tool's `TfidfLRBackend`. The guard is the tool's `Guard` (`slmesh/learn/guard.py`) with its default tol 0.01
+on `security_guard` (100 items; never trained on).
+Arms: static (cold-start model only) | scheduled retrain, unguarded | scheduled retrain, guarded | per-batch online updates
+with the tool's `OnlineTfidf`, guarded (block H design, for comparison) | full train on all of `security_train` (reference).
+Feedback noise: 0% and 20% (labels flipped at random). 5 stream orders (seeds 0-4). Each active model is scored on
+`security_test` after every step (for the curve only; never used for a decision), and the final model also on
+`security_test_heldout_intent`.
+Primary success (all reported either way):
+  (1) clean labels: guarded scheduled retrain, final `security_test` macro-F1 >= static + 0.02 (mean over 5 orders): it learns;
+  (2) 20% noise: across all 5 orders, the guarded arm never accepts a version whose `security_test` macro-F1 is more than 0.01
+      below the version it replaced: it does not get worse;
+  (3) 20% noise: guarded final macro-F1 >= unguarded final macro-F1 (mean over 5 orders): the guard is worth having.
+Also reported: versions accepted and rejected, the final gap to the full-train reference, and held-out-intent macro-F1.
+One run; no re-runs or setting changes after seeing results. Caveats: labels in the stream are the dataset's labels (real
+users label rarely and noisily; 20% flips are only a stand-in); one dataset; TF-IDF only, the LoRA model is not retrained here.
