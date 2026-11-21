@@ -2,7 +2,9 @@
 
 stdin : {"model": path-or-hf-id, "adapter": dir or null, "items": [{"messages": [...]}],
          "completions": {"scam": "...", "benign": "..."}}
-stdout: {"p_scam": [...]}   p = sigmoid(logp(scam completion) - logp(benign completion))
+stdout: {"logps": {label: [...]}, "probs": {label: [...]}, "p_scam": [...] (only if scam+benign given)}
+        probs = softmax over the supplied completions' sequence log-probs (any number of labels);
+        p_scam = sigmoid(logp(scam completion) - logp(benign completion)) = the 2-label special case
 
 The two completions are scored in the same chat-template rendering used for training, so the
 shared template tokens (Qwen3's empty think block) cancel and only the label tokens differ. This
@@ -30,6 +32,7 @@ def main() -> None:
         tok_lp = mx.take_along_axis(lp[0], tgt[:, None], axis=1)[:, 0]
         return float(tok_lp[len(prompt_ids) - 1:].sum().item())
 
+    logps: dict[str, list[float]] = {k: [] for k in spec["completions"]}
     out = []
     for it in spec["items"]:
         msgs = it["messages"]
@@ -40,9 +43,21 @@ def main() -> None:
             if full[:len(prompt)] != prompt:
                 raise SystemExit("chat template: prompt is not a prefix of the full rendering")
             score[label] = logp(prompt, full)
-        d = score["scam"] - score["benign"]
-        out.append(1.0 / (1.0 + math.exp(-max(min(d, 50.0), -50.0))))
-    json.dump({"p_scam": out}, sys.stdout)
+        for k, v in score.items():
+            logps[k].append(v)
+        if "scam" in score and "benign" in score:
+            d = score["scam"] - score["benign"]
+            out.append(1.0 / (1.0 + math.exp(-max(min(d, 50.0), -50.0))))
+    probs: dict[str, list[float]] = {k: [] for k in logps}
+    for i in range(len(spec["items"])):
+        m = max(logps[k][i] for k in logps)
+        z = sum(math.exp(logps[k][i] - m) for k in logps)
+        for k in logps:
+            probs[k].append(math.exp(logps[k][i] - m) / z)
+    res = {"logps": logps, "probs": probs}
+    if out:
+        res["p_scam"] = out
+    json.dump(res, sys.stdout)
 
 
 if __name__ == "__main__":

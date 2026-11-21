@@ -701,3 +701,22 @@ Reading: a bag-of-words model does poorly on the synthetic rule tasks (they depe
 and cross-field relations), collapses on unseen families and on the SAM policy flip, as designed. These are
 baselines, not a claim about the real world. Not yet run: LoRA/SLM on these sets (needs a label
 mapping for the binary trainer or a multi-class scorer).
+
+### Block L multi-class LoRA (SYNTHETIC; `research/train_multiclass_l.py`, `research/results/block_l_lora_{sam,fin}.json`)
+`MlxLoraTrainer` now takes `labels: [...]` and `score_multiclass()` returns a probability per label (softmax of
+each label completion's log-prob, read from the model's logits; the binary scam/benign path is unchanged).
+Qwen3-0.6B-bf16, LoRA, hyperparameters fixed before the run (3 epochs, batch 4, 8 layers, lr 1e-4), trained on
+train only; scored once. One run per domain, no re-tuning. Accuracy, untuned base -> LoRA (TF-IDF in brackets):
+| split | SAM n | SAM | finance n | finance |
+|---|---|---|---|---|
+| dev | 58 | 0.48 -> 0.55 [0.60] | 52 | 0.40 -> 0.46 [0.65] |
+| held-out families | 95 | 0.47 -> 0.10 [0.43] | 83 | 0.30 -> 0.57 [0.19] |
+| stream phase A | 46 | 0.48 -> 0.57 [0.54] | 40 | 0.38 -> 0.45 [0.65] |
+| stream phase B | 99 | 0.22 -> 0.29 [0.37] | 69 | 0.23 -> 0.59 [0.49] |
+| phase-B drift items | 32 | 0.00 -> 0.06 [0.09] | 29 | 0.00 -> 0.76 [0.45] |
+Reading: the adapter did not learn the rules. SAM predicts mostly allow; finance predicts mostly deny, so
+finance accuracy on held-out and drift items mostly reflects that those sets are deny-heavy (55% and 100%
+deny), not understanding. Dev accuracy is below TF-IDF in both domains. Likely under-training (241 / 185 examples,
+3 epochs, loss dominated by the constant JSON tokens) and a 0.6B model; untested. Not conclusions about SLMs:
+one small model, one seed, synthetic data. The untuned "base" numbers are unprompted-format scoring, not a
+zero-shot benchmark. Banking77 multi-class (77 labels) is not run: scoring 77 completions per query is costly.

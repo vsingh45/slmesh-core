@@ -3,7 +3,9 @@
 Config (learn.tune.trainer):
   {type: mlx-lora, model: <HF id or path of the MLX base>, python: /path/to/python (has mlx_lm),
    epochs: 3, batch_size: 4, num_layers: 8, learning_rate: 1.0e-4, val_frac: 0.15, seed: 0,
-   max_seq_length: 1024}
+   max_seq_length: 1024, labels: [scam, benign]}
+`labels` may hold any label set (e.g. [allow, deny, review]); score_multiclass() then returns a
+probability per label (softmax over each label's completion log-prob, read from the model's logits).
 Everything runs in subprocesses of `python`, so the tool's own environment needs no ML packages.
 Hyperparameters are fixed in the config before a run; the guard and test sets are never trained on
 (Tuner enforces that), and the validation slice comes from the training examples only.
@@ -41,6 +43,10 @@ class MlxLoraTrainer:
         self.val_frac = float(opts.get("val_frac", 0.15))
         self.seed = int(opts.get("seed", 0))
         self.max_seq = int(opts.get("max_seq_length", 1024))
+        self.labels = list(opts.get("labels", ["scam", "benign"]))
+        if len(set(self.labels)) < 2:
+            raise ValueError("labels needs at least two distinct labels")
+        self.completions = {lab: json.dumps({"label": lab, "confidence": 1.0}) for lab in self.labels}
 
     # -- training ------------------------------------------------------------------------- #
     def prepare(self, examples: list[dict], data_dir: Path) -> tuple[int, int]:
@@ -82,11 +88,21 @@ class MlxLoraTrainer:
     # -- scoring (probabilities from the model's own logits) -------------------------------- #
     def score_messages(self, items: Sequence[list[dict]], adapter: Path | None) -> list[float]:
         spec = {"model": self.model, "adapter": str(adapter) if adapter else None,
-                "items": [{"messages": m} for m in items], "completions": COMPLETIONS}
+                "items": [{"messages": m} for m in items], "completions": self.completions}
         r = subprocess.run([self.python, str(SCORER)], input=json.dumps(spec), capture_output=True, text=True)
         if r.returncode != 0:
             raise RuntimeError(f"mlx scoring failed: {r.stderr[-400:]}")
         return json.loads(r.stdout)["p_scam"]
+
+    def score_multiclass(self, items: Sequence[list[dict]], adapter: Path | None) -> list[dict[str, float]]:
+        """Per item, {label: probability} over self.labels (softmax of completion log-probs)."""
+        spec = {"model": self.model, "adapter": str(adapter) if adapter else None,
+                "items": [{"messages": m} for m in items], "completions": self.completions}
+        r = subprocess.run([self.python, str(SCORER)], input=json.dumps(spec), capture_output=True, text=True)
+        if r.returncode != 0:
+            raise RuntimeError(f"mlx scoring failed: {r.stderr[-400:]}")
+        probs = json.loads(r.stdout)["probs"]
+        return [{lab: probs[lab][i] for lab in self.labels} for i in range(len(items))]
 
     def score_texts(self, node, texts: Sequence[str], adapter: Path | None) -> list[float]:
         step = Step(node=node.name, task=node.adapter.kind, payload={})

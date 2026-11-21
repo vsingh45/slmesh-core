@@ -49,3 +49,29 @@ def test_real_train_and_score(tmp_path):
     adapter = t.train(examples(12), tmp_path)
     assert (adapter / "adapters.safetensors").exists()
     assert len(t.score_messages(msgs, adapter)) == 2
+
+
+def test_multiclass_labels_and_scoring_parse(monkeypatch):
+    import json, subprocess
+    from slmesh.learn.trainers.mlx_lora import MlxLoraTrainer
+    t = MlxLoraTrainer({"model": "m", "labels": ["allow", "deny", "review"]})
+    assert set(t.completions) == {"allow", "deny", "review"}
+    assert json.loads(t.completions["review"])["label"] == "review"
+    seen = {}
+
+    def fake_run(cmd, input=None, capture_output=None, text=None):
+        seen["spec"] = json.loads(input)
+        out = {"probs": {"allow": [0.7, 0.1], "deny": [0.2, 0.8], "review": [0.1, 0.1]}}
+        return subprocess.CompletedProcess(cmd, 0, json.dumps(out), "")
+
+    monkeypatch.setattr(subprocess, "run", fake_run)
+    res = t.score_multiclass([[{"role": "user", "content": "a"}], [{"role": "user", "content": "b"}]], None)
+    assert res[1] == {"allow": 0.1, "deny": 0.8, "review": 0.1}
+    assert set(seen["spec"]["completions"]) == {"allow", "deny", "review"}
+
+
+def test_single_label_rejected():
+    import pytest
+    from slmesh.learn.trainers.mlx_lora import MlxLoraTrainer
+    with pytest.raises(ValueError):
+        MlxLoraTrainer({"model": "m", "labels": ["only"]})
