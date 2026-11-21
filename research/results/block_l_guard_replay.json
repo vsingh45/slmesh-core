@@ -1,0 +1,216 @@
+{
+ "SYNTHETIC": true,
+ "config": {
+  "labels": [
+   "allow",
+   "deny",
+   "review"
+  ],
+  "init_epochs": 15,
+  "batch": 20,
+  "passes_per_batch": 5,
+  "tol": 0.02,
+  "adapt_frac": 0.6,
+  "shuffles": 10,
+  "noise": [
+   0.0,
+   0.2
+  ],
+  "alpha": 1e-05,
+  "n_features": 262144,
+  "replay_ratio": 1
+ },
+ "sam": {
+  "noise_0.0": {
+   "static": {
+    "held_drift_acc": 0.184,
+    "held_other_acc": 0.601,
+    "held_acc": 0.472,
+    "guard_acc": 0.634,
+    "dev_acc": 0.569,
+    "batches_accepted": 0.0,
+    "batches_rejected": 0.0
+   },
+   "unguarded": {
+    "held_drift_acc": 0.727,
+    "held_other_acc": 0.546,
+    "held_acc": 0.6,
+    "guard_acc": 0.457,
+    "dev_acc": 0.366,
+    "batches_accepted": 3.0,
+    "batches_rejected": 0.0
+   },
+   "guarded": {
+    "held_drift_acc": 0.184,
+    "held_other_acc": 0.601,
+    "held_acc": 0.472,
+    "guard_acc": 0.634,
+    "dev_acc": 0.569,
+    "batches_accepted": 0.0,
+    "batches_rejected": 3.0
+   },
+   "unguarded+replay": {
+    "held_drift_acc": 0.478,
+    "held_other_acc": 0.648,
+    "held_acc": 0.595,
+    "guard_acc": 0.538,
+    "dev_acc": 0.476,
+    "batches_accepted": 3.0,
+    "batches_rejected": 0.0
+   },
+   "guarded+replay": {
+    "held_drift_acc": 0.203,
+    "held_other_acc": 0.614,
+    "held_acc": 0.487,
+    "guard_acc": 0.632,
+    "dev_acc": 0.557,
+    "batches_accepted": 0.2,
+    "batches_rejected": 2.8
+   }
+  },
+  "noise_0.2": {
+   "static": {
+    "held_drift_acc": 0.184,
+    "held_other_acc": 0.601,
+    "held_acc": 0.472,
+    "guard_acc": 0.634,
+    "dev_acc": 0.569,
+    "batches_accepted": 0.0,
+    "batches_rejected": 0.0
+   },
+   "unguarded": {
+    "held_drift_acc": 0.524,
+    "held_other_acc": 0.536,
+    "held_acc": 0.535,
+    "guard_acc": 0.476,
+    "dev_acc": 0.428,
+    "batches_accepted": 3.0,
+    "batches_rejected": 0.0
+   },
+   "guarded": {
+    "held_drift_acc": 0.184,
+    "held_other_acc": 0.601,
+    "held_acc": 0.472,
+    "guard_acc": 0.634,
+    "dev_acc": 0.569,
+    "batches_accepted": 0.0,
+    "batches_rejected": 3.0
+   },
+   "unguarded+replay": {
+    "held_drift_acc": 0.422,
+    "held_other_acc": 0.598,
+    "held_acc": 0.547,
+    "guard_acc": 0.547,
+    "dev_acc": 0.502,
+    "batches_accepted": 3.0,
+    "batches_rejected": 0.0
+   },
+   "guarded+replay": {
+    "held_drift_acc": 0.177,
+    "held_other_acc": 0.605,
+    "held_acc": 0.472,
+    "guard_acc": 0.633,
+    "dev_acc": 0.566,
+    "batches_accepted": 0.2,
+    "batches_rejected": 2.8
+   }
+  }
+ },
+ "fin": {
+  "noise_0.0": {
+   "static": {
+    "held_drift_acc": 0.332,
+    "held_other_acc": 0.463,
+    "held_acc": 0.404,
+    "guard_acc": 0.548,
+    "dev_acc": 0.577,
+    "batches_accepted": 0.0,
+    "batches_rejected": 0.0
+   },
+   "unguarded": {
+    "held_drift_acc": 0.969,
+    "held_other_acc": 0.529,
+    "held_acc": 0.725,
+    "guard_acc": 0.523,
+    "dev_acc": 0.602,
+    "batches_accepted": 3.0,
+    "batches_rejected": 0.0
+   },
+   "guarded": {
+    "held_drift_acc": 0.862,
+    "held_other_acc": 0.511,
+    "held_acc": 0.668,
+    "guard_acc": 0.547,
+    "dev_acc": 0.608,
+    "batches_accepted": 1.7,
+    "batches_rejected": 1.3
+   },
+   "unguarded+replay": {
+    "held_drift_acc": 0.929,
+    "held_other_acc": 0.564,
+    "held_acc": 0.729,
+    "guard_acc": 0.554,
+    "dev_acc": 0.623,
+    "batches_accepted": 3.0,
+    "batches_rejected": 0.0
+   },
+   "guarded+replay": {
+    "held_drift_acc": 0.937,
+    "held_other_acc": 0.587,
+    "held_acc": 0.743,
+    "guard_acc": 0.576,
+    "dev_acc": 0.642,
+    "batches_accepted": 2.2,
+    "batches_rejected": 0.8
+   }
+  },
+  "noise_0.2": {
+   "static": {
+    "held_drift_acc": 0.332,
+    "held_other_acc": 0.463,
+    "held_acc": 0.404,
+    "guard_acc": 0.548,
+    "dev_acc": 0.577,
+    "batches_accepted": 0.0,
+    "batches_rejected": 0.0
+   },
+   "unguarded": {
+    "held_drift_acc": 0.814,
+    "held_other_acc": 0.528,
+    "held_acc": 0.65,
+    "guard_acc": 0.523,
+    "dev_acc": 0.573,
+    "batches_accepted": 3.0,
+    "batches_rejected": 0.0
+   },
+   "guarded": {
+    "held_drift_acc": 0.899,
+    "held_other_acc": 0.52,
+    "held_acc": 0.689,
+    "guard_acc": 0.557,
+    "dev_acc": 0.613,
+    "batches_accepted": 2.0,
+    "batches_rejected": 1.0
+   },
+   "unguarded+replay": {
+    "held_drift_acc": 0.768,
+    "held_other_acc": 0.551,
+    "held_acc": 0.643,
+    "guard_acc": 0.538,
+    "dev_acc": 0.604,
+    "batches_accepted": 3.0,
+    "batches_rejected": 0.0
+   },
+   "guarded+replay": {
+    "held_drift_acc": 0.869,
+    "held_other_acc": 0.54,
+    "held_acc": 0.686,
+    "guard_acc": 0.57,
+    "dev_acc": 0.642,
+    "batches_accepted": 2.2,
+    "batches_rejected": 0.8
+   }
+  }
+ },
+ "reproduces_L3": true
+}

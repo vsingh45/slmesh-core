@@ -852,3 +852,29 @@ no-harm check: it passed without replay, so replay must not break it.
 Also reported either way: the unguarded+replay arm (does replay alone reduce forgetting?), batches accepted and
 rejected, the 20%-flipped run. Caveats fixed in advance: about 12 held-aside drift items per shuffle, shuffles overlap,
 one run, one learner, synthetic rule-labelled data not hand-verified; replay on a linear model does not tell us about LoRA.
+
+### Block L4 RESULT (SYNTHETIC; run once as registered; `research/results/block_l_guard_replay.json`)
+Validity check passed: the static, unguarded and guarded arms reproduce the L3 numbers exactly. Clean labels, mean of 10 shuffles:
+| domain | arm | drift acc | other phase-B acc | guard acc | dev acc | batches kept/rejected |
+|---|---|---|---|---|---|---|
+| SAM | static | 0.18 | 0.60 | 0.63 | 0.57 | - |
+| SAM | unguarded | 0.73 | 0.55 | 0.46 | 0.37 | 3 / 0 |
+| SAM | unguarded + replay | 0.48 | 0.65 | 0.54 | 0.48 | 3 / 0 |
+| SAM | guarded | 0.18 | 0.60 | 0.63 | 0.57 | 0 / 3 |
+| SAM | guarded + replay | 0.20 | 0.61 | 0.63 | 0.56 | 0.2 / 2.8 |
+| finance | static | 0.33 | 0.46 | 0.55 | 0.58 | - |
+| finance | guarded | 0.86 | 0.51 | 0.55 | 0.61 | 1.7 / 1.3 |
+| finance | guarded + replay | 0.94 | 0.59 | 0.58 | 0.64 | 2.2 / 0.8 |
+Pre-registered primary test for guarded + replay ((a) drift gain >= 0.15, (b) guard within 0.03 of static, (c) other
+phase-B items no lower than static - 0.03):
+- SAM: FAILED on (a). Drift 0.184 -> 0.203 (+0.02); (b) and (c) held (guard 0.632, other 0.614). The guard still rejected
+  2.8 of 3 batches, so the model barely moved.
+- Finance: PASSED, no harm from replay (drift 0.94, guard 0.576, other 0.587).
+Reading: replay did reduce forgetting when the guard was off (SAM unguarded guard-set accuracy 0.46 -> 0.54, dev 0.37 -> 0.48)
+but it also cut the SAM drift gain from 0.73 to 0.48, and any update that learned the flip still cost more than 0.02 of
+guard accuracy. For this linear learner on SAM the data show a trade-off between adapting to the policy flip and keeping
+old-behaviour accuracy, not an interference problem that replay at 1:1 removes. Whether another replay ratio, a different
+tolerance, or a learner with a separate head for the flipped rule would break the trade-off is untested. Per the
+registration no other settings were run, and this ends the SAM guard question for this block. Finance is not informative
+about it (new fraud pattern, no conflict with old items). Same caveats as L3: about 12 drift items per shuffle,
+overlapping shuffles, one learner, synthetic labels not hand-verified; none of this says anything about LoRA.
