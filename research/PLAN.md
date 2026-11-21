@@ -785,3 +785,36 @@ correct label changed under the new policy (SAM 6 to 10 seat requests), so a cor
 and be rejected. If so that is a finding about guards under policy change, not a reason to change TOL.
 Caveats fixed in advance: about 12 held-aside drift items per shuffle and the 10 shuffles overlap, so they are not
 independent; one run, no tuning of TOL, passes, batch or learner; synthetic, rule-labelled, not hand-verified.
+
+### Block L3 RESULT (SYNTHETIC; run once as registered; `research/results/block_l_online_drift.json`)
+Mean accuracy over 10 shuffles on the held-aside last 40% of the phase-B stream (clean labels). "drift" = SAM
+`S_limit/flip` / finance `F_replyto` items (about 12 per shuffle); "guard" = phase-A guard-set accuracy (forgetting).
+| domain | arm | drift acc | other phase-B acc | guard acc | dev acc | batches kept/rejected |
+|---|---|---|---|---|---|---|
+| SAM | static | 0.18 | 0.60 | 0.63 | 0.57 | - |
+| SAM | online unguarded | 0.73 | 0.55 | 0.46 | 0.37 | 3 / 0 |
+| SAM | online guarded | 0.18 | 0.60 | 0.63 | 0.57 | 0 / 3 |
+| SAM | full retrain (ref.) | 0.28 | 0.64 | 0.60 | 0.56 | - |
+| finance | static | 0.33 | 0.46 | 0.55 | 0.58 | - |
+| finance | online unguarded | 0.97 | 0.53 | 0.52 | 0.60 | 3 / 0 |
+| finance | online guarded | 0.86 | 0.51 | 0.55 | 0.61 | 1.7 / 1.3 |
+| finance | full retrain (ref.) | 0.95 | 0.56 | 0.57 | 0.67 | - |
+20% flipped labels: SAM unguarded drift 0.52, guard 0.48, dev 0.43 (guarded rejected every batch, so unchanged);
+finance unguarded drift 0.81, guard 0.52; finance guarded drift 0.90, guard 0.56, dev 0.61.
+Pre-registered primary test (guarded drift gain >= 0.15 AND guard accuracy within 0.03 of static):
+- Finance: PASSED. Drift 0.33 -> 0.86 (+0.53); guard 0.547 vs 0.548 static.
+- SAM: FAILED. The guard rejected all 3 feedback batches, so the guarded model never changed (drift gain 0.00).
+Reading:
+- The expected tension happened. SAM's phase-A guard holds 6 to 10 seat approvals that the new policy turns into
+  review, so a correct update lowers guard accuracy and is rejected. Unguarded learning does adapt (drift 0.18 -> 0.73)
+  but at a cost: guard accuracy 0.63 -> 0.46 and dev 0.57 -> 0.37, i.e. it breaks the old policy it is meant to keep
+  for non-drift items. A guard built from the old policy blocks a legitimate policy change; it would need a way to retire
+  or relabel guard items when the policy is changed on purpose (not built, not tested).
+- Finance: the guard let useful updates through (a new fraud pattern does not contradict old guard items), and under
+  20% label noise the guarded arm was better than the unguarded one on both drift (0.90 vs 0.81) and guard accuracy
+  (0.56 vs 0.52). That is one domain, one noise level, small n, and the noisy gap is small.
+- Finance drift items are all deny, and other phase-B accuracy also rose, so part of the gain may be a general shift
+  toward deny rather than the reply-to cue; not separated here.
+- Full retrain is a reference, not a ceiling: it did not fix SAM (0.28), since train + 59 feedback items still holds
+  mostly old-policy examples.
+Single run per the registration; no tuning of TOL, passes, batch or learner was done.
