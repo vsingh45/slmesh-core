@@ -830,3 +830,25 @@ more than TOL. The result stands (guarded SAM never adapted; unguarded adapted a
 Consequence: a guard-relabel test as first framed (retire or relabel the guard items that the policy change affects)
 has nothing to relabel here. Not run. A guard-side fix would have to address interference (for example a guard
 that scores unchanged-behaviour items separately, or a learner with less interference), which is a different experiment.
+
+### Block L4: PRE-REGISTRATION of an interference-aware guard test (SYNTHETIC; written and committed BEFORE the run)
+Background (L3 and its correction): SAM's guarded arm accepted 0 of 3 batches although no guard item changes label under
+the new policy; the likely cause is interference (fitting the flip items shifts shared n-gram weights and lowers accuracy
+on ordinary guard items by more than TOL). Not yet tested. Disclosure: this is a third experiment motivated by the SAM
+result, so it counts as exploratory; it is the last one on this question.
+Single change, tested via `research/guard_replay_l.py`: REPLAY. Every candidate update fits the feedback batch plus an equal
+number (ratio 1:1, fixed now) of items sampled from the phase-A train split (never from the guard). Everything else is
+identical to L3: learner, stream, 10 shuffles (same seeds), 5 passes, batch 20, TOL 0.02, guard = phase-A guard split.
+Arms: static, unguarded, guarded (both must reproduce the L3 numbers exactly, else the run is invalid), unguarded+replay,
+guarded+replay. Clean-label and 20%-flipped runs.
+Primary success, per domain, clean labels, mean over the 10 shuffles; all three required for the guarded+replay arm:
+  (a) held-aside drift-item accuracy exceeds static by >= 0.15 absolute;
+  (b) guard-set accuracy within 0.03 of static;
+  (c) accuracy on the other held-aside phase-B items no lower than static - 0.03 (so it is not trading ordinary items for
+      drift items).
+Read: SAM passing means interference was the blocker and replay removes it for this learner. SAM failing means replay at
+1:1 does not fix it here; the conclusion is recorded as such and no other ratio or setting is tried. Finance is a
+no-harm check: it passed without replay, so replay must not break it.
+Also reported either way: the unguarded+replay arm (does replay alone reduce forgetting?), batches accepted and
+rejected, the 20%-flipped run. Caveats fixed in advance: about 12 held-aside drift items per shuffle, shuffles overlap,
+one run, one learner, synthetic rule-labelled data not hand-verified; replay on a linear model does not tell us about LoRA.
