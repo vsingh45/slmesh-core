@@ -27,7 +27,7 @@ from .facts import Item
 
 OLLAMA = "http://127.0.0.1:11434"
 MODEL = "llama3.1:8b"
-MAX_TRIES = 3
+MAX_TRIES = 8
 TEMPERATURE = 0.9
 
 SAM_STYLES = [

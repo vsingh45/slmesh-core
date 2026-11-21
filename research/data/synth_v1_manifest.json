@@ -1,0 +1,149 @@
+{
+  "synthetic": true,
+  "seed": 20261120,
+  "sizes": {
+    "train": 250,
+    "guard": 140,
+    "dev": 60,
+    "test_heldout": 100,
+    "stream_A": 50,
+    "stream_B": 100
+  },
+  "labels": [
+    "allow",
+    "deny",
+    "review"
+  ],
+  "generator_sha": {
+    "facts.py": "246526e8ea392417",
+    "render.py": "078b73071fc48a6b",
+    "build.py": "346e081c11a48074"
+  },
+  "renderer": {
+    "model": "llama3.1:8b",
+    "digest": "46e0c10c039e019119339687c3c1757cc81b9da49709a3b3924863ba87ca666e",
+    "prompt_template_sha": "a05ca78e86f67569",
+    "temperature": 0.9,
+    "max_tries": 8
+  },
+  "domains": {
+    "sam": {
+      "train": {
+        "path": "research/data/synth_sam_v1/train.jsonl",
+        "n": 241,
+        "sha256": "193c974dae8bcb41ef076f0b340e4233046249d25e014edffef42acfd8b2831d",
+        "labels": {
+          "review": 46,
+          "allow": 88,
+          "deny": 107
+        }
+      },
+      "guard": {
+        "path": "research/data/synth_sam_v1/guard.jsonl",
+        "n": 131,
+        "sha256": "30706c9ef1c3e41f539da73928180e725c665c3e28ac2c8372fbea4291e5f5c8",
+        "labels": {
+          "review": 37,
+          "deny": 56,
+          "allow": 38
+        }
+      },
+      "dev": {
+        "path": "research/data/synth_sam_v1/dev.jsonl",
+        "n": 58,
+        "sha256": "6ef9516c7905c3579b20ba7549e025caf832d836b73dee1500d8e313ebac79f4",
+        "labels": {
+          "deny": 21,
+          "allow": 28,
+          "review": 9
+        }
+      },
+      "test_heldout": {
+        "path": "research/data/synth_sam_v1/test_heldout.jsonl",
+        "n": 95,
+        "sha256": "b3c6c5c8be58d7cdeb1b29ca877acf8c44c88a6b63133f5beed2bb0ebd5096ce",
+        "labels": {
+          "review": 17,
+          "allow": 44,
+          "deny": 34
+        }
+      },
+      "stream": {
+        "path": "research/data/synth_sam_v1/stream.jsonl",
+        "n": 145,
+        "sha256": "8990f67cafb946f474fc71ca5a86b33a5f24666aa53dd2064b652652e91a21b7",
+        "labels": {
+          "review": 62,
+          "deny": 44,
+          "allow": 39
+        }
+      }
+    },
+    "fin": {
+      "train": {
+        "path": "research/data/synth_fin_v1/train.jsonl",
+        "n": 185,
+        "sha256": "10c7b642e3425c0490dfa9a3bb8ec73ed9fdac48d4c9862986f7554d228394b7",
+        "labels": {
+          "review": 22,
+          "deny": 79,
+          "allow": 84
+        }
+      },
+      "guard": {
+        "path": "research/data/synth_fin_v1/guard.jsonl",
+        "n": 115,
+        "sha256": "aa1788eead3b5bf30b8df3452d1a640b2a508918519f1a8a70a13def043a6c38",
+        "labels": {
+          "review": 21,
+          "deny": 50,
+          "allow": 44
+        }
+      },
+      "dev": {
+        "path": "research/data/synth_fin_v1/dev.jsonl",
+        "n": 52,
+        "sha256": "5b6611adea42d7bd8b7f669bf7dedcc035297850a38e9a5173d4c67f161d4f2e",
+        "labels": {
+          "deny": 22,
+          "allow": 21,
+          "review": 9
+        }
+      },
+      "test_heldout": {
+        "path": "research/data/synth_fin_v1/test_heldout.jsonl",
+        "n": 83,
+        "sha256": "8c28f44c0b144d937752cfc17e13c2fd48654346d065a32d6927b7d5666afb21",
+        "labels": {
+          "deny": 46,
+          "review": 12,
+          "allow": 25
+        }
+      },
+      "stream": {
+        "path": "research/data/synth_fin_v1/stream.jsonl",
+        "n": 109,
+        "sha256": "7c86b9b0d2eb2bc7eeeea203a3170ce3f2a85709975bbbd5c9a54fd5a2384806",
+        "labels": {
+          "review": 14,
+          "allow": 31,
+          "deny": 64
+        }
+      }
+    }
+  },
+  "drops": {
+    "render_failed|fin|dev": 8,
+    "render_failed|fin|guard": 25,
+    "render_failed|fin|stream_A": 10,
+    "render_failed|fin|stream_B": 31,
+    "render_failed|fin|test_heldout": 17,
+    "render_failed|fin|train": 65,
+    "render_failed|sam|dev": 2,
+    "render_failed|sam|guard": 9,
+    "render_failed|sam|stream_A": 4,
+    "render_failed|sam|stream_B": 1,
+    "render_failed|sam|test_heldout": 5,
+    "render_failed|sam|train": 9
+  }
+}

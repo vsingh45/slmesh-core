@@ -640,3 +640,41 @@ descriptor-based generalisation), R2-Reasoner, SciOrch, SWARM-LLM (edge SLM
 swarms), G-Boost (edge–cloud collaboration). Gap: real vendor specialists,
 learning from implicit user feedback through the production harness, and
 router staleness under drift.
+
+## Block L: second-domain data (SAM + finance synthetic; Banking77 real)
+
+**Everything under `research/synth/` and `research/data/synth_*` is SYNTHETIC.** Facts are invented,
+labels come from explicit rules, text is written by a language model. High scores on it show that a
+model learned invented rules, not real-world performance. Banking77 is the only real data here.
+
+### Synthetic SAM-flavoured and finance sets (`synth_sam_v1`, `synth_fin_v1`)
+- Pipeline: facts (`facts.py`) → label by rule (family tag = rule that fired) → render text with
+  `llama3.1:8b` via local Ollama (`render.py`), a model NOT in any evaluated set. Mechanical checks
+  reject texts that drop or leak a fact, add a dollar figure, or state a verdict ("matches", "exceeds").
+- Labels: allow / deny / review. SAM: approve/deny/needs review. Finance: legit/fraud/needs review.
+  About 10% are ambiguous "missing information" items (SAM 11.3%, finance 9.2%).
+- Splits by rule family, not random. Held-out families (appear only in `test_heldout`):
+  SAM `S_export`, `S_admin_tool`, `S_ok/renewal`; finance `F_exec_urgent`, `F_new_vendor_large`,
+  `F_ok/recurring`. Train/held-out family overlap is empty; no exact-text duplicates.
+- Sizes kept (SAM / finance): train 241 / 185, guard 131 / 115, dev 58 / 52, test_heldout 95 / 83,
+  stream 145 / 109. Out of 1,400 generated items about 186 were dropped after 8 render tries.
+- Drift knob (phase-B stream only): SAM auto-approve limit falls from 10 to 5 seats (6 to 10 seat
+  requests flip allow → review); finance gains a reply-to-domain fraud pattern (`F_replyto`). A
+  phase-A labeller calls `F_replyto` items legitimate; that is the drift.
+- Provenance: seed 20261120; generator/render/build file hashes, renderer model digest, prompt hash
+  and per-file sha256 are in `research/data/synth_v1_manifest.json`.
+- 100 items for hand review: `research/synth/review_100.csv` (text, blank `your_label`) with answers
+  in `review_100_key.csv`. **Do not train until the labels have been hand-checked.**
+- Caveats: checks catch dropped or leaked facts but not a fact written wrongly (hence the review).
+  The generator and renderer were revised after reading sample texts and before any model was trained
+  or scored on it (data QA, not an outcome-based re-run). Drops were uneven across families (hard
+  families such as bank-unverified and reply-to lose more), so they are slightly under-represented.
+  Render cache lives in `~/slmesh-work/` because iCloud evicted it from the project folder.
+- Gaps: Guard and the MLX trainer are binary; the three-way labels need a mapping before training.
+
+### Banking77 (REAL data, CC BY 4.0; `research/make_banking77.py`)
+- License checked on the Hugging Face card and the GitHub LICENSE: CC BY 4.0. 10,003 train and
+  3,080 test queries, 77 intents.
+- Multiclass: 8,501 train / 1,498 val / 3,079 official test (needs a multi-class scorer).
+- Binary "security" view (grouping is OUR judgment, not part of Banking77): 8,400 train, 100 guard,
+  2,799 test, 1,236 held-out-intent rows. Seven held-out intents never appear in train.
