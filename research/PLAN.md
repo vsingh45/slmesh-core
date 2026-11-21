@@ -878,3 +878,24 @@ tolerance, or a learner with a separate head for the flipped rule would break th
 registration no other settings were run, and this ends the SAM guard question for this block. Finance is not informative
 about it (new fraud pattern, no conflict with old items). Same caveats as L3: about 12 drift items per shuffle,
 overlapping shuffles, one learner, synthetic labels not hand-verified; none of this says anything about LoRA.
+
+### Block L5: PRE-REGISTRATION of the Banking77 LoRA runs (REAL data, CC BY 4.0; written and committed BEFORE the runs)
+Script: `research/train_banking77_lora.py`. Model Qwen3-0.6B-bf16 with LoRA (mlx-lm), local, no API cost. Two views:
+1. `security` (binary, grouping is OUR derived label): train on `security_train` (8,400); score `security_test` (2,799) and
+   `security_test_heldout_intent` (1,236; seven intents never seen in training). Labels security / other.
+2. `multiclass` (77 intents): train on `multiclass_train` (8,501); score the OFFICIAL test (3,079). The assistant answers
+   with the intent name (underscores as spaces); the prediction is the highest-probability name among all 77, read from the
+   model's logits (batched completion scoring added to `_mlx_score.py`; it matched the single-sequence scorer on a check
+   except on one exact tie). The 77 names are not listed in the prompt.
+Fixed now: 2 epochs, batch 8, 8 LoRA layers, lr 1e-4, bare-label completion, max sequence 256, 5% of train held inside
+mlx-lm as its internal validation slice (so about 95% is trained on), seed 0. The official test and held-out intents are
+scored once; `multiclass_val` is not used. One run per view; no re-runs or setting changes after seeing results.
+Comparators (TF-IDF + logistic regression, earlier in this block): multiclass official test accuracy 0.888 (macro-F1 0.888);
+security test accuracy 0.986 / macro-F1 0.931; security held-out intents accuracy 0.803 / macro-F1 0.685.
+Primary success (both reported either way):
+  (1) multiclass official-test accuracy >= 0.888 (the headline real-data result);
+  (2) security held-out-intent macro-F1 >= 0.685 (does the SLM generalise to unseen intents better than bag-of-words).
+Also reported: top-5 accuracy for the multiclass view, macro-F1, predicted-label counts. Not compared here: other
+Banking77 results in the literature (different splits and setups), larger models, or an untuned base-model score
+(the 77-way untuned score is skipped to save time). Caveats: one seed and one small model; the multiclass test is
+the standard official split, but the security grouping is ours.
