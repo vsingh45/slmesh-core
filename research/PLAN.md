@@ -818,3 +818,15 @@ Reading:
 - Full retrain is a reference, not a ceiling: it did not fix SAM (0.28), since train + 59 feedback items still holds
   mostly old-policy examples.
 Single run per the registration; no tuning of TOL, passes, batch or learner was done.
+
+### Block L3 CORRECTION (found while setting up the guard-relabel test; nothing new was run)
+The L3 reading above said SAM's guard was rejecting updates because it holds 6 to 10 seat approvals that the new
+policy turns into review. That was a guess I did not check, and it is wrong. Checked now: no guard item (SAM 131,
+finance 115) changes label under the phase-B rules (`label_sam` / `label_fin` with phase B), and the phase-A generator
+only produces approved requests of at most 5 seats, so the guard has no 6 to 10 seat items at all.
+So SAM's guard rejected every batch for a different reason: interference. The linear n-gram model moves its weights
+on many shared tokens, so fitting the flip items (6 to 10 seats -> review) lowers accuracy on ordinary guard items by
+more than TOL. The result stands (guarded SAM never adapted; unguarded adapted and forgot); the cause given for it was wrong.
+Consequence: a guard-relabel test as first framed (retire or relabel the guard items that the policy change affects)
+has nothing to relabel here. Not run. A guard-side fix would have to address interference (for example a guard
+that scores unchanged-behaviour items separately, or a learner with less interference), which is a different experiment.
