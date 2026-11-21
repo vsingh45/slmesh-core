@@ -899,3 +899,26 @@ Also reported: top-5 accuracy for the multiclass view, macro-F1, predicted-label
 Banking77 results in the literature (different splits and setups), larger models, or an untuned base-model score
 (the 77-way untuned score is skipped to save time). Caveats: one seed and one small model; the multiclass test is
 the standard official split, but the security grouping is ours.
+
+### Block L6: PRE-REGISTRATION of a TF-IDF-first cascade test (REAL Banking77 security view; written and committed BEFORE any cascade number is computed)
+Idea (the user's): TF-IDF answers first; only messages it is unsure about go to the Qwen3-0.6B LoRA model. This is a research
+test only; nothing is added to the SLMesh tool. An earlier LoRA-first cascade study on smishing data exists (block J step C,
+`research/cascade_study.py`); this one is the reverse order (cheap model first) on Banking77, so it does not replace it.
+Disclosure: motivated by results already seen (LoRA security test 0.993 / macro-F1 0.969, held-out intents 0.807 / 0.741;
+TF-IDF 0.986 / 0.931 and 0.803 / 0.685). No new model is trained and no model is run again: the LoRA probabilities for both
+test sets are already cached in `~/slmesh-work/banking77_lora/security/scores_*.jsonl` and are reused unchanged.
+Setup (fixed now): TF-IDF + logistic regression with the same vectoriser and settings as `baseline_tfidf_l.py`, trained on
+`security_train`. Its confidence is the larger of its two class probabilities. Items with confidence >= t are answered by
+TF-IDF; the rest take the LoRA answer. Cost proxy: the share of items escalated to LoRA (no timing claims).
+Threshold rule (fixed now, chosen WITHOUT the test sets): 5-fold stratified cross-validation (seed 0) on `security_train`
+gives out-of-fold TF-IDF probabilities. Over t in {0.50, 0.51, ..., 0.99}, take the SMALLEST t whose out-of-fold accuracy on
+items with confidence >= t is at least 0.995. If no t reaches 0.995, the cascade is not run and that is the result. The
+guard split is not used (100 items is too few). The test sets are scored once with this one t.
+Primary success (both reported either way):
+  (1) on `security_test` (2,799): cascade accuracy >= LoRA-alone accuracy minus 0.002, AND at most 50% of items escalated;
+  (2) on `security_test_heldout_intent` (1,236): cascade macro-F1 >= LoRA-alone macro-F1 minus 0.02 (a check that the cheap
+      first pass does not hurt generalisation to unseen intents).
+Also reported: TF-IDF-only, LoRA-only and cascade accuracy / macro-F1 on both sets, the share escalated, TF-IDF accuracy on the
+items it answers, and a descriptive sweep over t (not used for any choice). One run; no re-runs or setting changes after seeing
+results. Caveats: the security grouping is ours; one LoRA seed; the held-out intents are only seven, so (2) is noisy; a
+cascade that passes here is not evidence for the multi-class view or for production use.
