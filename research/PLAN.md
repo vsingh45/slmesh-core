@@ -1042,3 +1042,31 @@ One run; no re-runs or setting changes after seeing results. If (1) fails, the t
 stays opt-in for trusted labels. Caveats: a 1,000-item trusted set is a lot for a user to supply, so a pass would be followed
 by a guard-size test; the noise is simulated random flips; one dataset; TF-IDF only; the guard comes from training data
 (the test sets are not touched).
+
+### Block L8 RESULT (REAL data, CC BY 4.0; security grouping is ours; label noise is simulated; run once as registered; `research/results/block_l8_stronger_guard.json`)
+Run with `/opt/homebrew/bin/python3.11`, as L7 was. Script: `research/self_training_l8.py`, which reuses L7's training and
+scoring functions. Interpretation of the registration, decided before the run and disclosed: the arms share one candidate
+sequence, so stream texts that near-duplicate a text of either guard were dropped (82 of 6,900). The 1,000-item guard has
+55 security items. Static (cold start) test macro-F1 is 0.689, the same as L7.
+
+Final test macro-F1, mean over 10 orders (in brackets: orders in which the arm accepted a version more than 0.01 worse):
+
+| Arm | Clean labels | 20% flipped labels |
+|---|---|---|
+| Unguarded | 0.953 | 0.734 |
+| A: 100-item guard, tol 0.01 (as in L7) | 0.953 (0) | 0.792 (0) |
+| **B: 1,000-item guard, tol 0.001 (primary)** | **0.831 (0)** | **0.689 (0)** |
+| C: 1,000-item guard, tol 0.01 | 0.954 (2) | 0.689 (0) |
+
+Criterion (1) MET, but only because B accepted no candidate at all in any of the 10 noisy orders; it kept the cold-start
+model. Criterion (2) MET (0.831 ≥ 0.709), although B also blocked most clean updates: 0–5 of 14 accepted, against 7–13 for
+A. It ended 0.12 below unguarded, and two clean orders never left the cold start. Criterion (3) NOT MET: 0.689 < 0.734.
+Reading: the larger, stricter guard stops the model getting worse by stopping it from changing. That is not a usable
+self-training rule. Likely reason (not tested): the guard needs every class's recall to stay within tol, so any candidate
+that trades a little benign recall for more scam recall is rejected. With 55 security items, losing one is a 0.018 drop,
+which is above both tolerances. Descriptive only, not a criterion, and from a different stream than L7: arm A had no bad
+acceptances in these 10 orders and beat unguarded under noise (0.792 vs 0.734), whereas in L7 it had 2 in 5 orders. Arm C
+on clean labels accepted a worse version in 2 orders. So a bigger guard by itself did not remove bad acceptances.
+Consequence: TOOL_PLAN S2 stays opt-in for trusted labels. The current acceptance rule (every metric within tol) looks like
+the limit, not the guard size. A next test would need a different rule (for example a paired comparison on guard macro-F1
+with a confidence bound); it is not registered.
