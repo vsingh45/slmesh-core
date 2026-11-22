@@ -114,3 +114,19 @@ def test_label_store_tolerates_a_half_written_last_line(tmp_path):
     p.write_text('{"broken\n' + json.dumps({"text": "a", "label": "scam"}) + "\n")
     with pytest.raises(json.JSONDecodeError):
         LabelStore(p).rows()
+
+
+def test_train_once_from_a_users_file(base):
+    """S3: import a labelled file, train once, and a restarted mesh serves the result."""
+    pytest.importorskip("sklearn")
+    import yaml
+    from slmesh.cli import main
+    (base / "mesh.yaml").write_text(yaml.safe_dump(cfg(auto=False)))
+    (base / "mine.jsonl").write_text("\n".join(
+        json.dumps({"text": (SCAM if i % 2 == 0 else BENIGN).format(i=i),
+                    "label": "security" if i % 2 == 0 else "other"}) for i in range(30)))
+    assert main(["tune", str(base / "mesh.yaml"), "import", str(base / "mine.jsonl"),
+                 "--map", "security=scam,other=benign"]) == 0
+    assert main(["tune", str(base / "mesh.yaml"), "run"]) == 0  # accepted
+    served = build_mesh(cfg(auto=False), base_dir=base).nodes["classify"].backend
+    assert served.prob_positive("dinner tonight with family") < 0.5

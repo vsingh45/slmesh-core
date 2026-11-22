@@ -8,6 +8,7 @@
   slmesh tune mesh.yaml export out.jsonl write the SFT dataset (for any external trainer)
   slmesh tune mesh.yaml run [--force]    train a candidate; accepted only if the guard passes
   slmesh tune mesh.yaml rollback N       activate an accepted version (0 = untuned)
+  slmesh tune mesh.yaml import FILE      add a labelled .jsonl/.csv to the label store (then: tune run)
 """
 from __future__ import annotations
 
@@ -38,8 +39,11 @@ def main(argv: list[str] | None = None) -> int:
 
     tn = sub.add_parser("tune", help="fine-tune a node from logged feedback (guard-gated)")
     tn.add_argument("config")
-    tn.add_argument("action", choices=["status", "export", "run", "rollback"])
-    tn.add_argument("arg", nargs="?", help="export: output file; rollback: version number")
+    tn.add_argument("action", choices=["status", "export", "run", "rollback", "import"])
+    tn.add_argument("arg", nargs="?", help="export: output file; rollback: version number; import: input file")
+    tn.add_argument("--map", default="", help="import: rename labels, e.g. security=scam,other=benign")
+    tn.add_argument("--text-field", default="text", help="import: name of the text column")
+    tn.add_argument("--label-field", default="label", help="import: name of the label column")
     tn.add_argument("--force", action="store_true", help="run even if not enough new labels")
 
     a = ap.parse_args(argv)
@@ -63,7 +67,7 @@ def main(argv: list[str] | None = None) -> int:
 
 def _tune(a) -> int:
     import yaml
-    from .learn.tune import build_tuner, export_sft
+    from .learn.tune import build_tuner, export_sft, read_labelled_file
     from .learn import trainers  # noqa: F401  (registers the optional trainers)
     cfg = yaml.safe_load(Path(a.config).read_text())
     base = Path(a.config).parent
@@ -99,6 +103,26 @@ def _tune(a) -> int:
         print(f"v{e['v']} {'ACCEPTED' if e['accepted'] else 'REJECTED'}: guard "
               f"{e['guard_before']} -> {e['guard_after']}; active version {t.active}")
         return 0 if e["accepted"] else 1
+    elif a.action == "import":
+        if not a.arg or not Path(a.arg).exists():
+            print("error: import needs an existing .jsonl or .csv file")
+            return 2
+        try:
+            mapping = dict(kv.split("=", 1) for kv in a.map.split(",") if kv)
+            items, skipped = read_labelled_file(a.arg, mapping, a.text_field, a.label_field)
+        except (ValueError, KeyError) as e:
+            print(f"error: {e}")
+            return 2
+        if not items:
+            print(f"error: no usable rows in {a.arg} (skipped: {skipped}); labels must be scam/benign or "
+                  f"mapped with --map")
+            return 2
+        t.store.add_many(items, origin=Path(a.arg).name)
+        near = sum(1 for text, _ in items if t.guard.near(text))
+        n_scam = sum(lab == "scam" for _, lab in items)
+        print(f"imported {len(items)} labels from {a.arg} ({n_scam} scam, {len(items) - n_scam} benign); "
+              f"skipped {skipped}; {near} near-duplicate a guard text and will not be trained on. "
+              f"due: {t.due()} (run: slmesh tune {a.config} run)")
     elif a.action == "rollback":
         try:
             t.rollback(int(a.arg))

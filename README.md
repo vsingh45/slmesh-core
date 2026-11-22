@@ -145,6 +145,14 @@ With `auto: true`, `slmesh up` retrains in the background and switches to a vers
 
 Use it with labels you trust. Leave `auto` off to retrain by hand with `slmesh tune mesh.yaml run`.
 
+To train once from your own data instead, import a labelled `.jsonl` or `.csv` file into the same label store, then run
+one guarded training:
+
+```bash
+slmesh tune mesh.yaml import my_labels.csv --text-field message --label-field verdict --map spam=scam,ham=benign
+slmesh tune mesh.yaml run
+```
+
 ## Research
 
 For a one-page overview of the whole project (tool, research results, status and next steps), see

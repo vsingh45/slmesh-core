@@ -57,6 +57,7 @@ feedback ──► reward ──► Planner.update(ctx, route, reward)   (learne
   label noise): with correct labels it learns as well as training on everything at once; with 20%
   wrong labels it beats no guard on average, but about 1 stream in 20 still accepted a worse version.
   So it is off by default and meant for labels you trust.
+  A user's own labelled file can be added with `slmesh tune mesh.yaml import FILE` (train once).
 
 Not yet built: model-card registry service, MLX backend, multi-device mesh,
 learned LLM router (Agent Lightning).

@@ -33,12 +33,23 @@ class LabelStore:
     def __init__(self, path: str | Path):
         self.path = Path(path)
 
-    def add(self, text: str, label: str, source: str = "explicit") -> None:
-        if label not in ("scam", "benign"):
-            raise ValueError(f"label must be 'scam' or 'benign', got {label!r}")
+    def add(self, text: str, label: str, source: str = "explicit", origin: str | None = None) -> None:
+        self.add_many([(text, label)], source=source, origin=origin)
+
+    def add_many(self, items: Iterable[tuple[str, str]], source: str = "explicit",
+                 origin: str | None = None) -> int:
+        rows = []
+        for text, label in items:
+            if label not in ("scam", "benign"):
+                raise ValueError(f"label must be 'scam' or 'benign', got {label!r}")
+            r = {"text": text, "label": label, "source": source, "ts": time.time()}
+            if origin:
+                r["origin"] = origin
+            rows.append(json.dumps(r) + "\n")
         self.path.parent.mkdir(parents=True, exist_ok=True)
         with open(self.path, "a") as f:
-            f.write(json.dumps({"text": text, "label": label, "source": source, "ts": time.time()}) + "\n")
+            f.write("".join(rows))
+        return len(rows)
 
     def rows(self) -> list[dict[str, Any]]:
         if not self.path.exists():
@@ -52,6 +63,33 @@ class LabelStore:
                 if i != len(lines) - 1:  # only a last line still being written may be incomplete
                     raise
         return out
+
+
+def read_labelled_file(path: str | Path, mapping: dict[str, str] | None = None, text_field: str = "text",
+                       label_field: str = "label") -> tuple[list[tuple[str, str]], dict[str, int]]:
+    """Read a user's labelled file (.jsonl, or .csv with a header row) for import into the label store.
+    `mapping` renames labels (e.g. {"security": "scam", "other": "benign"}). Returns the (text, label) pairs
+    and counts of skipped rows by reason; nothing is written here."""
+    import csv
+    path = Path(path)
+    if path.suffix.lower() == ".csv":
+        with open(path, newline="") as f:
+            raw = list(csv.DictReader(f))
+    else:
+        raw = [json.loads(l) for l in path.read_text().splitlines() if l.strip()]
+    mapping = mapping or {}
+    items, skipped = [], {"no_text": 0, "unknown_label": 0}
+    for r in raw:
+        text = str(r.get(text_field) or "").strip()
+        label = str(r.get(label_field) or "").strip()
+        label = mapping.get(label, label).lower()
+        if not text:
+            skipped["no_text"] += 1
+        elif label not in ("scam", "benign"):
+            skipped["unknown_label"] += 1
+        else:
+            items.append((text, label))
+    return items, skipped
 
 
 def export_sft(node, rows: list[dict[str, Any]], holdout: Iterable[str] = ()) -> list[dict]:

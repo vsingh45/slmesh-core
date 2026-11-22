@@ -55,12 +55,12 @@ instead train it once, with the same logic, from their own labelled file.
 |---|---|---|---|
 | S1 | Cold start: ship a pre-trained default `tfidf-lr` and a default guard set per task, so a new install works on day one | none (packaging); which defaults is a research question | to plan |
 | S2 | Automatic retraining inside `slmesh up`: when `Tuner.due()` is true, retrain in the background, let the guard decide, serve an accepted version at once | Research L7–L9 | **done (opt-in)**: `learn.tune.auto: true` with the `tfidf-lr` trainer (`learn/auto.py`, `learn/trainers/tfidf_full.py`). Off by default: L7–L9 found it learns from correct labels but can occasionally accept a worse version under noisy labels |
-| S3 | One-shot training: `slmesh tune run` from a user's labelled file, same guard and versioning (today it reads the label store that `/v1/feedback` writes; there is no import command) | none | to do |
+| S3 | One-shot training from a user's labelled file, with the same guard and versioning | none | **done**: `slmesh tune mesh.yaml import FILE` (.jsonl or .csv, `--map` renames labels), then `tune run`. With `auto` on, `slmesh up` trains on the imported labels at start |
 | S4 | Default to TF-IDF retraining (works on any machine); LoRA retraining only where mlx is available | S2 | TF-IDF part done (S2). Automatic LoRA retraining is not supported: the mlx trainer cannot serve its adapter in-process (see T6) |
 | S5 | Learn from implicit signals (accept, undo, rephrase), not only explicit labels | Agent Lightning (T7) and research E3 / E5 | later |
 
 What exists for this today: the feedback endpoint, the label store, `Tuner.due()` (enough new labels since the last
-version), the guard, numbered versions and rollback. The automatic trigger now exists (S2, opt-in). Still missing: cold-start defaults (S1) and the file entry point (S3).
+version), the guard, numbered versions and rollback. The automatic trigger now exists (S2, opt-in). The file entry point exists too (S3). Still missing: cold-start defaults (S1).
 
 Not planned for now: model-card registry service, multi-device mesh, community node registry (still on the long-term list).
 

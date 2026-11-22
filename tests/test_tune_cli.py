@@ -96,3 +96,33 @@ def test_errors_are_clear(tmp_path, capsys):
     open(cfg, "w").write(yaml.safe_dump(c))
     assert main(["tune", cfg, "status"]) == 2
     assert "at least 100" in capsys.readouterr().out  # a too-small guard is refused, not run
+
+
+def test_import_jsonl_and_csv_with_label_mapping(tmp_path, capsys):
+    cfg = setup(tmp_path, n_labels=0)
+    before = len(LabelStore(tmp_path / "labels.jsonl").rows())
+    (tmp_path / "mine.jsonl").write_text("\n".join(json.dumps(r) for r in [
+        {"text": "claim your reward wire money", "label": "security"},
+        {"text": "team lunch is moved to friday", "label": "other"},
+        {"text": "verify prize 3", "label": "security"},        # near-duplicate of a guard text
+        {"text": "no label here"},
+        {"text": "", "label": "other"}]))
+    assert main(["tune", cfg, "import", str(tmp_path / "mine.jsonl"), "--map", "security=scam,other=benign"]) == 0
+    out = capsys.readouterr().out
+    assert "imported 3 labels" in out and "1 near-duplicate" in out and "'unknown_label': 1" in out
+    rows = LabelStore(tmp_path / "labels.jsonl").rows()[before:]
+    assert [r["label"] for r in rows] == ["scam", "benign", "scam"]
+    assert all(r["source"] == "explicit" and r["origin"] == "mine.jsonl" for r in rows)
+    (tmp_path / "mine.csv").write_text("message,verdict\nfree gift card click now,Scam\nsee you at noon,benign\n")
+    assert main(["tune", cfg, "import", str(tmp_path / "mine.csv"),
+                 "--text-field", "message", "--label-field", "verdict"]) == 0
+    assert [r["label"] for r in LabelStore(tmp_path / "labels.jsonl").rows()[-2:]] == ["scam", "benign"]
+    assert "due: True" in capsys.readouterr().out  # 5 new labels, min_new 5
+
+
+def test_import_rejects_missing_or_unusable_files(tmp_path, capsys):
+    cfg = setup(tmp_path, n_labels=0)
+    assert main(["tune", cfg, "import", str(tmp_path / "nope.jsonl")]) == 2
+    (tmp_path / "bad.jsonl").write_text(json.dumps({"text": "x", "label": "maybe"}))
+    assert main(["tune", cfg, "import", str(tmp_path / "bad.jsonl")]) == 2
+    assert "no usable rows" in capsys.readouterr().out
