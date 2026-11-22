@@ -59,7 +59,11 @@ def main() -> None:
 
     logps: dict[str, list[float]] = {k: [] for k in spec["completions"]}
     out = []
+    # Free MLX's buffer cache after every item. Items are scored independently, so this changes no number; without it
+    # the cache grows with each item (24 GB after about 150 items x 77 labels) until the machine runs out of swap.
+    clear = getattr(mx, "clear_cache", None) or getattr(getattr(mx, "metal", None), "clear_cache", lambda: None)
     for it in spec["items"]:
+        clear()
         msgs = it["messages"]
         prompt = ids(msgs, True)
         score = {}
