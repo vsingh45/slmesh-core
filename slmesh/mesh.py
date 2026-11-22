@@ -32,6 +32,7 @@ class Mesh:
     log_path: Path | None = None
     labels: Any = None  # LabelStore: labelled feedback log, the input to fine-tuning (optional)
     online: Any = None  # OnlineTfidf: guarded online learner for a tfidf-lr node (optional)
+    auto: Any = None    # AutoRetrainer: opt-in background retraining from labels (learn.tune.auto)
 
     # ------------------------------------------------------------------ #
     def run(self, text: str, request_id: str | None = None) -> tuple[Trace, Context]:
@@ -56,6 +57,8 @@ class Mesh:
             self.planner.update(ctx, trace.route, reward)
         if label is not None and self.labels is not None:
             self.labels.add(ctx.user_text, label)
+            if self.auto is not None:
+                self.auto.notify()
         if label is not None and self.online is not None:
             self.online.feedback(ctx.user_text, label)
 

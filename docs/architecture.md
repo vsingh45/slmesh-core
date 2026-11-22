@@ -46,7 +46,17 @@ feedback ──► reward ──► Planner.update(ctx, route, reward)   (learne
   Guard (>=100 items; log-loss and per-class recall) decides whether it becomes the active version.
   Versions and their base-model / training-data / guard hashes are pinned in `slmesh.lock`. Trainers are optional and register by name: `mlx-lora` (`slmesh/learn/trainers/`) runs
   mlx-lm in a subprocess of a configurable interpreter and scores candidates from the label logits;
-  the Agent Lightning trainer is not built yet.
+  the Agent Lightning trainer is not built yet. `tfidf-lr` (needs scikit-learn, extra `train`)
+  retrains a `tfidf-lr` node from scratch on all labels; a mesh with this trainer serves the active
+  version on start.
+
+- **Automatic retraining (opt-in)** (`learn.tune.auto: true`, `tfidf-lr` trainer only): after each
+  labelled feedback, once `min_new` new labels have arrived, one guarded tuning run starts in a
+  background thread; an accepted version is served at once, a rejected one changes nothing, and
+  `slmesh tune status / rollback` see every run. Research blocks L7-L9 (REAL Banking77, simulated
+  label noise): with correct labels it learns as well as training on everything at once; with 20%
+  wrong labels it beats no guard on average, but about 1 stream in 20 still accepted a worse version.
+  So it is off by default and meant for labels you trust.
 
 Not yet built: model-card registry service, MLX backend, multi-device mesh,
 learned LLM router (Agent Lightning).

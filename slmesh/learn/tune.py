@@ -43,7 +43,15 @@ class LabelStore:
     def rows(self) -> list[dict[str, Any]]:
         if not self.path.exists():
             return []
-        return [json.loads(l) for l in self.path.read_text().splitlines() if l.strip()]
+        lines = [l for l in self.path.read_text().splitlines() if l.strip()]
+        out = []
+        for i, l in enumerate(lines):
+            try:
+                out.append(json.loads(l))
+            except json.JSONDecodeError:
+                if i != len(lines) - 1:  # only a last line still being written may be incomplete
+                    raise
+        return out
 
 
 def export_sft(node, rows: list[dict[str, Any]], holdout: Iterable[str] = ()) -> list[dict]:

@@ -30,7 +30,7 @@ Current limits:
   (`score_multiclass`), but nodes, the cascade and the guard do not yet handle a multi-class verdict.
 - **LoRA serving.** Ollama can serve a fused LoRA Qwen3 (checked in research block I); `mlx_lm.fuse --export-gguf` refuses Qwen3, so
   there is no llama.cpp GGUF path yet. Serving is a manual step.
-- The README roadmap is out of date (it lists the MLX trainer and the TF-IDF node as future work).
+- Automatic retraining is `tfidf-lr` only, and `slmesh tune rollback` in another shell takes effect on the next `slmesh up`.
 
 ## Next tool steps (in order)
 
@@ -52,14 +52,13 @@ instead train it once, with the same logic, from their own labelled file.
 | # | Step | Gate | Status |
 |---|---|---|---|
 | S1 | Cold start: ship a pre-trained default `tfidf-lr` and a default guard set per task, so a new install works on day one | none (packaging); which defaults is a research question | to plan |
-| S2 | Automatic retraining inside `slmesh up`: when `Tuner.due()` is true, retrain in the background, let the guard decide, pin the version in `slmesh.lock` | Research L7 (does guard-gated scheduled retraining learn, and never get worse under noisy labels?) | partly met: L7 learns from clean labels, but with 20% wrong labels the guard let a worse version through in 2 of 5 runs. Could ship as opt-in for trusted labels; on by default only after a stronger guard passes. L8: a bigger, stricter guard was safe only by blocking learning. L9: a paired-bootstrap rule was no better than the current one. Plan: ship S2 opt-in with the existing guard, versions and rollback, documented as "better on average, not guaranteed" |
+| S2 | Automatic retraining inside `slmesh up`: when `Tuner.due()` is true, retrain in the background, let the guard decide, serve an accepted version at once | Research L7–L9 | **done (opt-in)**: `learn.tune.auto: true` with the `tfidf-lr` trainer (`learn/auto.py`, `learn/trainers/tfidf_full.py`). Off by default: L7–L9 found it learns from correct labels but can occasionally accept a worse version under noisy labels |
 | S3 | One-shot training: `slmesh tune run` from a user's labelled file, same guard and versioning (today it reads the label store that `/v1/feedback` writes; there is no import command) | none | to do |
-| S4 | Default to TF-IDF retraining (works on any machine); LoRA retraining only where mlx is available | S2 | to plan |
+| S4 | Default to TF-IDF retraining (works on any machine); LoRA retraining only where mlx is available | S2 | TF-IDF part done (S2). Automatic LoRA retraining is not supported: the mlx trainer cannot serve its adapter in-process (see T6) |
 | S5 | Learn from implicit signals (accept, undo, rephrase), not only explicit labels | Agent Lightning (T7) and research E3 / E5 | later |
 
 What exists for this today: the feedback endpoint, the label store, `Tuner.due()` (enough new labels since the last
-version), the guard, numbered versions and rollback. What is missing is the automatic trigger, cold-start defaults and the
-file entry point.
+version), the guard, numbered versions and rollback. The automatic trigger now exists (S2, opt-in). Still missing: cold-start defaults (S1) and the file entry point (S3).
 
 Not planned for now: model-card registry service, multi-device mesh, community node registry (still on the long-term list).
 

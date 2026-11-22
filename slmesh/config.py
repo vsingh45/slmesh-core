@@ -103,9 +103,29 @@ def build_mesh(cfg: dict[str, Any], base_dir: str | Path = ".", seed: int = 0,
     if learn.get("labels"):
         from .learn.tune import LabelStore
         labels = LabelStore(base_dir / learn["labels"])
-    return Mesh(nodes=nodes, planner=make_planner(planner_override or cfg.get("planner", "rules"), seed),
+    mesh = Mesh(nodes=nodes, planner=make_planner(planner_override or cfg.get("planner", "rules"), seed),
                 cascade=casc, post=cfg.get("post", ["act", "explain"]),
                 log_path=(base_dir / log) if log else None, online=online, labels=labels)
+    tune = learn.get("tune")
+    if isinstance(tune, dict) and (tune.get("auto") or (tune.get("trainer") or {}).get("type") == "tfidf-lr"):
+        _serve_tuned(cfg, base_dir, mesh, tune)
+    return mesh
+
+
+def _serve_tuned(cfg: dict[str, Any], base_dir: Path, mesh: Mesh, tune: dict[str, Any]) -> None:
+    """Serve the active tuned version of an in-process node (tfidf-lr), and arm learn.tune.auto if it is on."""
+    from .learn import trainers  # noqa: F401  (registers the optional trainers)
+    from .learn.auto import AutoRetrainer
+    from .learn.tune import build_tuner
+    tuner = build_tuner(cfg, base_dir, mesh)
+    if tuner.trainer.name == "tfidf-lr" and not isinstance(tuner.node.backend, TfidfLRBackend):
+        raise ValueError(f"the tfidf-lr trainer needs node '{tuner.node.name}' to use a tfidf-lr backend")
+    if mesh.online is not None and mesh.online.model is tuner.node.backend:
+        raise ValueError("learn.tfidf (online updates) and learn.tune train the same model; pick one")
+    auto = AutoRetrainer(tuner)  # checks that the trainer can serve its own artifact
+    auto.apply_active()
+    if tune.get("auto"):
+        mesh.auto = auto
 
 
 def load_mesh(path: str | Path, **kw) -> Mesh:

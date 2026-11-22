@@ -1,0 +1,71 @@
+"""Opt-in automatic retraining while the mesh serves (learn.tune.auto: true).
+
+After each labelled feedback, if the tuner is due (at least min_new new labels since the last run) and no run is
+in progress, one guard-gated tuning run starts in a background thread. If the guard accepts the candidate, the live
+node switches to it; if not, the live node is unchanged. Every run is a numbered entry in the tune registry, so
+`slmesh tune status` shows it and `slmesh tune rollback N` undoes it.
+
+Evidence and its limit (research blocks L7-L9, REAL Banking77 data, simulated label noise): with correct labels this
+learns as well as training on everything at once; with 20% wrong labels it beats no guard on average, but in about 1
+of 20 streams the guard still accepted a version that was worse on the test set. Hence off by default, and meant for
+labels you trust.
+Only trainers that can serve their own artifact in-process (today: tfidf-lr) are supported.
+"""
+from __future__ import annotations
+
+import threading
+import time
+from typing import Any, Callable
+
+from .tune import Tuner
+
+
+class AutoRetrainer:
+    def __init__(self, tuner: Tuner, log: Callable[[str], None] = print):
+        if not hasattr(tuner.trainer, "serve"):
+            raise ValueError(f"learn.tune.auto needs a trainer that can serve its artifact; "
+                             f"'{tuner.trainer.name}' cannot (use slmesh tune run instead)")
+        self.tuner, self.log = tuner, log
+        self._lock = threading.Lock()
+        self._thread: threading.Thread | None = None
+        self.last: dict[str, Any] | None = None
+        self.error: str | None = None
+
+    def apply_active(self) -> None:
+        """Serve the registry's active version (0 = the untuned model)."""
+        t = self.tuner
+        art = t.registry["versions"][t.active - 1]["artifact"] if t.active else None
+        t.trainer.serve(t.node, art)
+
+    @property
+    def running(self) -> bool:
+        return self._thread is not None and self._thread.is_alive()
+
+    def notify(self) -> bool:
+        """Start a background run if one is due and none is running. Returns True if one started."""
+        with self._lock:
+            if self.running or not self.tuner.due():
+                return False
+            self._thread = threading.Thread(target=self._run, name="slmesh-retrain", daemon=True)
+            self._thread.start()
+            return True
+
+    def join(self, timeout: float | None = None) -> None:
+        if self._thread is not None:
+            self._thread.join(timeout)
+
+    def _run(self) -> None:
+        t0 = time.perf_counter()
+        try:
+            e = self.tuner.tune()
+        except Exception as ex:  # a failed run must never take the server down
+            self.error = f"{type(ex).__name__}: {ex}"
+            self.log(f"slmesh: automatic retraining failed: {self.error}")
+            return
+        self.last, self.error = e, None
+        if e["accepted"]:
+            self.apply_active()
+        b, a = e["guard_before"], e["guard_after"]
+        self.log(f"slmesh: retrained {self.tuner.node.name} v{e['v']} on {e['n_examples']} examples in "
+                 f"{time.perf_counter() - t0:.1f}s: {'ACCEPTED' if e['accepted'] else 'rejected'} "
+                 f"(guard log-loss {b['logloss']:.3f} -> {a['logloss']:.3f}); serving v{self.tuner.active}")

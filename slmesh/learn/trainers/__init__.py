@@ -1,3 +1,4 @@
-"""Optional trainers for `slmesh tune`. Importing this package registers the ones whose
-dependencies are installed; the core never needs them."""
+"""Optional trainers for `slmesh tune`. Importing this package registers them; each one imports its heavy
+dependencies (mlx-lm, scikit-learn) only when it trains, so the core never needs them."""
 from .mlx_lora import MlxLoraTrainer  # noqa: F401
+from .tfidf_full import TfidfFullTrainer  # noqa: F401

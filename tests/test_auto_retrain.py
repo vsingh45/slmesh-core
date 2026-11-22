@@ -1,0 +1,110 @@
+"""Opt-in automatic retraining (learn.tune.auto) with the full-retrain tfidf-lr trainer."""
+import json
+
+import pytest
+
+from slmesh.config import build_mesh
+from slmesh.learn.tune import LabelStore
+
+SCAM = "urgent verify account prize claim link now {i}"
+BENIGN = "lunch meeting tomorrow with team agenda {i}"
+GUARD = ([{"text": f"winner reward bank verify claim wire {i}", "label": "scam"} for i in range(40)]
+         + [{"text": f"see you dinner tonight family movie {i}", "label": "benign"} for i in range(60)])
+
+
+def cfg(auto=True, trainer=None, online=False, min_new=20):
+    c = {"backends": {"lr": {"type": "tfidf-lr", "path": "m.json"}},
+         "nodes": {"classify": {"model": "tfidf", "backend": "lr", "adapter": "tfidf_lr", "card": "tfidf-lr"}},
+         "planner": "fixed:small", "post": [],
+         "learn": {"labels": "labels.jsonl",
+                   "tune": {"node": "classify", "dir": "tune", "guard": "guard.jsonl", "min_new": min_new,
+                            "trainer": trainer or {"type": "tfidf-lr"}, "auto": auto}}}
+    if online:
+        c["learn"]["tfidf"] = {"backend": "lr", "guard": "guard.jsonl"}
+    return c
+
+
+@pytest.fixture
+def base(tmp_path):
+    # Untuned model: knows one word and says p(scam) = 0.5 for everything.
+    (tmp_path / "m.json").write_text(json.dumps({
+        "type": "tfidf-lr", "classes": ["benign", "scam"], "ngram_range": [1, 1], "lowercase": True,
+        "sublinear_tf": True, "token_pattern": r"(?u)\b\w\w+\b", "vocab": {"verify": 0},
+        "idf": [1.0], "coef": [0.0], "intercept": 0.0}))
+    (tmp_path / "guard.jsonl").write_text("".join(json.dumps(r) + "\n" for r in GUARD))
+    return tmp_path
+
+
+def feed(mesh, n=20, flip=False):
+    for i in range(n):
+        scam = i % 2 == 0
+        trace, ctx = mesh.run((SCAM if scam else BENIGN).format(i=i))
+        mesh.feedback(ctx, trace, label=("benign" if scam else "scam") if flip else ("scam" if scam else "benign"))
+
+
+def test_auto_retrains_in_background_and_serves_accepted_version(base):
+    pytest.importorskip("sklearn")
+    mesh = build_mesh(cfg(), base_dir=base)
+    node = mesh.nodes["classify"]
+    untuned = node.backend
+    feed(mesh, 19)
+    assert not mesh.auto.running and mesh.auto.last is None  # not due yet
+    feed(mesh, 1)
+    mesh.auto.join(timeout=60)
+    e = mesh.auto.last
+    assert e is not None and e["accepted"] and mesh.auto.tuner.active == 1
+    assert node.backend is not untuned
+    assert node.backend.prob_positive("dinner tonight with family") < 0.5
+    assert node.backend.prob_positive("verify your prize claim") > 0.5
+    # a restart serves the active version straight away
+    again = build_mesh(cfg(), base_dir=base)
+    assert again.nodes["classify"].backend.prob_positive("dinner tonight with family") < 0.5
+
+
+def test_rejected_candidate_leaves_live_model_unchanged(base):
+    pytest.importorskip("sklearn")
+    mesh = build_mesh(cfg(), base_dir=base)
+    untuned = mesh.nodes["classify"].backend
+    feed(mesh, 20, flip=True)  # every label wrong: the guard must refuse
+    mesh.auto.join(timeout=60)
+    assert mesh.auto.last is not None and not mesh.auto.last["accepted"]
+    assert mesh.auto.tuner.active == 0 and mesh.nodes["classify"].backend is untuned
+
+
+def test_off_by_default_but_accepted_version_is_still_served(base):
+    pytest.importorskip("sklearn")
+    on = build_mesh(cfg(), base_dir=base)
+    feed(on, 20)
+    on.auto.join(timeout=60)
+    assert on.auto.tuner.active == 1
+    off = build_mesh(cfg(auto=False), base_dir=base)
+    assert off.auto is None
+    assert off.nodes["classify"].backend.prob_positive("dinner tonight with family") < 0.5
+    feed(off, 20)  # labels are stored, nothing retrains
+    assert len(LabelStore(base / "labels.jsonl").rows()) == 40
+
+
+def test_failed_run_is_reported_not_raised(base):
+    pytest.importorskip("sklearn")
+    mesh = build_mesh(cfg(), base_dir=base)
+    for i in range(20):  # only one class: training cannot run
+        trace, ctx = mesh.run(SCAM.format(i=i))
+        mesh.feedback(ctx, trace, label="scam")
+    mesh.auto.join(timeout=60)
+    assert mesh.auto.error and "each class" in mesh.auto.error and mesh.auto.tuner.active == 0
+
+
+def test_auto_refuses_trainers_that_cannot_serve_and_online_conflict(base):
+    with pytest.raises(ValueError, match="cannot"):
+        build_mesh(cfg(trainer={"type": "mlx-lora", "model": "x"}), base_dir=base)
+    with pytest.raises(ValueError, match="pick one"):
+        build_mesh(cfg(online=True), base_dir=base)
+
+
+def test_label_store_tolerates_a_half_written_last_line(tmp_path):
+    p = tmp_path / "labels.jsonl"
+    p.write_text(json.dumps({"text": "a", "label": "scam"}) + "\n" + '{"text": "b", "lab')
+    assert [r["text"] for r in LabelStore(p).rows()] == ["a"]
+    p.write_text('{"broken\n' + json.dumps({"text": "a", "label": "scam"}) + "\n")
+    with pytest.raises(json.JSONDecodeError):
+        LabelStore(p).rows()

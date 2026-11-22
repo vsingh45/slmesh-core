@@ -122,6 +122,29 @@ Set `learn: agent-lightning`. SLMesh then sends model calls through the Agent Li
 - **Rewards:** explicit (a task succeeded) or implicit (the user accepted the result, undid it, or rephrased).
 - **Version your mesh:** every adapter or harness change gets baked into the trained weights. `slmesh.lock` pins the adapters, cards and router version.
 
+### Retraining itself from labels (opt-in)
+
+A TF-IDF judge can retrain itself from the labels sent to `/v1/feedback`. A guard set you provide decides whether each new version replaces the live one:
+
+```yaml
+learn:
+  labels: labels.jsonl          # every labelled feedback is appended here
+  tune:
+    node: classify              # a tfidf-lr node
+    dir: tune                   # numbered versions + registry
+    guard: guard.jsonl          # >= 100 trusted labelled messages, never trained on
+    min_new: 500                # retrain after this many new labels
+    trainer: {type: tfidf-lr}   # needs: pip install 'slmesh[train]'
+    auto: true                  # off unless set
+```
+
+With `auto: true`, `slmesh up` retrains in the background and switches to a version only if the guard accepts it. `slmesh tune mesh.yaml status` lists every run, and `slmesh tune mesh.yaml rollback N` restores an earlier version. The research behind it ([`research/PLAN.md`](research/PLAN.md), blocks L7–L9, real Banking77 data, simulated label noise):
+
+- **Correct labels:** it learned as well as training on everything at once.
+- **20% wrong labels:** it did better than no guard on average, but about 1 stream in 20 still accepted a worse version.
+
+Use it with labels you trust. Leave `auto` off to retrain by hand with `slmesh tune mesh.yaml run`.
+
 ## Research
 
 Everything research-related — plan, datasets, experiment runner, results — lives in
@@ -138,7 +161,7 @@ Simulated runs use *assumed* model skills: they test router behaviour, not real 
 ## Roadmap
 
 - **v0.1 (done):** 5 adapters, YAML config, rules cascade, OpenAI-compatible endpoint with feedback, Ollama + OpenAI-compatible backends, simulator, `slmesh.lock`, LinUCB learned router, research harness.
-- **Done since:** real-model E1 run and skill measurement (classifier, security), post-classification learned router.
+- **Done since:** real-model E1 run and skill measurement (classifier, security), post-classification learned router, `tfidf-lr` node with guarded online learning, `slmesh tune` with an MLX LoRA trainer, and opt-in automatic retraining for `tfidf-lr`.
 - **Next:** a real big model for escalation, a real licensed dataset, a usable confidence signal (small-model confidences were uninformative).
 - **v0.3:** RL-trained LLM router via Agent Lightning (`slmesh/learn/agent_lightning.py` is a scaffold).
 - **Later:** MLX backend, model-card registry, multi-device mesh (phone + laptop), community node registry.

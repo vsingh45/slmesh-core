@@ -81,6 +81,11 @@ def make_handler(mesh: Mesh, model_name: str = "mesh"):
 def serve(mesh: Mesh, host: str = "127.0.0.1", port: int = 8700, model_name: str = "mesh"):
     srv = ThreadingHTTPServer((host, port), make_handler(mesh, model_name))
     print(f"SLMesh serving http://{host}:{port}/v1  (model='{model_name}', planner={mesh.planner.name})")
+    if mesh.auto is not None:
+        t = mesh.auto.tuner
+        print(f"automatic retraining ON for node '{t.node.name}': every {t.min_new} new labels, guard-gated; "
+              f"serving v{t.active}")
+        mesh.auto.notify()  # labels may already be waiting from an earlier session
     try:
         srv.serve_forever()
     except KeyboardInterrupt:
