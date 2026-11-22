@@ -92,6 +92,12 @@ def test_failed_run_is_reported_not_raised(base):
         mesh.feedback(ctx, trace, label="scam")
     mesh.auto.join(timeout=60)
     assert mesh.auto.error and "each class" in mesh.auto.error and mesh.auto.tuner.active == 0
+    trace, ctx = mesh.run(BENIGN.format(i=0))
+    mesh.feedback(ctx, trace, label="benign")
+    assert not mesh.auto.running  # no retry on every new label after a failure
+    feed(mesh, 19)                # 20 new labels since the failure, both classes: it tries again
+    mesh.auto.join(timeout=60)
+    assert mesh.auto.error is None and mesh.auto.last is not None
 
 
 def test_auto_refuses_trainers_that_cannot_serve_and_online_conflict(base):

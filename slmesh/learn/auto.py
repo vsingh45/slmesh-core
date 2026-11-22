@@ -30,6 +30,7 @@ class AutoRetrainer:
         self._thread: threading.Thread | None = None
         self.last: dict[str, Any] | None = None
         self.error: str | None = None
+        self._failed_at: int | None = None  # label count when the last run failed (no registry entry is written)
 
     def apply_active(self) -> None:
         """Serve the registry's active version (0 = the untuned model)."""
@@ -46,6 +47,10 @@ class AutoRetrainer:
         with self._lock:
             if self.running or not self.tuner.due():
                 return False
+            # after a failed run, wait for min_new more labels instead of retrying on every label
+            if (self._failed_at is not None
+                    and len(self.tuner.store.rows()) - self._failed_at < self.tuner.min_new):
+                return False
             self._thread = threading.Thread(target=self._run, name="slmesh-retrain", daemon=True)
             self._thread.start()
             return True
@@ -56,13 +61,15 @@ class AutoRetrainer:
 
     def _run(self) -> None:
         t0 = time.perf_counter()
+        n_rows = len(self.tuner.store.rows())
         try:
             e = self.tuner.tune()
         except Exception as ex:  # a failed run must never take the server down
-            self.error = f"{type(ex).__name__}: {ex}"
-            self.log(f"slmesh: automatic retraining failed: {self.error}")
+            self.error, self._failed_at = f"{type(ex).__name__}: {ex}", n_rows
+            self.log(f"slmesh: automatic retraining failed: {self.error}; "
+                     f"will retry after {self.tuner.min_new} more labels")
             return
-        self.last, self.error = e, None
+        self.last, self.error, self._failed_at = e, None, None
         if e["accepted"]:
             self.apply_active()
         b, a = e["guard_before"], e["guard_after"]
