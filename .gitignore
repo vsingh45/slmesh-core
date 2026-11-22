@@ -10,3 +10,4 @@ research/synth/render_cache.jsonl
 examples/*/labels.jsonl
 examples/*/tune/
 *.safetensors
+research/synth/*.log
