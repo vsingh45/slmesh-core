@@ -1,5 +1,6 @@
 """LoRA (mlx-lm, Qwen3-0.6B) on Banking77, REAL data (CC BY 4.0). Pre-registered in PLAN.md block L5.
-  python research/train_banking77_lora.py security|multiclass
+  python research/train_banking77_lora.py security|multiclass [--seed S]
+--seed (block L10) changes only mlx-lm's seed and the validation-slice shuffle; S=0 is L5 and keeps L5's paths.
 security  : binary view derived by us (labels security/other); scored on security_test and test_heldout_intent.
 multiclass: 77 intents, completion = the intent name with spaces; scored on the OFFICIAL test (3,079).
 Trains on the train file only; official test and held-out intents are scored once. Adapter, logs and the
@@ -38,9 +39,9 @@ def name_of(intent):
     return intent.replace("_", " ")
 
 
-def score_chunks(tr, d, rows, adapter, tag):
+def score_chunks(tr, d, rows, adapter, tag, sub):
     """Score in chunks of 300 items; each chunk is cached so a crash does not lose finished work."""
-    cache = WORK / d / f"scores_{tag}.jsonl"
+    cache = WORK / sub / f"scores_{tag}.jsonl"
     done = [json.loads(line) for line in open(cache)] if cache.exists() else []
     msgs = lambda t: [{"role": "system", "content": SYSTEM[d]}, {"role": "user", "content": t}]  # noqa: E731
     for i in range(sum(len(c) for c in done), len(rows), 300):
@@ -60,8 +61,10 @@ def metrics(y, pred, probs=None, k=5):
     return m
 
 
-def main(d):
-    WORK.joinpath(d).mkdir(parents=True, exist_ok=True)
+def main(d, seed=0):
+    sub = d if seed == 0 else f"{d}_seed{seed}"
+    hyper = {**HYPER, "seed": seed}
+    WORK.joinpath(sub).mkdir(parents=True, exist_ok=True)
     if d == "security":
         train = rd(DATA / "security_train.jsonl")
         labels = ["security", "other"]
@@ -73,27 +76,29 @@ def main(d):
         lab = lambda r: name_of(r["label"])  # noqa: E731
         tests = {"test_official": rd(DATA / "multiclass_test.jsonl")}
     tr = MlxLoraTrainer({"model": "mlx-community/Qwen3-0.6B-bf16", "python": "/opt/homebrew/bin/python3.11",
-                         "labels": labels, **HYPER})
+                         "labels": labels, **hyper})
     msgs = lambda t: [{"role": "system", "content": SYSTEM[d]}, {"role": "user", "content": t}]  # noqa: E731
-    adapter_dir = WORK / d / "adapter"
+    adapter_dir = WORK / sub / "adapter"
     t0 = time.time()
     if (adapter_dir / "adapters.safetensors").exists():
         adapter, train_s = adapter_dir, None
     else:
-        adapter = tr.train([{"messages": msgs(r["text"]), "completion": tr.completions[lab(r)]} for r in train], WORK / d)
+        adapter = tr.train([{"messages": msgs(r["text"]), "completion": tr.completions[lab(r)]} for r in train], WORK / sub)
         train_s = round(time.time() - t0)
-    res = {"REAL_DATA": True, "view": d, "n_train": len(train), "n_labels": len(labels), "hyper": HYPER, "train_seconds": train_s}
+    res = {"REAL_DATA": True, "view": d, "n_train": len(train), "n_labels": len(labels), "hyper": hyper, "train_seconds": train_s}
     for name, rows in tests.items():
-        probs = score_chunks(tr, d, rows, adapter, name)
+        probs = score_chunks(tr, d, rows, adapter, name, sub)
         y = [lab(r) for r in rows]
         pred = [max(p, key=p.get) for p in probs]
         res[name] = metrics(y, pred, probs if d == "multiclass" else None)
         res[name]["pred_counts_top"] = dict(Counter(pred).most_common(5))
     body = json.dumps(res, indent=1)
-    (WORK / d / "results.json").write_text(body)
-    (ROOT / "research" / "results" / f"banking77_lora_{d}.json").write_text(body)
+    (WORK / sub / "results.json").write_text(body)
+    tag = "" if seed == 0 else f"_seed{seed}"
+    (ROOT / "research" / "results" / f"banking77_lora_{d}{tag}.json").write_text(body)
     print(body)
 
 
 if __name__ == "__main__":
-    main(sys.argv[1])
+    seed = int(sys.argv[sys.argv.index("--seed") + 1]) if "--seed" in sys.argv else 0
+    main(sys.argv[1], seed)
