@@ -43,6 +43,7 @@ can the mesh keep learning from feedback without getting worse when the world ch
 | L6 | REAL Banking77 security | TF-IDF-first cascade passes both criteria: test acc 0.994 vs LoRA 0.993 with only 2.6% sent to LoRA; held-out-intent macro-F1 0.733 vs LoRA 0.741 (within the 0.02 bar) |
 | L7 | REAL Banking77 security (simulated label noise) | Guarded scheduled retraining learns from clean labels (0.689 → 0.949, equal to full training). With 20% wrong labels the guard let a worse version through in 2 of 5 orders (criterion 2 fails); guarded ≥ unguarded (0.792 vs 0.780) |
 | L8 | REAL Banking77 security (simulated label noise) | Stronger-guard follow-up to L7 (1,000-item trusted guard, tol 1/n, 10 orders): never accepted a worse model, but only by rejecting almost every update (noisy: 0 of 140 accepted). Criterion 3 fails (0.689 vs 0.734 unguarded). The acceptance rule, not guard size, looks like the limit |
+| L9 | REAL Banking77 security (simulated label noise) | Paired-bootstrap acceptance rule on guard macro-F1, 20 orders: registered, not run |
 
 Open caveat: the 100-item synthetic review file (`synth/review_100.csv`) has not been hand-labelled, so the synthetic labels are
 rule-assigned and not hand-verified.
@@ -53,7 +54,8 @@ rule-assigned and not hand-verified.
 2. ~~Run L7~~ done: learns with clean labels; not safe with noisy labels yet. Candidate next test (not registered): a larger
    guard set or a stricter acceptance rule, judged on the same "never gets worse" bar. Now registered as **L8**
    (1,000-item trusted guard, tol 1/n, 10 orders); run: safe only by not learning. Next candidate (not registered): a
-   different acceptance rule, such as a paired comparison of guard macro-F1 with a confidence bound.
+   different acceptance rule, such as a paired comparison of guard macro-F1 with a confidence bound. Now registered as
+   **L9** (paired bootstrap on guard macro-F1, 20 orders); script not yet written or run.
 3. **Hand-check the synthetic labels** (user task: fill `review_100.csv`). Until then synthetic results stay provisional.
 4. **SAM drift.** The guard rejects SAM updates through interference, not label conflicts. Candidate next test (not
    registered): scheduled full retraining with the guard, which block H also points to.

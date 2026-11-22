@@ -1070,3 +1070,29 @@ on clean labels accepted a worse version in 2 orders. So a bigger guard by itsel
 Consequence: TOOL_PLAN S2 stays opt-in for trusted labels. The current acceptance rule (every metric within tol) looks like
 the limit, not the guard size. A next test would need a different rule (for example a paired comparison on guard macro-F1
 with a confidence bound); it is not registered.
+
+### Block L9: PRE-REGISTRATION of a paired-comparison acceptance rule (REAL Banking77 security view, simulated label noise; written and committed BEFORE the script exists and before any L9 number is computed)
+Why (outcome-motivated follow-up to L7 and L8, disclosed): the tool's acceptance rule (log-loss and each class's recall
+within tol) let worse models through with a 100-item guard (L7). With a 1,000-item guard at tol 1/n it blocked nearly all
+learning (L8). L9 tests a rule that judges the one number we care about, with its uncertainty, instead of requiring every
+metric to stay within tol.
+Rule R (research code only; the tool's Guard is not changed unless L9 passes): on the guard set, predictions use threshold
+0.5. Let d = guard macro-F1(candidate) − guard macro-F1(live). Draw 1,000 paired bootstrap resamples of the guard items
+(numpy seed = the stream step's label count) and take the 5th percentile of d over the resamples. Accept the candidate if
+d > 0 and that 5th percentile is ≥ −0.01. In words: it looks better, and we are 95% sure it is not more than 0.01 worse.
+Setup: exactly as L8 (cold start 500, 1,000-item trusted guard drawn as in L8, retrain every 500 labels, the same
+near-duplicate filter against both guards, noise 0% and 20%), with 20 orders: 0–9 (already seen in L8) and 10–19 (new).
+Every arm sees the same candidate sequence.
+Arms: unguarded | A: the tool's current rule, 100-item guard, tol 0.01 (L7/L8 arm A) | **R1000 (primary): rule R on the
+1,000-item guard** | R100: rule R on the 100-item guard (descriptive).
+Criteria (R1000 only; `security_test` is used only for scoring; means over all 20 orders):
+  (1) 20% noise: in none of the 20 orders does R1000 accept a version whose test macro-F1 is more than 0.01 below the version
+      it replaced;
+  (2) clean labels: R1000's final test macro-F1 is at least unguarded − 0.02. This is stricter than L8's "static + 0.02",
+      which L8 showed can be met without learning much; the bar was changed before any L9 number exists;
+  (3) 20% noise: R1000's final test macro-F1 is at least the unguarded arm's.
+Also reported: accepted and rejected counts per arm, held-out-intent macro-F1, bad-acceptance counts for A and R100, and the
+results split by orders 0–9 and 10–19.
+One run; no re-runs or setting changes after seeing results. If all three criteria pass, rule R becomes a candidate for the
+tool's Guard (TOOL_PLAN S2), behind its own tests. Caveats: simulated random flips; one dataset; TF-IDF only; the bootstrap
+seed and the 0.01 margin are fixed here and not tuned.
