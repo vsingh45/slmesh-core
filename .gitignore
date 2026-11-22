@@ -9,3 +9,4 @@ research/synth/_pilot_cache.jsonl
 research/synth/render_cache.jsonl
 examples/*/labels.jsonl
 examples/*/tune/
+*.safetensors
