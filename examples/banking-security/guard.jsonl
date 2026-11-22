@@ -1,0 +1,100 @@
+{"text": "Someone else might be using my card without my permission.", "label": "scam"}
+{"text": "I think that the card is stolen. What are my next steps?", "label": "scam"}
+{"text": "This card payment isn't is recognition.", "label": "scam"}
+{"text": "I want to cancel my card. I think someone else is using it.", "label": "scam"}
+{"text": "I think someone stole my card because I can't find it.", "label": "scam"}
+{"text": "There was some money taken from my account that I don't remember paying for. Am I able to look up this transaction which was a few weeks ago to see who took out the money? Im not sure I need a refund just want to check to make sure it's legit.", "label": "scam"}
+{"text": "i do not know what this charge is for", "label": "scam"}
+{"text": "I just checked my account on the App and there is a payment on there that I did not make.", "label": "scam"}
+{"text": "What can I do about a direct debit transaction on my card that I didn't make?", "label": "scam"}
+{"text": "i didnt do this charge", "label": "scam"}
+{"text": "There's a payment with my card that I didn't perform. I don't know that name shown.", "label": "scam"}
+{"text": "Please help! I was looking at my account and saw a transaction with a seller I don't remember. Is it possible for you to track the sale, because I really don't think I made a payment to them.", "label": "scam"}
+{"text": "My app shows a payment I didn't make", "label": "scam"}
+{"text": "There is a direct debit set up that was not authorized by me.", "label": "scam"}
+{"text": "Is there any way for you to find my card?", "label": "scam"}
+{"text": "How do I report possible fraudulent activity on my account?", "label": "scam"}
+{"text": "This debit is not my transcation. How do I get my money out back?", "label": "scam"}
+{"text": "There is a Direct Debit that looks suspicious.", "label": "scam"}
+{"text": "I am seeing in the App a diret debit that its not mine", "label": "scam"}
+{"text": "What should I do if I think my card was stolen?", "label": "scam"}
+{"text": "my statement contains an unknown payment", "label": "scam"}
+{"text": "Is it possible someone has access to my card? I noticed that there are a couple of payments in the app I'm sure I did not make. Can you find out what's going on here?", "label": "scam"}
+{"text": "I didn't make this payment!", "label": "scam"}
+{"text": "I see a charge for a direct debit that was not me.", "label": "scam"}
+{"text": "There is a direct debit charge on my account that is not mine.", "label": "scam"}
+{"text": "My card has been lost! help!", "label": "scam"}
+{"text": "I think someone stole my card number and brought stuff in different places that I have never been to. I need to suspend any further purchase on my credit card.", "label": "scam"}
+{"text": "how do i get a refund for a direct debit payment i didn't make", "label": "scam"}
+{"text": "I found a direct debit I would like to dispute", "label": "scam"}
+{"text": "A debit came through that I need to dispute.", "label": "scam"}
+{"text": "Hi, i was checking my old statements and found a discrepancy with a large amount transaction. I am sure it was not done by me. Please let me know if i could raise a dispute as its very late.", "label": "scam"}
+{"text": "I have an unauthorized charge.", "label": "scam"}
+{"text": "I think my card has been used by somebody else since I was never in the little town where some transactions on this bill have come from. Please stop this right away.", "label": "scam"}
+{"text": "I thought I left my card at a restaurant, but they claim not to have it and now I don't have any idea where it is. I'm so worried that someone might be using it fraudulently. Is there any way to look into this?", "label": "scam"}
+{"text": "Can you check about unauthorized use of my card, I think someone is using mine without my knowledge?", "label": "scam"}
+{"text": "My account shows a direct debit charge that I have never seen before", "label": "scam"}
+{"text": "I might have been charged on my debit statement by fraud.", "label": "scam"}
+{"text": "There was a strange transaction made on my account a couple weeks ago by a seller I don't recognize. May you please check on this transaction for me.", "label": "scam"}
+{"text": "I lost my card. Can you help me?", "label": "scam"}
+{"text": "I'm panicking! I lost my card! Help!", "label": "scam"}
+{"text": "Can I order a new card with the app?", "label": "benign"}
+{"text": "How do I receive a disposable virtual card?", "label": "benign"}
+{"text": "Please help me unblock my pin which I put the wrong one too many times.", "label": "benign"}
+{"text": "What are the reasons for my beneficiary not being allowed?", "label": "benign"}
+{"text": "Can I get a second card for free?", "label": "benign"}
+{"text": "How do I find out where my funds came from?", "label": "benign"}
+{"text": "I made a cash withdrawal earlier and it's showing as pending. What does that mean?", "label": "benign"}
+{"text": "Please explain why my payment was declined? I thought everything was good.", "label": "benign"}
+{"text": "Is the exchange rate the same on weekends as the weekdays?", "label": "benign"}
+{"text": "There's a problem - I bought something about a week or two ago but just today the payment somehow came back into my account! I already received the item though, what's going on here?", "label": "benign"}
+{"text": "Please help me change my PIN.", "label": "benign"}
+{"text": "new customer and filling gas for the first time today, not working,", "label": "benign"}
+{"text": "It won't let me activate my card.", "label": "benign"}
+{"text": "I got less cash than what I specified at the ATM.", "label": "benign"}
+{"text": "Please assist me in activating the card.", "label": "benign"}
+{"text": "Can I exchange USD for GBP in your app?", "label": "benign"}
+{"text": "Do I get charged for withdrawals?", "label": "benign"}
+{"text": "is there something blocking me from making transfers", "label": "benign"}
+{"text": "What is the cost of a transfer?", "label": "benign"}
+{"text": "I can't get a contactless payment to work.", "label": "benign"}
+{"text": "Please help me get a Visa card.", "label": "benign"}
+{"text": "Where would I find top up by cash deposit?", "label": "benign"}
+{"text": "What should I expect to be charged on a SEPA transfer?", "label": "benign"}
+{"text": "I didn't want to make a transaction, I want to revert it", "label": "benign"}
+{"text": "I withdrew some cash, when is it going to show?", "label": "benign"}
+{"text": "What is the reason my payment was not accepted?", "label": "benign"}
+{"text": "can you tell me where to find the top-up verification code?", "label": "benign"}
+{"text": "Help please! My rent payment is coming out tomorrow and I made a payment mistake yesterday! Can you put in in the correct account?", "label": "benign"}
+{"text": "Tell me the currencies that you support.", "label": "benign"}
+{"text": "My identity isn't being accepted, what should I do?", "label": "benign"}
+{"text": "There was a transaction this morning that I'd like to reverse.", "label": "benign"}
+{"text": "Can you help me transfer money into my friend's bank account? I tried to do it but it keeps rejecting me. I need to get the money in there asap. I have enough and all the account info is correct.", "label": "benign"}
+{"text": "What source do my fund come from?", "label": "benign"}
+{"text": "How do I top up my account using transfer?", "label": "benign"}
+{"text": "Which ATMs take the card?", "label": "benign"}
+{"text": "What is my source of funds?", "label": "benign"}
+{"text": "Do you allow exchanges of EUR?", "label": "benign"}
+{"text": "How do I top up by card?", "label": "benign"}
+{"text": "where do you have locations at", "label": "benign"}
+{"text": "You can activate your card in a few seconds by going to account, hitting activate, and just following the directions.", "label": "benign"}
+{"text": "How do I go about transferring money using my credit card?", "label": "benign"}
+{"text": "I got a fee when paying with my card", "label": "benign"}
+{"text": "Can you tell me exactly what fees I will expect to see in regards to your cards?", "label": "benign"}
+{"text": "What are some of the restrictions that the disposable cards have?", "label": "benign"}
+{"text": "My account is locked because I used the wrong pin too many times. Please help.p", "label": "benign"}
+{"text": "the money i transferred didnt arrive", "label": "benign"}
+{"text": "I deposited money but my balance hasn't been updated yet.", "label": "benign"}
+{"text": "I am still awaiting the money I put into my account this morning.", "label": "benign"}
+{"text": "What if I don't want to disclose all of my identity details?", "label": "benign"}
+{"text": "Who accepts the card?", "label": "benign"}
+{"text": "I was charged an extra pound.", "label": "benign"}
+{"text": "What is the process to activate a card", "label": "benign"}
+{"text": "The exchange rate is incorrect on an item I recently purchased in a foreign country.", "label": "benign"}
+{"text": "I have been charged an extra pound!", "label": "benign"}
+{"text": "Help me order a new card that's going to be expired soon.", "label": "benign"}
+{"text": "How do I get my card to work?", "label": "benign"}
+{"text": "I recently bought something abroad but the exchange rate is incorrect. Why?", "label": "benign"}
+{"text": "Can I have a card even if I am not living in the UK?", "label": "benign"}
+{"text": "What are my limits on disposable cards?", "label": "benign"}
+{"text": "I received a \"declined\" message when doing a transfer", "label": "benign"}

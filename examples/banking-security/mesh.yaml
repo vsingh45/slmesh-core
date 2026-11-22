@@ -1,0 +1,23 @@
+# Ready-to-run example: flag security-related banking requests (lost or stolen card, compromised card,
+# a payment or withdrawal the customer does not recognise). Works on day one with numpy only.
+# Verdict "scam" here means "security-related request"; "benign" means any other banking request.
+#   slmesh run examples/banking-security/mesh.yaml "I think someone has stolen my card"
+#   slmesh up  examples/banking-security/mesh.yaml
+name: banking-security
+backends:
+  lr: { type: tfidf-lr, path: model.json }        # pre-trained on Banking77 (CC BY 4.0), see NOTICE.md
+nodes:
+  classify: { model: tfidf, backend: lr, adapter: tfidf_lr, card: tfidf-lr }
+planner: fixed:small
+post: []
+learn:
+  labels: labels.jsonl          # labels sent to /v1/feedback, or added with `slmesh tune ... import`
+  tune:
+    node: classify
+    dir: tune                   # numbered retrained versions
+    guard: guard.jsonl          # 100 trusted Banking77 items, never trained on
+    min_new: 500
+    trainer: { type: tfidf-lr } # retraining needs: pip install 'slmesh[train]'
+    auto: false                 # set true to retrain itself from trusted labels while serving
+# To add a stronger second stage, add a `security` node (e.g. a LoRA Qwen3) and use
+# `planner: rules` with `cascade: { small_conf: 0.86 }` (the threshold suggested for this model).

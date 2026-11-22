@@ -39,6 +39,9 @@ SLMesh connects small models (Google's FunctionGemma, Cisco's security models, Q
 
 ## Quickstart
 
+Fastest start, no models to download: [`examples/banking-security/`](examples/banking-security/) is a pre-trained
+TF-IDF mesh that runs with numpy only (`slmesh run examples/banking-security/mesh.yaml "my card was stolen"`).
+
 ```bash
 git clone <this repo> && cd slmesh
 pip install -e ".[dev,plots]"
