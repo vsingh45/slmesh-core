@@ -988,3 +988,31 @@ Primary success (all reported either way):
 Also reported: versions accepted and rejected, the final gap to the full-train reference, and held-out-intent macro-F1.
 One run; no re-runs or setting changes after seeing results. Caveats: labels in the stream are the dataset's labels (real
 users label rarely and noisily; 20% flips are only a stand-in); one dataset; TF-IDF only, the LoRA model is not retrained here.
+
+### Block L7 RESULT (REAL data, CC BY 4.0; security grouping is ours; label noise is simulated; run once as registered; `research/results/block_l7_self_training.json`)
+Process note: a first launch with `.venv/bin/python` hung at 0% CPU reading `.venv` files from iCloud and was killed before it
+printed anything. The run reported here used `/opt/homebrew/bin/python3.11` (outside iCloud; sklearn 1.9.0, numpy 2.4.6,
+scipy 1.17.1), with the same script and settings. It is the first and only run that produced numbers.
+
+Test macro-F1 on `security_test` (mean over 5 stream orders; 7,900 stream labels; none were skipped as near-duplicates of the guard set):
+
+| Arm | Clean labels | 20% flipped labels |
+|---|---|---|
+| Static (cold start, 500 labels) | 0.689 | 0.689 |
+| Retrain every 500 labels, no guard | 0.949 | 0.780 |
+| Retrain every 500 labels, guarded | 0.949 | 0.792 |
+| Online SGD, guarded (tool's OnlineTfidf) | 0.835 | 0.801 |
+| Full train, clean labels (reference) | 0.949 | – |
+
+Criterion (1) MET: guarded retraining on clean labels reaches 0.949 from 0.689 (bar: static + 0.02), equal to full training.
+Criterion (2) NOT MET: with 20% wrong labels the guard accepted a worse version in 2 of 5 orders (order 0 at 6,000 labels:
+0.813 → 0.788; order 3 at 3,500 labels: 0.689 → 0.671). Criterion (3) MET: 0.792 vs 0.780 for no guard. Most of that gap
+is one order (order 1), where the guard rejected all 16 candidates and kept the cold start at 0.689 while the unguarded
+model fell to 0.627. Over the other four orders the two arms are about equal.
+Guarded retraining accepted 7–13 of 16 candidates with clean labels and 0–10 with noisy labels. Under noise the CV step
+picked C = 1, not 100, which smooths out some of the noise.
+Reading: from clean labels, scheduled full retraining with the guard learns as well as training on everything at once. With
+20% wrong labels the guard sometimes blocks a bad model but does not reliably stop a model getting worse. A 100-item guard
+with tol 0.01 (one item) cannot see test-F1 drops of 0.02. Descriptive only, not a criterion: the online arm's held-out-intent
+macro-F1 (0.79 clean, 0.81 noisy) is above full training (0.74), while its test macro-F1 is lower. This is not explained
+here and is not a finding. Caveats as registered: simulated noise, one dataset, TF-IDF only.

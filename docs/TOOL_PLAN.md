@@ -40,7 +40,7 @@ Current limits:
 | T2 | Document the TF-IDF-first cascade as a recommended cheap setup, with how to pick its threshold | Research L6 passes, consistent with block G (smishing) | unblocked: L6 passed (2.6% of items reach LoRA, accuracy kept) |
 | T3 | Threshold helper: pick the cascade threshold from cross-validated TF-IDF confidences (no test data) | L6 passes | unblocked: L6 picked t = 0.81 this way |
 | T4 | Multi-class judges: a verdict with N labels through nodes, cascade and guard | L5 multiclass result (is a 0.6B LoRA useful on 77 intents?) | on hold: L5 found LoRA roughly tied with TF-IDF (0.884 vs 0.888), not ahead |
-| T5 | Scheduled, guard-gated full retraining for `tfidf-lr` (instead of per-batch SGD) | A research test; block H found per-batch updates did not help and full retraining did (not yet tested with a guard) | not registered |
+| T5 | Scheduled, guard-gated full retraining for `tfidf-lr` (instead of per-batch SGD) | A research test; block H found per-batch updates did not help and full retraining did; L7 tested it with the guard (learns from clean labels; not safe yet with noisy labels) | clean-label case supported by L7 |
 | T6 | LoRA adapter serving helper (fuse, then import into Ollama) wired into `slmesh tune` | Block I checked it by hand; needs a repeatable test | to plan |
 | T7 | Agent Lightning trainer (reward-based, uses implicit feedback) | Its 1.0 API checked; research E5 | later (v0.3) |
 
@@ -52,7 +52,7 @@ instead train it once, with the same logic, from their own labelled file.
 | # | Step | Gate | Status |
 |---|---|---|---|
 | S1 | Cold start: ship a pre-trained default `tfidf-lr` and a default guard set per task, so a new install works on day one | none (packaging); which defaults is a research question | to plan |
-| S2 | Automatic retraining inside `slmesh up`: when `Tuner.due()` is true, retrain in the background, let the guard decide, pin the version in `slmesh.lock` | Research L7 (does guard-gated scheduled retraining learn, and never get worse under noisy labels?) | waiting on L7 |
+| S2 | Automatic retraining inside `slmesh up`: when `Tuner.due()` is true, retrain in the background, let the guard decide, pin the version in `slmesh.lock` | Research L7 (does guard-gated scheduled retraining learn, and never get worse under noisy labels?) | partly met: L7 learns from clean labels, but with 20% wrong labels the guard let a worse version through in 2 of 5 runs. Could ship as opt-in for trusted labels; on by default only after a stronger guard passes |
 | S3 | One-shot training: `slmesh tune run` from a user's labelled file, same guard and versioning (today it reads the label store that `/v1/feedback` writes; there is no import command) | none | to do |
 | S4 | Default to TF-IDF retraining (works on any machine); LoRA retraining only where mlx is available | S2 | to plan |
 | S5 | Learn from implicit signals (accept, undo, rephrase), not only explicit labels | Agent Lightning (T7) and research E3 / E5 | later |
