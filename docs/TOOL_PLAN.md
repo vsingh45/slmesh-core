@@ -39,8 +39,8 @@ Current limits:
 | # | Step | Gate (research result needed first) | Status |
 |---|---|---|---|
 | T1 | Update README roadmap and `docs/architecture.md` to match the code | none | to do |
-| T2 | Document the TF-IDF-first cascade as a recommended cheap setup, with how to pick its threshold | Research L6 passes, consistent with block G (smishing) | unblocked: L6 passed (2.6% of items reach LoRA, accuracy kept) |
-| T3 | Threshold helper: pick the cascade threshold from cross-validated TF-IDF confidences (no test data) | L6 passes | unblocked: L6 picked t = 0.81 this way |
+| T2 | Document the TF-IDF-first cascade as a recommended cheap setup, with how to pick its threshold | Research L6 passes, consistent with block G (smishing) | **done**: README "Recommended cheap setup: TF-IDF first" |
+| T3 | Threshold helper: pick the cascade threshold from cross-validated TF-IDF confidences (no test data) | L6 passes | **done**: the `tfidf-lr` trainer stores a suggested `cascade.small_conf` (L6 rule, target 0.995); `slmesh tune status` prints it. It does not edit the config |
 | T4 | Multi-class judges: a verdict with N labels through nodes, cascade and guard | L5 multiclass result (is a 0.6B LoRA useful on 77 intents?) | on hold: L5 found LoRA roughly tied with TF-IDF (0.884 vs 0.888), not ahead |
 | T5 | Scheduled, guard-gated full retraining for `tfidf-lr` (instead of per-batch SGD) | A research test; block H found per-batch updates did not help and full retraining did; L7 tested it with the guard (learns from clean labels; not safe yet with noisy labels) | clean-label case supported by L7 |
 | T6 | LoRA adapter serving helper (fuse, then import into Ollama) wired into `slmesh tune` | Block I checked it by hand; needs a repeatable test | to plan |

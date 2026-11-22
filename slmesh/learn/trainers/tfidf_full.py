@@ -1,10 +1,14 @@
 """Full retraining of a tfidf-lr node from all labelled feedback (optional; needs scikit-learn).
 
-Config (learn.tune.trainer): {type: tfidf-lr, C_grid: [0.3, 1, 3, 10, 30, 100, 300, 1000], folds: 5, seed: 0}
+Config (learn.tune.trainer): {type: tfidf-lr, C_grid: [0.3, 1, 3, 10, 30, 100, 300, 1000], folds: 5, seed: 0,
+                             target_acc: 0.995}
 Procedure (research block L7): TF-IDF over word 1-2 grams (sublinear tf, lowercase), logistic regression with C picked
 by stratified k-fold cross-validated log-loss on the training examples only, then refit on all of them. The artifact is
 the tool's tfidf-lr JSON, so serving needs numpy only. Unlike learn.tfidf (per-batch SGD on a fixed vocabulary), every
 run rebuilds the vocabulary from scratch.
+Each artifact also carries a suggested cascade threshold (`cascade.small_conf`), picked as in research block L6: the
+smallest t in 0.50..0.99 at which the out-of-fold accuracy on items with confidence >= t reaches target_acc. It uses
+the training labels only, never the guard or test sets, and is a suggestion: the mesh config is not changed.
 """
 from __future__ import annotations
 
@@ -16,6 +20,18 @@ from ...backends.tfidf import TfidfLRBackend
 from ..tune import register_trainer
 
 C_GRID = [0.3, 1, 3, 10, 30, 100, 300, 1000]
+T_GRID = [round(0.50 + 0.01 * i, 2) for i in range(50)]
+
+
+def suggest_threshold(p_scam: Sequence[float], y: Sequence[int], target_acc: float = 0.995) -> dict[str, Any] | None:
+    """Smallest t with accuracy >= target_acc on items whose confidence max(p, 1-p) is >= t (None if none)."""
+    pairs = [(max(p, 1 - p), (p >= 0.5) == bool(lab)) for p, lab in zip(p_scam, y)]
+    for t in T_GRID:
+        kept = [ok for c, ok in pairs if c >= t]
+        if kept and sum(kept) / len(kept) >= target_acc:
+            return {"small_conf": t, "coverage": round(len(kept) / len(pairs), 4),
+                    "oof_acc": round(sum(kept) / len(kept), 4), "target_acc": target_acc}
+    return None
 
 
 def examples_to_xy(examples: list[dict]) -> tuple[list[str], list[int]]:
@@ -32,6 +48,7 @@ class TfidfFullTrainer:
         self.c_grid = [float(c) for c in opts.get("C_grid", C_GRID)]
         self.folds = int(opts.get("folds", 5))
         self.seed = int(opts.get("seed", 0))
+        self.target_acc = float(opts.get("target_acc", 0.995))
 
     def train(self, examples: list[dict], out_dir: Path) -> Path:
         try:
@@ -57,7 +74,7 @@ class TfidfFullTrainer:
             p = np.clip(p, 1e-12, 1 - 1e-12)
             ll = float(-np.mean(y * np.log(p) + (1 - y) * np.log(1 - p)))
             if best is None or ll < best[0]:
-                best = (ll, C)
+                best = (ll, C, p)
         vec = TfidfVectorizer(**kw)
         lr = LogisticRegression(C=best[1], max_iter=2000).fit(vec.fit_transform(texts), y)
         out_dir = Path(out_dir)
@@ -68,7 +85,8 @@ class TfidfFullTrainer:
             "lowercase": True, "sublinear_tf": True, "token_pattern": vec.token_pattern,
             "vocab": {k: int(v) for k, v in vec.vocabulary_.items()}, "idf": vec.idf_.tolist(),
             "coef": lr.coef_[0].tolist(), "intercept": float(lr.intercept_[0]),
-            "trained": {"C": best[1], "cv_logloss": round(best[0], 6), "n": len(texts), "folds": folds}}))
+            "trained": {"C": best[1], "cv_logloss": round(best[0], 6), "n": len(texts), "folds": folds,
+                        "suggested_cascade": suggest_threshold(best[2].tolist(), y.tolist(), self.target_acc)}}))
         return art
 
     def make_scorer(self, node, guard) -> Callable[[Path | None], Sequence[float]]:

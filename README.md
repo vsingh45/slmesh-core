@@ -79,6 +79,35 @@ cascade: { small_conf: 0.85, sec_conf: 0.75 }
 learn: { mode: "off", log: runs.jsonl }   # or mode: agent-lightning
 ```
 
+### Recommended cheap setup: TF-IDF first
+
+Put a `tfidf-lr` node in the `classify` slot and your trained small model in `security`. TF-IDF answers when it is
+confident, and only unsure messages reach the slower model:
+
+```yaml
+backends:
+  lr:     { type: tfidf-lr, path: models/tfidf.json }     # numpy only, about 1 ms per message
+  ollama: { type: ollama, base_url: "http://localhost:11434" }
+nodes:
+  classify: { model: tfidf, backend: lr, adapter: tfidf_lr, card: tfidf-lr }
+  security: { model: "qwen3-0.6b-lora", backend: ollama, adapter: security, card: qwen3-0.6b-sms-lora }
+planner: rules
+cascade: { small_conf: 0.81 }   # use the value `slmesh tune mesh.yaml status` suggests for your data
+```
+
+**Picking the threshold:** a model trained with `slmesh tune` (trainer `tfidf-lr`) stores a suggested `small_conf`, and
+`slmesh tune mesh.yaml status` prints it. It is the smallest confidence at which cross-validated accuracy on your training
+labels reaches 99.5%. Only training data is used, never the guard or test sets.
+
+**Evidence** (research blocks G and L6, real data):
+
+| Data | Result |
+|---|---|
+| Smishing SMS (block G) | Best cheap setup: 0.975 vs 0.942 for the security model alone |
+| Banking77 security view (block L6) | Threshold 0.81. The cascade matched the LoRA model alone (accuracy 0.994 vs 0.993) while sending only 2.6% of messages to it |
+
+On kinds of message the training data never covered, the gain was smaller: macro-F1 0.733 vs 0.741 for the LoRA model alone.
+
 ## Core concepts
 
 | Concept | What it is |

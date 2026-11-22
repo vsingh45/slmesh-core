@@ -88,6 +88,11 @@ def _tune(a) -> int:
             print(f"  v{e['v']} {'accepted' if e['accepted'] else 'REJECTED'} trainer={e['trainer']} "
                   f"n={e['n_examples']} guard logloss {b['logloss']:.3f}->{f['logloss']:.3f} "
                   f"scam recall {b['scam_recall']:.3f}->{f['scam_recall']:.3f}")
+        if t.active:
+            sug = _suggested_cascade(t.registry["versions"][t.active - 1]["artifact"])
+            if sug:
+                print(f"  suggested cascade.small_conf for v{t.active}: {sug['small_conf']} (answers "
+                      f"{sug['coverage']:.0%} of training items alone at {sug['oof_acc']:.3f} cross-validated accuracy)")
     elif a.action == "export":
         if not a.arg:
             print("error: export needs an output file")
@@ -131,6 +136,16 @@ def _tune(a) -> int:
             return 2
         print(f"active version is now {t.active}")
     return 0
+
+
+def _suggested_cascade(artifact: str):
+    p = Path(artifact)
+    if p.suffix != ".json" or not p.exists():
+        return None
+    try:
+        return (json.loads(p.read_text()).get("trained") or {}).get("suggested_cascade")
+    except json.JSONDecodeError:
+        return None
 
 
 if __name__ == "__main__":

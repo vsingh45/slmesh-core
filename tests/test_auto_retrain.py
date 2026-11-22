@@ -130,3 +130,27 @@ def test_train_once_from_a_users_file(base):
     assert main(["tune", str(base / "mesh.yaml"), "run"]) == 0  # accepted
     served = build_mesh(cfg(auto=False), base_dir=base).nodes["classify"].backend
     assert served.prob_positive("dinner tonight with family") < 0.5
+
+
+def test_suggest_threshold_picks_smallest_t_reaching_target():
+    from slmesh.learn.trainers.tfidf_full import suggest_threshold
+    # 8 confident right, 2 unsure wrong: accuracy reaches 1.0 once the unsure ones are excluded
+    p = [0.95] * 4 + [0.05] * 4 + [0.55, 0.45]
+    y = [1] * 4 + [0] * 4 + [0, 1]
+    s = suggest_threshold(p, y, target_acc=0.995)
+    assert s["small_conf"] == 0.56 and s["coverage"] == 0.8 and s["oof_acc"] == 1.0
+    assert suggest_threshold([0.9, 0.1], [0, 1]) is None  # confidently wrong: no threshold works
+
+
+def test_status_shows_suggested_cascade_threshold(base, capsys):
+    pytest.importorskip("sklearn")
+    import yaml
+    from slmesh.cli import main
+    mesh = build_mesh(cfg(), base_dir=base)
+    feed(mesh, 20)
+    mesh.auto.join(timeout=60)
+    art = json.loads(open(mesh.auto.last["artifact"]).read())
+    assert art["trained"]["suggested_cascade"]["small_conf"] >= 0.5
+    (base / "mesh.yaml").write_text(yaml.safe_dump(cfg(auto=False)))
+    assert main(["tune", str(base / "mesh.yaml"), "status"]) == 0
+    assert "suggested cascade.small_conf for v1" in capsys.readouterr().out
