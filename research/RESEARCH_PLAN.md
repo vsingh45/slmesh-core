@@ -42,6 +42,7 @@ can the mesh keep learning from feedback without getting worse when the world ch
 | L5 | REAL Banking77 | Security view: held-out-intent macro-F1 0.741 vs TF-IDF 0.685 (passes). 77-way: 0.884 vs TF-IDF 0.888 (fails the bar; within one standard error, so roughly tied) |
 | L6 | REAL Banking77 security | TF-IDF-first cascade passes both criteria: test acc 0.994 vs LoRA 0.993 with only 2.6% sent to LoRA; held-out-intent macro-F1 0.733 vs LoRA 0.741 (within the 0.02 bar) |
 | L7 | REAL Banking77 security (simulated label noise) | Guarded scheduled retraining learns from clean labels (0.689 → 0.949, equal to full training). With 20% wrong labels the guard let a worse version through in 2 of 5 orders (criterion 2 fails); guarded ≥ unguarded (0.792 vs 0.780) |
+| L8 | REAL Banking77 security (simulated label noise) | Stronger-guard follow-up to L7 (1,000-item trusted guard, tol 1/n, 10 orders): registered, not run |
 
 Open caveat: the 100-item synthetic review file (`synth/review_100.csv`) has not been hand-labelled, so the synthetic labels are
 rule-assigned and not hand-verified.
@@ -50,7 +51,8 @@ rule-assigned and not hand-verified.
 
 1. ~~Run L6~~ done: passes (see table).
 2. ~~Run L7~~ done: learns with clean labels; not safe with noisy labels yet. Candidate next test (not registered): a larger
-   guard set or a stricter acceptance rule, judged on the same "never gets worse" bar.
+   guard set or a stricter acceptance rule, judged on the same "never gets worse" bar. Now registered as **L8**
+   (1,000-item trusted guard, tol 1/n, 10 orders); script not yet written or run.
 3. **Hand-check the synthetic labels** (user task: fill `review_100.csv`). Until then synthetic results stay provisional.
 4. **SAM drift.** The guard rejects SAM updates through interference, not label conflicts. Candidate next test (not
    registered): scheduled full retraining with the guard, which block H also points to.

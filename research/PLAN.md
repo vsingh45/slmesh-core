@@ -1016,3 +1016,29 @@ Reading: from clean labels, scheduled full retraining with the guard learns as w
 with tol 0.01 (one item) cannot see test-F1 drops of 0.02. Descriptive only, not a criterion: the online arm's held-out-intent
 macro-F1 (0.79 clean, 0.81 noisy) is above full training (0.74), while its test macro-F1 is lower. This is not explained
 here and is not a finding. Caveats as registered: simulated noise, one dataset, TF-IDF only.
+
+### Block L8: PRE-REGISTRATION of a stronger-guard self-training test (REAL Banking77 security view, simulated label noise; written and committed BEFORE the script exists and before any L8 number is computed)
+Why (outcome-motivated follow-up, disclosed): L7 criterion (2) failed. With 20% wrong labels the 100-item guard accepted a
+worse model in 2 of 5 orders. Likely cause (from the guard's design, not from new numbers): the test set is 5.5% security.
+Macro-F1 there moves with small changes in the false-positive rate on "other", and a guard with 60 "other" items cannot see
+a 1% false-positive change. L8 asks whether a larger trusted guard with the strictest tolerance the tool allows stops
+noisy labels from making the model worse.
+Setup: same as L7 (cold start 500 stratified from `security_train`, seed 0; full retrain every 500 labels by the
+`train_tfidf.py` procedure; exported to the tool JSON and scored by `TfidfLRBackend`), except:
+- Trusted guard: 1,000 items drawn stratified (seed 0) from `security_train` minus the cold-start seed. Their labels are
+  never flipped (a curated set). The stream is the remaining 6,900 items, still filtered by the tool's near-duplicate rule
+  against the guard in use (count reported).
+- Orders 0–9 (10 orders; 0–4 are the orders L7 used, 5–9 are new); noise 0% and 20%, flips drawn as in L7.
+- In each order every arm sees the same candidate sequence; only the acceptance rule differs:
+  unguarded | A: L7 guard (`security_guard`, 100 items, tol 0.01) | **B (primary): 1,000-item guard, tol 0.001 = 1/n** |
+  C: 1,000-item guard, tol 0.01 (descriptive, separates size from tolerance).
+Criteria (arm B only; `security_test` is used only for scoring):
+  (1) 20% noise: in none of the 10 orders does B accept a version whose test macro-F1 is more than 0.01 below the version it
+      replaced;
+  (2) clean labels: B's final test macro-F1, mean over 10 orders, is at least static + 0.02 (it still learns);
+  (3) 20% noise: B's final test macro-F1, mean over 10 orders, is at least the unguarded arm's.
+Also reported: accepted and rejected counts, held-out-intent macro-F1, and the same drop count for A and C (descriptive).
+One run; no re-runs or setting changes after seeing results. If (1) fails, the tool's automatic retraining (TOOL_PLAN S2)
+stays opt-in for trusted labels. Caveats: a 1,000-item trusted set is a lot for a user to supply, so a pass would be followed
+by a guard-size test; the noise is simulated random flips; one dataset; TF-IDF only; the guard comes from training data
+(the test sets are not touched).
