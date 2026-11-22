@@ -1141,3 +1141,18 @@ Also reported: mean and standard deviation over seeds for every metric. The L6 c
 One run per seed and view; no re-runs or setting changes after seeing results. A run that crashes before writing a
 result is resumed from its cache; that is not a re-run. Caveats: three seeds is still few; one small model; the security
 grouping is ours.
+
+### Block L11: PRE-REGISTRATION of seeds 3 and 4 for the Banking77 LoRA runs (REAL data, CC BY 4.0; RESULT-MOTIVATED follow-up to L10, disclosed; written before any L11 run)
+Why (result-motivated, disclosed): in L10 the security view's held-out-intent macro-F1 spread over seeds 0–2 was
+0.718–0.762, about 4.4 points. That is more than "a few points", the threshold set beforehand for adding seeds. The
+decision to add seeds was taken after seeing those three security numbers, and before any L10 multiclass number existed.
+Both views get the same two extra seeds, so the 77-way result also rests on five seeds.
+Setup: identical to L10 (`research/train_banking77_lora.py --seed S`, S = 3 and 4). Order: security 3, security 4,
+multiclass 3, multiclass 4. The runs start only after L10's last run ends.
+Criteria (over seeds 0–4; L10's verdicts on seeds 0–2 stand as registered and are reported separately):
+  (1) security held-out-intent macro-F1 ≥ 0.685 for every one of the five seeds;
+  (2) 77-way official-test accuracy, mean over seeds 0–4: "ahead" if ≥ 0.894, "behind" if ≤ 0.882, otherwise "tied";
+  (3) security test accuracy, mean over seeds 0–4, ≥ 0.986.
+Also reported: per-seed values, mean, standard deviation and a 95% t-interval for each metric. One run per seed and view,
+no re-runs; a crashed run is resumed from its cache. No further seeds are added on the basis of L11's results.
+Caveats: five seeds of one small model; the security grouping is ours.
