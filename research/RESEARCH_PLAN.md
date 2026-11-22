@@ -1,5 +1,7 @@
 # SLMesh research plan (short version)
 
+End-to-end overview: [`docs/PROJECT_OVERVIEW.md`](../docs/PROJECT_OVERVIEW.md).
+
 This is the forward plan for **research** (`research/` only; the tool never imports it). The full experiment log, with every
 pre-registration, result and correction, is [`PLAN.md`](PLAN.md). The tool plan is separate:
 [`docs/TOOL_PLAN.md`](../docs/TOOL_PLAN.md). Last updated 2026-11-21.

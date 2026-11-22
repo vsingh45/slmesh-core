@@ -1,5 +1,7 @@
 # SLMesh tool plan
 
+End-to-end overview: [`docs/PROJECT_OVERVIEW.md`](PROJECT_OVERVIEW.md).
+
 This is the plan for the **tool** (`slmesh/`, `examples/`, `tests/`, `docs/`). The research plan is separate:
 [`research/RESEARCH_PLAN.md`](../research/RESEARCH_PLAN.md) (short) and [`research/PLAN.md`](../research/PLAN.md)
 (full experiment log). Last updated 2026-11-21.

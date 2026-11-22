@@ -147,6 +147,9 @@ Use it with labels you trust. Leave `auto` off to retrain by hand with `slmesh t
 
 ## Research
 
+For a one-page overview of the whole project (tool, research results, status and next steps), see
+[`docs/PROJECT_OVERVIEW.md`](docs/PROJECT_OVERVIEW.md).
+
 Everything research-related — plan, datasets, experiment runner, results — lives in
 [`research/`](research/). The tool never imports from it.
 
