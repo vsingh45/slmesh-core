@@ -1122,3 +1122,22 @@ less (0.938 vs 0.952). So there is no evidence to replace the tool's Guard rule.
 Consequence: TOOL_PLAN S2 can ship as opt-in, with the existing guard, numbered versions and rollback, described
 honestly. It improves on no guard on average but can occasionally accept a worse version under noisy labels.
 "Never gets worse" is not supported by L7–L9.
+
+### Block L10: PRE-REGISTRATION of a multi-seed check of the Banking77 LoRA results (REAL data, CC BY 4.0; written and committed BEFORE the runs)
+Why: every LoRA result so far is one seed. L5's two conclusions (the security view generalises to unseen intents
+better than TF-IDF; 77-way is roughly tied with TF-IDF) should be checked across seeds before the tool or a paper
+relies on them.
+Setup: `research/train_banking77_lora.py` exactly as registered in L5 (same data, prompt, hyperparameters, scorer). The
+only change is `seed` = 1 and 2 (it sets both mlx-lm's seed and the shuffle of the internal validation slice). Runs:
+security seed 1, security seed 2, multiclass seed 1, multiclass seed 2, in that order. Seed 0 is L5's existing result.
+Adapters and caches go to `~/slmesh-work/banking77_lora/<view>_seed<s>/`; results to
+`research/results/banking77_lora_<view>_seed<s>.json`. Each test set is scored once per seed.
+Criteria (TF-IDF comparators from L5; TF-IDF is deterministic):
+  (1) security held-out-intent macro-F1 ≥ 0.685 for every one of seeds 0, 1 and 2;
+  (2) 77-way official-test accuracy, mean over seeds 0–2: "ahead" if ≥ 0.894, "behind" if ≤ 0.882, otherwise "tied"
+      (0.888 ± 0.006, about one binomial standard error at n = 3,079);
+  (3) security test accuracy, mean over seeds 0–2, ≥ 0.986 (TF-IDF).
+Also reported: mean and standard deviation over seeds for every metric. The L6 cascade is not re-run here.
+One run per seed and view; no re-runs or setting changes after seeing results. A run that crashes before writing a
+result is resumed from its cache; that is not a re-run. Caveats: three seeds is still few; one small model; the security
+grouping is ours.
