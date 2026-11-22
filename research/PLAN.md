@@ -1096,3 +1096,29 @@ results split by orders 0–9 and 10–19.
 One run; no re-runs or setting changes after seeing results. If all three criteria pass, rule R becomes a candidate for the
 tool's Guard (TOOL_PLAN S2), behind its own tests. Caveats: simulated random flips; one dataset; TF-IDF only; the bootstrap
 seed and the 0.01 margin are fixed here and not tuned.
+
+### Block L9 RESULT (REAL data, CC BY 4.0; security grouping is ours; label noise is simulated; run once as registered; `research/results/block_l9_paired_rule.json`)
+Run with `/opt/homebrew/bin/python3.11`. Script: `research/self_training_l9.py`. Its vectorised macro-F1 was checked against
+sklearn on random arrays before the run; no experiment data was used for that check. Determinism check: for orders 0–9
+arm A gives the same per-order numbers as in L8.
+
+Final test macro-F1, mean over 20 orders (in brackets: orders in which the arm accepted a version more than 0.01 worse):
+
+| Arm | Clean labels | 20% flipped labels |
+|---|---|---|
+| Unguarded | 0.953 | 0.745 |
+| A: tool's current rule, 100-item guard | 0.952 (2) | 0.798 (1) |
+| **R1000: paired-bootstrap rule, 1,000-item guard (primary)** | **0.938 (0)** | **0.790 (1)** |
+| R100: paired-bootstrap rule, 100-item guard | 0.947 (1) | 0.752 (0) |
+
+Criterion (1) NOT MET: in noisy order 4 R1000 accepted the very first candidate (500 stream labels), which took test macro-F1
+from 0.689 to 0.641. It made no other bad acceptance in 20 noisy and 20 clean orders. Criterion (2) MET: 0.938 ≥ 0.953 − 0.02.
+Criterion (3) MET: 0.790 vs 0.745. The split by orders (0–9 seen in L8, 10–19 new) shows the same picture in both halves.
+Reading: no acceptance rule tested so far (L7–L9) guarantees "never gets worse" under 20% random label flips. Every guarded
+arm improves the average over no guard by about 0.05 macro-F1, and the bad acceptances are rare: 0–2 per 20 orders,
+mostly 0.01–0.05. The new rule R did not do clearly better than the tool's current rule A. On noisy labels A was
+slightly higher (0.798 vs 0.790, descriptive). On clean labels R1000 made fewer bad acceptances (0 vs 2) but learned a little
+less (0.938 vs 0.952). So there is no evidence to replace the tool's Guard rule.
+Consequence: TOOL_PLAN S2 can ship as opt-in, with the existing guard, numbered versions and rollback, described
+honestly. It improves on no guard on average but can occasionally accept a worse version under noisy labels.
+"Never gets worse" is not supported by L7–L9.
