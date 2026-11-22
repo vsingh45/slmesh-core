@@ -116,5 +116,32 @@ class MlxLoraTrainer:
     def make_scorer(self, node, guard) -> Callable[[Path | None], Sequence[float]]:
         return lambda adapter: self.score_texts(node, guard.texts, adapter)
 
+    # -- serving: fuse the adapter into the base model and import it into Ollama ------------ #
+    def export_ollama(self, adapter: Path, out_dir: Path, name: str, ollama: str = "ollama",
+                      keep_fused: bool = False, run: Callable = subprocess.run) -> dict[str, Any]:
+        """`mlx_lm.fuse` (HF safetensors), then `ollama create NAME` from them, the path checked by hand in research
+        block I (Ollama verdicts matched MLX on 100/100 guard messages). GGUF is not used: `mlx_lm.fuse --export-gguf`
+        refuses Qwen3. Ollama copies the weights into its own store, so the fused copy (about 1.2 GB for Qwen3-0.6B)
+        is deleted afterwards unless keep_fused."""
+        import shutil
+        out_dir = Path(out_dir)
+        fused = out_dir / "fused"
+        out_dir.mkdir(parents=True, exist_ok=True)
+        log = out_dir / "serve.log"
+        steps = [[self.python, "-m", "mlx_lm.fuse", "--model", self.model, "--adapter-path", str(adapter),
+                  "--save-path", str(fused)],
+                 [ollama, "create", name, "-f", str(out_dir / "Modelfile")]]
+        with open(log, "w") as f:
+            r = run(steps[0], stdout=f, stderr=subprocess.STDOUT)
+            if r.returncode != 0:
+                raise RuntimeError(f"mlx_lm.fuse failed (exit {r.returncode}); see {log}")
+            (out_dir / "Modelfile").write_text(f"FROM {fused.resolve()}\n")
+            r = run(steps[1], stdout=f, stderr=subprocess.STDOUT)
+            if r.returncode != 0:
+                raise RuntimeError(f"ollama create failed (exit {r.returncode}); see {log}")
+        if not keep_fused:
+            shutil.rmtree(fused, ignore_errors=True)
+        return {"ollama_model": name, "adapter": str(adapter), "log": str(log), "kept_fused": keep_fused}
+
 
 register_trainer("mlx-lora", MlxLoraTrainer)

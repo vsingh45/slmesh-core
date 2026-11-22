@@ -9,6 +9,7 @@
   slmesh tune mesh.yaml run [--force]    train a candidate; accepted only if the guard passes
   slmesh tune mesh.yaml rollback N       activate an accepted version (0 = untuned)
   slmesh tune mesh.yaml import FILE      add a labelled .jsonl/.csv to the label store (then: tune run)
+  slmesh tune mesh.yaml serve [--name N] fuse the active LoRA version and import it into Ollama
 """
 from __future__ import annotations
 
@@ -39,11 +40,13 @@ def main(argv: list[str] | None = None) -> int:
 
     tn = sub.add_parser("tune", help="fine-tune a node from logged feedback (guard-gated)")
     tn.add_argument("config")
-    tn.add_argument("action", choices=["status", "export", "run", "rollback", "import"])
+    tn.add_argument("action", choices=["status", "export", "run", "rollback", "import", "serve"])
     tn.add_argument("arg", nargs="?", help="export: output file; rollback: version number; import: input file")
     tn.add_argument("--map", default="", help="import: rename labels, e.g. security=scam,other=benign")
     tn.add_argument("--text-field", default="text", help="import: name of the text column")
     tn.add_argument("--label-field", default="label", help="import: name of the label column")
+    tn.add_argument("--name", help="serve: Ollama model name (default slmesh-<node>-v<version>)")
+    tn.add_argument("--keep-fused", action="store_true", help="serve: keep the fused weights (about 1.2 GB)")
     tn.add_argument("--force", action="store_true", help="run even if not enough new labels")
 
     a = ap.parse_args(argv)
@@ -73,7 +76,7 @@ def _tune(a) -> int:
     base = Path(a.config).parent
     try:
         mesh = load_mesh(a.config)
-        t = build_tuner(cfg, base, mesh, need_trainer=(a.action == "run"))
+        t = build_tuner(cfg, base, mesh, need_trainer=(a.action in ("run", "serve")))
     except ValueError as e:
         print(f"error: {e}")
         return 2
@@ -128,6 +131,26 @@ def _tune(a) -> int:
         print(f"imported {len(items)} labels from {a.arg} ({n_scam} scam, {len(items) - n_scam} benign); "
               f"skipped {skipped}; {near} near-duplicate a guard text and will not be trained on. "
               f"due: {t.due()} (run: slmesh tune {a.config} run)")
+    elif a.action == "serve":
+        if not hasattr(t.trainer, "export_ollama"):
+            print(f"error: trainer '{t.trainer.name}' has nothing to serve through Ollama "
+                  "(tfidf-lr versions are served in-process by slmesh up)")
+            return 2
+        if not t.active:
+            print("error: no accepted version to serve (run: slmesh tune ... run)")
+            return 2
+        e = t.registry["versions"][t.active - 1]
+        name = a.name or f"slmesh-{t.node.name}-v{t.active}"
+        try:
+            out = t.trainer.export_ollama(Path(e["artifact"]), t.dir / f"v{t.active}" / "serve", name,
+                                          keep_fused=a.keep_fused)
+        except (RuntimeError, OSError) as ex:
+            print(f"error: {ex}")
+            return 1
+        e["ollama_model"] = name
+        t._save()
+        print(f"v{t.active} is now the Ollama model '{name}'. To use it, set nodes.{t.node.name}.model: {name} "
+              f"with an ollama backend (log: {out['log']})")
     elif a.action == "rollback":
         try:
             t.rollback(int(a.arg))

@@ -81,3 +81,38 @@ def test_single_label_rejected():
     from slmesh.learn.trainers.mlx_lora import MlxLoraTrainer
     with pytest.raises(ValueError):
         MlxLoraTrainer({"model": "m", "labels": ["only"]})
+
+
+def test_export_ollama_fuses_then_creates_and_cleans_up(tmp_path):
+    from slmesh.learn.trainers.mlx_lora import MlxLoraTrainer
+    calls = []
+
+    class R:
+        def __init__(self, code):
+            self.returncode = code
+
+    def fake_run(cmd, **kw):
+        calls.append(cmd)
+        if "mlx_lm.fuse" in cmd:
+            (tmp_path / "out" / "fused").mkdir(parents=True)
+            (tmp_path / "out" / "fused" / "model.safetensors").write_text("w")
+        return R(0)
+
+    tr = MlxLoraTrainer({"model": "base-model", "python": "py"})
+    out = tr.export_ollama(tmp_path / "adapter", tmp_path / "out", "my-model", run=fake_run)
+    assert calls[0][:3] == ["py", "-m", "mlx_lm.fuse"] and "--adapter-path" in calls[0]
+    assert calls[1][:3] == ["ollama", "create", "my-model"]
+    assert (tmp_path / "out" / "Modelfile").read_text().startswith("FROM ")
+    assert not (tmp_path / "out" / "fused").exists() and out["ollama_model"] == "my-model"
+
+
+def test_export_ollama_reports_a_failed_step(tmp_path):
+    import pytest
+    from slmesh.learn.trainers.mlx_lora import MlxLoraTrainer
+
+    class R:
+        returncode = 1
+
+    tr = MlxLoraTrainer({"model": "base-model", "python": "py"})
+    with pytest.raises(RuntimeError, match="mlx_lm.fuse failed"):
+        tr.export_ollama(tmp_path / "adapter", tmp_path / "out", "m", run=lambda cmd, **kw: R())

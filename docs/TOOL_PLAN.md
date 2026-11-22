@@ -30,8 +30,8 @@ This is the plan for the **tool** (`slmesh/`, `examples/`, `tests/`, `docs/`). T
 Current limits:
 - **Binary tasks only in the mesh.** Judges and the cascade work on scam / not scam. The trainer can score many labels
   (`score_multiclass`), but nodes, the cascade and the guard do not yet handle a multi-class verdict.
-- **LoRA serving.** Ollama can serve a fused LoRA Qwen3 (checked in research block I); `mlx_lm.fuse --export-gguf` refuses Qwen3, so
-  there is no llama.cpp GGUF path yet. Serving is a manual step.
+- **LoRA serving.** `slmesh tune serve` fuses the active adapter and imports it into Ollama (T6). The mesh config is not
+  edited for you, and there is no llama.cpp GGUF path (`mlx_lm.fuse --export-gguf` refuses Qwen3).
 - Automatic retraining is `tfidf-lr` only, and `slmesh tune rollback` in another shell takes effect on the next `slmesh up`.
 
 ## Next tool steps (in order)
@@ -43,7 +43,7 @@ Current limits:
 | T3 | Threshold helper: pick the cascade threshold from cross-validated TF-IDF confidences (no test data) | L6 passes | **done**: the `tfidf-lr` trainer stores a suggested `cascade.small_conf` (L6 rule, target 0.995); `slmesh tune status` prints it. It does not edit the config |
 | T4 | Multi-class judges: a verdict with N labels through nodes, cascade and guard | L5 multiclass result (is a 0.6B LoRA useful on 77 intents?) | on hold: L5 found LoRA roughly tied with TF-IDF (0.884 vs 0.888), not ahead |
 | T5 | Scheduled, guard-gated full retraining for `tfidf-lr` (instead of per-batch SGD) | A research test; block H found per-batch updates did not help and full retraining did; L7 tested it with the guard (learns from clean labels; not safe yet with noisy labels) | clean-label case supported by L7 |
-| T6 | LoRA adapter serving helper (fuse, then import into Ollama) wired into `slmesh tune` | Block I checked it by hand; needs a repeatable test | to plan |
+| T6 | LoRA adapter serving helper (fuse, then import into Ollama) wired into `slmesh tune` | Block I checked it by hand | **done**: `slmesh tune mesh.yaml serve [--name N]` runs `mlx_lm.fuse` then `ollama create`, records the name in the registry and deletes the 1.2 GB fused copy. Unit-tested with the commands mocked; not yet run live from the CLI |
 | T7 | Agent Lightning trainer (reward-based, uses implicit feedback) | Its 1.0 API checked; research E5 | later (v0.3) |
 
 ## Self-training mode (the product goal)

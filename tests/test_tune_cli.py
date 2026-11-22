@@ -126,3 +126,27 @@ def test_import_rejects_missing_or_unusable_files(tmp_path, capsys):
     (tmp_path / "bad.jsonl").write_text(json.dumps({"text": "x", "label": "maybe"}))
     assert main(["tune", cfg, "import", str(tmp_path / "bad.jsonl")]) == 2
     assert "no usable rows" in capsys.readouterr().out
+
+
+class ServingTrainer(FakeTrainer):
+    def export_ollama(self, adapter, out_dir, name, keep_fused=False):
+        out_dir.mkdir(parents=True, exist_ok=True)
+        return {"ollama_model": name, "log": str(out_dir / "serve.log")}
+
+
+def test_serve_needs_an_accepted_version_and_records_the_ollama_name(tmp_path, capsys):
+    register_trainer("fake", ServingTrainer)
+    cfg = setup(tmp_path)
+    assert main(["tune", cfg, "serve"]) == 2  # nothing accepted yet
+    assert main(["tune", cfg, "run"]) == 0
+    assert main(["tune", cfg, "serve"]) == 0
+    reg = json.loads((tmp_path / "tune" / "registry.json").read_text())
+    assert reg["versions"][0]["ollama_model"] == "slmesh-security-v1"
+    assert "set nodes.security.model: slmesh-security-v1" in capsys.readouterr().out
+
+
+def test_serve_refuses_trainers_without_ollama_export(tmp_path, capsys):
+    cfg = setup(tmp_path)
+    assert main(["tune", cfg, "run"]) == 0
+    assert main(["tune", cfg, "serve"]) == 2
+    assert "nothing to serve" in capsys.readouterr().out
