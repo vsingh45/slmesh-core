@@ -945,6 +945,26 @@ project. The tool already supports it (`tfidf-lr` node as the cascade's first st
 cascade on the smishing data (0.975 vs 0.942 for the security model alone, cost 1.7 vs 8.0, test n=120). L6 is therefore a
 replication on a second real dataset with the LoRA model as the second stage, not a first test of the idea.
 
+### Block L6 RESULT (REAL data, CC BY 4.0; security grouping is ours; run once as registered; `research/results/block_l6_cascade.json`)
+Process note: the first launch stalled on an iCloud read and was killed with no output; the second was refused by the shell
+(`timeout` is not installed on macOS) before the script started. Neither produced a number, so the run reported here is the
+first and only one that computed results. Script: `research/cascade_l6.py`; LoRA answers are the cached L5 scores.
+
+Threshold from out-of-fold TF-IDF on `security_train` only: t = 0.81 (OOF coverage 0.977, OOF accuracy 0.9954 on those items).
+
+| Test set | TF-IDF only (acc / macro-F1) | LoRA only | Cascade at t = 0.81 | Share sent to LoRA |
+|---|---|---|---|---|
+| security_test (n=2799) | 0.986 / 0.931 | 0.993 / 0.969 | 0.994 / 0.971 | 2.6% |
+| held-out intents (n=1236) | 0.803 / 0.685 | 0.807 / 0.741 | 0.826 / 0.733 | 12.9% |
+
+Sanity check: TF-IDF only reproduces L5 (0.986 / 0.931). Criterion (1) MET: cascade accuracy 0.9939 ≥ LoRA 0.9932 − 0.002,
+with 2.6% escalated (bar: ≤ 50%). Criterion (2) MET: held-out macro-F1 0.733 ≥ 0.741 − 0.02.
+Reading: on in-distribution messages the cheap model answers 97% of items at 99.6% accuracy and the cascade matches LoRA while
+calling it on about 1 item in 40. On unseen intents TF-IDF is confidently wrong more often (84.6% accuracy on the items it
+keeps), so macro-F1 is 0.008 below LoRA alone; it is within the bar, not ahead. The sweep (descriptive only, not used for any
+choice) shows higher t would have done better on held-out intents; that is an observation, not a new setting. Caveats as
+registered: one LoRA seed, seven held-out intents, our security grouping. This replicates block G on a second real dataset.
+
 ### Block L7: PRE-REGISTRATION of a self-training stream test (REAL Banking77 security view; written and committed BEFORE the run)
 Why: the tool should be plugged in and improve from use, without the user running training. Block H found per-batch online
 SGD did not help and full retraining did (not tested with a guard). This tests the design the tool would ship: scheduled,
