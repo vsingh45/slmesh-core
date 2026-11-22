@@ -9,13 +9,12 @@ from __future__ import annotations
 import json
 import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
-from threading import Lock
 
 from .mesh import Mesh
 
 
 def make_handler(mesh: Mesh, model_name: str = "mesh"):
-    lock = Lock()            # planners are not thread-safe; serialize runs
+    lock = mesh.lock         # planners are not thread-safe; serialize runs (and automatic model swaps)
     pending: dict[str, tuple] = {}  # request_id -> (ctx, trace) awaiting feedback
 
     class Handler(BaseHTTPRequestHandler):
@@ -65,13 +64,16 @@ def make_handler(mesh: Mesh, model_name: str = "mesh"):
                 })
             if path == "/v1/feedback":
                 rid, reward, label = body.get("request_id"), body.get("reward"), body.get("label")
-                if rid not in pending or (reward is None and label is None) or (
+                if (reward is None and label is None) or (
                         reward is not None and not isinstance(reward, (int, float))) or (
                         label is not None and label not in ("scam", "benign")):
                     return self._send(400, {"error": "unknown request_id, or bad reward/label"})
-                with lock:
-                    ctx, trace = pending.pop(rid)
-                    mesh.feedback(ctx, trace, None if reward is None else float(reward), label)
+                with lock:  # check and pop together: a repeated request_id gets a 400, not a crash
+                    got = pending.pop(rid, None)
+                    if got is not None:
+                        mesh.feedback(got[0], got[1], None if reward is None else float(reward), label)
+                if got is None:
+                    return self._send(400, {"error": "unknown request_id, or bad reward/label"})
                 return self._send(200, {"ok": True})
             self._send(404, {"error": "not found"})
 

@@ -154,3 +154,106 @@ def test_status_shows_suggested_cascade_threshold(base, capsys):
     (base / "mesh.yaml").write_text(yaml.safe_dump(cfg(auto=False)))
     assert main(["tune", str(base / "mesh.yaml"), "status"]) == 0
     assert "suggested cascade.small_conf for v1" in capsys.readouterr().out
+
+
+# --- regressions from the S2 review (2026-11-22) ------------------------------------------------- #
+
+def test_cli_rollback_is_served_and_not_undone_by_the_server(base):
+    pytest.importorskip("sklearn")
+    import yaml
+    from slmesh.cli import main
+    mesh = build_mesh(cfg(), base_dir=base)
+    untuned = mesh.nodes["classify"].backend
+    feed(mesh, 20)
+    mesh.auto.join(timeout=60)
+    assert mesh.auto.tuner.active == 1
+    (base / "mesh.yaml").write_text(yaml.safe_dump(cfg()))
+    assert main(["tune", str(base / "mesh.yaml"), "rollback", "0"]) == 0  # another process, same registry
+    feed(mesh, 1)                                                        # next feedback notices it
+    assert mesh.nodes["classify"].backend is untuned
+    assert json.loads((base / "tune" / "registry.json").read_text())["active"] == 0
+    feed(mesh, 19)                       # the next automatic run keeps v1's entry and its own
+    mesh.auto.join(timeout=60)
+    reg = json.loads((base / "tune" / "registry.json").read_text())
+    assert [e["v"] for e in reg["versions"]] == [1, 2]
+
+
+def test_only_one_tuning_run_per_tune_dir(base):
+    mesh = build_mesh(cfg(auto=False), base_dir=base)
+    from slmesh.learn.tune import build_tuner
+    t1 = build_tuner(cfg(auto=False), base, mesh)
+    t2 = build_tuner(cfg(auto=False), base, mesh)
+    with t1._exclusive():
+        with pytest.raises(RuntimeError, match="already using"):
+            t2.tune()
+
+
+def test_registry_save_is_atomic(base, monkeypatch):
+    mesh = build_mesh(cfg(auto=False), base_dir=base)
+    from slmesh.learn.tune import build_tuner
+    import slmesh.learn.tune as tune_mod
+    t = build_tuner(cfg(auto=False), base, mesh)
+    t._save()
+    good = (base / "tune" / "registry.json").read_text()
+
+    def boom(src, dst):
+        raise OSError("crash during save")
+    monkeypatch.setattr(tune_mod.os, "replace", boom)
+    t.registry["active"] = 99
+    with pytest.raises(OSError):
+        t._save()
+    assert (base / "tune" / "registry.json").read_text() == good  # the old file is intact
+
+
+def test_auto_with_a_non_serving_trainer_still_allows_cli_commands(base, capsys):
+    import yaml
+    from slmesh.cli import main
+    bad = cfg(trainer={"type": "mlx-lora", "model": "x"})
+    with pytest.raises(ValueError, match="cannot"):
+        build_mesh(bad, base_dir=base)               # slmesh up refuses, with a clear message
+    (base / "mesh.yaml").write_text(yaml.safe_dump(bad))
+    assert main(["tune", str(base / "mesh.yaml"), "status"]) == 0   # but the CLI still works
+    assert main(["run", str(base / "mesh.yaml"), "hello"]) == 0
+
+
+def test_label_count_is_incremental_and_ignores_a_partial_line(tmp_path):
+    p = tmp_path / "labels.jsonl"
+    s = LabelStore(p)
+    assert s.count() == 0
+    s.add("a", "scam")
+    s.add("b", "benign")
+    assert s.count() == 2
+    with open(p, "a") as f:
+        f.write('{"text": "c", "lab')            # still being written
+    assert s.count() == 2
+    with open(p, "a") as f:
+        f.write('el": "scam"}\n')
+    assert s.count() == 3 == len(s.rows())
+
+
+def test_repeated_feedback_for_one_request_gets_400_not_a_crash(base):
+    import threading
+    import urllib.error
+    import urllib.request
+    from http.server import ThreadingHTTPServer
+    from slmesh.server import make_handler
+    mesh = build_mesh(cfg(auto=False), base_dir=base)
+    srv = ThreadingHTTPServer(("127.0.0.1", 0), make_handler(mesh))
+    threading.Thread(target=srv.serve_forever, daemon=True).start()
+    url = f"http://127.0.0.1:{srv.server_address[1]}/v1"
+
+    def post(path, body):
+        req = urllib.request.Request(url + path, json.dumps(body).encode(), {"Content-Type": "application/json"})
+        try:
+            return urllib.request.urlopen(req).status
+        except urllib.error.HTTPError as e:
+            return e.code
+    try:
+        req = urllib.request.Request(url + "/chat/completions",
+                                     json.dumps({"messages": [{"role": "user", "content": "hi"}]}).encode(),
+                                     {"Content-Type": "application/json"})
+        rid = json.loads(urllib.request.urlopen(req).read())["id"].split("-", 1)[1]
+        assert post("/feedback", {"request_id": rid, "label": "benign"}) == 200
+        assert post("/feedback", {"request_id": rid, "label": "benign"}) == 400
+    finally:
+        srv.shutdown()

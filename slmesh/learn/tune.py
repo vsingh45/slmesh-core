@@ -12,9 +12,13 @@ registry, pinned in slmesh.lock, and rollback only changes which version is acti
 """
 from __future__ import annotations
 
+import fcntl
 import hashlib
 import json
+import os
+import threading
 import time
+from contextlib import contextmanager
 from pathlib import Path
 from typing import Any, Callable, Iterable, Protocol, Sequence
 
@@ -32,6 +36,24 @@ class LabelStore:
 
     def __init__(self, path: str | Path):
         self.path = Path(path)
+        self._counted = (0, 0)  # (bytes already counted, complete rows in them)
+
+    def count(self) -> int:
+        """Number of complete rows, read incrementally (only bytes appended since the last call), so checking
+        whether a run is due costs O(new labels), not O(all labels)."""
+        if not self.path.exists():
+            return 0
+        off, n = self._counted
+        size = self.path.stat().st_size
+        if size < off:  # file was replaced or truncated: count again from the start
+            off, n = 0, 0
+        with open(self.path, "rb") as f:
+            f.seek(off)
+            chunk = f.read()
+        end = chunk.rfind(b"\n") + 1  # ignore a last line that is still being written
+        n += sum(1 for line in chunk[:end].split(b"\n") if line.strip())
+        self._counted = (off + end, n)
+        return n
 
     def add(self, text: str, label: str, source: str = "explicit", origin: str | None = None) -> None:
         self.add_many([(text, label)], source=source, origin=origin)
@@ -163,22 +185,53 @@ class Tuner:
         self.dir = Path(dir)
         self.dir.mkdir(parents=True, exist_ok=True)
         self.registry_path = self.dir / "registry.json"
-        self.registry = (json.loads(self.registry_path.read_text()) if self.registry_path.exists()
-                         else {"node": node.name, "active": 0, "versions": []})
+        self.registry = self._load()
+
+    def _load(self) -> dict[str, Any]:
+        """Read the registry from disk. Called before every read-modify-write, so a running server and the
+        CLI (rollback, run) never act on a stale copy."""
+        if self.registry_path.exists():
+            return json.loads(self.registry_path.read_text())
+        return {"node": self.node.name, "active": 0, "versions": []}
+
+    def reload(self) -> None:
+        self.registry = self._load()
 
     @property
     def active(self) -> int:
         return self.registry["active"]
 
     def _save(self) -> None:
-        self.registry_path.write_text(json.dumps(self.registry, indent=2))
+        """Atomic: write a temporary file, then rename it over the registry (a crash never leaves half a file)."""
+        tmp = self.registry_path.with_name(f".registry.{os.getpid()}.{threading.get_ident()}.tmp")
+        tmp.write_text(json.dumps(self.registry, indent=2))
+        os.replace(tmp, self.registry_path)
+
+    @contextmanager
+    def _exclusive(self):
+        """One tuning run at a time per tune dir, across processes (server thread and CLI)."""
+        with open(self.dir / ".tune.lock", "w") as f:
+            try:
+                fcntl.flock(f, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            except BlockingIOError:
+                raise RuntimeError(f"another tuning run is already using {self.dir}") from None
+            try:
+                yield
+            finally:
+                fcntl.flock(f, fcntl.LOCK_UN)
 
     def due(self) -> bool:
+        self.reload()
         used = self.registry["versions"][-1]["n_rows"] if self.registry["versions"] else 0
-        return len(self.store.rows()) - used >= self.min_new
+        return self.store.count() - used >= self.min_new
 
     def tune(self) -> dict[str, Any]:
         """Run one candidate. Returns the registry entry with `accepted` set."""
+        with self._exclusive():
+            return self._tune()
+
+    def _tune(self) -> dict[str, Any]:
+        self.reload()
         rows = self.store.rows()
         examples = export_sft(self.node, rows, holdout=self.holdout)
         if not examples:
@@ -194,6 +247,7 @@ class Tuner:
                  "adapters_sha": _adapters_sha(), "train_data_sha": _json_sha(examples),
                  "guard_sha": self.guard.sha, "n_rows": len(rows), "n_examples": len(examples),
                  "accepted": ok, "guard_before": before, "guard_after": after, "ts": time.time()}
+        self.reload()  # a CLI rollback may have happened while this run trained; keep it unless we accept
         self.registry["versions"].append(entry)
         if ok:
             self.registry["active"] = v
@@ -201,6 +255,7 @@ class Tuner:
         return entry
 
     def rollback(self, version: int) -> None:
+        self.reload()
         if version != 0 and not any(e["v"] == version and e["accepted"] for e in self.registry["versions"]):
             raise ValueError(f"version {version} is not an accepted version")
         self.registry["active"] = version

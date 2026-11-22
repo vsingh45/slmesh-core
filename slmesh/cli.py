@@ -54,7 +54,7 @@ def main(argv: list[str] | None = None) -> int:
         from .server import serve
         serve(load_mesh(a.config), a.host, a.port)
     elif a.cmd == "run":
-        trace, _ = load_mesh(a.config).run(a.text)
+        trace, _ = load_mesh(a.config, auto=False).run(a.text)
         print(json.dumps(trace.to_dict(), indent=2))
     elif a.cmd == "cards":
         for c in list_cards():
@@ -72,12 +72,13 @@ def _tune(a) -> int:
     import yaml
     from .learn.tune import build_tuner, export_sft, read_labelled_file
     from .learn import trainers  # noqa: F401  (registers the optional trainers)
+    from .backends.base import BackendError
     cfg = yaml.safe_load(Path(a.config).read_text())
     base = Path(a.config).parent
     try:
-        mesh = load_mesh(a.config)
+        mesh = load_mesh(a.config, auto=False)
         t = build_tuner(cfg, base, mesh, need_trainer=(a.action in ("run", "serve")))
-    except ValueError as e:
+    except (ValueError, BackendError) as e:
         print(f"error: {e}")
         return 2
     rows = t.store.rows()
@@ -107,7 +108,11 @@ def _tune(a) -> int:
         if not (t.due() or a.force):
             print(f"not due: fewer than {t.min_new} new labels since the last run (use --force)")
             return 0
-        e = t.tune()
+        try:
+            e = t.tune()
+        except RuntimeError as ex:  # e.g. another run (a server's automatic retraining) holds the tune dir
+            print(f"error: {ex}")
+            return 1
         print(f"v{e['v']} {'ACCEPTED' if e['accepted'] else 'REJECTED'}: guard "
               f"{e['guard_before']} -> {e['guard_after']}; active version {t.active}")
         return 0 if e["accepted"] else 1
@@ -126,10 +131,12 @@ def _tune(a) -> int:
                   f"mapped with --map")
             return 2
         t.store.add_many(items, origin=Path(a.arg).name)
-        near = sum(1 for text, _ in items if t.guard.near(text))
+        from .learn.guard import NearDup
+        held = NearDup(t.holdout)
+        near = sum(1 for text, _ in items if held(text))
         n_scam = sum(lab == "scam" for _, lab in items)
         print(f"imported {len(items)} labels from {a.arg} ({n_scam} scam, {len(items) - n_scam} benign); "
-              f"skipped {skipped}; {near} near-duplicate a guard text and will not be trained on. "
+              f"skipped {skipped}; {near} near-duplicate a guard or test text and will not be trained on. "
               f"due: {t.due()} (run: slmesh tune {a.config} run)")
     elif a.action == "serve":
         if not hasattr(t.trainer, "export_ollama"):

@@ -76,7 +76,8 @@ def _make_online(spec: dict[str, Any], backends: dict, base_dir: Path):
 
 
 def build_mesh(cfg: dict[str, Any], base_dir: str | Path = ".", seed: int = 0,
-               planner_override: str | dict | None = None) -> Mesh:
+               planner_override: str | dict | None = None, auto: bool = True) -> Mesh:
+    """auto=False builds the mesh without arming learn.tune.auto (the `slmesh tune` and `slmesh run` commands)."""
     base_dir = Path(base_dir)
     learn = cfg.get("learn") or {}
     if isinstance(learn, str):
@@ -108,11 +109,11 @@ def build_mesh(cfg: dict[str, Any], base_dir: str | Path = ".", seed: int = 0,
                 log_path=(base_dir / log) if log else None, online=online, labels=labels)
     tune = learn.get("tune")
     if isinstance(tune, dict) and (tune.get("auto") or (tune.get("trainer") or {}).get("type") == "tfidf-lr"):
-        _serve_tuned(cfg, base_dir, mesh, tune)
+        _serve_tuned(cfg, base_dir, mesh, tune, arm=auto)
     return mesh
 
 
-def _serve_tuned(cfg: dict[str, Any], base_dir: Path, mesh: Mesh, tune: dict[str, Any]) -> None:
+def _serve_tuned(cfg: dict[str, Any], base_dir: Path, mesh: Mesh, tune: dict[str, Any], arm: bool = True) -> None:
     """Serve the active tuned version of an in-process node (tfidf-lr), and arm learn.tune.auto if it is on."""
     from .learn import trainers  # noqa: F401  (registers the optional trainers)
     from .learn.auto import AutoRetrainer
@@ -122,9 +123,14 @@ def _serve_tuned(cfg: dict[str, Any], base_dir: Path, mesh: Mesh, tune: dict[str
         raise ValueError(f"the tfidf-lr trainer needs node '{tuner.node.name}' to use a tfidf-lr backend")
     if mesh.online is not None and mesh.online.model is tuner.node.backend:
         raise ValueError("learn.tfidf (online updates) and learn.tune train the same model; pick one")
-    auto = AutoRetrainer(tuner)  # checks that the trainer can serve its own artifact
+    if not hasattr(tuner.trainer, "serve"):
+        if tune.get("auto") and arm:
+            raise ValueError(f"learn.tune.auto needs a trainer that can serve its artifact; '{tuner.trainer.name}' "
+                             "cannot. Set auto: false and use slmesh tune run (and tune serve for mlx-lora)")
+        return
+    auto = AutoRetrainer(tuner, lock=mesh.lock)
     auto.apply_active()
-    if tune.get("auto"):
+    if tune.get("auto") and arm:
         mesh.auto = auto
 
 

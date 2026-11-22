@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import json
+import threading
 import uuid
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -33,6 +34,7 @@ class Mesh:
     labels: Any = None  # LabelStore: labelled feedback log, the input to fine-tuning (optional)
     online: Any = None  # OnlineTfidf: guarded online learner for a tfidf-lr node (optional)
     auto: Any = None    # AutoRetrainer: opt-in background retraining from labels (learn.tune.auto)
+    lock: Any = field(default_factory=threading.RLock, repr=False)  # serialises requests and model swaps (re-entrant: feedback -> notify)
 
     # ------------------------------------------------------------------ #
     def run(self, text: str, request_id: str | None = None) -> tuple[Trace, Context]:
