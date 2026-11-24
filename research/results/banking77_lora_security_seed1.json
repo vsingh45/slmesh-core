@@ -1,0 +1,35 @@
+{
+ "REAL_DATA": true,
+ "view": "security",
+ "n_train": 8400,
+ "n_labels": 2,
+ "hyper": {
+  "epochs": 2,
+  "batch_size": 8,
+  "num_layers": 8,
+  "learning_rate": 0.0001,
+  "seed": 1,
+  "max_seq_length": 256,
+  "val_frac": 0.05,
+  "bare_labels": true
+ },
+ "train_seconds": 1200,
+ "test": {
+  "n": 2799,
+  "acc": 0.9943,
+  "macro_f1": 0.9723,
+  "pred_counts_top": {
+   "other": 2653,
+   "security": 146
+  }
+ },
+ "test_heldout_intent": {
+  "n": 1236,
+  "acc": 0.818,
+  "macro_f1": 0.7175,
+  "pred_counts_top": {
+   "other": 1098,
+   "security": 138
+  }
+ }
+}

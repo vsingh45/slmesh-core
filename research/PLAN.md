@@ -1156,3 +1156,52 @@ Criteria (over seeds 0–4; L10's verdicts on seeds 0–2 stand as registered an
 Also reported: per-seed values, mean, standard deviation and a 95% t-interval for each metric. One run per seed and view,
 no re-runs; a crashed run is resumed from its cache. No further seeds are added on the basis of L11's results.
 Caveats: five seeds of one small model; the security grouping is ours.
+
+### Block L10 and L11 RESULT (REAL data, CC BY 4.0; security grouping is ours; one run per seed and view as registered; `research/results/banking77_lora_{security,multiclass}[_seed1..4].json`)
+Seeds 0–4 for both views are complete. Seed 0 is L5's result; seeds 1–4 are L10 (1, 2) and L11 (3, 4). Per-seed values:
+
+| Metric | s0 | s1 | s2 | s3 | s4 |
+|---|---|---|---|---|---|
+| Security test accuracy | 0.9932 | 0.9943 | 0.9921 | 0.9914 | 0.9914 |
+| Security test macro-F1 | 0.9686 | 0.9723 | 0.9627 | 0.9580 | 0.9616 |
+| Security unseen-intent accuracy | 0.8074 | 0.8180 | 0.8382 | 0.8180 | 0.8447 |
+| Security unseen-intent macro-F1 | 0.7410 | 0.7175 | 0.7624 | 0.7184 | 0.7873 |
+| 77-way test accuracy | 0.8837 | 0.9045 | 0.8928 | 0.8905 | 0.8694 |
+| 77-way macro-F1 | 0.8826 | 0.9045 | 0.8939 | 0.8885 | 0.8679 |
+| 77-way top-5 accuracy | 0.9825 | 0.9841 | 0.9841 | 0.9776 | 0.9802 |
+
+Mean, SD and 95% t-interval (df = n − 1):
+
+| Metric | Seeds 0–2 (L10) | Seeds 0–4 (L11) |
+|---|---|---|
+| Security test accuracy | 0.9932, SD 0.0011, [0.9905, 0.9959] | 0.9925, SD 0.0013, [0.9909, 0.9940] |
+| Security unseen-intent macro-F1 | 0.7403, SD 0.0225, [0.6845, 0.7961] | 0.7453, SD 0.0299, [0.7082, 0.7824] |
+| 77-way test accuracy | 0.8937, SD 0.0104, [0.8678, 0.9196] | 0.8882, SD 0.0129, [0.8722, 0.9042] |
+
+Verdicts, exactly as registered:
+- L10 (seeds 0–2): (1) MET, every seed ≥ 0.685 (minimum 0.7175). (2) TIED: mean 0.89367 is below the 0.894 "ahead" line
+  by 0.0003 and above the 0.882 "behind" line. (3) MET, mean 0.9932 ≥ 0.986.
+- L11 (seeds 0–4): (1) MET, every seed ≥ 0.685 (minimum 0.7175). (2) TIED: mean 0.88818. (3) MET, mean 0.9925 ≥ 0.986.
+Reading: against the registered comparators, the security view generalises to unseen intents better than TF-IDF's
+0.685 in all five seeds, and its test accuracy is clearly above TF-IDF's 0.986 (the interval [0.9909, 0.9940] excludes it). The 77-way model is
+roughly tied with TF-IDF's 0.888; the five-seed mean 0.8882 equals it to three decimals. The seed spread is large:
+unseen-intent macro-F1 runs 0.718–0.787 (6.9 points) and 77-way accuracy 0.869–0.905 (3.5 points), so any single-seed
+number in L5 or the README should be read with that spread.
+Descriptive note, not a registered criterion: the tool's shipped TF-IDF example (L7 full-train reference, S1) scores
+0.737 on the same unseen-intent set. That is inside the LoRA's 95% interval [0.7082, 0.7824], so against that stronger
+TF-IDF the unseen-intent advantage is not established. The registered 0.685 comparator and the 0.737 reference are
+different TF-IDF training setups; they were not reconciled here.
+
+Process notes (disclosure). Runs used `/opt/homebrew/bin/python3.11`; none was re-run. A crashed run was resumed from its
+cache, which the registration allows.
+- Multiclass seed 1: the scorer crashed at 12:05 on 22 Nov (out of swap; the MLX buffer cache grew to 24 GB). I killed the
+  chunk in flight, which lost about 15 minutes of work; 1,500 saved scores were kept. I then fixed the scorer
+  (`mx.clear_cache()` per item, commit `f192ead`) and resumed. The fix was checked bit-identical on 4 items × 77 labels,
+  a small sample, not the whole run. Seed 1's first 1,500 test scores came from the old scorer and the rest from the new one.
+- A Mac restart around 10:45 on 22 Nov killed the overnight queue; it was resumed from cache.
+- A second restart (log silent 18:06 on 22 Nov to boot at 19:17 on 23 Nov) killed multiclass seed 3 during test scoring at
+  900 of 3,079 items. It resumed from cache at 19:23 and finished at 20:34. Seed 4 followed and ended at 22:28.
+- Order of events for L11: the extra seeds were added after seeing three security numbers (disclosed in L11's registration).
+  Both views got the same two seeds. No further seeds were added.
+Caveats: five seeds of one small model (Qwen3-0.6B with LoRA); the security grouping is ours; the 95% intervals assume
+roughly normal seed-to-seed variation, which five points cannot check.

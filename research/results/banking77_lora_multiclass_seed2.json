@@ -1,0 +1,30 @@
+{
+ "REAL_DATA": true,
+ "view": "multiclass",
+ "n_train": 8501,
+ "n_labels": 77,
+ "hyper": {
+  "epochs": 2,
+  "batch_size": 8,
+  "num_layers": 8,
+  "learning_rate": 0.0001,
+  "seed": 2,
+  "max_seq_length": 256,
+  "val_frac": 0.05,
+  "bare_labels": true
+ },
+ "train_seconds": 958,
+ "test_official": {
+  "n": 3079,
+  "acc": 0.8928,
+  "macro_f1": 0.8939,
+  "top5_acc": 0.9841,
+  "pred_counts_top": {
+   "card payment not recognised": 66,
+   "top up failed": 62,
+   "transfer timing": 56,
+   "top up by card charge": 54,
+   "card not working": 52
+  }
+ }
+}

@@ -1,0 +1,30 @@
+{
+ "REAL_DATA": true,
+ "view": "multiclass",
+ "n_train": 8501,
+ "n_labels": 77,
+ "hyper": {
+  "epochs": 2,
+  "batch_size": 8,
+  "num_layers": 8,
+  "learning_rate": 0.0001,
+  "seed": 4,
+  "max_seq_length": 256,
+  "val_frac": 0.05,
+  "bare_labels": true
+ },
+ "train_seconds": 963,
+ "test_official": {
+  "n": 3079,
+  "acc": 0.8694,
+  "macro_f1": 0.8679,
+  "top5_acc": 0.9802,
+  "pred_counts_top": {
+   "card delivery estimate": 68,
+   "receiving money": 66,
+   "order physical card": 64,
+   "top up reverted": 64,
+   "failed transfer": 61
+  }
+ }
+}
