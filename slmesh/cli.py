@@ -2,6 +2,7 @@
 
   slmesh up mesh.yaml [--port 8700]      serve an OpenAI-compatible endpoint
   slmesh run mesh.yaml "message text"    run once and print the trace
+  slmesh engines                         this machine's hardware, which inference engines suit it, and how to start each
   slmesh doctor mesh.yaml [--deep]       check every node's server and model, the trainer's base model and free disk
   slmesh models pull hf:ID|ollama:NAME   download one model: shows the size, checks the disk, asks first (--yes to skip)
   slmesh cards                           list known model cards
@@ -37,6 +38,8 @@ def main(argv: list[str] | None = None) -> int:
 
     sub.add_parser("cards", help="list model cards")
 
+    sub.add_parser("engines", help="which inference engines suit this machine")
+
     dr = sub.add_parser("doctor", help="check that everything a mesh needs is here (read-only)")
     dr.add_argument("config")
     dr.add_argument("--deep", action="store_true", help="also import the trainer's libraries (slower)")
@@ -69,6 +72,8 @@ def main(argv: list[str] | None = None) -> int:
     elif a.cmd == "run":
         trace, _ = load_mesh(a.config, auto=False).run(a.text)
         print(json.dumps(trace.to_dict(), indent=2))
+    elif a.cmd == "engines":
+        return _engines()
     elif a.cmd == "doctor":
         return _doctor(a)
     elif a.cmd == "models":
@@ -96,6 +101,19 @@ def _preflight_note(config: str) -> None:
             print("pre-flight found problems (serving anyway; `slmesh doctor` shows everything):\n" + text + "\n")
     except Exception as e:  # a failing check must never stop the server
         print(f"pre-flight check skipped: {e}")
+
+
+def _engines() -> int:
+    from .engines import ENGINES, detect_hardware, recommend
+    hw = detect_hardware()
+    print(f"This machine: {hw.describe()}\n\nSuggested here, best first (not benchmarked against each other):")
+    for e, why in recommend(hw):
+        print(f"  {e.name:10} {why}")
+    print("\nAll engines (a node uses one through `type: <name>` in `backends:`; the mesh only sends HTTP requests):")
+    for e in ENGINES.values():
+        print(f"\n  {e.name}  (default port {e.port})\n    hardware: {e.hardware}\n    install:  {e.install}\n    start:    {e.launch}"
+              f"\n    verified: {e.tested}" + (f"\n    note:     {e.note}" if e.note else ""))
+    return 0
 
 
 def _doctor(a) -> int:

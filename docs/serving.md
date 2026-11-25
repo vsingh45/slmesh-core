@@ -9,6 +9,7 @@ tool itself.
 |---|---|---|
 | `ollama` | Ollama's `/api/chat` | local models, including a LoRA exported with `slmesh tune ... serve` |
 | `openai` | any OpenAI-compatible `/chat/completions` server | `llama-server` (llama.cpp) running a GGUF, or a hosted API |
+| `llama-cpp`, `mlx`, `vllm`, `sglang` | shorthand for `openai` with that engine's default port | see the engine table below |
 | `tfidf-lr` | nothing: in-process, numpy only | the cheap first stage; the shipped banking example |
 | `simulated` | nothing: tests and experiments | |
 
@@ -31,19 +32,29 @@ separate Python process that loads the base model directly, and needs no server.
 Not done: pinning the exact model revision in `slmesh.lock` (the lock records names and hashes of what was trained, not the revision of a downloaded
 base model); checking Ollama or `llama-server` model files beyond "the server lists it"; sizes for private or gated repos (shown as unknown).
 
-## SGLang, vLLM and other GPU servers (untested)
+## Which inference engine for which hardware
 
-SGLang and vLLM are serving engines like `llama-server`. As far as I know they expose an OpenAI-compatible endpoint, so a node should work by
-pointing an `openai` backend at them:
+The mesh only sends HTTP requests, so the engine is a choice about the machine the model runs on, and a mesh can mix them (a cheap stage on a laptop,
+a big model on a GPU host). `slmesh engines` prints this machine's hardware, the engines suited to it and how to start each. Hardware columns
+summarise each project's own documentation and may be out of date. "Verified" means it was actually run for this project.
+
+| Engine (`type:`) | Hardware | Default port | Verified |
+|---|---|---|---|
+| `ollama` | macOS (Metal); Linux and Windows (NVIDIA, AMD); CPU | 11434 | yes, on Apple silicon |
+| `llama-cpp` (`llama-server`) | macOS (Metal); Linux and Windows (CUDA, ROCm or Vulkan builds); CPU | 8080 | yes, on Apple silicon |
+| `mlx` (`mlx_lm.server`) | Apple silicon only | 8080 | yes, on Apple silicon: a mesh node got a verdict through it; `--adapter-path` and log-probability confidence not tried |
+| `vllm` | Linux with an NVIDIA GPU (AMD builds exist) | 8000 | **no**: no GPU was available |
+| `sglang` | Linux with an NVIDIA GPU (AMD support varies) | 30000 | **no**: no GPU was available |
 
 ```yaml
 backends:
-  gpu: { type: openai, base_url: "http://gpu-host:30000/v1" }
+  gpu: { type: vllm, base_url: "http://gpu-host:8000/v1" }   # or sglang; base_url is optional if it runs on this machine's default port
 nodes:
-  security: { model: "<model name the server loaded>", backend: gpu, adapter: security, card: foundation-sec-8b-instruct }
+  security: { model: "<the name the server loaded>", backend: gpu, adapter: security, card: foundation-sec-8b-instruct }
 ```
 
-**This has not been tried.** Open questions to check on a real machine: whether the server returns token log-probabilities in the format
-`confidence: logprobs` needs, how it treats the `model` field, and whether it is faster for this workload. They target Linux with GPUs and, as far as
-I know, do not run on macOS. Nothing shows that inference speed is the bottleneck today (the cheap stage answers in about a millisecond with TF-IDF,
-about 0.2 s with the 0.6B model), so measure before switching.
+What is not known, and has to be checked on a real GPU machine before relying on vllm or sglang: whether the server returns token log-probabilities in the
+format `confidence: logprobs` reads, how it treats the `model` field, and whether it is faster for this workload. No engine has been timed against
+another here, and nothing shows that inference speed is the bottleneck today (the cheap stage answers in about a millisecond with TF-IDF, about
+0.2 s with the 0.6B model). Training is separate: `mlx-lora` trains on Apple silicon, `peft-lora` on CUDA, Apple MPS or CPU
+(`docs/peft-lora.md`).

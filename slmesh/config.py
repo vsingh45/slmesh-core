@@ -11,6 +11,7 @@ import yaml
 
 from . import __version__
 from .backends import OllamaBackend, OpenAICompatBackend, SimulatedBackend, TfidfLRBackend
+from .engines import OPENAI_ENGINES
 from .mesh import CascadeConfig, Mesh
 from .nodes import Node, make_adapter
 from .planner import make_planner
@@ -40,8 +41,8 @@ def _make_backend(spec: dict[str, Any], base_dir: Path, seed: int, learn_mode: s
     if t == "ollama":
         return OllamaBackend(spec.get("base_url", "http://localhost:11434"), spec.get("think"),
                              spec.get("num_ctx"))
-    if t == "openai":
-        url = spec.get("base_url", "http://localhost:8080/v1")
+    if t == "openai" or t in OPENAI_ENGINES:  # llama-cpp, mlx, vllm, sglang: OpenAI-compatible servers with their default ports
+        url = spec.get("base_url", f"http://localhost:{OPENAI_ENGINES.get(t, 8080)}/v1")
         if learn_mode == "agent-lightning" and spec.get("trainable") and os.environ.get(AGL_ENV):
             url = os.environ[AGL_ENV]  # route trainable calls through the AGL proxy
         return OpenAICompatBackend(url, spec.get("api_key"), spec.get("api_key_env"))

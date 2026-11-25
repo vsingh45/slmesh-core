@@ -18,6 +18,7 @@ from pathlib import Path
 from typing import Any, Callable
 
 from . import models as M
+from .engines import ENGINES, OPENAI_ENGINES, Hardware, detect_hardware, recommend
 
 PROBLEMS = ("missing", "unreachable")
 TRAINER_IMPORTS = {"mlx-lora": "import mlx_lm", "peft-lora": "import torch, transformers, peft"}
@@ -77,15 +78,16 @@ def _node_findings(cfg: dict, base: Path, get: Callable) -> list[Finding]:
             else:
                 out.append(Finding("missing", what, "Ollama is running but does not have this model",
                                    f"slmesh models pull ollama:{model}"))
-        elif kind == "openai":
-            url = b.get("base_url", "http://localhost:8080/v1").rstrip("/")
+        elif kind == "openai" or kind in OPENAI_ENGINES:
+            url = b.get("base_url", f"http://localhost:{OPENAI_ENGINES.get(kind, 8080)}/v1").rstrip("/")
             what = f"node {name} -> server {url} model {model}"
             try:
                 data = get(f"{url}/models", timeout=2.0, headers={"Authorization": f"Bearer {b['api_key']}"} if b.get("api_key") else None)
                 ids = [m.get("id", "") for m in data.get("data", [])]
             except Exception:
                 out.append(Finding("unreachable", what, f"no answer from {url}/models",
-                                   "start the server (for example `llama-server -m <file.gguf> --port <port> --jinja`)"))
+                                   "start the server: " + (ENGINES[kind].launch if kind in ENGINES
+                                                           else "for example `llama-server -m <file.gguf> --port <port> --jinja`")))
                 continue
             if model in ids or len(ids) == 1:
                 out.append(Finding("ok", what, "server is up" + ("" if model in ids else f" (serves {ids[0]!r}; the model field is usually ignored)")))
@@ -135,9 +137,15 @@ def _trainer_findings(cfg: dict, deep: bool, size_fn: Callable) -> list[Finding]
     return out
 
 
+def _hardware_finding(hw: Hardware) -> Finding:
+    names = ", ".join(e.name for e, _ in recommend(hw)[:3])
+    return Finding("info", "this machine", f"{hw.describe()}; engines to consider: {names} (see `slmesh engines`)")
+
+
 def check(cfg: dict[str, Any], base_dir: str | Path = ".", *, deep: bool = False, get: Callable = M.http_get_json,
-          size_fn: Callable = M.hf_size, free_fn: Callable = M.free_bytes) -> Report:
+          size_fn: Callable = M.hf_size, free_fn: Callable = M.free_bytes, hardware: Hardware | None = None) -> Report:
     rep = Report()
+    rep.findings.append(_hardware_finding(hardware or detect_hardware()))
     rep.findings += _node_findings(cfg, Path(base_dir), get)
     rep.findings += _trainer_findings(cfg, deep, size_fn)
     free = free_fn(M.hf_cache_dir())

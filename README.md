@@ -155,7 +155,11 @@ The tool never downloads a model by itself. Serving models come from Ollama (`ol
 slmesh doctor mesh.yaml            # does every node's server answer and have its model? is the trainer's base model here? is there disk?
 slmesh models pull hf:Qwen/Qwen3-0.6B   # the one place a download starts: shows the size, checks the disk, asks first (--yes to skip)
 slmesh models pull ollama:qwen2.5:7b-instruct
+slmesh engines                     # this machine's hardware, which inference engines suit it (Ollama, llama.cpp, MLX, vLLM, SGLang) and how to start each
 ```
+
+Backend types `llama-cpp`, `mlx`, `vllm` and `sglang` are shorthands for an OpenAI-compatible server on that engine's default port. Only Ollama,
+llama.cpp and MLX have been run for this project (on Apple silicon); vLLM and SGLang are listed but unverified, since no GPU was available.
 
 `slmesh up` prints the same problems before it serves, but keeps serving (a missing node falls back to the next one). Training and scoring run
 with the Hugging Face hub switched off unless the trainer config sets `allow_download: true`, and `slmesh tune ... run` stops with the fix if
