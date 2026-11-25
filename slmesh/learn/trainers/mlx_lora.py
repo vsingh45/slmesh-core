@@ -30,6 +30,9 @@ COMPLETIONS = {lab: json.dumps({"label": lab, "confidence": 1.0}) for lab in ("s
 
 class MlxLoraTrainer:
     name = "mlx-lora"
+    scorer_path = SCORER                       # subclasses (peft-lora) point these at their own scripts
+    adapter_file = "adapters.safetensors"      # the file that proves a training run wrote an adapter
+    fuse_name = "mlx_lm.fuse"
 
     def __init__(self, opts: dict[str, Any]):
         if "model" not in opts:
@@ -85,27 +88,31 @@ class MlxLoraTrainer:
         with open(log, "w") as f:
             r = subprocess.run(self.command(out_dir / "data", adapter, n_train), stdout=f,
                                stderr=subprocess.STDOUT)
-        if r.returncode != 0 or not (adapter / "adapters.safetensors").exists():
-            raise RuntimeError(f"mlx_lm.lora failed (exit {r.returncode}); see {log}")
+        if r.returncode != 0 or not (adapter / self.adapter_file).exists():
+            raise RuntimeError(f"{self.name} training failed (exit {r.returncode}); see {log}")
         return adapter
 
     # -- scoring (probabilities from the model's own logits) -------------------------------- #
-    def score_messages(self, items: Sequence[list[dict]], adapter: Path | None) -> list[float]:
+    def scorer_options(self) -> dict[str, Any]:
+        """Extra keys for the scorer's stdin spec (subclasses add device and dtype)."""
+        return {}
+
+    def _run_scorer(self, items: Sequence[list[dict]], adapter: Path | None) -> dict[str, Any]:
         spec = {"model": self.model, "adapter": str(adapter) if adapter else None,
-                "items": [{"messages": m} for m in items], "completions": self.completions}
-        r = subprocess.run([self.python, str(SCORER)], input=json.dumps(spec), capture_output=True, text=True)
+                "items": [{"messages": m} for m in items], "completions": self.completions,
+                **self.scorer_options()}
+        r = subprocess.run([self.python, str(self.scorer_path)], input=json.dumps(spec), capture_output=True,
+                           text=True)
         if r.returncode != 0:
-            raise RuntimeError(f"mlx scoring failed: {r.stderr[-400:]}")
-        return json.loads(r.stdout)["p_scam"]
+            raise RuntimeError(f"{self.name} scoring failed: {r.stderr[-400:]}")
+        return json.loads(r.stdout)
+
+    def score_messages(self, items: Sequence[list[dict]], adapter: Path | None) -> list[float]:
+        return self._run_scorer(items, adapter)["p_scam"]
 
     def score_multiclass(self, items: Sequence[list[dict]], adapter: Path | None) -> list[dict[str, float]]:
         """Per item, {label: probability} over self.labels (softmax of completion log-probs)."""
-        spec = {"model": self.model, "adapter": str(adapter) if adapter else None,
-                "items": [{"messages": m} for m in items], "completions": self.completions}
-        r = subprocess.run([self.python, str(SCORER)], input=json.dumps(spec), capture_output=True, text=True)
-        if r.returncode != 0:
-            raise RuntimeError(f"mlx scoring failed: {r.stderr[-400:]}")
-        probs = json.loads(r.stdout)["probs"]
+        probs = self._run_scorer(items, adapter)["probs"]
         return [{lab: probs[lab][i] for lab in self.labels} for i in range(len(items))]
 
     def score_texts(self, node, texts: Sequence[str], adapter: Path | None) -> list[float]:
@@ -115,6 +122,10 @@ class MlxLoraTrainer:
 
     def make_scorer(self, node, guard) -> Callable[[Path | None], Sequence[float]]:
         return lambda adapter: self.score_texts(node, guard.texts, adapter)
+
+    def fuse_command(self, adapter: Path, fused: Path) -> list[str]:
+        return [self.python, "-m", "mlx_lm.fuse", "--model", self.model, "--adapter-path", str(adapter),
+                "--save-path", str(fused)]
 
     # -- serving: fuse the adapter into the base model and import it into Ollama ------------ #
     def export_ollama(self, adapter: Path, out_dir: Path, name: str, ollama: str = "ollama",
@@ -128,13 +139,12 @@ class MlxLoraTrainer:
         fused = out_dir / "fused"
         out_dir.mkdir(parents=True, exist_ok=True)
         log = out_dir / "serve.log"
-        steps = [[self.python, "-m", "mlx_lm.fuse", "--model", self.model, "--adapter-path", str(adapter),
-                  "--save-path", str(fused)],
+        steps = [self.fuse_command(adapter, fused),
                  [ollama, "create", name, "-f", str(out_dir / "Modelfile")]]
         with open(log, "w") as f:
             r = run(steps[0], stdout=f, stderr=subprocess.STDOUT)
             if r.returncode != 0:
-                raise RuntimeError(f"mlx_lm.fuse failed (exit {r.returncode}); see {log}")
+                raise RuntimeError(f"{self.fuse_name} failed (exit {r.returncode}); see {log}")
             (out_dir / "Modelfile").write_text(f"FROM {fused.resolve()}\n")
             r = run(steps[1], stdout=f, stderr=subprocess.STDOUT)
             if r.returncode != 0:
