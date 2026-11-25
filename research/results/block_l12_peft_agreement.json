@@ -1,0 +1,63 @@
+{
+ "REAL_DATA": true,
+ "n_train": 165,
+ "n_guard": 100,
+ "hyper": {
+  "epochs": 3,
+  "batch_size": 4,
+  "num_layers": 8,
+  "learning_rate": 0.0001,
+  "val_frac": 0.15,
+  "seed": 0
+ },
+ "criteria": {
+  "A1_base_decision_agreement_min": 0.98,
+  "A2_base_median_abs_logit_diff_max": 0.25,
+  "B1_adapter_decision_agreement_min": 0.95,
+  "B2_accuracy_gap_max": 0.03
+ },
+ "A_base": {
+  "decision_agreement": 0.97,
+  "median_abs_logit_diff": 0.20826506614685059,
+  "max_abs_logit_diff": 0.962681770324707,
+  "acc_mlx": 0.78,
+  "acc_peft": 0.79
+ },
+ "B_trained": {
+  "decision_agreement_mlx_vs_peft": 0.87,
+  "acc": {
+   "mlx": 0.97,
+   "peft": 0.84,
+   "mlx_s1": 0.92
+  },
+  "logloss": {
+   "mlx": 0.11816420833225273,
+   "peft": 0.6616792889198791,
+   "mlx_s1": 0.3784547423104974
+  },
+  "disagree_idx_mlx_vs_peft": [
+   3,
+   10,
+   12,
+   13,
+   14,
+   15,
+   16,
+   18,
+   23,
+   30,
+   32,
+   38,
+   39
+  ]
+ },
+ "C_reference": {
+  "decision_agreement_mlx_seed0_vs_seed1": 0.93
+ },
+ "verdicts": {
+  "A1": false,
+  "A2": true,
+  "B1": false,
+  "B2": false
+ }
+}

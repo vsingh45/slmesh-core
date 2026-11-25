@@ -1230,3 +1230,43 @@ Also reported: accuracy and log-loss of every run, the maximum logit difference,
 No re-runs and no settings changed after seeing results; a crash is resumed from the cache in `~/slmesh-work/l12/`.
 Caveats: 100 items (one item = 0.01), one seed, one base model; the two adapters come from different numerics (MLX vs
 torch/MPS in bfloat16) and different batch order, so some disagreement on borderline messages is expected.
+
+### Block L12 RESULT (REAL data; run once as registered; `research/results/block_l12_peft_agreement.json`)
+Run with `~/slmesh-work/venv-peft/bin/python research/peft_agreement_l12.py`; 165 training examples, 100 guard items. peft ran on
+MPS in bfloat16. Nothing crashed and nothing was re-run.
+
+| | Result | Criterion | Verdict |
+|---|---|---|---|
+| A1 base decision agreement (mlx vs peft scorer) | 0.97 (97/100) | ≥ 0.98 | NOT MET (one item short) |
+| A2 base median abs logit difference | 0.208 (max 0.963) | ≤ 0.25 | MET |
+| B1 adapter decision agreement (mlx vs peft) | 0.87 (13 disagree) | ≥ 0.95 | NOT MET |
+| B2 guard accuracy gap | mlx 0.97, peft 0.84 (gap 0.13) | ≤ 0.03 | NOT MET |
+
+Reference (not a criterion): two `mlx-lora` runs that differ only in seed agree on 0.93 of guard decisions, and their
+accuracies are 0.97 and 0.92. Base-model accuracy is 0.78 (mlx) and 0.79 (peft). Log-loss: mlx 0.118, mlx seed 1 0.378,
+peft 0.662.
+Reading: the scorers read nearly the same probabilities from the untrained model (A2 met, A1 off by one item). After
+training, the two adapters agree on 87% of decisions and the peft adapter is much worse on the guard (0.84 vs 0.97). The
+training logs do not show a difference: the validation loss is the same in both runs at the last evaluations (0.011 at
+iteration 104 and 0.009 at iteration 106), and the final train loss is about 0 in both. So the gap appears only on the guard,
+not in the training objective. One seed each, so seed noise can account for part of it (the mlx seeds alone differ by 5
+points), but it is larger than that. Also, my B1 threshold of 0.95 was set above what two mlx runs achieve (0.93), which was
+not known when I registered it; the criterion stands as registered. Conclusion: the peft-lora trainer does not yet match
+mlx-lora's decisions, and the cause is not established. L13 is a registered diagnostic.
+
+### Block L13: PRE-REGISTRATION of a diagnostic for the L12 gap (REAL data; RESULT-MOTIVATED follow-up to L12, disclosed; written before the run)
+Why (result-motivated, disclosed): in L12 the peft-lora adapter scored 0.84 on the guard against 0.97 for mlx-lora although
+validation loss matched. Three explanations are open: (a) bfloat16 inference on MPS loses precision when the adapter is
+applied, (b) bfloat16 training on MPS, (c) seed noise. L13 separates them. It changes no L12 result.
+Runs (one each; same data, hyperparameters and guard as L12; `research/peft_diagnose_l13.py`):
+  D1. L12's peft adapter, no new training, scored in float32 on CPU.
+  D2. peft-lora trained in float32 on MPS (seed 0), scored in float32 on MPS.
+  D3. peft-lora trained and scored exactly as in L12 (bfloat16, MPS) but with seed 1.
+Criteria, decided now: let M = 0.97, the guard accuracy of L12's mlx-lora adapter.
+  (D1) float32 rescoring of the same adapter reaches accuracy ≥ M − 0.03 = 0.94: the loss in L12 was bf16 inference;
+  (D2) float32 training and scoring reaches accuracy ≥ 0.94: bf16 training or scoring matters;
+  (D3) reported against L12's peft run (0.84): if the two peft seeds differ by more than 0.05, seed noise is large enough to
+       explain a gap of this size.
+Also reported: log-loss, agreement with L12's mlx adapter for D1–D3. No re-runs and no settings changed after seeing results.
+If none of D1/D2 reaches 0.94 and D3 is also low, the peft trainer is treated as not matching mlx-lora and the cause as open.
+Caveats: 100 guard items; one seed per run; bf16/fp32 are the only numerics varied.
