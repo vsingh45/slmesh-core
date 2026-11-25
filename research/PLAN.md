@@ -1205,3 +1205,28 @@ cache, which the registration allows.
   Both views got the same two seeds. No further seeds were added.
 Caveats: five seeds of one small model (Qwen3-0.6B with LoRA); the security grouping is ours; the 95% intervals assume
 roughly normal seed-to-seed variation, which five points cannot check.
+
+### Block L12: PRE-REGISTRATION of a mlx-lora vs peft-lora agreement check on the smishing guard set (REAL data; written and committed BEFORE the run)
+Why: the new cross-platform `peft-lora` trainer (transformers + peft) is meant to be a drop-in for `mlx-lora`, so a guard
+can compare candidates from either one. That needs its scoring to read the same probabilities and its training to land in
+the same place. This is a check of the implementation, not a model-quality claim.
+Data: `research/data/smishing_guard_v1.jsonl` (100 labelled messages; never trained on); training examples are
+`smishing_v0_train.jsonl` turned into chat examples by the tool's own `export_sft` with the classify node of
+`research/mesh.sms.tune.yaml`, dropping near-duplicates of the guard and of `smishing_v0_test.jsonl`. Both trainers use the
+same base weights (`mlx-community/Qwen3-0.6B-bf16`, from the local cache) and the same hyperparameters
+(epochs 3, batch 4, num_layers 8, learning rate 1e-4, val_frac 0.15, seed 0; rank 8, scale 20). The peft run uses its
+defaults for this machine (`device: auto` = MPS, `dtype: auto` = bfloat16).
+Script: `research/peft_agreement_l12.py`. One run of each:
+  A. No training: both scorers score the 100 guard texts with the base model. A decision is p(scam) ≥ 0.5.
+  B. Each trainer trains once on the same examples, then scores the guard.
+  C. Reference only, not a criterion: a second `mlx-lora` run with seed 1, scored the same way. It shows how much two
+     runs of the same trainer disagree, which is the floor for B1.
+Criteria (decided now, before any number exists):
+  (A1) base-model decision agreement between the two scorers ≥ 0.98 (98 of 100);
+  (A2) median |difference in logit(p)| between the two scorers ≤ 0.25;
+  (B1) decision agreement between the mlx-lora adapter and the peft-lora adapter ≥ 0.95;
+  (B2) guard accuracy of the two adapters within 0.03 of each other.
+Also reported: accuracy and log-loss of every run, the maximum logit difference, and the indices of disagreeing items.
+No re-runs and no settings changed after seeing results; a crash is resumed from the cache in `~/slmesh-work/l12/`.
+Caveats: 100 items (one item = 0.01), one seed, one base model; the two adapters come from different numerics (MLX vs
+torch/MPS in bfloat16) and different batch order, so some disagreement on borderline messages is expected.
