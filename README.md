@@ -156,6 +156,8 @@ slmesh doctor mesh.yaml            # does every node's server answer and have it
 slmesh models pull hf:Qwen/Qwen3-0.6B   # the one place a download starts: shows the size, checks the disk, asks first (--yes to skip)
 slmesh models pull ollama:qwen2.5:7b-instruct
 slmesh engines                     # this machine's hardware, which inference engines suit it (Ollama, llama.cpp, MLX, vLLM, SGLang) and how to start each
+slmesh engines start vllm --model <id>   # start one, refusing unsuitable hardware or a model that is not here
+slmesh engines verify --url http://localhost:8000/v1 --model <id>   # check a running server: log-probabilities, structured output, prefix reuse, concurrency
 ```
 
 Backend types `llama-cpp`, `mlx`, `vllm` and `sglang` are shorthands for an OpenAI-compatible server on that engine's default port. Only Ollama,

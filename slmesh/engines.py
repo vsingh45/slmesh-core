@@ -94,3 +94,46 @@ def recommend(hw: Hardware) -> list[tuple[Engine, str]]:
         return [(E["ollama"], "simplest; AMD GPUs supported on some setups"), (E["llama-cpp"], "ROCm or Vulkan build"),
                 (E["vllm"], "ROCm build exists; check its docs")]
     return [(E["llama-cpp"], "runs well on CPU with a quantised GGUF"), (E["ollama"], "simplest to run")]
+
+
+# ---- starting an engine ------------------------------------------------------------------------------------------------------------ #
+HF_ENGINES = ("mlx", "vllm", "sglang")       # these load a Hugging Face model id or a local folder
+GPU_ENGINES = ("vllm", "sglang")             # these need a GPU box; refused elsewhere unless forced
+
+
+def launch_command(name: str, model: str, port: int | None = None, python: str | None = None) -> list[str]:
+    """The command that starts engine `name` serving `model` (a Hugging Face id or folder; for llama-cpp a .gguf file; ignored by ollama)."""
+    import sys
+    port = port or ENGINES[name].port
+    py = python or sys.executable
+    return {
+        "ollama": ["ollama", "serve"],
+        "llama-cpp": ["llama-server", "-m", model, "--port", str(port), "--jinja"],
+        "mlx": [py, "-m", "mlx_lm.server", "--model", model, "--port", str(port)],
+        "vllm": ["vllm", "serve", model, "--port", str(port)],
+        "sglang": [py, "-m", "sglang.launch_server", "--model-path", model, "--port", str(port)],
+    }[name]
+
+
+def start_problems(name: str, model: str, hw: Hardware, *, force: bool = False, allow_download: bool = False,
+                   hf_cached=None, exists=None, which=shutil.which) -> list[str]:
+    """Reasons not to start this engine here; an empty list means go ahead. Read-only."""
+    from pathlib import Path
+    from . import models as M
+    hf_cached = hf_cached or M.hf_cached
+    exists = exists or (lambda p: Path(p).expanduser().exists())
+    out = []
+    if name not in ENGINES:
+        return [f"unknown engine {name!r}; choose from {', '.join(ENGINES)}"]
+    if name in GPU_ENGINES and not force and not ((hw.nvidia or hw.amd) and hw.os == "linux"):
+        out.append(f"{name} needs Linux with a GPU and this machine is {hw.describe()}; use --force to try anyway")
+    if name == "mlx" and not force and not hw.apple_silicon:
+        out.append(f"mlx runs only on Apple silicon and this machine is {hw.describe()}")
+    if name == "llama-cpp" and not exists(model):
+        out.append(f"llama-cpp needs a GGUF file and {model!r} does not exist")
+    if name in HF_ENGINES and not allow_download and not hf_cached(model):
+        out.append(f"model {model!r} is not on this machine; fetch it with `slmesh models pull hf:{model}`, or pass --allow-download")
+    binary = {"ollama": "ollama", "llama-cpp": "llama-server", "vllm": "vllm"}.get(name)
+    if binary and not which(binary):
+        out.append(f"`{binary}` is not installed; install: {ENGINES[name].install}")
+    return out

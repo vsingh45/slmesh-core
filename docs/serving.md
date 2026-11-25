@@ -53,6 +53,26 @@ nodes:
   security: { model: "<the name the server loaded>", backend: gpu, adapter: security, card: foundation-sec-8b-instruct }
 ```
 
+### Starting an engine, and checking one that is running
+
+```bash
+slmesh engines start sglang --model Qwen/Qwen3-0.6B      # refuses off a Linux GPU box or if the model is not here; --print shows the command only
+slmesh engines verify --url http://localhost:30000/v1 --model Qwen/Qwen3-0.6B -n 12 -c 4 --json sglang.json
+```
+
+`start` builds the engine's command, refuses unsuitable hardware (`--force` overrides), refuses a model that is not on this machine (use
+`slmesh models pull`, or `--allow-download`), and runs the server with the Hugging Face hub switched off unless downloads are allowed. `verify` works
+against any OpenAI-compatible server and sends requests only. It requires three things (the server lists models, answers a chat request, returns
+log-probabilities in the OpenAI format) and probes three more without requiring them: a JSON-schema `response_format`, whether requests sharing a
+long prompt prefix are faster than ones that do not, and whether concurrent requests finish sooner than one-at-a-time. The timings are one short run
+and noisy; they are for comparing engines on the same machine and model.
+
+Measured on this Mac (Apple silicon), `mlx_lm.server` with `mlx-community/Qwen3-0.6B-bf16`, 12 requests, 4 at once, run twice: the required checks
+pass; a shared 3,000-character prefix made requests 2.4x faster (median 157 ms against 370 ms, and 170 against 417 ms in the first run); four
+concurrent requests finished 1.2x sooner than one at a time (about 4.5 to 5.4 requests per second); the JSON-schema probe was inconclusive because the
+thinking model spent its tokens before answering. This is the baseline an SGLang or vLLM run on a GPU machine can be compared with. It says nothing
+about SGLang itself.
+
 What is not known, and has to be checked on a real GPU machine before relying on vllm or sglang: whether the server returns token log-probabilities in the
 format `confidence: logprobs` reads, how it treats the `model` field, and whether it is faster for this workload. No engine has been timed against
 another here, and nothing shows that inference speed is the bottleneck today (the cheap stage answers in about a millisecond with TF-IDF, about

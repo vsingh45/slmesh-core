@@ -3,6 +3,8 @@
   slmesh up mesh.yaml [--port 8700]      serve an OpenAI-compatible endpoint
   slmesh run mesh.yaml "message text"    run once and print the trace
   slmesh engines                         this machine's hardware, which inference engines suit it, and how to start each
+  slmesh engines start ENGINE --model M  start an engine (refuses unsuitable hardware or a model that is not here; --print shows the command)
+  slmesh engines verify --url U --model M  check a running OpenAI-compatible server: log-probs, structured output, prefix reuse, concurrency
   slmesh doctor mesh.yaml [--deep]       check every node's server and model, the trainer's base model and free disk
   slmesh models pull hf:ID|ollama:NAME   download one model: shows the size, checks the disk, asks first (--yes to skip)
   slmesh cards                           list known model cards
@@ -38,7 +40,19 @@ def main(argv: list[str] | None = None) -> int:
 
     sub.add_parser("cards", help="list model cards")
 
-    sub.add_parser("engines", help="which inference engines suit this machine")
+    en = sub.add_parser("engines", help="which inference engines suit this machine; start one; verify a running one")
+    en.add_argument("action", nargs="?", choices=["start", "verify"], help="omit to list engines for this machine")
+    en.add_argument("engine", nargs="?", help="start: ollama | llama-cpp | mlx | vllm | sglang")
+    en.add_argument("--model", help="start: model id, folder or .gguf; verify: the model name to send")
+    en.add_argument("--port", type=int, help="start: port (default: the engine's)")
+    en.add_argument("--python", help="start: interpreter that has mlx-lm or sglang")
+    en.add_argument("--print", dest="print_only", action="store_true", help="start: show the command and do not run it")
+    en.add_argument("--force", action="store_true", help="start: try even on hardware the engine is not meant for")
+    en.add_argument("--allow-download", action="store_true", help="start: let the server download its model")
+    en.add_argument("--url", help="verify: base URL of the server, e.g. http://localhost:8000/v1")
+    en.add_argument("-n", type=int, default=12, help="verify: requests per timing test")
+    en.add_argument("-c", type=int, default=4, help="verify: concurrent requests")
+    en.add_argument("--json", help="verify: also write the results to this file")
 
     dr = sub.add_parser("doctor", help="check that everything a mesh needs is here (read-only)")
     dr.add_argument("config")
@@ -73,7 +87,7 @@ def main(argv: list[str] | None = None) -> int:
         trace, _ = load_mesh(a.config, auto=False).run(a.text)
         print(json.dumps(trace.to_dict(), indent=2))
     elif a.cmd == "engines":
-        return _engines()
+        return _engines_start(a) if a.action == "start" else _engines_verify(a) if a.action == "verify" else _engines()
     elif a.cmd == "doctor":
         return _doctor(a)
     elif a.cmd == "models":
@@ -114,6 +128,42 @@ def _engines() -> int:
         print(f"\n  {e.name}  (default port {e.port})\n    hardware: {e.hardware}\n    install:  {e.install}\n    start:    {e.launch}"
               f"\n    verified: {e.tested}" + (f"\n    note:     {e.note}" if e.note else ""))
     return 0
+
+
+def _engines_start(a) -> int:
+    import os
+    import subprocess
+    from .engines import ENGINES, detect_hardware, launch_command, start_problems
+    if not a.engine or a.engine not in ENGINES:
+        print(f"error: say which engine: {', '.join(ENGINES)}")
+        return 2
+    model = a.model or ""
+    if a.engine != "ollama" and not model:
+        print("error: --model is required (a Hugging Face id or folder; a .gguf file for llama-cpp)")
+        return 2
+    problems = start_problems(a.engine, model, detect_hardware(), force=a.force, allow_download=a.allow_download)
+    if problems:
+        print("not starting:\n  " + "\n  ".join(problems))
+        return 1
+    cmd = launch_command(a.engine, model, a.port, a.python)
+    print("command: " + " ".join(cmd))
+    if a.print_only:
+        return 0
+    env = None if (a.allow_download or a.engine not in ("mlx", "vllm", "sglang")) else {**os.environ, "HF_HUB_OFFLINE": "1"}
+    return subprocess.run(cmd, env=env).returncode
+
+
+def _engines_verify(a) -> int:
+    import json
+    from .engine_verify import render, verify
+    if not a.url or not a.model:
+        print("error: verify needs --url (for example http://localhost:8000/v1) and --model")
+        return 2
+    res = verify(a.url, a.model, n=a.n, concurrency=a.c)
+    print(render(res))
+    if a.json:
+        Path(a.json).write_text(json.dumps(res, indent=2))
+    return 0 if all(res[k]["ok"] for k in ("models", "chat", "logprobs")) else 1
 
 
 def _doctor(a) -> int:
