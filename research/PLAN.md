@@ -20,7 +20,7 @@ Task: consumer scam triage (is this message a scam?). Primary metric is the
 | RQ2 | Does a learned router beat a tuned rules cascade? | E1, E2 |
 | RQ3 | How robust is router learning to noisy implicit feedback (undo, dismiss)? | E3 |
 | RQ4 | Does a router trained before a change go stale when (a) a new scam style appears or (b) a node is swapped for a different version? Does online learning recover, and how fast? | E4 |
-| RQ5 | Does an RL-trained LLM router (Agent Lightning) beat the bandit and the cascade? | E5 (planned) |
+| RQ5 | Does an RL-trained LLM router (Agent Lightning) beat the bandit and the cascade? | E5 (closed, block M2: not answered; stage 2 not run) |
 
 ## Arms
 
@@ -28,7 +28,7 @@ Task: consumer scam triage (is this message a scam?). Primary metric is the
 - **Rules cascade**: classifier → security if unsure → big if still unsure. Thresholds swept in E2.
 - **Learned (LinUCB)**: contextual bandit choosing among routes from cheap text features, updated online from one reward per request.
 - **Learned (frozen)**: same, but learning stops at a cut-over point (E4) — the "shipped router" case.
-- **RL router (planned)**: a small LLM router trained with Agent Lightning on real harness rollouts.
+- **RL router (closed 2026-11-25, block M2)**: a small LLM router trained with Agent Lightning on real harness rollouts. Not pursued after stages 0 and 1.
 
 ## Metrics
 
@@ -1482,3 +1482,16 @@ same intents as the small model. To help it must recognise, from the message alo
 has not seen, which is the same generalisation problem the small model fails on. The registered gate allows stage 2, but the cheap text-only router
 captured almost nothing, so I would not expect a GPU run to clear the +0.03 margin over the threshold. A router that also sees the small model's
 probability would be a different design and needs its own registration.
+
+### Router line CLOSED (decision of 2026-11-25, after block M2 stages 0 and 1)
+Decision (the user's): do not run M2 stage 2 and do not build the `agl-rl` trainer. What was and was not shown, so the closure is not read as more than it is:
+- Shown: the headroom is real under distribution shift (M1, M2 stage 0: oracle 0.972 against 0.910 for the best fixed route), but concentrated in
+  two of six security intents, and no cheap learned router (TF-IDF, LinUCB with its SMS features) beat a confidence threshold tuned on a dev fold
+  (stage 1: TF-IDF −0.006, interval −0.029 to +0.011, against the +0.03 required). On the smishing runs a router has no headroom at all (M0).
+- Not shown: that an LLM router or RL could not do better. Stage 2 was not run: no supervised or RL LLM router was trained, no GPU was rented, and
+  Agent Lightning was never run. RQ5 stays unanswered. The registered spend gate for stage 2 passed; the reason for not running it is
+  the judgement recorded in the stage 1 result (a text-only router on the same 0.6B base faces the small model's own generalisation
+  problem), not a failed gate.
+- Reopening needs new evidence or a new design, for example a router that also sees the small model's probability, registered first.
+Kept in the tool: feedback events (`learn.events`), route exploration with propensities (`learn.explore`), offline replay (`learn/replay.py`),
+`RewardGuard`, and `peft-lora`. Not built and not planned: `agl-rl`; the Agent Lightning scaffold stays a scaffold and the README says so.

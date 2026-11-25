@@ -144,7 +144,7 @@ learn:
 | Tests | 105 passed, 1 skipped (`pytest -q`) |
 | Tool | Runs end to end: serving, routing, feedback, manual tuning, opt-in self-training for TF-IDF |
 | Research | Blocks A to L9 complete and written up |
-| Known limits | **Binary verdicts only** in the mesh. **LoRA:** serving a trained adapter is manual, and automatic retraining does not cover LoRA. **Agent Lightning** is a scaffold. **Synthetic labels** are not hand-checked |
+| Known limits | **Binary verdicts only** in the mesh. **LoRA:** serving a trained adapter is manual, and automatic retraining does not cover LoRA. **Agent Lightning** is a scaffold and the RL router line is closed (block M2). **Synthetic labels** are not hand-checked |
 | Environment | The repo is in iCloud, and with the disk nearly full files get moved off the Mac and `.venv` reads hang. Recent runs used `/opt/homebrew/bin/python3.11` (same library versions) |
 
 ---
@@ -160,13 +160,13 @@ learn:
 | S1 | Cold-start defaults: a pre-trained `tfidf-lr` and a guard set per task, so a new install works on day one | Needed for plug-and-play |
 | T6 | LoRA serving helper (fuse the adapter, import into Ollama) inside `slmesh tune` | Lets LoRA versions be served without manual steps |
 | T4 | Multi-class verdicts through nodes, cascade and guard | On hold: L5 found LoRA tied with TF-IDF on 77 intents |
-| T7 / S5 | Agent Lightning: reward-based training of the router, learning from implicit signals | Later (v0.3) |
+| T7 / S5 | Agent Lightning: reward-based training of the router, learning from implicit signals | Closed 2026-11-25 (block M2): no cheap learned router beat a tuned threshold; the logging and replay pieces stay, the trainer is not planned |
 
 ### Research (in order)
 1. **Multi-seed check** of the main LoRA results; all are one seed so far.
 2. **SAM drift:** scheduled guarded full retraining, which blocks H and L7 point to.
 3. **A real big model** for the escalation stage.
-4. **E5:** an RL router through Agent Lightning.
+4. **E5:** an RL router through Agent Lightning. Closed after stages 0 and 1 of block M2; stage 2 (GPU) was not run.
 5. **Guard design** is closed for now (L9). Reopen only with a new idea.
 
 ### For you

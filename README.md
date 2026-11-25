@@ -2,7 +2,7 @@
 
 **Connect specialist small language models from any vendor into one network. Run it locally, and let it learn from use.**
 
-> Status: pre-alpha (v0.1.0.dev0). The runtime, adapters, rule and bandit routers, server, simulator and experiment harness work and are tested. Real-model runs and the Agent Lightning hook are not yet verified end-to-end.
+> Status: pre-alpha (v0.1.0.dev0). The runtime, adapters, rule and bandit routers, server, simulator and experiment harness work and are tested. Real-model runs are not yet verified end-to-end, and the Agent Lightning hook is an unfinished scaffold (see Learning below).
 
 SLMesh connects small models (Google's FunctionGemma, Cisco's security models, Qwen, Phi, Gemma and others) so they work as **one system** behind a single OpenAI-compatible endpoint. A planner splits each task, routes every step to the right specialist, and escalates to a large model only when it has to.
 
@@ -34,7 +34,7 @@ SLMesh connects small models (Google's FunctionGemma, Cisco's security models, Q
                         │
               backends: Ollama · llama.cpp · MLX
                         │
-            (optional) Agent Lightning proxy → RL training
+            (scaffold only, not working) Agent Lightning proxy
 ```
 
 ## Quickstart
@@ -121,7 +121,7 @@ On kinds of message the training data never covered, the gain was smaller: macro
 | **Planner / Router** | Breaks a task into steps and assigns each step to a node. Starts as rules; can be trained. |
 | **Context bus** | One message format that nodes use to pass results to each other. |
 | **Backend** | Where weights actually run. SLMesh doesn't reimplement inference. |
-| **Learning hook** | Routes runs through the Agent Lightning proxy so the router (or nodes) can be trained with RL. |
+| **Learning hook** | Scaffold only, not working: an Agent Lightning proxy hook that is not verified and does not fit Agent Lightning v1.0's per-rollout proxy URL. The RL-trained router is not being pursued (see Learning). |
 
 ### Adapter interface
 
@@ -148,9 +148,9 @@ license: gemma
 
 ## Learning (optional)
 
-Set `learn: agent-lightning`. SLMesh then sends model calls through the Agent Lightning v1.0 proxy, which records each full run plus a reward. Train centrally on GPUs and ship the updated router weights back to devices.
+`learn: agent-lightning` is an unfinished scaffold and should not be relied on: it reads one global proxy URL, while Agent Lightning v1.0 issues a separate URL per rollout, and nothing has been trained through it. What works today is learning from labels (`slmesh tune`, opt-in automatic retraining) and, for routers, the feedback log, route exploration with logged propensities and the replay module (`docs/AGL_RL_DESIGN.md`).
 
-- **First target:** the router, which is small and high-leverage.
+- **RL router: closed 2026-11-25 (research block M2).** On Banking77 with unseen intents no cheap learned router beat a tuned confidence threshold, and the GPU stage was not run, so whether an RL router could do better is unanswered. The design and the logging and replay pieces remain; the `agl-rl` trainer will not be built unless new evidence changes this.
 - **Rewards:** explicit (a task succeeded) or implicit (the user accepted the result, undid it, or rephrased).
 - **Version your mesh:** every adapter or harness change gets baked into the trained weights. `slmesh.lock` pins the adapters, cards and router version.
 
@@ -206,7 +206,7 @@ Simulated runs use *assumed* model skills: they test router behaviour, not real 
 - **v0.1 (done):** 5 adapters, YAML config, rules cascade, OpenAI-compatible endpoint with feedback, Ollama + OpenAI-compatible backends, simulator, `slmesh.lock`, LinUCB learned router, research harness.
 - **Done since:** real-model E1 run and skill measurement (classifier, security), post-classification learned router, `tfidf-lr` node with guarded online learning, `slmesh tune` with an MLX LoRA trainer, and opt-in automatic retraining for `tfidf-lr`.
 - **Next:** a real big model for escalation, a real licensed dataset, a usable confidence signal (small-model confidences were uninformative).
-- **v0.3:** RL-trained LLM router via Agent Lightning (`slmesh/learn/agent_lightning.py` is a scaffold).
+- **Closed:** the RL-trained LLM router via Agent Lightning (`slmesh/learn/agent_lightning.py` stays a scaffold; see Learning).
 - **Later:** MLX backend, model-card registry, multi-device mesh (phone + laptop), community node registry.
 
 ## Repo structure

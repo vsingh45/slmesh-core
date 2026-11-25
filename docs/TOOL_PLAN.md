@@ -27,7 +27,7 @@ This is the plan for the **tool** (`slmesh/`, `examples/`, `tests/`, `docs/`). T
 | LoRA trainer | `mlx-lora` trainer (optional), probabilities read from the model's logits; `score_multiclass` for N labels | `learn/trainers/` |
 | Cross-platform LoRA | `peft-lora` trainer (transformers + peft; CUDA, MPS or CPU; extra `peft`), same options, scoring and `tune serve` as `mlx-lora`; docs in `docs/peft-lora.md` | `learn/trainers/peft_lora.py` |
 | Router feedback and replay | Durable feedback events (`learn.events`), opt-in route exploration with logged propensities (`learn.explore`), offline replay with matched and IPS rewards, and a reward guard for routers (`RewardGuard`); design and the headroom gate in `docs/AGL_RL_DESIGN.md` | `learn/events.py`, `planner/explore.py`, `learn/replay.py`, `learn/reward_guard.py` |
-| Scaffold only | Agent Lightning hook (not verified end-to-end); the `agl-rl` trainer is designed, not built | `learn/agent_lightning.py` |
+| Scaffold only | Agent Lightning hook (not verified end-to-end); the `agl-rl` trainer is designed, not built, and not planned (block M2) | `learn/agent_lightning.py` |
 
 Current limits:
 - **Binary tasks only in the mesh.** Judges and the cascade work on scam / not scam. The trainer can score many labels
@@ -46,7 +46,7 @@ Current limits:
 | T4 | Multi-class judges: a verdict with N labels through nodes, cascade and guard | L5 multiclass result (is a 0.6B LoRA useful on 77 intents?) | on hold: L5 found LoRA roughly tied with TF-IDF (0.884 vs 0.888), not ahead |
 | T5 | Scheduled, guard-gated full retraining for `tfidf-lr` (instead of per-batch SGD) | A research test; block H found per-batch updates did not help and full retraining did; L7 tested it with the guard (learns from clean labels; not safe yet with noisy labels) | clean-label case supported by L7 |
 | T6 | LoRA adapter serving helper (fuse, then import into Ollama) wired into `slmesh tune` | Block I checked it by hand | **done**: `slmesh tune mesh.yaml serve [--name N]` runs `mlx_lm.fuse` then `ollama create`, records the name in the registry and deletes the 1.2 GB fused copy. Unit-tested, and run live on 2026-11-22 on block I's accepted smishing adapter: 18 s, and it produced the same Ollama model (ID `ffe919eb28b7`) as the hand-built one, which agreed with MLX on 100/100 guard messages |
-| T7 | Agent Lightning trainer (reward-based, uses implicit feedback) | Its 1.0 API checked; research E5 | later (v0.3) |
+| T7 | Agent Lightning trainer (reward-based, uses implicit feedback) | Its 1.0 API checked; research E5 | closed 2026-11-25: not planned (block M2) |
 
 ## Self-training mode (the product goal)
 
@@ -59,7 +59,7 @@ instead train it once, with the same logic, from their own labelled file.
 | S2 | Automatic retraining inside `slmesh up`: when `Tuner.due()` is true, retrain in the background, let the guard decide, serve an accepted version at once | Research L7–L9 | **done (opt-in)**: `learn.tune.auto: true` with the `tfidf-lr` trainer (`learn/auto.py`, `learn/trainers/tfidf_full.py`). Off by default: L7–L9 found it learns from correct labels but can occasionally accept a worse version under noisy labels |
 | S3 | One-shot training from a user's labelled file, with the same guard and versioning | none | **done**: `slmesh tune mesh.yaml import FILE` (.jsonl or .csv, `--map` renames labels), then `tune run`. With `auto` on, `slmesh up` trains on the imported labels at start |
 | S4 | Default to TF-IDF retraining (works on any machine); LoRA retraining only where mlx is available | S2 | TF-IDF part done (S2). Automatic LoRA retraining is not supported: the mlx trainer cannot serve its adapter in-process (see T6) |
-| S5 | Learn from implicit signals (accept, undo, rephrase), not only explicit labels | Agent Lightning (T7) and research E3 / E5 | later |
+| S5 | Learn from implicit signals (accept, undo, rephrase), not only explicit labels | Agent Lightning (T7) and research E3 / E5 | feedback events and replay are built; training from them is not planned (T7 closed) |
 
 What exists for this today: the feedback endpoint, the label store, `Tuner.due()` (enough new labels since the last
 version), the guard, numbered versions and rollback. The automatic trigger now exists (S2, opt-in). The file entry point exists too (S3). A first cold-start example exists (S1, `examples/banking-security/`).

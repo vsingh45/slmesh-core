@@ -1,6 +1,6 @@
 # Design: training the router with Agent Lightning from logged use (offline replay)
 
-Status: design plus the foundations that need no GPU. The trainer itself (`agl-rl`) is **not built**, and nothing here has
+Status: CLOSED 2026-11-25 (block M2); read this as a record of the design, not a plan. The foundations that need no GPU remain in the tool. The trainer itself (`agl-rl`) is **not built**, and nothing here has
 been run against Agent Lightning, because it needs a Linux machine with an NVIDIA GPU that this project does not have yet.
 Facts about Agent Lightning come from its v1.0 docs and example source (read 2026-11-24); see "What is unverified".
 
