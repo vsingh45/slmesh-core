@@ -1270,3 +1270,22 @@ Criteria, decided now: let M = 0.97, the guard accuracy of L12's mlx-lora adapte
 Also reported: log-loss, agreement with L12's mlx adapter for D1–D3. No re-runs and no settings changed after seeing results.
 If none of D1/D2 reaches 0.94 and D3 is also low, the peft trainer is treated as not matching mlx-lora and the cause as open.
 Caveats: 100 guard items; one seed per run; bf16/fp32 are the only numerics varied.
+
+### Block L13 RESULT (REAL data; run once as registered; `research/results/block_l13_peft_diagnostic.json`)
+Same 165 training examples, hyperparameters and 100-item guard as L12; M = 0.97 (L12 mlx-lora adapter).
+
+| Run | Guard accuracy | Log-loss | Agreement with L12 mlx | Criterion |
+|---|---|---|---|---|
+| L12 peft (bf16, MPS), for reference | 0.84 | 0.662 | 0.87 | |
+| D1: same adapter rescored in float32 on CPU | 0.84 | 0.674 | 0.87 | needs ≥ 0.94: NOT MET |
+| D2: float32 training and scoring on MPS | 0.83 | 0.401 | 0.86 | needs ≥ 0.94: NOT MET |
+| D3: bf16 as in L12, seed 1 | 0.90 | 0.267 | 0.93 | differs from L12 peft by 0.06 > 0.05: MET (seed gap large) |
+
+Reading: (a) is excluded: rescoring the same adapter in float32 on CPU gives the same decisions (agreement 1.00 with the bf16 scoring) and the
+same accuracy, so the bf16 scorer is not losing anything. (b) is excluded as the cause: float32 training did not help (0.83).
+(c) is supported: a second peft seed scores 0.90, six points above the first, and agrees with the mlx adapter on 0.93 of
+decisions, the same as two mlx seeds agree with each other (0.93). Across runs the peft-lora guard accuracies are 0.84, 0.83 and
+0.90 and the mlx-lora ones are 0.97 and 0.92. All three peft runs are at or below both mlx runs, but with 2–3 runs per
+trainer and 100 guard items (one item = 0.01) this does not show that peft-lora is worse, and it does not show that it is
+equal. Result-motivated follow-up of L12, disclosed; no L12 verdict is changed. L12's B1 and B2 stay NOT MET as registered.
+Not done: a larger comparison (more seeds on the 600-item `smishing_eval2_v1.jsonl`), which would need its own registration.

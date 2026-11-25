@@ -49,7 +49,7 @@ can the mesh keep learning from feedback without getting worse when the world ch
 | L10 | REAL Banking77 | Multi-seed check of L5 (seeds 0–2). Criteria 1 and 3 met; 77-way mean accuracy 0.8937 is tied with TF-IDF (0.888): just under the 0.894 "ahead" line. Security unseen-intent macro-F1 0.741 / 0.718 / 0.762 |
 | L11 | REAL Banking77 | Seeds 3–4 for both views (result-motivated: the security spread was 4.4 points). Done over seeds 0–4: criteria 1 and 3 met, 77-way mean 0.8882 tied; unseen-intent F1 0.718–0.787 (mean 0.745, 95% [0.708, 0.782]); not clearly above the stronger full-train TF-IDF (0.737) |
 | L12 | REAL SMS | mlx-lora vs peft-lora on the smishing guard: base scorers agree on 97/100 (A1 missed by one item), trained adapters agree on 87/100 and peft is worse on the guard (0.84 vs 0.97); B1 and B2 not met, cause open |
-| L13 | REAL SMS | Diagnostic for the L12 gap (float32 rescoring, float32 training, a second peft seed): registered, running |
+| L13 | REAL SMS | Diagnostic of the L12 gap: bf16 inference and bf16 training are not the cause (float32 gives 0.84 and 0.83); a second peft seed gives 0.90. Seed noise is large; peft vs mlx not resolved with 2-3 runs on 100 items |
 
 Open caveat: the 100-item synthetic review file (`synth/review_100.csv`) has not been hand-labelled, so the synthetic labels are
 rule-assigned and not hand-verified.

@@ -1,0 +1,29 @@
+{
+ "mlx_acc_M": 0.97,
+ "l12_peft_acc": 0.84,
+ "runs": {
+  "D1": {
+   "acc": 0.84,
+   "logloss": 0.6742140528329947,
+   "agreement_with_l12_mlx": 0.87,
+   "agreement_with_l12_peft": 1.0
+  },
+  "D2": {
+   "acc": 0.83,
+   "logloss": 0.4009412525115548,
+   "agreement_with_l12_mlx": 0.86,
+   "agreement_with_l12_peft": 0.83
+  },
+  "D3": {
+   "acc": 0.9,
+   "logloss": 0.26711656668464134,
+   "agreement_with_l12_mlx": 0.93,
+   "agreement_with_l12_peft": 0.88
+  }
+ },
+ "verdicts": {
+  "D1_ge_M_minus_0.03": false,
+  "D2_ge_M_minus_0.03": false,
+  "D3_seed_gap_gt_0.05": true
+ }
+}

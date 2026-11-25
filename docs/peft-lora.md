@@ -66,6 +66,15 @@ merges the adapter into the base model, saves ordinary Hugging Face safetensors 
 (`ollama create`), then deletes the merged copy (`--keep-fused` keeps it). The merge is bfloat16 by default. Point the
 node's `model` at the printed Ollama name. This needs Ollama installed.
 
+## How closely it matches `mlx-lora` (measured, with limits)
+
+Research blocks L12 and L13 compared the two on the 100-message smishing guard set. With the untrained base model the two scorers
+agree on 97 of 100 decisions (median logit difference 0.21). After training, the mlx-lora and peft-lora adapters agreed on
+87 of 100 decisions and scored 0.97 and 0.84 on the guard. Two mlx-lora runs that differ only in seed agree on 93 of 100, and a second
+peft-lora seed scored 0.90. Running in float32 instead of bfloat16 changed nothing. So the numerics are not the cause,
+but with two or three runs per trainer on 100 items the data cannot say whether peft-lora is as good as mlx-lora. Treat the
+two as similar, not interchangeable: if you switch trainers, let the guard judge the new version before it goes live.
+
 ## How it differs from `mlx-lora`
 
 - The two use different numerics (PyTorch vs MLX) and different batch order, so adapters trained from the same seed are
