@@ -1407,3 +1407,44 @@ reported, none dropped; stage scripts and their tests are committed before the s
 the result. Caveats: one small model family, one big model and one prompt; the small models are trained with seed 0 only; six security
 intents in total, so security recall is based on six clusters; the labelling "security" is ours; cost units are the cards' relative
 figures; the held-out-intent shift is the point of the design, so the results do not describe in-distribution traffic.
+
+### Block M2 STAGE 0 RESULT (REAL data, CC BY 4.0; one run per fold as registered; `research/results/block_m2_stage0.json`)
+Stage 0 builds the cross-fitted outcomes: for every one of the 13,078 Banking77 messages, the verdict and cost of `small` (the LoRA of the
+fold whose intents never appeared in its training) and of `big` (qwen2.5:7b-instruct). The joined table is `~/slmesh-work/m2/table.jsonl`
+(SHA-256 d15b74ba56508e61…, not committed; it can be rebuilt from the cached scores and answers). 38 of 13,078 big answers (0.3%) could not be
+parsed and count as wrong. Reward is `RewardConfig` defaults, costs 1.0 and 8.0.
+
+Pooled over all messages (1,039 scams): always-small reward 0.9097 (scam recall 0.535, benign recall 0.990); always-big 0.8731 (recall 0.893,
+0.946); oracle (best route per message) 0.9716 at mean cost 1.24, recall 0.905. Headroom H = oracle − best fixed route = 0.0619.
+
+| Fold (security intent held out) | n | scams | small | big | oracle | H | small scam recall |
+|---|---|---|---|---|---|---|---|
+| 0 lost_or_stolen_phone | 2,191 | 161 | 0.930 | 0.850 | 0.960 | 0.031 | 0.634 |
+| 1 direct_debit_payment_not_recognised | 2,398 | 222 | 0.844 | 0.840 | 0.954 | 0.110 | 0.221 |
+| 2 compromised_card | 2,012 | 126 | 0.965 | 0.898 | 0.985 | 0.020 | 0.802 |
+| 3 lost_or_stolen_card | 2,309 | 122 | 0.934 | 0.882 | 0.984 | 0.051 | 0.459 |
+| 4 card_payment_not_recognised | 2,168 | 208 | 0.942 | 0.901 | 0.980 | 0.038 | 0.837 |
+| 5 cash_withdrawal_not_recognised | 2,000 | 200 | 0.848 | 0.872 | 0.968 | 0.096 | 0.370 |
+
+Gate (registered): pooled H ≥ 0.05 and H ≥ 0.03 in at least 4 of 6 folds. Pooled H = 0.0619 and 5 of 6 folds reach 0.03 (fold 2, at 0.020, does
+not), so the gate PASSES. Stage 1 may run. Reading: the small model is the best fixed route in aggregate because scams are only about 8% of
+messages, but it misses most held-out security intents (recall 0.22–0.84), and the 7B catches them (0.80–0.97). The headroom is concentrated:
+folds 1 and 5 (0.110 and 0.096) carry most of it, and in those the small model misses the held-out security intent almost entirely. To beat the
+best fixed route by the registered 0.03 (C1), a router would have to capture about half of the 0.062 headroom, and it has to recognise a
+security intent it has never seen in training. Stage 1 will show whether any router comes close; this result does not say it will.
+Process notes (disclosure; none of this changed a registered setting or any result):
+- The first driver ran the 7B and the LoRA training on the Mac's single GPU at the same time. The Metal watchdog killed fold 0's training three
+  times (about 22:02–22:10 on 24 Nov, "Impacting Interactivity", exit −6) and training ran at about a seventh of its normal speed. That was my
+  mistake. The 7B part was unharmed and finished alone (13,078 answers, 01:01 on 25 Nov). The six folds then ran one at a time. Folds 0–4
+  trained and scored without further crashes.
+- Fold 5's training was killed by the same watchdog on every attempt: 18 failed attempts between 06:05 and 11:11 on 25 Nov, including 2 with
+  smaller GPU command buffers (MLX_MAX_OPS_PER_BUFFER=8, MLX_MAX_MB_PER_BUFFER=64, no effect), 12 at the registered settings and 1 started
+  after the Mac had been idle for over an hour. Fold 5 had no result, so these were resumes, not re-runs. I could not find the cause. After
+  the user restarted the Mac (about 12:00; the GPU recovery counter went from 1 to 0), fold 5 trained and scored on the next attempt at default
+  settings in 26 minutes. The registered recipe was never changed. Fold 5's training data is not unusual (longest message 409 characters, against
+  419–429 in the others).
+- I computed the gate on folds 0–4 (pooled H 0.0514, 4 of 5 folds) before fold 5 finished, as an interim look; it changed nothing, because the
+  gate is mechanical.
+- The result file's `small_train_seconds` field holds placeholders (null) and was not measured.
+Caveats: one small-model seed per fold; scam recall rests on six security intents (one per fold); one 7B model and one prompt; the labelling
+"security" is ours; cost units are the cards' relative figures.

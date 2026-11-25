@@ -52,7 +52,7 @@ can the mesh keep learning from feedback without getting worse when the world ch
 | L13 | REAL SMS | Diagnostic of the L12 gap: bf16 inference and bf16 training are not the cause (float32 gives 0.84 and 0.83); a second peft seed gives 0.90. Seed noise is large; peft vs mlx not resolved with 2-3 runs on 100 items |
 | M0 | REAL SMS | Router headroom check (descriptive): on the recorded smishing runs `small` is within 0.005 reward of a perfect router (another route is better on 2 of 600 messages), so an RL router experiment there would be uninformative; need a task with a weak first stage |
 | M1 | REAL Banking77 | Router headroom on unseen intents (LoRA 0.6B vs qwen2.5:7b): gate PASSED, H = 0.09–0.11 over 5 seeds (always-big 0.816, oracle 0.91–0.93 at cost ~2); a confidence cascade already beats always-big, so a trained router must beat a held-out-tuned threshold |
-| M2 | REAL Banking77 | Trained-router experiment, cross-fitted by intent (6 folds): stage 0 outcomes (gate: pooled headroom ≥ 0.05), stage 1 baselines and cheap routers, stage 2 SUP vs RL on a rented GPU (needs your approval and a cost cap): registered, no stage run yet |
+| M2 | REAL Banking77 | Trained-router experiment, cross-fitted by intent (6 folds). Stage 0 DONE, gate PASSED: pooled headroom 0.062 (best fixed route small 0.910, oracle 0.972), 5 of 6 folds ≥ 0.03, headroom concentrated in folds 1 and 5. Stage 1 (local baselines) is next; stage 2 (GPU) needs your approval and a cost cap |
 
 Open caveat: the 100-item synthetic review file (`synth/review_100.csv`) has not been hand-labelled, so the synthetic labels are
 rule-assigned and not hand-verified.
