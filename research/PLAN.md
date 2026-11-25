@@ -1300,3 +1300,26 @@ one. Reading: the first stage is already near-perfect on these messages, so a ro
 RL-versus-supervised router comparison on this data could not show a difference. Next step if the router line is pursued: find or
 build a task where the first stage is weak (candidate: Banking77 security view on unseen intents), measure the headroom there
 first, and register the experiment only if it is large enough.
+
+### Block M1: PRE-REGISTRATION of a router headroom measurement on Banking77 security, unseen intents (REAL data, CC BY 4.0; written and committed BEFORE the run)
+Why: the router headroom check on the smishing runs (above) found nothing to learn, because the first stage is already near-perfect there.
+A router can only help where a cheap first stage is weak and a stronger one is better on some messages. The Banking77 security view
+on unseen intents is such a case by construction (the LoRA's macro-F1 is about 0.72 there, L5/L10/L11). This block measures whether a
+router would have headroom, with no training of any router and no GPU.
+Data: `research/data/banking77_v1/security_test_heldout_intent.jsonl`, 1,236 messages, security -> scam and other -> benign. Not
+used for training anything here.
+Routes and costs (cost units from `slmesh/cards`): small = the Banking77 LoRA security view, verdict scam iff p(security) ≥ 0.5, from the
+cached scores of seeds 0–4 (cost 1.0); big = `qwen2.5:7b-instruct` through Ollama, temperature 0, the LoRA's own system prompt, answer
+parsed as the first word security/other (cost 8.0). The prompt and parsing are fixed now. An unparsable answer counts as a wrong
+verdict, and the share is reported. Reward: `RewardConfig` defaults (right +1, missed scam -1, false alarm 0, minus 0.3 x cost/40).
+Script: `research/router_headroom_m1.py`. One run; the 7B answers are cached so a crash resumes.
+Measure, per LoRA seed: reward of always-small, always-big, and the oracle (best of the two per message); headroom H = oracle reward −
+max(always-small, always-big). Descriptive only, no selection: the reward and cost of a confidence cascade (small if its confidence
+is at least τ, else big) for τ in 0.6, 0.7, 0.8, 0.9, 0.95, 0.99.
+Gate (decided now): the router line is worth a trained-router experiment only if H ≥ 0.05 for seed 0 and the median H over seeds 0–4 is
+≥ 0.05. Why 0.05: if about 5% of messages differ by 2 reward units between routes, the standard error of a mean-reward difference at
+n = 1,236 is about 0.013, so 0.05 is roughly four standard errors, and a real router captures only part of the oracle's gain. If the
+gate fails, the router line is closed for this task. If it passes, the next step is a separate registration; it does not start a GPU rental.
+Caveats: an oracle is an upper bound no router reaches; one big model and one prompt; the unseen-intent set is a distribution shift
+chosen to make the first stage weak, so the answer applies to shifted data, not to in-distribution traffic; cost units are the cards'
+relative figures, not measured dollars.
