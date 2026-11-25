@@ -104,9 +104,17 @@ def build_mesh(cfg: dict[str, Any], base_dir: str | Path = ".", seed: int = 0,
     if learn.get("labels"):
         from .learn.tune import LabelStore
         labels = LabelStore(base_dir / learn["labels"])
-    mesh = Mesh(nodes=nodes, planner=make_planner(planner_override or cfg.get("planner", "rules"), seed),
+    planner = make_planner(planner_override or cfg.get("planner", "rules"), seed)
+    if learn.get("explore"):  # opt-in: serve a random route with this probability and log its propensity
+        from .planner.explore import ExploringPlanner
+        planner = ExploringPlanner(planner, float(learn["explore"]), seed=seed)
+    events = None
+    if learn.get("events"):
+        from .learn.events import FeedbackLog
+        events = FeedbackLog(base_dir / learn["events"])
+    mesh = Mesh(nodes=nodes, planner=planner,
                 cascade=casc, post=cfg.get("post", ["act", "explain"]),
-                log_path=(base_dir / log) if log else None, online=online, labels=labels)
+                log_path=(base_dir / log) if log else None, online=online, labels=labels, events=events)
     tune = learn.get("tune")
     if isinstance(tune, dict) and (tune.get("auto") or (tune.get("trainer") or {}).get("type") == "tfidf-lr"):
         _serve_tuned(cfg, base_dir, mesh, tune, arm=auto)

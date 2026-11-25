@@ -10,6 +10,7 @@ import json
 import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
+from .learn.rewards import IMPLICIT
 from .mesh import Mesh
 
 
@@ -64,16 +65,18 @@ def make_handler(mesh: Mesh, model_name: str = "mesh"):
                 })
             if path == "/v1/feedback":
                 rid, reward, label = body.get("request_id"), body.get("reward"), body.get("label")
-                if (reward is None and label is None) or (
+                event = body.get("event")
+                if (reward is None and label is None and event is None) or (
                         reward is not None and not isinstance(reward, (int, float))) or (
-                        label is not None and label not in ("scam", "benign")):
-                    return self._send(400, {"error": "unknown request_id, or bad reward/label"})
+                        label is not None and label not in ("scam", "benign")) or (
+                        event is not None and event not in IMPLICIT):
+                    return self._send(400, {"error": "unknown request_id, or bad reward/label/event"})
                 with lock:  # check and pop together: a repeated request_id gets a 400, not a crash
                     got = pending.pop(rid, None)
                     if got is not None:
-                        mesh.feedback(got[0], got[1], None if reward is None else float(reward), label)
+                        mesh.feedback(got[0], got[1], None if reward is None else float(reward), label, event)
                 if got is None:
-                    return self._send(400, {"error": "unknown request_id, or bad reward/label"})
+                    return self._send(400, {"error": "unknown request_id, or bad reward/label/event"})
                 return self._send(200, {"ok": True})
             self._send(404, {"error": "not found"})
 

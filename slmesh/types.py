@@ -57,6 +57,7 @@ class Trace:
     confidence: float | None = None
     answer: str = ""
     actions: list[dict[str, Any]] = field(default_factory=list)
+    propensity: float | None = None  # probability the planner had of picking this route (set when exploring)
 
     @property
     def cost(self) -> float:
@@ -67,7 +68,7 @@ class Trace:
         return sum(s.latency_ms for s in self.steps)
 
     def to_dict(self) -> dict[str, Any]:
-        return {
+        d = {
             "request_id": self.request_id,
             "input": self.input,
             "route": self.route,
@@ -83,3 +84,6 @@ class Trace:
                 for s in self.steps
             ],
         }
+        if self.propensity is not None:
+            d["propensity"] = round(self.propensity, 6)
+        return d

@@ -9,6 +9,7 @@ from pathlib import Path
 from typing import Any
 
 from .bus import Context
+from .learn.rewards import implicit_reward
 from .nodes.base import Node
 from .planner.base import EXTRA_ROUTES, GATED_ROUTE, ROUTES, Planner
 from .planner.post import POST_ROUTE
@@ -33,6 +34,7 @@ class Mesh:
     log_path: Path | None = None
     labels: Any = None  # LabelStore: labelled feedback log, the input to fine-tuning (optional)
     online: Any = None  # OnlineTfidf: guarded online learner for a tfidf-lr node (optional)
+    events: Any = None  # FeedbackLog: every feedback event and its reward, keyed by request id (optional)
     auto: Any = None    # AutoRetrainer: opt-in background retraining from labels (learn.tune.auto)
     lock: Any = field(default_factory=threading.RLock, repr=False)  # serialises requests and model swaps (re-entrant: feedback -> notify)
 
@@ -42,6 +44,7 @@ class Mesh:
         trace = Trace(request_id=request_id or uuid.uuid4().hex[:12], input=text)
         route = self.planner.choose(ctx)
         trace.route = route
+        trace.propensity = ctx.meta.get("propensity")
         verdict = self._judge(route, ctx, trace)
         if verdict is not None:
             trace.verdict, trace.confidence = verdict.output["label"], verdict.output["confidence"]
@@ -52,9 +55,16 @@ class Mesh:
         return trace, ctx
 
     def feedback(self, ctx: Context, trace: Trace, reward: float | None = None,
-                 label: str | None = None) -> None:
-        """Report a reward (explicit or implicit) and/or the true label for a finished request.
-        The reward trains the planner; a label also trains the tfidf-lr node, if one is learning."""
+                 label: str | None = None, event: str | None = None) -> None:
+        """Report a reward (explicit or implicit), an implicit event (accepted, dismissed, undone, reported) and/or the
+        true label for a finished request. An event becomes its reward (minus the cost term) unless a reward is given.
+        The reward trains the planner; a label also trains the tfidf-lr node, if one is learning. Everything is
+        also appended to the feedback log when learn.events is set."""
+        if event is not None:
+            ev_reward = implicit_reward(trace, event)  # ValueError on an unknown event, before anything is recorded
+            reward = ev_reward if reward is None else reward
+        if self.events is not None:
+            self.events.add(trace.request_id, event=event, reward=reward, label=label)
         if reward is not None:
             self.planner.update(ctx, trace.route, reward)
         if label is not None and self.labels is not None:
