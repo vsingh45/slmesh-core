@@ -45,7 +45,8 @@ feedback ──► reward ──► Planner.update(ctx, route, reward)   (learne
   prompt (guard and test near-duplicates dropped), a pluggable Trainer fits a candidate, and the shared
   Guard (>=100 items; log-loss and per-class recall) decides whether it becomes the active version.
   Versions and their base-model / training-data / guard hashes are pinned in `slmesh.lock`. Trainers are optional and register by name: `mlx-lora` (`slmesh/learn/trainers/`) runs
-  mlx-lm in a subprocess of a configurable interpreter and scores candidates from the label logits;
+  mlx-lm in a subprocess of a configurable interpreter and scores candidates from the label logits, and `peft-lora`
+  does the same with transformers + peft on CUDA, MPS or CPU (see `docs/peft-lora.md`);
   the Agent Lightning trainer is not built yet. `tfidf-lr` (needs scikit-learn, extra `train`)
   retrains a `tfidf-lr` node from scratch on all labels; a mesh with this trainer serves the active
   version on start.
@@ -58,8 +59,8 @@ feedback ──► reward ──► Planner.update(ctx, route, reward)   (learne
   wrong labels it beats no guard on average, but about 1 stream in 20 still accepted a worse version.
   So it is off by default and meant for labels you trust.
   A user's own labelled file can be added with `slmesh tune mesh.yaml import FILE` (train once).
-  An accepted `mlx-lora` version is served through Ollama with `slmesh tune mesh.yaml serve`
-  (`mlx_lm.fuse`, then `ollama create`); point the node's `model` at the printed name.
+  An accepted `mlx-lora` or `peft-lora` version is served through Ollama with `slmesh tune mesh.yaml serve`
+  (`mlx_lm.fuse` or the peft merge, then `ollama create`); point the node's `model` at the printed name.
 
 Not yet built: model-card registry service, MLX backend, multi-device mesh,
 learned LLM router (Agent Lightning).

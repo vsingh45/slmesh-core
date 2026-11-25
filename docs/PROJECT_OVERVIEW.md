@@ -48,7 +48,7 @@ The first task throughout is **scam detection**: is a message a scam or not? It 
 | Guard | A fixed, trusted labelled set (at least 100 items) that is never trained on. A new version replaces the live one only if guard log-loss and each class's recall do not drop by more than the tolerance | `slmesh/learn/guard.py` |
 | Online learning | Per-batch updates to a `tfidf-lr` model, checked by the guard, with snapshots and rollback | `slmesh/learn/tfidf_online.py` |
 | Tuning | `slmesh tune mesh.yaml status / export / run / rollback`, with numbered versions and hashes pinned in `slmesh.lock` | `slmesh/learn/tune.py`, `slmesh/cli.py` |
-| Trainers | `mlx-lora` (LoRA on Apple MLX, run in a subprocess) and `tfidf-lr` (full retrain, needs scikit-learn) | `slmesh/learn/trainers/` |
+| Trainers | `mlx-lora` (LoRA on Apple MLX, run in a subprocess), `peft-lora` (the same on CUDA, MPS or CPU; extra `peft`) and `tfidf-lr` (full retrain, needs scikit-learn) | `slmesh/learn/trainers/` |
 | **Automatic retraining (new)** | `learn.tune.auto: true` retrains in the background once `min_new` new labels arrive; the guard decides; an accepted version is served at once | `slmesh/learn/auto.py` |
 | Agent Lightning | Hook for reward-based (RL) training of the router. Scaffold only, not verified end to end | `slmesh/learn/agent_lightning.py` |
 
