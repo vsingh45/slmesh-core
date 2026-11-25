@@ -2,7 +2,7 @@
 
 **Connect specialist small language models from any vendor into one network. Run it locally, and let it learn from use.**
 
-> Status: pre-alpha (v0.1.0.dev0). The runtime, adapters, rule and bandit routers, server, simulator and experiment harness work and are tested. Real-model runs are not yet verified end-to-end, and the Agent Lightning hook is an unfinished scaffold (see Learning below).
+> Status: pre-alpha (v0.1.0.dev0). The runtime, adapters, rule and bandit routers, server, simulator and experiment harness work and are tested. Real-model runs are not yet verified end-to-end, and the Agent Lightning integration is written but has never been run against Agent Lightning (see Learning below).
 
 SLMesh connects small models (Google's FunctionGemma, Cisco's security models, Qwen, Phi, Gemma and others) so they work as **one system** behind a single OpenAI-compatible endpoint. A planner splits each task, routes every step to the right specialist, and escalates to a large model only when it has to.
 
@@ -121,7 +121,7 @@ On kinds of message the training data never covered, the gain was smaller: macro
 | **Planner / Router** | Breaks a task into steps and assigns each step to a node. Starts as rules; can be trained. |
 | **Context bus** | One message format that nodes use to pass results to each other. |
 | **Backend** | Where weights actually run. SLMesh doesn't reimplement inference. |
-| **Learning hook** | Scaffold only, not working: an Agent Lightning proxy hook that is not verified and does not fit Agent Lightning v1.0's per-rollout proxy URL. The RL-trained router is not being pursued (see Learning). |
+| **Learning hook** | An Agent Lightning 1.0 integration for training the router: an agent class, task builders, an `agl-rl` trainer wrapper and a generated launcher (`docs/agent-lightning.md`). Written from its docs and example source, tested against a stub, never run against Agent Lightning (needs Linux with an NVIDIA GPU). |
 
 ### Adapter interface
 
@@ -169,9 +169,9 @@ the base model would have to be downloaded. Details and what is not covered: `do
 
 ## Learning (optional)
 
-`learn: agent-lightning` is an unfinished scaffold and should not be relied on: it reads one global proxy URL, while Agent Lightning v1.0 issues a separate URL per rollout, and nothing has been trained through it. What works today is learning from labels (`slmesh tune`, opt-in automatic retraining) and, for routers, the feedback log, route exploration with logged propensities and the replay module (`docs/AGL_RL_DESIGN.md`).
+The Agent Lightning 1.0 integration (`slmesh/learn/agl_router.py`, `agl_data.py`, the `agl-rl` trainer; guide in `docs/agent-lightning.md`) is written from its documentation and example source and tested against a stub of its endpoints, but nothing has been trained through it and it has not been run on a GPU. The older `learn: agent-lightning` hook only makes sense inside a process Agent Lightning started for one rollout, where its proxy URL is per rollout. What works today is learning from labels (`slmesh tune`, opt-in automatic retraining) and, for routers, the feedback log, route exploration with logged propensities and the replay module (`docs/AGL_RL_DESIGN.md`).
 
-- **RL router: closed 2026-11-25 (research block M2).** On Banking77 with unseen intents no cheap learned router beat a tuned confidence threshold, and the GPU stage was not run, so whether an RL router could do better is unanswered. The design and the logging and replay pieces remain; the `agl-rl` trainer will not be built unless new evidence changes this.
+- **RL router:** the research experiment (block M2) stopped after stages 0 and 1, because no cheap learned router beat a tuned confidence threshold, so whether an RL router does better is unanswered. The Agent Lightning integration was implemented afterwards at the maintainer's request and has not been run (`docs/agent-lightning.md`).
 - **Rewards:** explicit (a task succeeded) or implicit (the user accepted the result, undid it, or rephrased).
 - **Version your mesh:** every adapter or harness change gets baked into the trained weights. `slmesh.lock` pins the adapters, cards and router version.
 
@@ -227,7 +227,7 @@ Simulated runs use *assumed* model skills: they test router behaviour, not real 
 - **v0.1 (done):** 5 adapters, YAML config, rules cascade, OpenAI-compatible endpoint with feedback, Ollama + OpenAI-compatible backends, simulator, `slmesh.lock`, LinUCB learned router, research harness.
 - **Done since:** real-model E1 run and skill measurement (classifier, security), post-classification learned router, `tfidf-lr` node with guarded online learning, `slmesh tune` with an MLX LoRA trainer, and opt-in automatic retraining for `tfidf-lr`.
 - **Next:** a real big model for escalation, a real licensed dataset, a usable confidence signal (small-model confidences were uninformative).
-- **Closed:** the RL-trained LLM router via Agent Lightning (`slmesh/learn/agent_lightning.py` stays a scaffold; see Learning).
+- **Implemented, unverified:** the RL-trained LLM router via Agent Lightning (written, tested against a stub, never run on a GPU).
 - **Later:** MLX backend, model-card registry, multi-device mesh (phone + laptop), community node registry.
 
 ## Repo structure

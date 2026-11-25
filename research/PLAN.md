@@ -1495,3 +1495,14 @@ Decision (the user's): do not run M2 stage 2 and do not build the `agl-rl` train
 - Reopening needs new evidence or a new design, for example a router that also sees the small model's probability, registered first.
 Kept in the tool: feedback events (`learn.events`), route exploration with propensities (`learn.explore`), offline replay (`learn/replay.py`),
 `RewardGuard`, and `peft-lora`. Not built and not planned: `agl-rl`; the Agent Lightning scaffold stays a scaffold and the README says so.
+
+### Router line reopened for implementation only (2026-11-25, at the user's request)
+After the closure above the user asked for Agent Lightning 1.0 to be implemented. This changes no research result and runs no experiment:
+- Implemented: `slmesh/learn/agl_router.py` (an agent class for Agent Lightning's local runner), `agl_data.py` (task files), `trainers/agl_rl.py`
+  (config overrides, a generated training script and launcher for a Linux NVIDIA machine; it refuses to run anywhere else), and a real reward post in
+  the old scaffold. Written from Agent Lightning's documentation and its calc_x example; tested against a stub of its endpoints only.
+- Not done: any run against Agent Lightning, verl or a GPU; LoRA with verl (unconfirmed); wiring a trained router into the Tuner, the RewardGuard and
+  serving. Block M2 stage 2 (supervised against RL on a rented GPU) is still not run and RQ5 is still unanswered. Stage 1 found that no cheap learned
+  router beat a tuned threshold, so a GPU run is not expected to pay off; the implementation does not change that judgement.
+- Any later run is a smoke test first (a few steps; does training start, is the reward received), and stage 2 follows its registration. Renting a GPU
+  needs the user's approval and a cost cap.
