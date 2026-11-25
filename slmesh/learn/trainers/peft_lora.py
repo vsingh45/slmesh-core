@@ -9,7 +9,7 @@ Config (learn.tune.trainer):
   {type: peft-lora, model: Qwen/Qwen3-0.6B (HF id or local path), python: /path/to/python (has torch, transformers, peft),
    device: auto|cuda|mps|cpu, dtype: auto|float32|bfloat16|float16, rank: 8, scale: 20,
    epochs: 3, batch_size: 4, num_layers: 8, learning_rate: 1.0e-4, val_frac: 0.15, seed: 0, max_seq_length: 1024,
-   labels: [scam, benign], bare_labels: false}
+   labels: [scam, benign], bare_labels: false, allow_download: false}
 Everything runs in subprocesses of `python`, so the tool's own environment needs no ML packages.
 Differences from mlx-lora that cannot be removed: different numerics (torch vs MLX), and batches are reshuffled each epoch
 instead of length-bucketed, so the two trainers' adapters are not identical for the same seed.

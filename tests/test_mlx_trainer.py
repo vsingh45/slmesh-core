@@ -59,7 +59,7 @@ def test_multiclass_labels_and_scoring_parse(monkeypatch):
     assert json.loads(t.completions["review"])["label"] == "review"
     seen = {}
 
-    def fake_run(cmd, input=None, capture_output=None, text=None):
+    def fake_run(cmd, input=None, capture_output=None, text=None, env=None):
         seen["spec"] = json.loads(input)
         out = {"probs": {"allow": [0.7, 0.1], "deny": [0.2, 0.8], "review": [0.1, 0.1]}}
         return subprocess.CompletedProcess(cmd, 0, json.dumps(out), "")

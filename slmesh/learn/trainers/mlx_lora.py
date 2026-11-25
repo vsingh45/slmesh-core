@@ -3,7 +3,9 @@
 Config (learn.tune.trainer):
   {type: mlx-lora, model: <HF id or path of the MLX base>, python: /path/to/python (has mlx_lm),
    epochs: 3, batch_size: 4, num_layers: 8, learning_rate: 1.0e-4, val_frac: 0.15, seed: 0,
-   max_seq_length: 1024, labels: [scam, benign]}
+   max_seq_length: 1024, labels: [scam, benign], allow_download: false}
+`allow_download` (default false): the training and scoring subprocesses run with HF_HUB_OFFLINE=1, so a base model that is not already on
+this machine is a clear error and never a silent download. Fetch it with `slmesh models pull hf:<model>`, or set allow_download: true.
 `labels` may hold any label set (e.g. [allow, deny, review]); score_multiclass() then returns a
 probability per label (softmax over each label's completion log-prob, read from the model's logits).
 Everything runs in subprocesses of `python`, so the tool's own environment needs no ML packages.
@@ -14,6 +16,7 @@ from __future__ import annotations
 
 import json
 import math
+import os
 import random
 import subprocess
 import sys
@@ -46,6 +49,7 @@ class MlxLoraTrainer:
         self.val_frac = float(opts.get("val_frac", 0.15))
         self.seed = int(opts.get("seed", 0))
         self.max_seq = int(opts.get("max_seq_length", 1024))
+        self.allow_download = bool(opts.get("allow_download", False))
         self.labels = list(opts.get("labels", ["scam", "benign"]))
         if len(set(self.labels)) < 2:
             raise ValueError("labels needs at least two distinct labels")
@@ -54,6 +58,10 @@ class MlxLoraTrainer:
         self.bare = bool(opts.get("bare_labels", False))
         self.completions = {lab: (lab if self.bare else json.dumps({"label": lab, "confidence": 1.0}))
                             for lab in self.labels}
+
+    def _env(self) -> dict[str, str] | None:
+        """Environment for the model subprocesses: offline from the Hugging Face hub unless downloads are allowed."""
+        return None if self.allow_download else {**os.environ, "HF_HUB_OFFLINE": "1"}
 
     # -- training ------------------------------------------------------------------------- #
     def prepare(self, examples: list[dict], data_dir: Path) -> tuple[int, int]:
@@ -87,7 +95,7 @@ class MlxLoraTrainer:
         log = out_dir / "train.log"
         with open(log, "w") as f:
             r = subprocess.run(self.command(out_dir / "data", adapter, n_train), stdout=f,
-                               stderr=subprocess.STDOUT)
+                               stderr=subprocess.STDOUT, env=self._env())
         if r.returncode != 0 or not (adapter / self.adapter_file).exists():
             raise RuntimeError(f"{self.name} training failed (exit {r.returncode}); see {log}")
         return adapter
@@ -102,7 +110,7 @@ class MlxLoraTrainer:
                 "items": [{"messages": m} for m in items], "completions": self.completions,
                 **self.scorer_options()}
         r = subprocess.run([self.python, str(self.scorer_path)], input=json.dumps(spec), capture_output=True,
-                           text=True)
+                           text=True, env=self._env())
         if r.returncode != 0:
             raise RuntimeError(f"{self.name} scoring failed: {r.stderr[-400:]}")
         return json.loads(r.stdout)
@@ -142,7 +150,7 @@ class MlxLoraTrainer:
         steps = [self.fuse_command(adapter, fused),
                  [ollama, "create", name, "-f", str(out_dir / "Modelfile")]]
         with open(log, "w") as f:
-            r = run(steps[0], stdout=f, stderr=subprocess.STDOUT)
+            r = run(steps[0], stdout=f, stderr=subprocess.STDOUT, env=self._env())
             if r.returncode != 0:
                 raise RuntimeError(f"{self.fuse_name} failed (exit {r.returncode}); see {log}")
             (out_dir / "Modelfile").write_text(f"FROM {fused.resolve()}\n")

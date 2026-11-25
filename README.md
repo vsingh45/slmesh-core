@@ -146,6 +146,21 @@ template: gemma-developer-role
 license: gemma
 ```
 
+## Checking and fetching models
+
+The tool never downloads a model by itself. Serving models come from Ollama (`ollama pull`) or an OpenAI-compatible server you run (for example
+`llama-server`); the shipped banking example needs nothing at all.
+
+```bash
+slmesh doctor mesh.yaml            # does every node's server answer and have its model? is the trainer's base model here? is there disk?
+slmesh models pull hf:Qwen/Qwen3-0.6B   # the one place a download starts: shows the size, checks the disk, asks first (--yes to skip)
+slmesh models pull ollama:qwen2.5:7b-instruct
+```
+
+`slmesh up` prints the same problems before it serves, but keeps serving (a missing node falls back to the next one). Training and scoring run
+with the Hugging Face hub switched off unless the trainer config sets `allow_download: true`, and `slmesh tune ... run` stops with the fix if
+the base model would have to be downloaded. Details and what is not covered: `docs/serving.md`.
+
 ## Learning (optional)
 
 `learn: agent-lightning` is an unfinished scaffold and should not be relied on: it reads one global proxy URL, while Agent Lightning v1.0 issues a separate URL per rollout, and nothing has been trained through it. What works today is learning from labels (`slmesh tune`, opt-in automatic retraining) and, for routers, the feedback log, route exploration with logged propensities and the replay module (`docs/AGL_RL_DESIGN.md`).

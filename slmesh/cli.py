@@ -2,6 +2,8 @@
 
   slmesh up mesh.yaml [--port 8700]      serve an OpenAI-compatible endpoint
   slmesh run mesh.yaml "message text"    run once and print the trace
+  slmesh doctor mesh.yaml [--deep]       check every node's server and model, the trainer's base model and free disk
+  slmesh models pull hf:ID|ollama:NAME   download one model: shows the size, checks the disk, asks first (--yes to skip)
   slmesh cards                           list known model cards
   slmesh lock mesh.yaml                  write slmesh.lock next to the config
   slmesh tune mesh.yaml status           labels, versions, whether a tuning run is due
@@ -35,6 +37,16 @@ def main(argv: list[str] | None = None) -> int:
 
     sub.add_parser("cards", help="list model cards")
 
+    dr = sub.add_parser("doctor", help="check that everything a mesh needs is here (read-only)")
+    dr.add_argument("config")
+    dr.add_argument("--deep", action="store_true", help="also import the trainer's libraries (slower)")
+
+    md = sub.add_parser("models", help="download a model, only when asked")
+    md.add_argument("action", choices=["pull"])
+    md.add_argument("target", help="hf:<repo id> (Hugging Face cache) or ollama:<name>")
+    md.add_argument("--yes", action="store_true", help="do not ask for confirmation")
+    md.add_argument("--python", help="interpreter used for the Hugging Face download (needs huggingface_hub)")
+
     lk = sub.add_parser("lock", help="write slmesh.lock")
     lk.add_argument("config")
 
@@ -52,10 +64,16 @@ def main(argv: list[str] | None = None) -> int:
     a = ap.parse_args(argv)
     if a.cmd == "up":
         from .server import serve
+        _preflight_note(a.config)
         serve(load_mesh(a.config), a.host, a.port)
     elif a.cmd == "run":
         trace, _ = load_mesh(a.config, auto=False).run(a.text)
         print(json.dumps(trace.to_dict(), indent=2))
+    elif a.cmd == "doctor":
+        return _doctor(a)
+    elif a.cmd == "models":
+        from . import models
+        return models.pull(a.target, yes=a.yes, python=a.python)
     elif a.cmd == "cards":
         for c in list_cards():
             print(f"{c.id:30} {c.vendor:22} {c.params:6} {','.join(c.capabilities)}")
@@ -66,6 +84,28 @@ def main(argv: list[str] | None = None) -> int:
     elif a.cmd == "tune":
         return _tune(a)
     return 0
+
+
+def _preflight_note(config: str) -> None:
+    """Print what is missing before serving. Never blocks: a mesh with a missing node still answers through its fallbacks."""
+    try:
+        import yaml
+        from .preflight import check
+        text = check(yaml.safe_load(Path(config).read_text()), Path(config).parent).render(only_problems=True)
+        if text:
+            print("pre-flight found problems (serving anyway; `slmesh doctor` shows everything):\n" + text + "\n")
+    except Exception as e:  # a failing check must never stop the server
+        print(f"pre-flight check skipped: {e}")
+
+
+def _doctor(a) -> int:
+    import yaml
+    from .preflight import check
+    rep = check(yaml.safe_load(Path(a.config).read_text()), Path(a.config).parent, deep=a.deep)
+    print(rep.render())
+    n = len(rep.problems)
+    print(f"\n{'everything needed is here' if rep.ok else f'{n} problem' + ('s' if n != 1 else '') + ' found'}")
+    return 0 if rep.ok else 1
 
 
 def _tune(a) -> int:
@@ -105,6 +145,11 @@ def _tune(a) -> int:
         Path(a.arg).write_text("".join(json.dumps(e) + "\n" for e in ex))
         print(f"wrote {len(ex)} examples to {a.arg} ({len(explicit) - len(ex)} dropped as duplicates/holdout)")
     elif a.action == "run":
+        from .preflight import trainer_blocker
+        blocked = trainer_blocker(cfg)
+        if blocked:
+            print(f"error: {blocked}")
+            return 2
         if not (t.due() or a.force):
             print(f"not due: fewer than {t.min_new} new labels since the last run (use --force)")
             return 0

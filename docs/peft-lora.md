@@ -29,9 +29,10 @@ https://pytorch.org/get-started/locally/):
 - **Apple silicon:** the default build supports MPS.
 - **CPU only:** the default build works. It is slow for a 0.6B model; budget hours, not minutes (not measured).
 
-The base model (`Qwen/Qwen3-0.6B`, about 1.2 GB) downloads from the Hugging Face hub on first use into
-`~/.cache/huggingface`. Set `HF_TOKEN` for higher rate limits, or `HF_HUB_OFFLINE=1` once it is cached. To use local
-weights, set `model:` to their folder.
+The base model (`Qwen/Qwen3-0.6B`, about 1.2 GB) is **not** downloaded automatically: training and scoring run offline from the Hugging Face
+hub unless the trainer sets `allow_download: true`. Fetch it once, on purpose, with `slmesh models pull hf:Qwen/Qwen3-0.6B` (it shows the size,
+checks the disk and asks first), or point `model:` at a local folder. `slmesh doctor mesh.yaml` tells you whether it is already there. Set
+`HF_TOKEN` for higher download rate limits.
 
 ## Configure
 
