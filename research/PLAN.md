@@ -1448,3 +1448,37 @@ Process notes (disclosure; none of this changed a registered setting or any resu
 - The result file's `small_train_seconds` field holds placeholders (null) and was not measured.
 Caveats: one small-model seed per fold; scam recall rests on six security intents (one per fold); one 7B model and one prompt; the labelling
 "security" is ours; cost units are the cards' relative figures.
+
+### Block M2 STAGE 1 RESULT (REAL data, CC BY 4.0; run once as registered; `research/results/block_m2_stage1.json`)
+`router_stage1_m2.py` on the stage 0 table (SHA-256 checked), six test folds, dev fold (f+1) mod 6, training on the other four. Pooled test
+reward over all 13,078 messages (interval: cluster bootstrap over 77 intents, difference to the threshold router):
+
+| Arm | Test reward | Mean cost | Scam recall | Difference to threshold (95% interval) |
+|---|---|---|---|---|
+| always-small | 0.9097 | 1.00 | 0.535 | −0.011 (−0.037, +0.010) |
+| always-big | 0.8731 | 8.00 | 0.893 | −0.048 (−0.085, −0.002) |
+| confidence threshold (tau tuned on dev) | 0.9208 | 2.53 | 0.702 | — |
+| TF-IDF logistic-regression router | 0.9144 | 1.47 | 0.599 | −0.006 (−0.029, +0.011) |
+| LinUCB (3 order seeds, mean) | 0.9012 | 2.14 | 0.578 | −0.020 (−0.044, +0.001) |
+| oracle (upper bound) | 0.9716 | 1.24 | 0.905 | |
+
+Pooled dev reward, used to pick the cheap learned router: TF-IDF 0.9291, LinUCB 0.8978, so TF-IDF is the one tested. LinUCB seeds: 0.898, 0.899, 0.906.
+**C1 NOT MET.** The best baseline by pooled test reward is the tuned threshold (0.9208). TF-IDF is 0.0064 below it, interval (−0.029, +0.011), against
+the required +0.03 with a lower end above 0. Result as registered: learned routing is not shown to beat a tuned threshold.
+**Spend gate (registered): oracle − best stage-1 arm = 0.9716 − 0.9208 = 0.0508 ≥ 0.03, so it PASSES** and stage 2 may be proposed. It still needs
+the user's explicit agreement on a rented machine and a cost cap, and no GPU has been rented.
+Descriptive, not registered: the threshold router captures 0.0111 of the 0.0619 headroom over the best fixed route (about 18%), and its
+advantage over always-small is not established (interval −0.010 to +0.037 in the table, sign reversed). The tuned tau varied by fold (0.99, 0.9,
+0.99, 0.95, 1.01, 0.9); 1.01 means always-big, chosen for test fold 4. The TF-IDF router's dev-chosen threshold was the grid minimum (0.05) in 5 of 6 folds,
+so the grid may have been too narrow for it; the registered grid was not changed. Per-fold rewards are in the JSON; the threshold beats always-small
+in 5 of 6 folds (all but fold 4, where the dev fold chose tau 1.01, i.e. always-big, and it lost 0.901 to 0.942).
+Caveats and what stage 1 cannot say: LinUCB's registered features are SMS-scam cues (links, urgency, money and credential words, digits) and carry
+little signal on banking messages, so its result mostly shows that those features do not transfer, not that a bandit cannot route. The TF-IDF router
+sees text only and not the small model's confidence, as registered, while the threshold uses that confidence, which is a strong signal. Several
+details the registration left open were fixed in the script docstring before any result (ties to the cheaper setting, TF-IDF defaults, C=1.0,
+comparator chosen by pooled test reward). One run, no re-runs; nothing crashed.
+My reading, a judgement and not a result: the LLM router of stage 2 is also text-only and uses the same base model (Qwen3-0.6B) trained on the
+same intents as the small model. To help it must recognise, from the message alone, that a security message belongs to an intent the small model
+has not seen, which is the same generalisation problem the small model fails on. The registered gate allows stage 2, but the cheap text-only router
+captured almost nothing, so I would not expect a GPU run to clear the +0.03 margin over the threshold. A router that also sees the small model's
+probability would be a different design and needs its own registration.
