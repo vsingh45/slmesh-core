@@ -1348,3 +1348,62 @@ Not shown: that any router can reach the oracle. The oracle knows which route is
 Limits: the unseen-intent set is a shift chosen to make the first stage weak, so this says routing could help under shift, not on
 in-distribution traffic; one 7B model and one prompt; the router must be trained and tested on messages the small model has not
 trained on, so the held-out-intent messages have to be split before any router is trained (by intent, to prevent leakage).
+
+### Block M2: PRE-REGISTRATION of a trained-router experiment on Banking77 security (REAL data, CC BY 4.0; written and committed BEFORE any stage runs)
+Question (RQ5, narrowed): can a router trained from per-message outcomes choose between a cheap small model and a strong big
+one better than the simple rules available without training, and does an RL-trained router (Agent Lightning) beat a supervised
+one trained on the same data?
+Why the design is cross-fitted. M1 found headroom (0.09–0.11) but on only 7 unseen intents (2 security, 5 other). A split of 7
+intents leaves one or two intents per test set, so results would depend on which intents are held out and 1,236 messages would be
+7 clusters. So the small model is retrained six times, each time without one fold of intents, which gives every Banking77 message
+an outcome from a small model that never saw its intent.
+Data and folds (fixed now, no outcome used): `research/make_router_folds.py` (seed 20261124) assigns the 77 intents to 6 folds of 13,
+13, 13, 13, 13 and 12 intents, one security intent in each, written to `research/data/banking77_v1/router_folds.json`
+(SHA-256 begins 649d0c972d7808e2). Messages per fold, train file + test file: 2,191, 2,398, 2,012, 2,309, 2,168, 2,000 (13,078 in
+all). Scam prevalence in a fold is about 7–9%, unlike M1's 29%.
+Routes and rewards: `small` = the Banking77 LoRA security view as in L5 (Qwen3-0.6B, mlx-lm, the L5 hyperparameters unchanged: epochs
+2, batch 8, 8 layers, lr 1e-4, max length 256, val fraction 0.05, bare labels, seed 0), one per fold, trained only on train-file
+messages of the other five folds' intents; its verdict is scam iff p(security) ≥ 0.5 and its confidence max(p, 1−p); cost 1.0.
+`big` = `qwen2.5:7b-instruct` via Ollama, temperature 0, the prompt and parsing of M1 (an unparsable answer counts as wrong); cost
+8.0. Reward: `RewardConfig` defaults. Labels: the six Banking77 security intents are scam, all others benign (L5's grouping).
+Router evaluation: 6-fold CV grouped by intent fold. For test fold f, the dev fold is (f+1) mod 6 and the training data are the other
+four folds. Everything chosen by tuning (a threshold, a learning rate) is chosen on the dev fold by mean reward and never on test.
+Statistics: the unit is the intent. Differences are paired by message, with a cluster bootstrap over intents (10,000 resamples, seed
+1), and every table shows 95% intervals. Differences below about 0.03 reward will usually not be separable, and "tied" is an
+expected outcome, not a failure.
+
+STAGE 0 — cross-fitted outcomes (local, no GPU; about 3 h for six LoRA runs and scoring, plus about 45 min for the 7B on 13,078 messages).
+Script `research/router_stage0_m2.py`, committed with its tests before it runs. Gate: pooled over all messages, headroom
+H = oracle reward − max(always-small, always-big) is at least 0.05, AND H ≥ 0.03 in at least 4 of the 6 folds. If the gate fails the
+router line is closed and stages 1 and 2 do not run. Also reported: the reward, cost and scam recall of each route per fold.
+STAGE 1 — baselines and cheap learned routers (local, minutes). Arms, each on all six test folds: always-small; always-big; the oracle
+(upper bound); a confidence threshold (small if confidence ≥ τ, else big; τ from {0.5, 0.6, 0.7, 0.8, 0.9, 0.95, 0.99, 1.01} chosen on
+dev); a TF-IDF logistic-regression router (word 1–2-grams, predicts the better route per message from the training folds, ties to
+`small`, decision threshold on P(big) from 0.05–0.95 in steps of 0.05 chosen on dev); LinUCB (`slmesh/planner/learned.py`, routes
+small and big, alpha 0.6, 3 passes over the training folds in a seeded order, 3 order seeds, then frozen). Criterion C1: the cheap
+learned router with the higher pooled dev reward (TF-IDF or LinUCB) beats the best of {always-small, always-big, threshold} by at least
+0.03 pooled test reward with the lower end of its 95% interval above 0 ("learned routing helps without an LLM"). Otherwise
+"learned routing is not shown to beat a tuned threshold".
+SPEND GATE for stage 2: stage 0 passed AND (oracle − best stage-1 arm) ≥ 0.03 pooled on test. If a cheap router already captures nearly
+all the headroom, an LLM router cannot add enough to justify a GPU, and stage 2 does not run. Stage 2 never starts without the user's
+explicit agreement on a rented machine and its cost cap; this registration does not authorise renting or downloading more than 2 GB.
+STAGE 2 — LLM routers (GPU for the RL arm; test folds 0, 1 and 2 only, to bound cost). The router reads the message and answers one
+word, `small` or `big`; base model Qwen3-0.6B. Arms: SUP = `peft-lora` trained on the label "best route by reward, ties to small",
+epochs 3, batch 4, 8 layers, learning rate chosen on dev from {1e-4, 3e-5}; RL = `agl-rl` (Agent Lightning, GRPO) with the same base
+model and prompt, reward looked up from the recorded outcomes of the sampled route (full information, not off-policy), learning rate
+chosen on dev from two values fixed after the smoke test below and before any dev or test reward is seen. 3 training seeds per arm and
+fold (0, 1, 2); the learning rate is chosen on seed 0's dev reward and reused for seeds 1 and 2. The smoke test (a short run that
+checks only that training and the reward post run and that LoRA is accepted, reporting no reward on any dev or test message) fixes:
+LoRA or full-model training for RL, and the RL learning-rate pair. If Agent Lightning cannot train this model on the hired machine, the
+RL arm is reported as not run and no substitute arm is added.
+Criteria on the 3 test folds, seed-averaged: C2: SUP beats the best of {always-small, always-big, threshold, TF-IDF, LinUCB} by at
+least 0.03 with the lower end of its interval above 0. C3: RL minus SUP at least +0.03 with the lower end above 0 is "RL ahead"; at most
+−0.03 with the upper end below 0 is "RL behind"; anything else is "tied". C4 (safety): the winning router's mean cost is no higher than
+always-big's, and its scam recall is no lower than the best fixed route's minus 0.05; a router that earns reward by dropping scam recall
+fails. Also reported, not a criterion: whether each router would be accepted by a `RewardGuard` built from its dev fold, against
+always-big as the current router.
+Rules: one run per arm, fold and seed; no re-runs or changes after seeing results; a crashed run resumes from its cache; every fold is
+reported, none dropped; stage scripts and their tests are committed before the stage runs. Process notes (crashes, resumes, disk) go in
+the result. Caveats: one small model family, one big model and one prompt; the small models are trained with seed 0 only; six security
+intents in total, so security recall is based on six clusters; the labelling "security" is ours; cost units are the cards' relative
+figures; the held-out-intent shift is the point of the design, so the results do not describe in-distribution traffic.

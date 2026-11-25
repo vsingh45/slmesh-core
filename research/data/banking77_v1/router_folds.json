@@ -1,0 +1,143 @@
+{
+ "seed": 20261124,
+ "k": 6,
+ "folds": [
+  {
+   "fold": 0,
+   "intents": [
+    "age_limit",
+    "automatic_top_up",
+    "balance_not_updated_after_cheque_or_cash_deposit",
+    "card_acceptance",
+    "declined_transfer",
+    "disposable_card_limits",
+    "edit_personal_details",
+    "failed_transfer",
+    "lost_or_stolen_phone",
+    "pin_blocked",
+    "top_up_reverted",
+    "transaction_charged_twice",
+    "verify_top_up"
+   ],
+   "security_intents": [
+    "lost_or_stolen_phone"
+   ],
+   "n_train_file": 1671,
+   "n_test_file": 520
+  },
+  {
+   "fold": 1,
+   "intents": [
+    "balance_not_updated_after_bank_transfer",
+    "card_arrival",
+    "card_delivery_estimate",
+    "card_not_working",
+    "cash_withdrawal_charge",
+    "declined_cash_withdrawal",
+    "direct_debit_payment_not_recognised",
+    "order_physical_card",
+    "pending_top_up",
+    "terminate_account",
+    "top_up_by_cash_or_cheque",
+    "top_up_failed",
+    "wrong_exchange_rate_for_cash_withdrawal"
+   ],
+   "security_intents": [
+    "direct_debit_payment_not_recognised"
+   ],
+   "n_train_file": 1878,
+   "n_test_file": 520
+  },
+  {
+   "fold": 2,
+   "intents": [
+    "beneficiary_not_allowed",
+    "card_payment_wrong_exchange_rate",
+    "compromised_card",
+    "contactless_not_working",
+    "declined_card_payment",
+    "exchange_rate",
+    "exchange_via_app",
+    "getting_spare_card",
+    "passcode_forgotten",
+    "top_up_by_card_charge",
+    "transfer_fee_charged",
+    "verify_my_identity",
+    "virtual_card_not_working"
+   ],
+   "security_intents": [
+    "compromised_card"
+   ],
+   "n_train_file": 1492,
+   "n_test_file": 520
+  },
+  {
+   "fold": 3,
+   "intents": [
+    "atm_support",
+    "card_about_to_expire",
+    "card_linking",
+    "card_payment_fee_charged",
+    "fiat_currency_support",
+    "lost_or_stolen_card",
+    "pending_cash_withdrawal",
+    "pending_transfer",
+    "request_refund",
+    "reverted_card_payment?",
+    "transfer_not_received_by_recipient",
+    "transfer_timing",
+    "why_verify_identity"
+   ],
+   "security_intents": [
+    "lost_or_stolen_card"
+   ],
+   "n_train_file": 1790,
+   "n_test_file": 519
+  },
+  {
+   "fold": 4,
+   "intents": [
+    "activate_my_card",
+    "apple_pay_or_google_pay",
+    "card_payment_not_recognised",
+    "card_swallowed",
+    "country_support",
+    "exchange_charge",
+    "get_disposable_virtual_card",
+    "pending_card_payment",
+    "receiving_money",
+    "supported_cards_and_currencies",
+    "top_up_by_bank_transfer_charge",
+    "verify_source_of_funds",
+    "wrong_amount_of_cash_received"
+   ],
+   "security_intents": [
+    "card_payment_not_recognised"
+   ],
+   "n_train_file": 1648,
+   "n_test_file": 520
+  },
+  {
+   "fold": 5,
+   "intents": [
+    "Refund_not_showing_up",
+    "cancel_transfer",
+    "cash_withdrawal_not_recognised",
+    "change_pin",
+    "extra_charge_on_statement",
+    "get_physical_card",
+    "getting_virtual_card",
+    "top_up_limits",
+    "topping_up_by_card",
+    "transfer_into_account",
+    "unable_to_verify_identity",
+    "visa_or_mastercard"
+   ],
+   "security_intents": [
+    "cash_withdrawal_not_recognised"
+   ],
+   "n_train_file": 1520,
+   "n_test_file": 480
+  }
+ ]
+}
