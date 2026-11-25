@@ -1323,3 +1323,28 @@ gate fails, the router line is closed for this task. If it passes, the next step
 Caveats: an oracle is an upper bound no router reaches; one big model and one prompt; the unseen-intent set is a distribution shift
 chosen to make the first stage weak, so the answer applies to shifted data, not to in-distribution traffic; cost units are the cards'
 relative figures, not measured dollars.
+
+### Block M1 RESULT (REAL data, CC BY 4.0; run once as registered; `research/results/block_m1_router_headroom.json`)
+Run with `/opt/homebrew/bin/python3.11 research/router_headroom_m1.py`; 1,236 unseen-intent messages; the 7B model's answers were
+cached as they came and nothing crashed. 5 of 1,236 answers (0.4%) could not be parsed and count as wrong.
+
+| LoRA seed | always-small reward | always-big (7B) | oracle (best of the two) | headroom H |
+|---|---|---|---|---|
+| 0 | 0.658 | 0.816 | 0.917 | 0.101 |
+| 1 | 0.629 | 0.816 | 0.908 | 0.092 |
+| 2 | 0.675 | 0.816 | 0.927 | 0.110 |
+| 3 | 0.630 | 0.816 | 0.908 | 0.092 |
+| 4 | 0.708 | 0.816 | 0.924 | 0.108 |
+
+Gate: H(seed 0) = 0.101 ≥ 0.05 and the median over seeds = 0.101 ≥ 0.05, so the gate PASSES: on unseen intents there is room for a
+router. In all five seeds the 7B is the best fixed route (0.816, cost 8), and the oracle reaches 0.91–0.93 at an average cost of
+1.9–2.1, because the small model is wrong on different messages than the big one (the two verdicts differ on 217–259 of 1,236
+messages). The small model's weakness is scam recall: 0.38–0.56, against 0.87 for the 7B.
+Descriptive, not a selected result: a confidence cascade (seed 0) goes from reward 0.682 at cost 1.3 (τ = 0.6, 4% to the big model)
+to 0.834 at cost 4.5 (τ = 0.99, 51% to the big model). The τ = 0.99 point already beats always-big (0.816) at about half its cost,
+so a simple confidence threshold captures part of the headroom, and any trained router has to beat a threshold chosen on separate
+data, not only the fixed routes. These τ values were looked at on the same messages as the result, so they are optimistic.
+Not shown: that any router can reach the oracle. The oracle knows which route is right; a router sees only the text.
+Limits: the unseen-intent set is a shift chosen to make the first stage weak, so this says routing could help under shift, not on
+in-distribution traffic; one 7B model and one prompt; the router must be trained and tested on messages the small model has not
+trained on, so the held-out-intent messages have to be split before any router is trained (by intent, to prevent leakage).

@@ -100,10 +100,19 @@ be uninformative, so no GPU should be rented for it.** Headroom is a preconditio
 show on the training and test messages that (oracle reward − best fixed-route reward) is large enough that the difference
 between two methods could be seen at the sample size used, with the margin fixed before the experiment is registered.
 
-Where headroom could exist: a task where the first stage is weak and a stronger route helps, such as the Banking77 security
-view on unseen intents (LoRA macro-F1 about 0.72, L5 and L10) with a stronger second stage. That needs per-message outcomes for
-the other routes (running the 7B model through Ollama on those messages: local, no GPU rental). It is a measurement to do
-first, and the alternative is to conclude that routing is not a promising target for this task and spend the effort elsewhere.
+Where headroom exists: **measured in block M1** on the Banking77 security view with unseen intents, the gate passes. Always-big
+(`qwen2.5:7b-instruct`, cost 8) is the best fixed route at reward 0.816; an oracle choosing the better of small (LoRA, cost 1)
+and big per message reaches 0.91–0.93 at a cost of about 2, so headroom is 0.09–0.11 in all five LoRA seeds. A plain confidence
+cascade already recovers part of it (reward 0.834 at cost 4.5 for a threshold of 0.99, on the same messages, so optimistic),
+which makes it the baseline a trained router must beat with its threshold chosen on separate data.
+
+What the next registration still has to settle before any GPU is rented: (1) **a split of the 1,236 unseen-intent messages into
+router-train, dev and test by intent**, because the router must be trained and tested on messages the small model has not trained
+on, and the oracle's headroom was measured on all of them; (2) the router's action set: only `small` and `big` have outcomes here
+(a cascade is a policy over those two, not a third recorded route); (3) the baselines: always-small, always-big, the confidence
+threshold tuned on dev, and the LinUCB bandit; (4) the first stage is one specific LoRA seed, so the router is trained for that
+model and the result must be repeated for the other seeds; (5) the margin by which a trained router must beat the tuned threshold.
+The oracle is an upper bound: it knows which route is right, and a router sees only the text.
 
 ## Step 3 sketch (to be pre-registered after you review this design; not registered yet)
 

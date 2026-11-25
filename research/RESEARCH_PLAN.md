@@ -51,7 +51,7 @@ can the mesh keep learning from feedback without getting worse when the world ch
 | L12 | REAL SMS | mlx-lora vs peft-lora on the smishing guard: base scorers agree on 97/100 (A1 missed by one item), trained adapters agree on 87/100 and peft is worse on the guard (0.84 vs 0.97); B1 and B2 not met, cause open |
 | L13 | REAL SMS | Diagnostic of the L12 gap: bf16 inference and bf16 training are not the cause (float32 gives 0.84 and 0.83); a second peft seed gives 0.90. Seed noise is large; peft vs mlx not resolved with 2-3 runs on 100 items |
 | M0 | REAL SMS | Router headroom check (descriptive): on the recorded smishing runs `small` is within 0.005 reward of a perfect router (another route is better on 2 of 600 messages), so an RL router experiment there would be uninformative; need a task with a weak first stage |
-| M1 | REAL Banking77 | Router headroom on unseen intents (LoRA 0.6B vs qwen2.5:7b, oracle vs best fixed route; gate H ≥ 0.05): registered, running |
+| M1 | REAL Banking77 | Router headroom on unseen intents (LoRA 0.6B vs qwen2.5:7b): gate PASSED, H = 0.09–0.11 over 5 seeds (always-big 0.816, oracle 0.91–0.93 at cost ~2); a confidence cascade already beats always-big, so a trained router must beat a held-out-tuned threshold |
 
 Open caveat: the 100-item synthetic review file (`synth/review_100.csv`) has not been hand-labelled, so the synthetic labels are
 rule-assigned and not hand-verified.
