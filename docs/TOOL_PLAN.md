@@ -26,7 +26,7 @@ This is the plan for the **tool** (`slmesh/`, `examples/`, `tests/`, `docs/`). T
 | Fine-tuning | `slmesh tune status / export / run / rollback`; LabelStore (explicit labels only); guard decides acceptance; versions pinned in `slmesh.lock` | `learn/tune.py`, `cli.py` |
 | LoRA trainer | `mlx-lora` trainer (optional), probabilities read from the model's logits; `score_multiclass` for N labels | `learn/trainers/` |
 | Cross-platform LoRA | `peft-lora` trainer (transformers + peft; CUDA, MPS or CPU; extra `peft`), same options, scoring and `tune serve` as `mlx-lora`; docs in `docs/peft-lora.md` | `learn/trainers/peft_lora.py` |
-| Router feedback and replay | Durable feedback events (`learn.events`), opt-in route exploration with logged propensities (`learn.explore`), offline replay with matched and IPS rewards; design in `docs/AGL_RL_DESIGN.md` | `learn/events.py`, `planner/explore.py`, `learn/replay.py` |
+| Router feedback and replay | Durable feedback events (`learn.events`), opt-in route exploration with logged propensities (`learn.explore`), offline replay with matched and IPS rewards, and a reward guard for routers (`RewardGuard`); design and the headroom gate in `docs/AGL_RL_DESIGN.md` | `learn/events.py`, `planner/explore.py`, `learn/replay.py`, `learn/reward_guard.py` |
 | Scaffold only | Agent Lightning hook (not verified end-to-end); the `agl-rl` trainer is designed, not built | `learn/agent_lightning.py` |
 
 Current limits:

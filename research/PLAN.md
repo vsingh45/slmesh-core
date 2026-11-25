@@ -1289,3 +1289,14 @@ decisions, the same as two mlx seeds agree with each other (0.93). Across runs t
 trainer and 100 guard items (one item = 0.01) this does not show that peft-lora is worse, and it does not show that it is
 equal. Result-motivated follow-up of L12, disclosed; no L12 verdict is changed. L12's B1 and B2 stay NOT MET as registered.
 Not done: a larger comparison (more seeds on the 600-item `smishing_eval2_v1.jsonl`), which would need its own registration.
+
+### Router headroom check (descriptive, not a registered experiment; 2026-11-24; `research/router_records.py`)
+Question asked before any router experiment: on the recorded smishing runs, could a router beat the best fixed route? Table built
+from `real-sms-v1/cascade/{dev,eval2}_records.json` with the routes small (B-lora), sec (B-sec), cascade @0.6 and gated @0.6; the
+recorded arms contain no runs of `big` or `small>sec`. Reward is `RewardConfig`'s default. Result: dev (200) best route `small`
+0.9925, oracle 0.9925, no message where another route is better; eval2 (600) `small` 0.9742, oracle 0.9790, another route better on
+2 messages. I looked at the eval2 oracle on purpose, to see whether an experiment was worth registering, and before registering
+one. Reading: the first stage is already near-perfect on these messages, so a router has almost nothing to learn here, and an
+RL-versus-supervised router comparison on this data could not show a difference. Next step if the router line is pursued: find or
+build a task where the first stage is weak (candidate: Banking77 security view on unseen intents), measure the headroom there
+first, and register the experiment only if it is large enough.

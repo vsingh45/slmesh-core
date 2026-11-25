@@ -48,41 +48,67 @@ So a trained policy can be credited only where it agrees with the log. Two conse
    serve  <-- registry (numbered versions, slmesh.lock, rollback) <-- reward guard <----------'
 ```
 
-Built (this commit, tested, no GPU): the event log (`learn/events.py`, `learn.events`), implicit events through
+Built (tested, no GPU): the event log (`learn/events.py`, `learn.events`), implicit events through
 `/v1/feedback` and `mesh.feedback(event=...)` priced by `implicit_reward` with the cost term, exploration with propensities
 (`planner/explore.py`, `learn.explore`), and the replay module (`learn/replay.py`: `load_rollouts`, `replay_reward`,
 `ips_value`, `to_tasks`).
 
-Not built: the `agl-rl` trainer and its subprocess script, the reward guard, the registry change for a router target, and an
-LLM-backed planner that serves the trained router.
+Also built: the reward guard (`learn/reward_guard.py`, below). Not built: the `agl-rl` trainer and its subprocess script, the
+registry change for a router target, and an LLM-backed planner that serves the trained router.
 
 ## How it plugs into the existing guard, registry, lock and rollback
 
 - **Registry, lock, rollback:** reuse `Tuner`. It is written for judge nodes, so it needs a `target: router` mode that stores
   the router adapter as the artifact, pins base model, adapter, replay-data and guard hashes in `slmesh.lock`, and keeps
   numbered versions with rollback, exactly as for the classifier.
-- **Guard:** the classifier guard compares p(scam) (log-loss, per-class recall), which does not apply to a route choice. A
-  router needs a **reward guard**: a trusted, labelled set where the reward of every route is known (see "Full information"
-  below), and a candidate is accepted only if its mean reward does not drop by more than a tolerance, scam recall does not
-  drop, and cost does not rise by more than a tolerance (a router that always escalates could keep accuracy and triple the
-  cost, so accuracy alone is not enough). Never trained on, at least 100 items, same near-duplicate rule as today.
+- **Guard (built):** the classifier guard compares p(scam), which does not apply to a route choice, so a router gets a
+  **`RewardGuard`** (`learn/reward_guard.py`). It holds labelled messages and the verdict and cost every route produces for
+  each one. A router's scorer returns one route per guard message, and the guard looks up that route's outcome and prices it
+  with the trainer's reward (`rewards.py`). A candidate is accepted only if, against the current router, mean reward does not
+  drop by more than `tol`, scam recall and benign recall each do not drop by more than `tol`, and mean cost does not rise
+  by more than `cost_tol` (relative; a router that always escalates could keep accuracy and triple the cost). Same rules as
+  the classifier guard: at least 100 messages, both classes, `tol` of at least one item, frozen, near-duplicates of guard
+  texts dropped from training. It has the same interface (`texts`, `metrics`, `accepts`, `sha`), so `Tuner` can use it once
+  it has a router mode. `collect_outcomes(mesh, labelled, routes)` measures the outcome table by running each route with the
+  real mesh (models are called messages x routes times, so do it once and keep the file). `reference()` gives each fixed
+  route and an oracle that picks the best route per message, the yardsticks a candidate is read against.
 - **Serving:** an LLM-backed planner (`learned-llm`) that asks the router model for a route. Its own call cost and latency
   must be counted in the reward's cost term, or the router will look cheaper than it is.
 
-## Full information for the experiment
+## Full information for the experiment, and what the recorded runs actually cover
 
-The comparison in step 3 should not depend on partial logs. The research already holds recorded runs where every arm's
-verdict and cost is stored per message (`research/results/real-sms-v1/cascade/dev_records.json`, 200 messages, and
-`eval2_records.json`, 600 messages; arms include the fixed routes and the cascade settings). From those, the exact reward of
-every route for every message can be computed, so RL and supervised training can be compared on the same data with no
-off-policy estimation. Production logs are the partial-information case; the experiment is the upper bound on what the
-learning algorithm can do. Coverage (which of the five routes each arm file contains, per message) has to be checked before
-registering the experiment.
+The comparison in step 3 should not depend on partial logs. The research holds recorded runs where each arm's verdict and cost
+is stored per message (`research/results/real-sms-v1/cascade/dev_records.json`, 200 messages; `eval2_records.json`, 600).
+`research/router_records.py` turns them into guard-format rows. Checked 2026-11-24: they contain `small`, `sec`, `cascade` at
+several thresholds and the gated route `small>sec?esc`, and **no runs of `big` or `small>sec`**. So a router trained on this
+table chooses among four recorded routes, not all five. Production logs are the partial-information case; this table is the
+full-information upper bound on what the learning algorithm can do.
+
+## Headroom gate: is there anything for a router to learn on these data?
+
+Disclosed: I looked at these numbers on 2026-11-24, before the step-3 experiment was registered, and the eval2 look was a
+deliberate check of headroom, not of any trained router. With the default reward (`RewardConfig`) and the four routes above:
+
+| Split | Best single route | Oracle (best route per message) | Messages where another route beats `small` |
+|---|---|---|---|
+| dev (200) | `small`: reward 0.9925 | 0.9925 (identical) | 0 |
+| eval2 (600) | `small`: 0.9742 | 0.9790 | 2 |
+
+The LoRA classifier alone is already within 0.005 reward of a perfect router. A router, learned by RL or any other way, cannot
+gain more than that here, and 2 messages cannot separate two methods. **The step-3 experiment on the smishing data would
+be uninformative, so no GPU should be rented for it.** Headroom is a precondition and is made a gate: before renting a GPU,
+show on the training and test messages that (oracle reward − best fixed-route reward) is large enough that the difference
+between two methods could be seen at the sample size used, with the margin fixed before the experiment is registered.
+
+Where headroom could exist: a task where the first stage is weak and a stronger route helps, such as the Banking77 security
+view on unseen intents (LoRA macro-F1 about 0.72, L5 and L10) with a stronger second stage. That needs per-message outcomes for
+the other routes (running the 7B model through Ollama on those messages: local, no GPU rental). It is a measurement to do
+first, and the alternative is to conclude that routing is not a promising target for this task and spend the effort elsewhere.
 
 ## Step 3 sketch (to be pre-registered after you review this design; not registered yet)
 
-Arms on the same messages: the LinUCB bandit (existing), the fixed routes, supervised LoRA (`peft-lora`) trained to output
-the best route per message, and RL (`agl-rl`) with the same base model and LoRA setup. Metric: mean reward and its parts
+Only after the headroom gate is passed. Arms on the same messages: the LinUCB bandit (existing), the fixed routes, supervised LoRA
+(`peft-lora`) trained to output the best route per message, and RL (`agl-rl`) with the same base model and LoRA setup. Metric: mean reward and its parts
 (miss rate, cost) on messages never trained on; at least 3 seeds per arm (L10 showed a single seed can mislead by 5 points);
 a margin and the decision rule fixed before any run. It needs a rented Linux GPU. I will ask before renting anything or
 downloading more than 2 GB.

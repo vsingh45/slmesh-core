@@ -50,6 +50,7 @@ can the mesh keep learning from feedback without getting worse when the world ch
 | L11 | REAL Banking77 | Seeds 3–4 for both views (result-motivated: the security spread was 4.4 points). Done over seeds 0–4: criteria 1 and 3 met, 77-way mean 0.8882 tied; unseen-intent F1 0.718–0.787 (mean 0.745, 95% [0.708, 0.782]); not clearly above the stronger full-train TF-IDF (0.737) |
 | L12 | REAL SMS | mlx-lora vs peft-lora on the smishing guard: base scorers agree on 97/100 (A1 missed by one item), trained adapters agree on 87/100 and peft is worse on the guard (0.84 vs 0.97); B1 and B2 not met, cause open |
 | L13 | REAL SMS | Diagnostic of the L12 gap: bf16 inference and bf16 training are not the cause (float32 gives 0.84 and 0.83); a second peft seed gives 0.90. Seed noise is large; peft vs mlx not resolved with 2-3 runs on 100 items |
+| M0 | REAL SMS | Router headroom check (descriptive): on the recorded smishing runs `small` is within 0.005 reward of a perfect router (another route is better on 2 of 600 messages), so an RL router experiment there would be uninformative; need a task with a weak first stage |
 
 Open caveat: the 100-item synthetic review file (`synth/review_100.csv`) has not been hand-labelled, so the synthetic labels are
 rule-assigned and not hand-verified.
