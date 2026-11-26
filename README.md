@@ -169,7 +169,7 @@ the base model would have to be downloaded. Details and what is not covered: `do
 
 ## Learning (optional)
 
-The Agent Lightning 1.0 integration (`slmesh/learn/agl_router.py`, `agl_data.py`, the `agl-rl` trainer; guide in `docs/agent-lightning.md`) is written from its documentation and example source and tested against a stub of its endpoints, but nothing has been trained through it and it has not been run on a GPU. The older `learn: agent-lightning` hook only makes sense inside a process Agent Lightning started for one rollout, where its proxy URL is per rollout. What works today is learning from labels (`slmesh tune`, opt-in automatic retraining) and, for routers, the feedback log, route exploration with logged propensities and the replay module (`docs/AGL_RL_DESIGN.md`).
+The Agent Lightning 1.0 integration (`slmesh/learn/agl_router.py`, `agl_data.py`, the `agl-rl` trainer; guide in `docs/agent-lightning.md`) is written from its documentation and example source. On a Mac with agentlightning 1.0.3 a real server, controller and proxy ran the agent and received its rewards (`scripts/agl_smoke.py`), but the verl training step has not run: nothing has been trained and no GPU was used. The older `learn: agent-lightning` hook only makes sense inside a process Agent Lightning started for one rollout, where its proxy URL is per rollout. What works today is learning from labels (`slmesh tune`, opt-in automatic retraining) and, for routers, the feedback log, route exploration with logged propensities and the replay module (`docs/AGL_RL_DESIGN.md`).
 
 - **RL router:** the research experiment (block M2) stopped after stages 0 and 1, because no cheap learned router beat a tuned confidence threshold, so whether an RL router does better is unanswered. The Agent Lightning integration was implemented afterwards at the maintainer's request and has not been run (`docs/agent-lightning.md`).
 - **Rewards:** explicit (a task succeeded) or implicit (the user accepted the result, undid it, or rephrased).
@@ -227,7 +227,7 @@ Simulated runs use *assumed* model skills: they test router behaviour, not real 
 - **v0.1 (done):** 5 adapters, YAML config, rules cascade, OpenAI-compatible endpoint with feedback, Ollama + OpenAI-compatible backends, simulator, `slmesh.lock`, LinUCB learned router, research harness.
 - **Done since:** real-model E1 run and skill measurement (classifier, security), post-classification learned router, `tfidf-lr` node with guarded online learning, `slmesh tune` with an MLX LoRA trainer, and opt-in automatic retraining for `tfidf-lr`.
 - **Next:** a real big model for escalation, a real licensed dataset, a usable confidence signal (small-model confidences were uninformative).
-- **Implemented, unverified:** the RL-trained LLM router via Agent Lightning (written, tested against a stub, never run on a GPU).
+- **Implemented, unverified:** the RL-trained LLM router via Agent Lightning (server, controller and agent path smoke-tested on a Mac; the verl training step never run on a GPU).
 - **Later:** MLX backend, model-card registry, multi-device mesh (phone + laptop), community node registry.
 
 ## Repo structure

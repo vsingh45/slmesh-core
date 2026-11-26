@@ -1,4 +1,4 @@
-# Agent Lightning 1.0: training the router (implemented, never run)
+# Agent Lightning 1.0: training the router (implemented; server/agent path smoke-tested, training never run)
 
 **Status.** Written from Agent Lightning's documentation and its `calc_x` example, tested against a stub of its endpoints. It has never been run
 against Agent Lightning, verl or a GPU. Training needs a Linux machine with an NVIDIA GPU (Agent Lightning's own requirement); this repository's tests
@@ -38,11 +38,20 @@ AglRlTrainer({"model": "Qwen/Qwen3-0.6B", "group_size": 8}).prepare(table_tasks(
 4. **First run is a smoke test.** A few steps only, looking at nothing but: does training start, does the agent's reward post arrive, does the reward vary.
    Do not read a result from it.
 
-## What is unverified (all of it needs the GPU machine)
+## What was tested
+
+On 2026-11-26, on a Mac with no GPU, with `agentlightning` 1.0.3 from PyPI (it needs Python 3.12 or newer; pip hides it on older Pythons and offers
+0.3.0, a different API), `scripts/agl_smoke.py` ran a real `agl-server` (with its LLM proxy), a real `agl-controller` (local runner), a stub model, and two
+rollouts of `RouterAgent` started by the controller from `config.local.agent_class` and `env_map`. Both rollouts succeeded, the proxy recorded each model
+request, and each reward event matched the task table (1.0 and 0.7). That confirms: the `AGL_KEY`, `AGL_OPENAI_BASE_URL` and `AGL_EVENT_URL`
+variables; the task fields arriving as strings through `env_map`; the reward POST shape; the `agl-server` and `agl-controller` keys that `run_local.sh`
+uses. On Python 3.14.7 hydra 1.3.2 fails on its own help string; `scripts/agl_launch.py` skips that check (not needed on 3.12 or 3.13).
+It does not cover the verl trainer, ray, torch, a GPU, or a real model.
+
+## What is unverified (needs the GPU machine)
 
 - That the config keys are what Agent Lightning's base config expects with verl 0.7.1 or 0.8.0 (the layout follows `calc_x`; I removed its tool-calling keys).
-- That the task fields arrive as strings through `env_map` (the agent parses them from strings).
-- That `AGL_OPENAI_BASE_URL` ends where the agent's `/chat/completions` call expects, and that model name `auto` works (as in `calc_x`).
+- That model name `auto` works with a real vLLM behind the proxy (the stub ignored it; the base URL path was confirmed).
 - LoRA: `lora_rank` adds `lora_rank`, `lora_alpha` and `target_modules` to the model config from memory of verl's options. Not checked. The documentation
   of Agent Lightning is silent on LoRA; without it the 0.6B model is trained in full.
 - That a multi-token thinking reply from Qwen3 fits `max_response_length` (128 by default); the agent scores the last route word after any thinking block.
