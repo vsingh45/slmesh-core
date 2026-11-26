@@ -54,6 +54,13 @@ vllm 0.12.0) or 0.8.0 (with vllm 0.22.0); its `scripts/setup_verl.sh <0.7.1|0.8.
 GPU architectures 8.0 and up. A T4 is architecture 7.5 and has no bf16, so that stack is not expected to run on Kaggle's T4 or P100; the kit's setup script
 does not pin verl and should not be rerun there as it is. The verl step needs an Ampere or newer GPU (A100, L40S, RTX 3090 or 4090 and up).
 
+A second Kaggle session the same day pinned the supported stack by hand (verl 0.7.1, vllm 0.12.0, transformers 4.56.2, agentlightning 1.0.3 installed
+afterwards with `--no-deps`, since the resolver otherwise picked 0.3.0) and removed Kaggle's preinstalled jax, which broke `transformers` against the older
+numpy. With `use_remove_padding=False`, sdpa attention, fp16, `gpu_memory_utilization=0.7` and `max_model_len=1024`, training got as far as loading the
+model, the task files, Ray, agl-server and agl-controller, then stopped when vLLM's engine tried to compile a kernel (`ninja: build stopped`), which
+needs a CUDA toolkit that Kaggle's image does not provide. No training step ran and no reward came from a real training run. What this shows: the
+integration's setup is sound up to the vLLM engine; the install needs these exact pins and a machine with the CUDA toolkit and an Ampere or newer GPU.
+
 ## What is unverified (needs the GPU machine)
 
 - That the config keys are what Agent Lightning's base config expects with verl 0.7.1 or 0.8.0 (the layout follows `calc_x`; I removed its tool-calling keys).
