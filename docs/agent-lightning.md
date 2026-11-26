@@ -48,6 +48,12 @@ variables; the task fields arriving as strings through `env_map`; the reward POS
 uses. On Python 3.14.7 hydra 1.3.2 fails on its own help string; `scripts/agl_launch.py` skips that check (not needed on 3.12 or 3.13).
 It does not cover the verl trainer, ray, torch, a GPU, or a real model.
 
+On 2026-11-26 the same package was also tried on a free Kaggle notebook (2 x Tesla T4, Python 3.13). The task files loaded and Ray connected, but training
+stopped at `from verl.trainer.main_ppo import TaskRunner`: I had installed verl 0.9.1 unpinned, and Agent Lightning 1.0.3 supports only verl 0.7.1 (with
+vllm 0.12.0) or 0.8.0 (with vllm 0.22.0); its `scripts/setup_verl.sh <0.7.1|0.8.0> <cu129|cu130>` installs the right set and builds flash-attn 2.8.3 for
+GPU architectures 8.0 and up. A T4 is architecture 7.5 and has no bf16, so that stack is not expected to run on Kaggle's T4 or P100; the kit's setup script
+does not pin verl and should not be rerun there as it is. The verl step needs an Ampere or newer GPU (A100, L40S, RTX 3090 or 4090 and up).
+
 ## What is unverified (needs the GPU machine)
 
 - That the config keys are what Agent Lightning's base config expects with verl 0.7.1 or 0.8.0 (the layout follows `calc_x`; I removed its tool-calling keys).
