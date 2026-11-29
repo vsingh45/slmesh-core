@@ -1,6 +1,6 @@
 """Smoke test of the Agent Lightning integration on one machine, no GPU: a real agl-server, a real agl-controller (local runner) and the real LLM
 proxy, with a stub model behind the proxy. Two rollouts run slmesh.learn.agl_router:RouterAgent as a subprocess; each must post one reward
-equal to its table value (1.0 and 0.7). Does NOT cover the verl trainer, ray, torch or a GPU.
+equal to its table value (0.9925 and 0.85). Does NOT cover the verl trainer, ray, torch or a GPU.
 Usage: <python>=3.12 with agentlightning installed> scripts/agl_smoke.py"""
 import json, os, subprocess, sys, threading, time, urllib.request
 from http.server import BaseHTTPRequestHandler, HTTPServer
@@ -30,7 +30,11 @@ try:
     print("health", call("GET","/healthz"))
     print("model", call("POST","/api/models",[{"model":"stub","endpoint":"http://127.0.0.1:9101/v1"}]))
     cfg={"local":{"agent_class":"slmesh.learn.agl_router:RouterAgent","env_map":{"TEXT":"input.text","ROUTE_REWARDS":"input.route_rewards"}}}
-    tasks=[{"text":"hello there","route_rewards":{"small":1.0,"big":0.4}},{"text":"hard case","route_rewards":{"small":-1.0,"big":0.7}}]
+    sys.path.insert(0, REPO)
+    from slmesh.learn.agl_data import table_tasks          # the real builder: its rows are what a task file holds, passed whole as the rollout input
+    verdicts = lambda small, big: {"small": {"verdict": small, "cost": 1.0}, "big": {"verdict": big, "cost": 20.0}}
+    tasks=table_tasks([{"text":"hello there","label":"benign","routes":verdicts("benign","benign")},
+                       {"text":"hard case","label":"scam","routes":verdicts("benign","scam")}])
     rs=call("POST","/api/rollouts",[{"input":t,"config":cfg,"rollout_id":f"r{i}"} for i,t in enumerate(tasks)])
     print("created",[r["rollout_id"] for r in rs])
     for _ in range(60):

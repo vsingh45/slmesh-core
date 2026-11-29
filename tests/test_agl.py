@@ -39,20 +39,31 @@ def test_reward_modes_and_errors():
         R.reward_for("small", mode="matched")
 
 
+def _env_as_the_controller_builds_it(row):
+    """What agentlightning 1.0.3's local controller does: the rollout input is the whole task row; "input.a.b" walks into it and a missing
+    field fails the spawn. Only the fields present in this row are mapped here (table and ips rows carry different ones)."""
+    env = {}
+    for name, path in R.ENV_MAP.items():
+        head, *parts = path.split(".")
+        assert head == "input"
+        if parts[0] in row:
+            value = row
+            for part in parts:
+                value = value[part]
+            env[name] = value if isinstance(value, str) else json.dumps(value)
+    return env
+
+
 def test_task_env_names_match_what_the_agent_reads():
-    """Simulate the runner: each ENV_MAP variable is filled from its dotted path in a task row, as strings."""
     row = agl_data.table_tasks([{"text": "stolen card", "label": "scam", "routes": {
         "small": {"verdict": "benign", "cost": 1.0}, "big": {"verdict": "scam", "cost": 8.0}}}])[0]
-    def get(path):
-        v = row
-        for part in path.split("."):
-            v = v[part]
-        return str(v)
-    env = {k: get(p) for k, p in R.ENV_MAP.items() if p.split(".")[-1] in row["input"]}
+    env = _env_as_the_controller_builds_it(row)
+    assert {"TEXT", "ROUTE_REWARDS"} <= set(env)             # a wrapped {"input": {...}} row would map nothing (found on a real run)
     t = R.read_task(env)
     assert t["text"] == "stolen card" and t["mode"] == "table" and t["route_rewards"]["big"] == pytest.approx(0.94)
     ips = agl_data.replay_tasks([Rollout("1", "hello", "small", 0.8, 1.0, 0.5)])[0]
-    env = {k: str(ips["input"][p.split(".")[-1]]) for k, p in R.ENV_MAP.items() if p.split(".")[-1] in ips["input"]}
+    env = _env_as_the_controller_builds_it(ips)
+    assert {"TEXT", "LOGGED_ROUTE", "LOGGED_REWARD", "PROPENSITY"} <= set(env)
     t = R.read_task(env)
     assert t["mode"] == "ips" and t["propensity"] == 0.5 and t["logged_route"] == "small" and t["logged_reward"] == 0.8
 
@@ -160,7 +171,7 @@ def test_run_returns_nothing_so_the_reward_cannot_be_counted_twice(gateway):
 def test_data_builders(tmp_path):
     rows = [{"text": "a", "label": "benign", "routes": {"small": {"verdict": "benign", "cost": 1.0}, "big": {"verdict": "benign", "cost": 8.0}}}]
     t = agl_data.table_tasks(rows)
-    rr = json.loads(t[0]["input"]["route_rewards"])
+    rr = json.loads(t[0]["route_rewards"])
     assert rr["small"] == pytest.approx(1 - 0.3 / 40) and rr["big"] == pytest.approx(1 - 0.3 * 8 / 40)
     with pytest.raises(ValueError, match="propensity"):
         agl_data.replay_tasks([Rollout("1", "t", "small", 0.8, 1.0)])
@@ -189,10 +200,10 @@ def test_trainer_rejects_bad_options():
 
 def test_prepare_writes_a_consistent_launch_folder(tmp_path):
     t = AglRlTrainer({"model": "Qwen/Qwen3-0.6B", "port": 8200, "key": "k-1"})
-    tasks = [{"input": {"text": f"m{i}", "route_rewards": json.dumps(TABLE)}} for i in range(40)]
+    tasks = [{"text": f"m{i}", "route_rewards": json.dumps(TABLE)} for i in range(40)]
     f = t.prepare(tasks, tmp_path)
-    train = [json.loads(l)["input"]["text"] for l in f["train"].read_text().splitlines()]
-    val = [json.loads(l)["input"]["text"] for l in f["val"].read_text().splitlines()]
+    train = [json.loads(l)["text"] for l in f["train"].read_text().splitlines()]
+    val = [json.loads(l)["text"] for l in f["val"].read_text().splitlines()]
     assert len(train) + len(val) == 40 and not set(train) & set(val) and len(val) == 6                # 15% held out, no overlap
     ast.parse(f["script"].read_text())                                                                 # the generated script is valid Python
     assert json.loads(f["overrides"].read_text())["agentlightning"]["agl_base_url"] == "http://localhost:8200"
@@ -207,7 +218,7 @@ def test_prepare_writes_a_consistent_launch_folder(tmp_path):
 def test_train_refuses_off_a_linux_nvidia_machine_but_still_writes_the_files(tmp_path, monkeypatch):
     monkeypatch.setattr("slmesh.learn.trainers.agl_rl.detect_hardware", lambda: engines.Hardware("darwin", "arm64", True, False, False))
     with pytest.raises(RuntimeError, match="only on Linux with an NVIDIA GPU"):
-        AglRlTrainer({}).train([{"input": {"text": "a"}}] * 8, tmp_path)
+        AglRlTrainer({}).train([{"text": "a"}] * 8, tmp_path)
     assert (tmp_path / "run_local.sh").exists() and (tmp_path / "train.jsonl").exists()
 
 
@@ -215,11 +226,11 @@ def test_train_runs_the_launcher_on_a_linux_nvidia_machine(tmp_path, monkeypatch
     monkeypatch.setattr("slmesh.learn.trainers.agl_rl.detect_hardware", lambda: engines.Hardware("linux", "x86_64", False, True, False))
     calls = []
     monkeypatch.setattr(subprocess, "run", lambda cmd, cwd=None: calls.append((cmd, cwd)) or subprocess.CompletedProcess(cmd, 0))
-    assert AglRlTrainer({}).train([{"input": {"text": "a"}}] * 8, tmp_path) == tmp_path
+    assert AglRlTrainer({}).train([{"text": "a"}] * 8, tmp_path) == tmp_path
     assert calls[0][0][0] == "bash" and calls[0][0][1].endswith("run_local.sh")
     monkeypatch.setattr(subprocess, "run", lambda cmd, cwd=None: subprocess.CompletedProcess(cmd, 3))
     with pytest.raises(RuntimeError, match="exit 3"):
-        AglRlTrainer({}).train([{"input": {"text": "a"}}] * 8, tmp_path)
+        AglRlTrainer({}).train([{"text": "a"}] * 8, tmp_path)
     with pytest.raises(NotImplementedError, match="RewardGuard"):
         AglRlTrainer({}).make_scorer(None, None)
 

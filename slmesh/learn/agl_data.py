@@ -1,5 +1,6 @@
-"""Task files for the Agent Lightning router: rows shaped {"input": {...}} so agentlightning.local.env_map can reach each field
-(see learn/agl_router.ENV_MAP). Environment variables are strings, so the route-reward table travels as a JSON string.
+"""Task files for the Agent Lightning router: one flat row per message ({"text": ..., "route_rewards": ...}). The verl trainer passes each whole row
+as the rollout input, and `input.<field>` in agentlightning.local.env_map (learn/agl_router.ENV_MAP) means "that field of the rollout input", so the
+row itself must not be wrapped in an "input" key. Environment variables are strings, so the route-reward table travels as a JSON string.
 
   table_tasks: from outcome tables (research stage 0 format: label + the verdict and cost of every route), full-information rewards.
   replay_tasks: from logged rollouts (learn/replay.py), one logged route and its reward and propensity, for ips mode.
@@ -22,7 +23,7 @@ def route_rewards(routes: Mapping[str, Mapping], label: str, cfg: RewardConfig =
 
 
 def table_tasks(rows: Iterable[Mapping], cfg: RewardConfig = RewardConfig()) -> list[dict]:
-    return [{"input": {"text": r["text"], "route_rewards": json.dumps(route_rewards(r["routes"], r["label"], cfg), sort_keys=True)}}
+    return [{"text": r["text"], "route_rewards": json.dumps(route_rewards(r["routes"], r["label"], cfg), sort_keys=True)}
             for r in rows]
 
 
@@ -31,7 +32,7 @@ def replay_tasks(rollouts: Iterable[Rollout]) -> list[dict]:
     for r in rollouts:
         if not r.propensity or r.propensity <= 0:
             raise ValueError(f"request {r.request_id} has no logged propensity; ips mode needs it (run with learn.explore)")
-        out.append({"input": {"text": r.text, "logged_route": r.logged_route, "logged_reward": r.reward, "propensity": r.propensity}})
+        out.append({"text": r.text, "logged_route": r.logged_route, "logged_reward": r.reward, "propensity": r.propensity})
     return out
 
 

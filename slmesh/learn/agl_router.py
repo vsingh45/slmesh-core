@@ -24,7 +24,7 @@ import urllib.request
 from typing import Callable, Mapping
 
 ROUTES = ("small", "big")
-# environment variable -> field of the task row (a row looks like {"input": {...}}); used for agentlightning.local.env_map
+# environment variable -> "input.<field>" of the rollout input, which is the whole (flat) task row; used for agentlightning.local.env_map
 ENV_MAP = {"TEXT": "input.text", "ROUTE_REWARDS": "input.route_rewards", "LOGGED_ROUTE": "input.logged_route",
            "LOGGED_REWARD": "input.logged_reward", "PROPENSITY": "input.propensity"}
 PROMPT = ("You decide how a bank's customer message is handled. 'small' sends it to a fast, cheap model. 'big' sends it to a slower, "

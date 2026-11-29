@@ -74,3 +74,9 @@ integration's setup is sound up to the vLLM engine; the install needs these exac
 - The Tuner has no router mode, so a trained router is not yet checked by a `RewardGuard`, versioned, rolled back, pinned in `slmesh.lock`, or served.
 - No router-serving planner (an LLM-backed `learned-llm` planner).
 - No run, anywhere. `make_scorer` raises `NotImplementedError` on purpose.
+
+## Fixed on the first real trainer run (2026-11-29)
+
+The verl trainer passes each whole task row as the rollout input. Our task builders wrapped the row as `{"input": {...}}`, so `input.text` pointed one
+level too high and the controller could not start a single agent (`local.env_map path not found: input.text`). Rows are now flat. The earlier smoke test
+missed it because it built rollout inputs by hand; it now uses `table_tasks`.
