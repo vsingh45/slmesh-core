@@ -1,7 +1,7 @@
 """The router as an Agent Lightning 1.0 agent: one rollout = one message, the policy LLM picks a route, the reward is posted once.
 
 Agent Lightning's local runner imports `RouterAgent` (agentlightning.local.agent_class) and starts one process per rollout with these environment
-variables: those named in ENV_MAP, filled from the task row, plus AGL_OPENAI_BASE_URL (the proxy URL for THIS rollout, so the trainer sees every
+variables: those named in ENV_MAPS, filled from the task row, plus AGL_OPENAI_BASE_URL (the proxy URL for THIS rollout, so the trainer sees every
 request and response), AGL_EVENT_URL and AGL_KEY (where and how the reward is posted). The agent asks the model for one word, turns it into a route,
 looks the reward up, and posts it with {"event_type": "reward", "data": {"value": r}} and a Bearer key, as Agent Lightning's calc_x example does.
 `run()` returns nothing: the example documents that returning a reward as well as posting one risks the trainer counting it twice.
@@ -24,9 +24,11 @@ import urllib.request
 from typing import Callable, Mapping
 
 ROUTES = ("small", "big")
-# environment variable -> "input.<field>" of the rollout input, which is the whole (flat) task row; used for agentlightning.local.env_map
-ENV_MAP = {"TEXT": "input.text", "ROUTE_REWARDS": "input.route_rewards", "LOGGED_ROUTE": "input.logged_route",
-           "LOGGED_REWARD": "input.logged_reward", "PROPENSITY": "input.propensity"}
+# environment variable -> "input.<field>" of the rollout input, which is the whole (flat) task row; used for agentlightning.local.env_map.
+# One map per reward mode: the controller refuses to start the agent if ANY mapped field is missing from the row.
+ENV_MAPS = {"table": {"TEXT": "input.text", "ROUTE_REWARDS": "input.route_rewards"},
+            "ips": {"TEXT": "input.text", "LOGGED_ROUTE": "input.logged_route", "LOGGED_REWARD": "input.logged_reward",
+                    "PROPENSITY": "input.propensity"}}
 PROMPT = ("You decide how a bank's customer message is handled. 'small' sends it to a fast, cheap model. 'big' sends it to a slower, "
           "stronger, more expensive model. Choose 'big' only when the cheap model is likely to get it wrong. "
           "Reply with exactly one word: small or big.")

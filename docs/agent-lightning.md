@@ -80,3 +80,6 @@ integration's setup is sound up to the vLLM engine; the install needs these exac
 The verl trainer passes each whole task row as the rollout input. Our task builders wrapped the row as `{"input": {...}}`, so `input.text` pointed one
 level too high and the controller could not start a single agent (`local.env_map path not found: input.text`). Rows are now flat. The earlier smoke test
 missed it because it built rollout inputs by hand; it now uses `table_tasks`.
+
+A second bug showed up on the next attempt: the controller also refuses a rollout if **any** mapped field is missing, and we mapped the replay fields
+(`logged_route`, ...) for table tasks too. The trainer now writes one `env_map` per `reward_mode` (`agl_router.ENV_MAPS`).

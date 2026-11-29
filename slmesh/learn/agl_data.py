@@ -1,5 +1,5 @@
 """Task files for the Agent Lightning router: one flat row per message ({"text": ..., "route_rewards": ...}). The verl trainer passes each whole row
-as the rollout input, and `input.<field>` in agentlightning.local.env_map (learn/agl_router.ENV_MAP) means "that field of the rollout input", so the
+as the rollout input, and `input.<field>` in agentlightning.local.env_map (learn/agl_router.ENV_MAPS) means "that field of the rollout input", so the
 row itself must not be wrapped in an "input" key. Environment variables are strings, so the route-reward table travels as a JSON string.
 
   table_tasks: from outcome tables (research stage 0 format: label + the verdict and cost of every route), full-information rewards.

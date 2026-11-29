@@ -26,7 +26,7 @@ from typing import Any
 
 from ...engines import detect_hardware
 from ..agl_data import write_tasks
-from ..agl_router import ENV_MAP
+from ..agl_router import ENV_MAPS
 from ..tune import register_trainer
 
 AGENT_CLASS = "slmesh.learn.agl_router.RouterAgent"
@@ -160,7 +160,7 @@ class AglRlTrainer:
                         "total_epochs": self.epochs},
             "agentlightning": {"agl_base_url": f"http://localhost:{self.port}", "agl_key": self.key, "rollout_timeout_seconds": 300,
                                "async_rollout": {"enabled": False, "async_train_batch_size": 2 * self.batch},
-                               "local": {"agent_class": AGENT_CLASS, "env_map": dict(ENV_MAP)}},
+                               "local": {"agent_class": AGENT_CLASS, "env_map": dict(ENV_MAPS[self.mode])}},
         }
 
     def prepare(self, tasks: list[dict], out_dir: str | Path) -> dict[str, Path]:

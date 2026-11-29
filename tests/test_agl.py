@@ -39,31 +39,29 @@ def test_reward_modes_and_errors():
         R.reward_for("small", mode="matched")
 
 
-def _env_as_the_controller_builds_it(row):
-    """What agentlightning 1.0.3's local controller does: the rollout input is the whole task row; "input.a.b" walks into it and a missing
-    field fails the spawn. Only the fields present in this row are mapped here (table and ips rows carry different ones)."""
+def _env_as_the_controller_builds_it(row, mode):
+    """What agentlightning 1.0.3's local controller does: the rollout input is the whole task row; "input.a.b" walks into it, and ONE missing
+    field fails the spawn (so no field may be skipped here)."""
     env = {}
-    for name, path in R.ENV_MAP.items():
+    for name, path in R.ENV_MAPS[mode].items():
         head, *parts = path.split(".")
         assert head == "input"
-        if parts[0] in row:
-            value = row
-            for part in parts:
-                value = value[part]
-            env[name] = value if isinstance(value, str) else json.dumps(value)
+        value = row
+        for part in parts:
+            assert part in value, f"local.env_map path not found: {path}"
+            value = value[part]
+        env[name] = value if isinstance(value, str) else json.dumps(value)
     return env
 
 
 def test_task_env_names_match_what_the_agent_reads():
     row = agl_data.table_tasks([{"text": "stolen card", "label": "scam", "routes": {
         "small": {"verdict": "benign", "cost": 1.0}, "big": {"verdict": "scam", "cost": 8.0}}}])[0]
-    env = _env_as_the_controller_builds_it(row)
-    assert {"TEXT", "ROUTE_REWARDS"} <= set(env)             # a wrapped {"input": {...}} row would map nothing (found on a real run)
+    env = _env_as_the_controller_builds_it(row, "table")
     t = R.read_task(env)
     assert t["text"] == "stolen card" and t["mode"] == "table" and t["route_rewards"]["big"] == pytest.approx(0.94)
     ips = agl_data.replay_tasks([Rollout("1", "hello", "small", 0.8, 1.0, 0.5)])[0]
-    env = _env_as_the_controller_builds_it(ips)
-    assert {"TEXT", "LOGGED_ROUTE", "LOGGED_REWARD", "PROPENSITY"} <= set(env)
+    env = _env_as_the_controller_builds_it(ips, "ips")
     t = R.read_task(env)
     assert t["mode"] == "ips" and t["propensity"] == 0.5 and t["logged_route"] == "small" and t["logged_reward"] == 0.8
 
@@ -182,7 +180,9 @@ def test_data_builders(tmp_path):
 def test_trainer_is_registered_and_builds_the_documented_config():
     assert "agl-rl" in TRAINERS
     o = AglRlTrainer({"model": "org/m", "learning_rate": 2e-6, "group_size": 4, "epochs": 3}).overrides()
-    assert o["agentlightning"]["local"] == {"agent_class": AGENT_CLASS, "env_map": R.ENV_MAP}
+    assert o["agentlightning"]["local"] == {"agent_class": AGENT_CLASS, "env_map": R.ENV_MAPS["table"]}
+    ips = AglRlTrainer({"reward_mode": "ips"}).overrides()["agentlightning"]["local"]["env_map"]
+    assert ips == R.ENV_MAPS["ips"] and "ROUTE_REWARDS" not in ips
     assert o["algorithm"]["adv_estimator"] == "grpo" and o["actor_rollout_ref"]["actor"]["optim"]["lr"] == 2e-6
     assert o["actor_rollout_ref"]["rollout"]["n"] == 4 and o["trainer"]["total_epochs"] == 3 and o["actor_rollout_ref"]["model"]["path"] == "org/m"
     assert "lora_rank" not in o["actor_rollout_ref"]["model"]

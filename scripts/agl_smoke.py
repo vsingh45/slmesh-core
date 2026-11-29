@@ -29,8 +29,9 @@ try:
         except Exception: time.sleep(0.5)
     print("health", call("GET","/healthz"))
     print("model", call("POST","/api/models",[{"model":"stub","endpoint":"http://127.0.0.1:9101/v1"}]))
-    cfg={"local":{"agent_class":"slmesh.learn.agl_router:RouterAgent","env_map":{"TEXT":"input.text","ROUTE_REWARDS":"input.route_rewards"}}}
     sys.path.insert(0, REPO)
+    from slmesh.learn.agl_router import ENV_MAPS            # the trainer's own map, so a wrong one fails here
+    cfg={"local":{"agent_class":"slmesh.learn.agl_router:RouterAgent","env_map":ENV_MAPS["table"]}}
     from slmesh.learn.agl_data import table_tasks          # the real builder: its rows are what a task file holds, passed whole as the rollout input
     verdicts = lambda small, big: {"small": {"verdict": small, "cost": 1.0}, "big": {"verdict": big, "cost": 20.0}}
     tasks=table_tasks([{"text":"hello there","label":"benign","routes":verdicts("benign","benign")},
