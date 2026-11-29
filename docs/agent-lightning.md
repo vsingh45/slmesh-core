@@ -83,3 +83,9 @@ missed it because it built rollout inputs by hand; it now uses `table_tasks`.
 
 A second bug showed up on the next attempt: the controller also refuses a rollout if **any** mapped field is missing, and we mapped the replay fields
 (`logged_route`, ...) for table tasks too. The trainer now writes one `env_map` per `reward_mode` (`agl_router.ENV_MAPS`).
+
+**Where the Kaggle T4 run got to (2026-11-29).** The earlier `ninja: build stopped` was a linker error, `cannot find -lcuda` (Kaggle does have
+`nvcc` 13.0; the explanation above about a missing toolkit is wrong). Fix: `ln -sf /usr/local/nvidia/lib64/libcuda.so.1 /usr/lib/x86_64-linux-gnu/libcuda.so`.
+With that, the pins above, flat task rows and the table env_map, vLLM served, the agents ran and their event posts were accepted. Training then ran out
+of GPU memory in verl's log-probability pass (micro-batches of 1, `gpu_memory_utilization=0.55`: tried to allocate 6.25 GiB with 1.99 GiB free).
+No weight update has completed. Do not set `PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True`; vLLM rejects it.
