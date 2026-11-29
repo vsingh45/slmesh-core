@@ -134,8 +134,8 @@ and no RL result exists."
 - Kaggle T4, toy tasks: reached vLLM serving, agent rollouts and accepted reward posts, then ran out of GPU memory before
   the update. Required: verl 0.7.1, vllm 0.12.0, transformers 4.56.2, jax removed, a `libcuda` link, sdpa attention.
 - Two integration bugs found and fixed there: wrapped task rows, and one env map shared by both reward modes.
-- A further attempt (context length capped to 1024) was started on 2026-11-29; check `docs/agent-lightning.md` for its
-  outcome before writing anything about it.
+- A further attempt on 2026-11-29 with `max_position_embeddings=1024` failed the same way (6.25 GiB asked, 1.99 GiB free,
+  inside PyTorch's attention call; 96 successful event posts). The cause of that allocation is not established.
 
 ## 8. Related work to position against (verify each before citing)
 

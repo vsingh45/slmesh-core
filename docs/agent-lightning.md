@@ -89,3 +89,7 @@ A second bug showed up on the next attempt: the controller also refuses a rollou
 With that, the pins above, flat task rows and the table env_map, vLLM served, the agents ran and their event posts were accepted. Training then ran out
 of GPU memory in verl's log-probability pass (micro-batches of 1, `gpu_memory_utilization=0.55`: tried to allocate 6.25 GiB with 1.99 GiB free).
 No weight update has completed. Do not set `PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True`; vLLM rejects it.
+
+Capping `actor_rollout_ref.model.override_config.max_position_embeddings=1024` (tried 2026-11-29) did not change the allocation, so my guess that it
+came from the 40,960 context length was wrong. The error is raised inside PyTorch's attention call (`**sdpa_kwargs`). Next step, not done: print the
+shape of `input_ids` entering `dp_actor._forward_micro_batch` to see which dimension is large.
