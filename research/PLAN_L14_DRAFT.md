@@ -1,7 +1,6 @@
 # DRAFT: Block L14, a mesh node that checks another node's training labels
 
-**Status: DRAFT, 2026-11-29. Not registered, no code written, nothing run.** On approval it is appended to `PLAN.md` and
-committed before any script runs. After that, one run, no setting changes after seeing results.
+**Status: approved and registered on 2026-11-29 as block L14 in `PLAN.md`, which is the binding version.**
 
 Disclosure: motivated by the failures of L7 to L9 and by a design idea from the author. Both Banking77 test sets have been
 scored in earlier blocks (L5 to L11, M1), so they are not fresh.
