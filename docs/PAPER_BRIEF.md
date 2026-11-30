@@ -31,7 +31,7 @@ Example title: *When Does Routing Help? Cheap Baselines, Confidence Thresholds a
 | C4 | A 0.6B LoRA beats the registered TF-IDF (0.685) on unseen security intents in 5 of 5 seeds, but is NOT clearly better than a stronger full-train TF-IDF (0.737) | State both halves | L5, L10, L11 |
 | C5 | On 77-way Banking77 the 0.6B LoRA is tied with TF-IDF | Good (5 seeds) | L11 |
 | C6 | Scheduled guarded retraining learns as well as full training from clean labels | Good, one dataset, TF-IDF only | L7 |
-| C7 | None of three acceptance rules guaranteed "never worse" under 20% random label noise; guards helped the average by about 0.05 macro-F1 | Good as a negative result; noise simulated | L7, L8, L9 |
+| C7 | No tested acceptance rule was both free of harmful updates and still learning under 20% random label noise; the gain over no guard depended on the rule (-0.045 to +0.058 macro-F1) | Good as a negative result; noise simulated | L7, L8, L9 |
 | C8 | Router headroom is absent when the first stage is near-perfect and present under intent shift | Descriptive (M0), registered (M1, M2 stage 0) | M0, M1, M2 |
 | C9 | No cheap text-only learned router beat a dev-tuned confidence threshold under shift | Registered, one run | M2 stage 1 |
 

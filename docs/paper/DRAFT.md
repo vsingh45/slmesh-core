@@ -1,0 +1,399 @@
+# When Does Routing Help? Cheap Baselines, Confidence Thresholds and Guarded Self-Training in a Small-Model Mesh
+
+**[AUTHORS, AFFILIATIONS — to be supplied]** · **[VENUE — to be chosen; written in IEEE style]**
+
+*First draft, 2026-11-29. Bracketed notes marked WRITER or CITATION NEEDED must be resolved or removed before submission.*
+
+## Abstract
+
+Systems that serve several small language models behind one endpoint need rules for choosing which model answers each
+request, and for learning from new labels without getting worse. We report an empirical study of these choices on two real
+text-classification datasets (SMS phishing and Banking77 intents, the latter regrouped by us into a security-versus-other
+task) using a 0.6B-parameter model, stronger local models and TF-IDF logistic regression, all run on one laptop. Later
+experiments were registered in the project log before they were run; earlier ones are reported as exploratory. We find
+that (i) confidence verbalised by the untrained small model was near or below chance as a signal of correctness, whereas
+probabilities from TF-IDF or from the label logits of a fine-tuned model were usable; (ii) a TF-IDF-first cascade matched a
+fine-tuned small model on in-distribution Banking77 data while sending it 2.6% of messages; (iii) under intent shift an
+oracle router had clear headroom, but neither of two cheap learned routers beat a confidence threshold tuned on a held-out
+fold (best learned router: −0.006 reward, 95% interval −0.029 to +0.011); and (iv) with simulated 20% label noise, no
+tested acceptance rule for scheduled retraining both avoided every harmful model update and kept learning. A planned
+comparison of reinforcement-learned and supervised language-model routers was not run. The contribution is a set of
+bounded, mostly negative results with their protocols, not a new routing method.
+
+**Index terms:** small language models, model routing, model cascades, confidence calibration, self-training, label noise.
+
+## I. Introduction
+
+Small language models are argued to be sufficient and economical for many invocations in agentic systems [1]. Using them
+well raises an allocation question: which model should answer a given request? Cascades that try an inexpensive model first
+[2] and learned routers that predict which model to call [3], [4], including routers trained with reinforcement learning
+[5], are established answers, usually evaluated between large hosted models on question-answering workloads. We ask how
+these choices behave at the small end of the scale, where the cheap option can be a bag-of-words classifier, the expensive
+option is a local model of a few billion parameters, and labels for retraining arrive over time and may be wrong.
+
+We study this in SLMesh, a system that places several small models and classifiers behind one endpoint. The research
+questions below were organised for this paper after the experiments were run; the original project plan was broader and
+included learning from implicit user feedback, which this paper does not study (no real feedback was collected).
+
+- **RQ1.** Which confidence signals can gate a cascade?
+- **RQ2.** Does a cheap-first cascade match a stronger model at a lower escalation rate?
+- **RQ3.** Under distribution shift, does a learned router beat a tuned confidence threshold?
+- **RQ4.** Can an acceptance test keep scheduled retraining from making a model worse when some labels are wrong?
+
+Our contributions are:
+
+1. Measurements of several confidence signals on small models, showing that gating quality depends on where the confidence
+   comes from (Section V-A).
+2. A registered replication, on a second dataset, of a TF-IDF-first cascade, together with a five-seed comparison of the
+   fine-tuned small model against TF-IDF that separates what is robust from what depends on the baseline (V-B, V-C).
+3. A cross-fitted routing-under-shift protocol in which every message has an outcome from a small model that never trained
+   on its intent, and a negative result for two cheap learned routers (V-D).
+4. A negative result on guarded self-training: three acceptance rules, none of which was both safe and productive under
+   simulated label noise (V-E).
+
+We do not claim that cascades, threshold routing or guard sets are new.
+
+## II. Related Work
+
+**Cascades and routers.** FrugalGPT studies strategies for lowering inference cost and learns cascades over hosted models
+[2]. Hybrid LLM routes a query to a small or large model according to predicted difficulty and a desired quality level [3].
+RouteLLM trains routers between a stronger and a weaker model from human preference data [4]. Router-R1 trains a language
+model with reinforcement learning to route and aggregate over several models across multiple rounds [5]. In contrast, we
+study binary classification tasks with very small models and ask whether learned routing improves on a threshold on the
+small model's own probability.
+
+**Bandits.** LinUCB [6] is a standard linear contextual bandit. We use it as one cheap online router; as discussed in
+Section VII, the text features we gave it were designed for SMS scams and transfer poorly.
+
+**Confidence.** Neural network confidence can be poorly calibrated [7]. Our measurements concern a narrower question:
+whether a model's confidence separates its correct from its wrong answers well enough to gate escalation.
+
+**Agent training frameworks.** Agent Lightning [12] decouples agent execution from reinforcement-learning training. We
+integrated it for router training but report no results from it.
+
+[WRITER: this section is thin. Search for prior work on (a) confidence-based small-to-large cascades, (b) selective
+prediction, (c) safe or gated continual retraining under label noise, and state the difference from each. CITATION NEEDED
+for any claim added.]
+
+## III. System
+
+SLMesh exposes one OpenAI-compatible endpoint. A planner chooses a route for each message: a small judge, a security judge,
+a larger judge, or a cascade or gated combination. A judge returns a verdict and a confidence. The *rules cascade* asks the
+next judge when confidence falls below a threshold. Feedback returns as labels and rewards. Retraining is gated by a guard
+set that is never trained on; accepted models are numbered, can be rolled back, and are recorded with file hashes.
+
+Unless stated otherwise, the reward for one message is +1 for a correct verdict, −1 for a missed scam and 0 for a false
+alarm, minus 0.3 × c / 40, where c is a relative cost in "cost units". Cost units are fixed per model (small model 1,
+security and 7B models 8, TF-IDF 0.05, large model 40 in simulation). They are not measurements of money, energy or time.
+
+## IV. Experimental Setup
+
+### A. Data
+
+| Dataset | Type | Use in this paper |
+|---|---|---|
+| SMS phishing [11]: 5,971 messages (4,844 ham, 489 spam, 638 smishing) | Real | Binary smishing vs ham; spam dropped. Train 180, test 120, guard 100, dev 200 (59 scam), eval2 600 (200 scam) |
+| Banking77 [10]: 13,083 queries, 77 intents | Real | 77-way (train 8,501, validation 1,498, test 3,079) and our binary security view |
+| Security view of Banking77 | Real text, **our grouping** | Train 8,400 (465 security), guard 100 (40), test 2,799 (160), unseen-intent 1,236 (361; seven intents absent from training) |
+| Router folds from Banking77 | Real text, our grouping | 13,078 messages in six intent-disjoint folds, one security intent per fold (1,039 security messages) |
+| SAM and finance rule sets | **Synthetic** | Facts invented, labels from rules, text written by llama3.1:8b; **labels not hand-checked** |
+
+The security/other grouping is our judgement and is not part of Banking77. In Banking77 experiments "scam" denotes the
+security class; these messages are account-security requests, not scams. The SMS corpus is easy: smishing and ham differ in
+style, some labels are noisy, and the SMS source is reported to overlap with an earlier public SMS collection
+[WRITER: verify and cite].
+
+### B. Models
+
+- **Small model:** Qwen3-0.6B [9] (MLX bf16 weights), untrained or fine-tuned with LoRA [8].
+- **TF-IDF:** word 1–2-gram TF-IDF with logistic regression. Two configurations appear on Banking77 and are not
+  interchangeable: the *registered baseline* (sublinear term frequency, minimum document frequency 2, C = 10) and the
+  *tool baseline* (sublinear term frequency, C chosen by five-fold cross-validation on the training data).
+- **Larger local models:** Foundation-sec 1.1 8B, 4-bit [CITATION NEEDED], used for smishing; Qwen2.5-7B-instruct
+  [CITATION NEEDED] as the escalation or "big" model. Their prompts were not tuned for these tasks.
+
+LoRA settings on Banking77: 2 epochs, batch 8, 8 layers, learning rate 1e-4, maximum length 256, 5% internal validation,
+bare-label completion. On SMS: 3 epochs, batch 4, 8 layers, learning rate 1e-4, 15% validation, 165 training messages after
+removing near-duplicates of the test and guard sets. All runs used one Apple-silicon Mac with 32 GB of memory.
+
+### C. Protocol
+
+For blocks L2–L13, M1 and M2 (project identifiers), the setup, criteria and rule of one run were written into the project
+log and committed to version control before the run. These registrations were **not** deposited in an external registry.
+Follow-ups motivated by earlier results are L2, L4, L8, L9, L11 and L13, and are marked †. Crashed runs were resumed from
+caches; the log records each such event. The cascade study on SMS (block K) fixed its protocol in advance; the remaining SMS
+and simulation blocks are **exploratory**. Router comparisons use a paired cluster bootstrap over the 77 intents (10,000
+resamples) with 95% intervals. Intervals over seeds are t-intervals.
+
+## V. Results
+
+### A. RQ1: Which confidence signals can gate a cascade? (exploratory, real data)
+
+Table I reports the area under the ROC curve (AUROC) of confidence as a predictor of correctness; 0.5 is chance.
+
+**Table I. Confidence as a signal of correctness**
+
+| Data (n) | Model and confidence source | AUROC |
+|---|---|---|
+| Synthetic set* (91) | Qwen3-0.6B, verbalised | 0.54 |
+| Synthetic set* (91) | Qwen3-0.6B, agreement of 5 samples | 0.58 |
+| Synthetic set* (91) | Foundation-sec 8B, verbalised | 0.68 |
+| Synthetic set* (91) | Foundation-sec 8B, agreement of 5 samples | 0.56 |
+| SMS sample (300) | Qwen3-0.6B, verbalised | 0.42 |
+| SMS sample (300) | Foundation-sec 8B, verbalised | 0.77 |
+| SMS test (120) | Qwen3-0.6B, verbalised | 0.36 |
+| SMS test (120) | Qwen3-0.6B untrained, label-token probability | 0.74 |
+| SMS test (120) | TF-IDF probability | 0.98 |
+| SMS guard (100) | LoRA Qwen3-0.6B, label-token probability | 0.94 |
+
+\*Synthetic data; included to show that sampling agreement did not help.
+
+The small model's verbalised confidence was never useful, and on real SMS it was higher when wrong than when right. Agreement
+across samples did not repair it: the models were consistently wrong on the same items. On the same 120 test messages, the
+untrained model's label-token probability (0.74) ranked errors better than its verbalised confidence (0.36). TF-IDF
+probabilities and the fine-tuned model's label-token probability (measured on the guard set) ranked errors well (0.98 and
+0.94), with expected calibration errors of 0.063 and 0.029. The other rows differ in data and sample size, so they should not be compared as a controlled ablation. With verbalised confidence,
+threshold sweeps from 0.6 to 0.95 gave identical or nearly identical outcomes, because stated values clustered at a few
+levels.
+
+An early simulator, even when given measured per-model skills, predicted a cascade miss rate near 0.3 and no gain from
+escalation, whereas the real cascade on the same synthetic items reached 0.059. We therefore draw no conclusions from
+simulation.
+
+### B. RQ2: Cheap-first cascades
+
+**SMS, held-out test (exploratory, n = 120).** A cascade that asked TF-IDF first and the 8B security model when TF-IDF's
+confidence was below the default threshold of 0.85 reached accuracy 0.975 at 1.7 cost units, against 0.942 at 8.0 for the security model alone. The
+gap is four messages.
+
+**SMS, fine-tuned small model (protocol fixed in advance, n = 600).** Table II shows that no cascade built around the LoRA
+model beat the model alone.
+
+**Table II. SMS eval2 (200 scam, 400 benign)**
+
+| Arm | Accuracy | Miss rate | False-alarm rate | Cost |
+|---|---|---|---|---|
+| LoRA Qwen3-0.6B | **0.983** | 0.005 | 0.022 | 1.00 |
+| TF-IDF | 0.950 | 0.090 | 0.030 | 0.05 |
+| Foundation-sec 8B | 0.882 | 0.015 | 0.170 | 8.00 |
+| TF-IDF-first cascade (0.85) | 0.957 | 0.035 | 0.048 | 1.36 |
+| LoRA-first cascade (0.6) | 0.982 | 0.005 | 0.025 | 1.04 |
+| LoRA-first gated (0.6) | 0.967 | 0.000 | 0.050 | 9.01 |
+
+The LoRA threshold was chosen on a development set on which the model made no errors, so the rule selected the cheapest
+setting; 0.6 should not be read as a good threshold. The second stage was weaker than the first on this corpus, flagging 17%
+of benign messages.
+
+**Banking77 security view (registered, L6).** The threshold, 0.81, was the smallest value whose out-of-fold TF-IDF accuracy
+on the training data was at least 0.995. The second stage was the LoRA model.
+
+**Table III. TF-IDF-first cascade on the security view (accuracy / macro-F1)**
+
+| Test set | TF-IDF | LoRA | Cascade | Sent to LoRA |
+|---|---|---|---|---|
+| Test (n = 2,799) | 0.986 / 0.931 | 0.993 / 0.969 | 0.994 / 0.971 | 2.6% |
+| Unseen intents (n = 1,236) | 0.803 / 0.685 | 0.807 / 0.741 | 0.826 / 0.733 | 12.9% |
+
+Both criteria were met: test accuracy within 0.002 of the LoRA model with at most half the messages escalated, and
+unseen-intent macro-F1 within 0.02 of it. The cascade was 0.008 below the LoRA model in unseen-intent macro-F1. On unseen
+intents, TF-IDF was only 84.6% accurate on the messages it kept: its confidence degrades under shift. This result uses one
+LoRA seed.
+
+### C. Is the fine-tuned small model better than TF-IDF? (registered, L5, L10, L11†)
+
+**Table IV. Five training seeds, registered baseline as comparator**
+
+| Metric | LoRA mean (SD) | 95% interval | TF-IDF |
+|---|---|---|---|
+| Security test accuracy | 0.9925 (0.0013) | 0.9909–0.9940 | 0.986 |
+| Security unseen-intent macro-F1 | 0.745 (0.030) | 0.708–0.782 | 0.685 |
+| 77-way test accuracy | 0.888 (0.013) | 0.872–0.904 | 0.888 |
+
+On the security view the model exceeded the registered baseline in all five seeds (unseen-intent macro-F1 0.718–0.787). On
+the 77-way task it was tied. The result depends on the baseline: the tool's TF-IDF configuration scored 0.737 on the same
+unseen-intent set, inside the model's interval, so an advantage over *that* baseline is not established. This second
+comparison was not registered. The first single-seed run (L5) failed its 77-way criterion (0.884 against a bar of 0.888). L11
+added seeds 3 and 4 after the spread of three security results had been seen.
+
+### D. RQ3: Does a learned router beat a threshold under shift?
+
+**No headroom on the easy task (descriptive).** On recorded SMS outcomes (600 messages), the small model's mean reward was
+0.9742 and an oracle's 0.9790; another route was better for two messages.
+
+**Headroom under shift (registered, M1).** On the 1,236 unseen-intent messages, the oracle choosing between the LoRA model
+(cost 1) and Qwen2.5-7B (cost 8) exceeded the better fixed route by 0.092–0.110 across five LoRA seeds (gate: 0.05). The 7B
+model was the best fixed route (reward 0.816).
+
+**Cross-fitted routing (registered, M2).** Seven unseen intents are too few to split, so we assigned the 77 intents to six
+folds, each containing one security intent, and trained six small models, each excluding one fold. Every message thus has an
+outcome from a small model that never saw its intent. Pooled over 13,078 messages, the oracle exceeded the best fixed route
+by 0.062, with at least 0.03 in five of six folds. The headroom was concentrated in two folds (0.110 and 0.096), in which
+the small model recalled only 0.22 and 0.37 of the held-out security intent.
+
+For each test fold, thresholds were tuned on a development fold and routers trained on the other four. The learned routers
+were a TF-IDF logistic regression predicting the better route, and LinUCB with SMS-oriented features.
+
+**Table V. Pooled test results (difference and 95% interval are relative to the threshold router)**
+
+| Router | Reward | Mean cost | Security recall | Difference [95% interval] |
+|---|---|---|---|---|
+| Oracle (upper bound) | 0.9716 | 1.24 | 0.905 | — |
+| Confidence threshold (tuned) | **0.9208** | 2.53 | 0.702 | reference |
+| TF-IDF router | 0.9144 | 1.47 | 0.599 | −0.006 [−0.029, +0.011] |
+| Always small | 0.9097 | 1.00 | 0.535 | −0.011 [−0.037, +0.010] |
+| LinUCB | 0.9012 | 2.14 | 0.578 | −0.020 [−0.044, +0.001] |
+| Always big | 0.8731 | 8.00 | 0.893 | −0.048 [−0.085, −0.002] |
+
+The registered criterion, a learned router at least 0.03 above the best baseline with an interval above zero, was **not
+met**. The comparison is unequal by design: the threshold router sees the small model's probability, and the learned routers
+see only text. The threshold router itself captured about 18% of the headroom, and its advantage over always using the small
+model is not established.
+
+The registration included a further stage comparing a supervised and a reinforcement-learned language-model router. Its
+spending condition was met (0.051 reward of headroom remained), but we chose not to run it, judging that a text-only router
+on the same 0.6B base model faced the small model's own generalisation problem. That is a judgement, not a result.
+
+### E. RQ4: Guarded self-training under label noise (registered, L7, L8†, L9†)
+
+A TF-IDF model started from 500 labelled messages and was retrained from scratch after every 500 new labels. Each candidate
+replaced the live model only if an acceptance rule passed on a guard set. Noise runs flipped 20% of stream labels at random
+(simulated). A *harmful acceptance* is an accepted candidate whose test macro-F1 was more than 0.01 below that of the model
+it replaced. Rules: **A**, guard log-loss and each class's recall within 0.01 on 100 items; **B**, the same within 0.001 on
+1,000 trusted items; **C**, within 0.01 on 1,000 items; **R1000/R100**, accept if guard macro-F1 improves and the 5th
+percentile of its paired-bootstrap difference is at least −0.01, on 1,000 or 100 items.
+
+**Table VI. Final test macro-F1 (in brackets: stream orders with at least one harmful acceptance)**
+
+| Block (orders) | Rule | Clean labels | 20% flipped |
+|---|---|---|---|
+| L7 (5) | Static, 500 labels | 0.689 | 0.689 |
+| L7 | No guard | 0.949 | 0.780 |
+| L7 | A | 0.949 (0) | 0.792 (2) |
+| L8 (10) | No guard | 0.953 | 0.734 |
+| L8 | A | 0.953 (0) | 0.792 (0) |
+| L8 | B | 0.831 (0) | 0.689 (0) |
+| L8 | C | 0.954 (2) | 0.689 (0) |
+| L9 (20) | No guard | 0.953 | 0.745 |
+| L9 | A | 0.952 (2) | 0.798 (1) |
+| L9 | R1000 | 0.938 (0) | 0.790 (1) |
+| L9 | R100 | 0.947 (1) | 0.752 (0) |
+
+With clean labels, guarded retraining under rule A matched training on all labels at once (0.949, L7). With noisy labels, no
+rule was both safe and productive. Rule B never accepted a harmful model only because it accepted none under noise; rule C
+behaved the same under noise and made harmful acceptances on clean labels. The primary criterion of L9 failed because R1000
+accepted one harmful first candidate (0.689 to 0.641).
+
+The benefit of guarding under noise depended on the rule. Relative to no guard in the same block, rule A gained 0.012 (L7),
+0.058 (L8) and 0.053 (L9); R1000 gained 0.045; R100 gained 0.007; and B and C *lost* 0.045. Blocks share data and some
+stream orders, so these are not independent replications. In L7, most of rule A's mean gain came from one stream order.
+
+### F. Adaptation to a rule change (synthetic data, registered, L2†–L4†)
+
+These results use synthetic, unverified labels and should be read as a behaviour check only. A hashing n-gram linear learner
+received feedback after a rule change in two domains. Guarded online updates raised accuracy on the changed finance cases
+from 0.33 to 0.86 (criterion met) but accepted no update in the SAM licensing domain (0.18 unchanged). Unguarded SAM
+updates reached 0.73 while guard-set accuracy fell from 0.63 to 0.46. Adding replay did not meet the SAM criterion (0.20).
+Our first explanation, that old guard labels conflicted with the new rule, was checked and found to be wrong; interference
+between shared features is a likely but untested cause. Fine-tuning Qwen3-0.6B on these tasks passed a development-set
+criterion after a second attempt but scored below the majority-class accuracy on held-out rule families.
+
+[WRITER: if the synthetic labels are not hand-checked before submission, move this subsection to an appendix or delete it.]
+
+### G. Reproducibility across training libraries (registered, L12, L13†)
+
+The same data and hyperparameters were used to train the SMS model with two libraries (mlx-lora and a PyTorch/PEFT
+implementation). Untrained scorers agreed on 97 of 100 decisions (bar 98). Trained adapters agreed on 87 of 100, with guard
+accuracy 0.97 against 0.84; both agreement criteria failed. Rescoring in 32-bit precision (0.84) and training in 32-bit
+precision (0.83) did not close the gap, while a second PEFT seed scored 0.90 and a second mlx-lora seed 0.92. With two or
+three runs per library on 100 items, we can show neither equivalence nor a difference. [WRITER: candidate for an appendix.]
+
+## VI. Discussion
+
+**Check the cheap baseline first, and check which baseline.** TF-IDF matched the 8B security model's accuracy on the small
+SMS test and tied the fine-tuned model on 77-way intent classification. It was less accurate than the fine-tuned model on
+the larger SMS set and on the security view, and became over-confident on unseen intents. The verdict on the fine-tuned
+model's unseen-intent advantage changed with the TF-IDF configuration.
+
+**Route on the probability you already have.** In our shift experiment, a one-parameter threshold on the small model's
+probability was not beaten by routers that read only text. This does not show that learned routing cannot help: a router
+that also receives that probability is the natural next design, and it was not tested.
+
+**Headroom is a precondition worth measuring.** Computing an oracle's advantage before training any router ruled out one
+dataset at negligible cost and sized the opportunity on another.
+
+**A guard set is not a safety guarantee.** Strict rules avoided harm by refusing to learn; looser rules learned and
+occasionally accepted a worse model. A system that retrains automatically should keep versions and allow rollback.
+
+## VII. Threats to Validity
+
+*Construct.* The reward weights and cost units were chosen by hand. The Banking77 "security" grouping is ours, and mapping
+it to a scam-detection reward is an analogy.
+
+*Internal.* The small models in the cross-fitted study used one seed per fold. LinUCB's features were designed for SMS scams,
+so its result mainly shows that they do not transfer. The learned routers did not receive the confidence the threshold used.
+The TF-IDF router's tuned decision threshold fell at the edge of its grid in five of six folds. Registrations are internal to
+the project repository.
+
+*Statistical.* Early SMS test sets are small (n = 100–120). Security recall in the routing study rests on six intents. Several
+blocks are single runs.
+
+*External.* Two datasets, one small-model family, one escalation model with untuned prompts, one machine. Label noise was
+random and simulated; real feedback is likely to be biased and sparse. Synthetic labels were not hand-verified. No claim is
+made about production traffic.
+
+*Scope.* No reinforcement-learned router was evaluated. A training pipeline for one was later exercised on toy tasks only and
+produced no result.
+
+## VIII. Conclusion
+
+At the small end of the model scale, we found value in cheap-first cascades on in-distribution data and in measuring routing
+headroom before training a router. We did not find that cheap learned routers beat a tuned confidence threshold under intent
+shift, or that any tested acceptance rule made retraining under noisy labels both safe and productive. Next steps are a
+router that sees the small model's probability, a second real dataset with natural distribution shift, a stronger escalation
+model and real, rather than simulated, feedback.
+
+## Data and Code Availability
+
+SMS data [11] and Banking77 [10] are public under CC BY 4.0. **[AUTHOR: state whether and where the code, registrations and
+result files will be released; the repository is not currently published.]**
+
+## Use of AI Tools
+
+**[AUTHOR: complete according to the venue's policy. Code, experiment scripts, the project log and this draft were prepared
+with AI assistance; llama3.1:8b wrote the text of the synthetic datasets.]**
+
+## References
+
+[1] P. Belcak, G. Heinrich, S. Diao, Y. Fu, X. Dong, S. Muralidharan, Y. C. Lin, and P. Molchanov, "Small language models are the future of agentic AI," arXiv:2506.02153, 2025.
+[2] L. Chen, M. Zaharia, and J. Zou, "FrugalGPT: How to use large language models while reducing cost and improving performance," *Trans. Mach. Learn. Res.*, 2024 (arXiv:2305.05176).
+[3] D. Ding *et al.*, "Hybrid LLM: Cost-efficient and quality-aware query routing," in *Proc. ICLR*, 2024.
+[4] I. Ong, A. Almahairi, V. Wu, W.-L. Chiang, T. Wu, J. E. Gonzalez, M. W. Kadous, and I. Stoica, "RouteLLM: Learning to route LLMs from preference data," in *Proc. ICLR*, 2025.
+[5] H. Zhang, T. Feng, and J. You, "Router-R1: Teaching LLMs multi-round routing and aggregation via reinforcement learning," in *Proc. NeurIPS*, 2025.
+[6] L. Li, W. Chu, J. Langford, and R. E. Schapire, "A contextual-bandit approach to personalized news article recommendation," in *Proc. WWW*, 2010, pp. 661–670.
+[7] C. Guo, G. Pleiss, Y. Sun, and K. Q. Weinberger, "On calibration of modern neural networks," in *Proc. ICML*, PMLR vol. 70, 2017, pp. 1321–1330.
+[8] E. J. Hu *et al.*, "LoRA: Low-rank adaptation of large language models," in *Proc. ICLR*, 2022.
+[9] A. Yang *et al.*, "Qwen3 technical report," arXiv:2505.09388, 2025.
+[10] I. Casanueva, T. Temčinas, D. Gerz, M. Henderson, and I. Vulić, "Efficient intent detection with dual sentence encoders," in *Proc. 2nd Workshop on NLP for Conversational AI*, 2020, pp. 38–45.
+[11] S. Mishra and D. Soni, "SMS phishing dataset for machine learning and pattern recognition," Mendeley Data, v1, 2022, doi: 10.17632/f45bkkt8pr.1.
+[12] X. Luo *et al.*, "Agent Lightning: Train any AI agents with reinforcement learning," arXiv:2508.03680, 2025.
+
+## Appendix: Registered criteria and verdicts
+
+| Block | Question | Criterion (short) | Verdict |
+|---|---|---|---|
+| L2† | LoRA on synthetic rules | dev macro-F1 ≥ TF-IDF, all labels predicted | Met (both domains) |
+| L3 | Guarded adaptation | drift gain ≥ 0.15, guard within 0.03 | Finance met; SAM not met |
+| L4† | Replay | as L3 plus no loss on other items | Finance met; SAM not met |
+| L5 | LoRA vs TF-IDF | 77-way ≥ 0.888; unseen F1 ≥ 0.685 | First not met; second met |
+| L6 | TF-IDF-first cascade | accuracy and unseen-F1 bars | Both met |
+| L7 | Guarded retraining | learns; never worse; beats no guard | Met; **not met**; met |
+| L8† | Stronger guard | never worse; learns; beats no guard | Met; met; **not met** |
+| L9† | Paired-bootstrap rule | never worse; near unguarded when clean; beats no guard | **Not met**; met; met |
+| L10 | Three seeds | every seed ≥ 0.685; 77-way verdict; test ≥ 0.986 | Met; tied; met |
+| L11† | Five seeds | same | Met; tied; met |
+| L12 | Library agreement | A1, A2, B1, B2 | Not met, met, not met, not met |
+| L13† | Gap diagnostic | D1, D2 ≥ 0.94; D3 seed gap > 0.05 | Not met, not met, met |
+| M1 | Headroom gate | ≥ 0.05 | Passed |
+| M2 stage 0 | Cross-fitted headroom | pooled ≥ 0.05; ≥ 0.03 in 4 of 6 folds | Passed |
+| M2 stage 1 | Learned beats baseline | ≥ +0.03, interval above 0 | **Not met** |
+| M2 stage 2 | Supervised vs RL router | — | Not run |

@@ -1,0 +1,44 @@
+# Notes for the paper writer
+
+## What is in this package
+| File | What it is |
+|---|---|
+| `DRAFT.md` | First full draft (IEEE style): abstract to appendix, tables filled in |
+| `references.bib` | 12 references, checked by web search on 2026-11-29 |
+| `PAPER_BRIEF.md` | Claims allowed and not allowed, with the full experiment log as Appendix A |
+| `results/` | The result files the numbers come from |
+
+If the draft and a result file disagree, the result file wins.
+
+## Corrections to earlier notes (the draft already follows these)
+1. "Guards help by about 0.05" (experiment log, block L9) is too broad. Against no guard under noise the gains were
+   +0.012 (L7, rule A), +0.058 and +0.053 (rule A, L8 and L9), +0.045 (R1000), +0.007 (R100), and -0.045 (rules B and C, L8).
+2. Block M2 stage 1: the log says the TF-IDF router's threshold was the grid minimum in 5 of 6 folds. The result file shows the
+   minimum in 4 folds and the maximum in 1, so "at a grid edge in 5 of 6" is correct.
+3. The log calls the security test set 5.5% security. It is 160 of 2,799 (5.7%); 5.5% is the training split.
+
+## To do before submission
+- [ ] Authors, affiliations, venue, page limit; move to the venue's template.
+- [ ] Related work is thin: search the three topics named in Section II and say what is new. Novelty is currently weak; the
+      strongest angle is the registered negative results.
+- [ ] Hand-check the synthetic labels (`research/synth/review_100.csv`) or delete Section V-F.
+- [ ] Add citations for Foundation-sec 1.1, Qwen2.5, llama3.1 and MLX; verify the SMS dataset overlap remark.
+- [ ] Verify every reference against the publisher; complete the author lists marked "and others".
+- [ ] State code and data availability, and the AI-use disclosure the venue requires.
+- [ ] Decide whether V-G (library reproducibility) moves to an appendix.
+
+## Suggested figures (not yet drawn)
+1. System diagram: planner, judges, cascade, guard and retraining loop.
+2. Reward against cost for the arms in Table V, with the oracle.
+3. Per-fold headroom and small-model recall (`block_m2_stage0.json`).
+4. Test macro-F1 over the label stream for each acceptance rule (the `curve` field in the L7 to L9 files).
+
+## Do not claim
+Real user feedback; learning from implicit signals; any reinforcement-learning result; that guards make retraining safe;
+anything about production traffic; novelty of cascades or threshold routing.
+
+## How it was checked
+Tables for blocks K, L2 to L4, L6 to L13, M1, M2 and the confidence measurements were compared with result files. Block G's
+cascade figures were compared with its summary. A few figures come only from the experiment log: simulator numbers, dataset
+split sizes of the synthetic sets, and the guard-set calibration error and AUROC (0.029, 0.94) of the fine-tuned SMS model.
+Reference details come from search-result summaries, not from reading the papers.
