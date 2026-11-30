@@ -191,6 +191,24 @@ def test_trainer_is_registered_and_builds_the_documented_config():
     assert AGENT_CLASS == "slmesh.learn.agl_router.RouterAgent"
 
 
+def test_training_rows_are_padded_to_our_lengths_not_agent_lightnings_defaults():
+    """agentlightning 1.0.3 pads each row to trace_aggregator.trajectory_max_*_length (2048 + 8192), which ran a 16 GB GPU out of memory."""
+    o = AglRlTrainer({"max_prompt_length": 256, "max_response_length": 32}).overrides()
+    assert o["agentlightning"]["trace_aggregator"] == {"trajectory_max_prompt_length": "${data.max_prompt_length}",
+                                                       "trajectory_max_response_length": "${data.max_response_length}"}
+    assert o["data"]["max_prompt_length"] == 256 and o["data"]["max_response_length"] == 32
+
+
+def test_padding_lengths_follow_a_command_line_override():
+    omegaconf = pytest.importorskip("omegaconf")
+    conf = omegaconf.OmegaConf
+    base = conf.create({"agentlightning": {"trace_aggregator": {"level": "trajectory", "trajectory_max_prompt_length": 2048,
+                                                                "trajectory_max_response_length": 8192}}})
+    cfg = conf.merge(base, conf.create(AglRlTrainer({}).overrides()), conf.from_dotlist(["data.max_prompt_length=256"]))
+    agg = cfg.agentlightning.trace_aggregator
+    assert (agg.level, agg.trajectory_max_prompt_length, agg.trajectory_max_response_length) == ("trajectory", 256, 128)
+
+
 def test_trainer_rejects_bad_options():
     with pytest.raises(ValueError, match="reward_mode"):
         AglRlTrainer({"reward_mode": "matched"})

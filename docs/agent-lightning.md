@@ -91,5 +91,11 @@ of GPU memory in verl's log-probability pass (micro-batches of 1, `gpu_memory_ut
 No weight update has completed. Do not set `PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True`; vLLM rejects it.
 
 Capping `actor_rollout_ref.model.override_config.max_position_embeddings=1024` (tried 2026-11-29) did not change the allocation, so my guess that it
-came from the 40,960 context length was wrong. The error is raised inside PyTorch's attention call (`**sdpa_kwargs`). Next step, not done: print the
-shape of `input_ids` entering `dp_actor._forward_micro_batch` to see which dimension is large.
+came from the 40,960 context length was wrong. The error is raised inside PyTorch's attention call (`**sdpa_kwargs`).
+
+**Cause (found 2026-11-29 by reading the 1.0.3 source; fixed here, not yet re-run on a GPU).** Agent Lightning's default
+`agentlightning.trace_aggregator.level` is `trajectory`, and in that mode every training row is padded to `trajectory_max_prompt_length` (2,048) plus
+`trajectory_max_response_length` (8,192), not to `data.max_prompt_length` / `data.max_response_length`. An attention matrix over 10,240 tokens with 16
+heads at 4 bytes is 6.25 GiB per row, and 25 GiB for four rows: the two allocations seen. The trainer now sets both trajectory lengths to
+`${data.max_prompt_length}` and `${data.max_response_length}`, so command-line overrides of `data.*` apply too. Checked by merging the generated
+overrides over the library's `config.yaml` (row length 10,240 before, 288 with 256 + 32). Whether the weight update now completes is not known.

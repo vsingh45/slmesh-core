@@ -160,7 +160,11 @@ class AglRlTrainer:
                         "total_epochs": self.epochs},
             "agentlightning": {"agl_base_url": f"http://localhost:{self.port}", "agl_key": self.key, "rollout_timeout_seconds": 300,
                                "async_rollout": {"enabled": False, "async_train_batch_size": 2 * self.batch},
-                               "local": {"agent_class": AGENT_CLASS, "env_map": dict(ENV_MAPS[self.mode])}},
+                               # Agent Lightning pads every training row to these (its defaults: 2048 + 8192), not to data.*; tie them to data.*
+                               # so a command-line override of data.max_prompt_length applies here too.
+                               "trace_aggregator": {"trajectory_max_prompt_length": "${data.max_prompt_length}",
+                                                    "trajectory_max_response_length": "${data.max_response_length}"},
+                               "local":{"agent_class": AGENT_CLASS, "env_map": dict(ENV_MAPS[self.mode])}},
         }
 
     def prepare(self, tasks: list[dict], out_dir: str | Path) -> dict[str, Path]:

@@ -135,7 +135,10 @@ and no RL result exists."
   the update. Required: verl 0.7.1, vllm 0.12.0, transformers 4.56.2, jax removed, a `libcuda` link, sdpa attention.
 - Two integration bugs found and fixed there: wrapped task rows, and one env map shared by both reward modes.
 - A further attempt on 2026-11-29 with `max_position_embeddings=1024` failed the same way (6.25 GiB asked, 1.99 GiB free,
-  inside PyTorch's attention call; 96 successful event posts). The cause of that allocation is not established.
+  inside PyTorch's attention call; 96 successful event posts).
+- Cause, found afterwards by reading the agentlightning 1.0.3 source: in its default mode every training row is padded to
+  2,048 + 8,192 tokens whatever `data.*` says, which accounts for the 6.25 GiB and 25 GiB allocations. The project now sets
+  those lengths from `data.*`. Not re-run on a GPU, so still no completed weight update.
 
 ## 8. Related work to position against (verify each before citing)
 
