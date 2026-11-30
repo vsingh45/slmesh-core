@@ -1630,3 +1630,25 @@ block; it is kept for later, for cases where only an accept or undo signal is kn
   An unparsed answer counts in neither numerator. G1 uses p = 465/8400. G1 and G2 are judged on point estimates; Wilson 95%
   intervals are reported, as are the unparsed share and seconds per message.
 - Before the run the server may be checked with messages that belong to no experiment set.
+
+### Block L14 STAGE 0 RESULT (REAL data, CC BY 4.0; security grouping is ours; run once as registered; `research/results/block_l14_gate.json`)
+`/opt/homebrew/bin/python3.11 research/cisco_gate_l14.py`, script and tests committed first (`f97ff71`). 1,618 answers from
+Foundation-sec 1.1 8B (llama.cpp 0.8.0, `-c 2048 -np 1`), 0.23 s per message on average. Nothing crashed, nothing was re-run.
+
+| Set | n (security) | Security recall [95%] | False-alarm rate [95%] | Unparsed |
+|---|---|---|---|---|
+| Gate sample (familiar intents) | 1,000 (55) | 0.564 [0.433, 0.686] | 0.0042 [0.0016, 0.0108] | 1 |
+| Drift stream (unseen intents) | 618 (180) | 0.561 [0.488, 0.632] | 0.000 [0.000, 0.009] | 7 |
+
+- G1 MET: kept "security" labels would be 97% correct (bar 60%; no check 19%). At the unfavourable ends of both intervals it is 90%.
+- G2 MET, narrowly: drift security recall 0.561 (bar 0.50). The interval reaches below the bar (0.488).
+**Gate passed; stage 1 may run.**
+Reading: Cisco rarely calls a normal message security, but misses about 44% of security messages. In stage 1 that means arm C should
+reject about as large a share of correct security labels. Calculated from these rates (an expectation, not a result): with 20% flips
+about 78% of labels are kept and "security" is about 3.3% of them against a true 5.5%. This is the opposite skew to SMS, where the
+model's errors dropped normal labels. Arm CL (Cisco's labels alone) starts from the same low recall.
+Descriptive, not registered: unseen-intent recall was 39/80 (lost or stolen phone) and 62/100 (cash withdrawal not recognised);
+familiar intents ranged from 7/22 (direct debit not recognised) to 11/11 (compromised card).
+Process note: before the run the server was checked with two made-up messages in no data set, as the registration allows; it answered
+"other" to both, including one describing a stolen wallet and card. No prompt or setting was changed.
+
