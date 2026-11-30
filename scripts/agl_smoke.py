@@ -7,10 +7,12 @@ from http.server import BaseHTTPRequestHandler, HTTPServer
 VENV=sys.executable            # run with a Python >= 3.12 that has agentlightning installed
 HERE=os.path.dirname(os.path.abspath(__file__)); REPO=os.path.dirname(HERE)
 SRV="http://127.0.0.1:8099"
+SEEN=[]                       # chat_template_kwargs of each request as it reached the model, after the proxy
 class Up(BaseHTTPRequestHandler):
     def do_POST(self):
         body=json.loads(self.rfile.read(int(self.headers["Content-Length"])))
         txt=body["messages"][-1]["content"]
+        SEEN.append(body.get("chat_template_kwargs"))
         word="big" if "hard" in txt else "small"
         out=json.dumps({"id":"x","object":"chat.completion","model":"stub","choices":[{"index":0,"message":{"role":"assistant","content":word},"finish_reason":"stop"}],"usage":{"prompt_tokens":5,"completion_tokens":1,"total_tokens":6}}).encode()
         self.send_response(200); self.send_header("Content-Type","application/json"); self.send_header("Content-Length",str(len(out))); self.end_headers(); self.wfile.write(out)
@@ -43,6 +45,7 @@ try:
         if all(s in("succeeded","failed") for s in st.values()): break
         time.sleep(1)
     print("states",st)
+    print("model received chat_template_kwargs",SEEN)
     for rid in st:
         ev=call("GET",f"/api/rollouts/{rid}/events")
         print(rid,[(e["event_type"],e["data"].get("value", e["data"].get("status"))) for e in ev])

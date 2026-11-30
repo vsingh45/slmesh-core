@@ -132,6 +132,15 @@ def test_agent_scores_a_thinking_reply_by_its_final_answer(gateway):
     assert gw.events[0][2]["data"]["value"] == 0.94
 
 
+def test_thinking_is_switched_off_unless_asked_for(gateway):
+    gw = gateway()
+    run(gw)
+    assert gw.chat_calls[0][2]["chat_template_kwargs"] == {"enable_thinking": False}
+    gw2 = gateway()
+    run(gw2, ENABLE_THINKING="1")
+    assert "chat_template_kwargs" not in gw2.chat_calls[0][2]
+
+
 def test_unparsable_reply_gets_the_invalid_reward_and_is_still_posted(gateway):
     gw = gateway(reply="I am not sure")
     run(gw)

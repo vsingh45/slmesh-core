@@ -76,9 +76,11 @@ def post_reward(event_url: str, key: str, value: float, post: Callable = _post_j
     post(event_url, {"event_type": "reward", "data": {"value": float(value)}}, {"Authorization": f"Bearer {key}"}, 10.0)
 
 
-def chat(base_url: str, key: str, messages: list[dict], max_tokens: int = 256, post: Callable = _post_json) -> str:
-    out = post(f"{base_url.rstrip('/')}/chat/completions", {"model": "auto", "messages": messages, "max_tokens": max_tokens},
-               {"Authorization": f"Bearer {key}"}, 300.0)
+def chat(base_url: str, key: str, messages: list[dict], max_tokens: int = 256, post: Callable = _post_json, thinking: bool = False) -> str:
+    body = {"model": "auto", "messages": messages, "max_tokens": max_tokens}
+    if not thinking:  # the router wants one word; a thinking model (Qwen3) otherwise reasons first and can run out of tokens before naming a route
+        body["chat_template_kwargs"] = {"enable_thinking": False}  # vLLM's field; templates without the switch ignore it
+    out = post(f"{base_url.rstrip('/')}/chat/completions", body, {"Authorization": f"Bearer {key}"}, 300.0)
     m = out["choices"][0]["message"]
     return m.get("content") or ""
 
@@ -89,7 +91,7 @@ def read_task(env: Mapping[str, str]) -> dict:
     return {"text": env["TEXT"], "mode": mode, "route_rewards": json.loads(env["ROUTE_REWARDS"]) if env.get("ROUTE_REWARDS") else None,
             "logged_route": env.get("LOGGED_ROUTE"), "logged_reward": num("LOGGED_REWARD"), "propensity": num("PROPENSITY"),
             "invalid": float(env.get("INVALID_REWARD", "-1.0")), "routes": tuple((env.get("ROUTES") or "small,big").split(",")),
-            "max_tokens": int(env.get("MAX_TOKENS", "256"))}
+            "max_tokens": int(env.get("MAX_TOKENS", "256")), "thinking": env.get("ENABLE_THINKING") == "1"}
 
 
 class RouterAgent:
@@ -98,7 +100,7 @@ class RouterAgent:
 
     def _run(self) -> None:
         t, e = read_task(self.env), self.env
-        reply = self.chat_fn(e["AGL_OPENAI_BASE_URL"], e["AGL_KEY"], build_messages(t["text"]), t["max_tokens"])
+        reply = self.chat_fn(e["AGL_OPENAI_BASE_URL"], e["AGL_KEY"], build_messages(t["text"]), t["max_tokens"], thinking=t["thinking"])
         route = parse_route(reply, t["routes"])
         r = reward_for(route, mode=t["mode"], route_rewards=t["route_rewards"], logged_route=t["logged_route"],
                        logged_reward=t["logged_reward"], propensity=t["propensity"], invalid=t["invalid"])
