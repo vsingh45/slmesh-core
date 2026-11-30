@@ -1,7 +1,8 @@
-# Agent Lightning 1.0: training the router (implemented; training steps run on a GPU, nothing learned yet)
+# Agent Lightning 1.0: training the router (implemented; the training loop runs on a GPU with toy tasks; no result)
 
 **Status.** Written from Agent Lightning's documentation and its `calc_x` example. On 2026-11-29 three verl training steps ran end to end on a Kaggle T4
-with toy tasks, but the model learned nothing (every reward was -1.0; see the last section). No RL result exists. Training needs a Linux machine with an NVIDIA GPU (Agent Lightning's own requirement); this repository's tests
+with toy tasks, with real rewards and a non-zero gradient in two of them (see the last section). That shows the loop runs, not that the router learns
+anything useful. No RL result exists. Training needs a Linux machine with an NVIDIA GPU (Agent Lightning's own requirement); this repository's tests
 run on a laptop. The research experiment this was meant for (block M2 stage 2) has not run, and the earlier stages found no reason to expect it to
 win; see `research/PLAN.md`.
 
@@ -67,14 +68,14 @@ integration's setup is sound up to the vLLM engine; the install needs these exac
 - That model name `auto` works with a real vLLM behind the proxy (the stub ignored it; the base URL path was confirmed).
 - LoRA: `lora_rank` adds `lora_rank`, `lora_alpha` and `target_modules` to the model config from memory of verl's options. Not checked. The documentation
   of Agent Lightning is silent on LoRA; without it the 0.6B model is trained in full.
-- How to turn Qwen3's thinking mode off for the router. At `max_response_length=32` the thinking reply never reaches a route (see the last section); the
-  default of 128 was not tried.
+- Thinking mode on. The agent now asks the model not to think (`chat_template_kwargs`; `ENABLE_THINKING=1` keeps thinking). With it on, no run produced
+  a scoreable reply.
 
 ## What is not built
 
 - The Tuner has no router mode, so a trained router is not yet checked by a `RewardGuard`, versioned, rolled back, pinned in `slmesh.lock`, or served.
 - No router-serving planner (an LLM-backed `learned-llm` planner).
-- No run in which the model learned anything. `make_scorer` raises `NotImplementedError` on purpose.
+- No run showing that the router improves. `make_scorer` raises `NotImplementedError` on purpose.
 
 ## Fixed on the first real trainer run (2026-11-29)
 
@@ -102,8 +103,20 @@ heads at 4 bytes is 6.25 GiB per row, and 25 GiB for four rows: the two allocati
 overrides over the library's `config.yaml` (row length 10,240 before, 288 with 256 + 32).
 
 **Re-run with the fix (Kaggle T4, 2026-11-29, toy tasks, same settings plus the two trajectory lengths).** Three training steps ran end to end: exit 0,
-no out-of-memory error, no traceback, 32 rollouts with a reward in each step. **The model learned nothing:** every reply was exactly 32 tokens, every
-reward was -1.0, and `actor/pg_loss` and `actor/grad_norm` were 0.0. A separate greedy check with `transformers` on four training messages showed why:
-with Qwen3's default thinking mode the reply opens `<think>` and is cut off before naming a route (parsed as none, the invalid reward); with
-`enable_thinking=False` the reply was one word (`big`, `big`, `small`, `big`). With equal rewards in a group, GRPO has no advantage to learn from.
-Next step, not done: turn thinking off in the router's model requests, then check that rewards vary and the gradient norm is above zero.
+no out-of-memory error, no traceback, 32 rollouts with a reward in each step. **The model learned nothing:** every reward was -1.0 (no route found in the
+reply), and `actor/pg_loss` and `actor/grad_norm` were 0.0. The training rows kept 32 response tokens each; the agent itself may request up to 256, and
+the full replies were not inspected. A separate greedy check with `transformers` on four training messages, limited to 32 tokens, showed that with
+Qwen3's default thinking mode the reply opens `<think>`, and that with `enable_thinking=False` it is one word (`big`, `big`, `small`, `big`).
+
+**Re-run with thinking off (Kaggle T4, 2026-11-29).** The same run, with the request change patched into the uploaded copy of `agl_router.py`
+(equivalent to the committed code). Exit 0, no out-of-memory error, no traceback, 32 samples trained per step, every reply 2 tokens.
+
+| step | mean reward | `actor/grad_norm` | `actor/pg_loss` |
+|---|---|---|---|
+| 1 | 0.622 | 1.43 | -4.6e-09 |
+| 2 | 0.546 | 0.38 | -2.4e-09 |
+| 3 | 0.243 | 0.0 | 0.0 |
+
+So real rewards reach the trainer and the update receives a gradient. The step 3 zero was not investigated (it would follow if every group of four
+replies earned the same reward). Each step uses different messages, there are three steps at a learning rate of 1e-6 on 48 toy tasks, and the weights
+were not compared before and after, so the reward trend says nothing either way.

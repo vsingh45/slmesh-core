@@ -129,7 +129,7 @@ hand-verified; reward weights and cost units chosen by hand; single run per pre-
 ## 7. Agent Lightning / RL status (engineering notes, NOT a research result)
 
 State as of 2026-11-29. Safe wording: "an RL router path was implemented and its training loop ran for three steps on toy
-tasks; the model learned nothing and no RL result exists."
+tasks; it shows the pipeline runs, not that the router learns, and no RL result exists."
 - Mac, no GPU: agentlightning 1.0.3 server, controller and proxy ran our agent with a stub model; rewards matched.
 - Kaggle T4, toy tasks: reached vLLM serving, agent rollouts and accepted reward posts, then ran out of GPU memory before
   the update. Required: verl 0.7.1, vllm 0.12.0, transformers 4.56.2, jax removed, a `libcuda` link, sdpa attention.
@@ -139,9 +139,10 @@ tasks; the model learned nothing and no RL result exists."
 - Cause, found afterwards by reading the agentlightning 1.0.3 source: in its default mode every training row is padded to
   2,048 + 8,192 tokens whatever `data.*` says, which accounts for the 6.25 GiB and 25 GiB allocations. The project now sets
   those lengths from `data.*`.
-- Re-run with that fix: three training steps completed (exit 0), but every reward was -1.0 and the loss and gradient norm
-  were 0.0, because the model's thinking reply was cut off at 32 tokens before naming a route (checked separately on four
-  messages). Do not describe this as a trained router.
+- Re-run with that fix: three training steps completed (exit 0), but every reward was -1.0 and the gradient norm 0.0 (no
+  route found in any reply; a four-message check suggested Qwen3's thinking mode).
+- Re-run with thinking off: exit 0, mean reward 0.622 / 0.546 / 0.243 and gradient norm 1.43 / 0.38 / 0.0 over three steps
+  on 48 toy tasks. Pipeline evidence only: no improvement was measured. Do not describe this as a trained router.
 
 ## 8. Related work to position against (verify each before citing)
 

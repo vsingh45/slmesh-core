@@ -50,7 +50,7 @@ The first task throughout is **scam detection**: is a message a scam or not? It 
 | Tuning | `slmesh tune mesh.yaml status / export / run / rollback`, with numbered versions and hashes pinned in `slmesh.lock` | `slmesh/learn/tune.py`, `slmesh/cli.py` |
 | Trainers | `mlx-lora` (LoRA on Apple MLX, run in a subprocess), `peft-lora` (the same on CUDA, MPS or CPU; extra `peft`) and `tfidf-lr` (full retrain, needs scikit-learn) | `slmesh/learn/trainers/` |
 | **Automatic retraining (new)** | `learn.tune.auto: true` retrains in the background once `min_new` new labels arrive; the guard decides; an accepted version is served at once | `slmesh/learn/auto.py` |
-| Agent Lightning | Reward-based (RL) training of the router: agent class, task builders, `agl-rl` trainer wrapper with generated script and launcher. Server, controller and agent path smoke-tested on a Mac with agentlightning 1.0.3; verl training steps run on a Kaggle T4, nothing learned yet | `slmesh/learn/agl_router.py`, `agl_data.py`, `trainers/agl_rl.py` |
+| Agent Lightning | Reward-based (RL) training of the router: agent class, task builders, `agl-rl` trainer wrapper with generated script and launcher. Server, controller and agent path smoke-tested on a Mac with agentlightning 1.0.3; verl training steps run on a Kaggle T4 with toy tasks, no improvement measured | `slmesh/learn/agl_router.py`, `agl_data.py`, `trainers/agl_rl.py` |
 
 ### 2.2 The models and who trains them
 - **Trained by us:**
@@ -144,7 +144,7 @@ learn:
 | Tests | 105 passed, 1 skipped (`pytest -q`) |
 | Tool | Runs end to end: serving, routing, feedback, manual tuning, opt-in self-training for TF-IDF |
 | Research | Blocks A to L9 complete and written up |
-| Known limits | **Binary verdicts only** in the mesh. **LoRA:** serving a trained adapter is manual, and automatic retraining does not cover LoRA. **Agent Lightning** has run training steps on toy tasks without learning anything, and the experiment that would justify it (block M2 stage 2) has not run. **Synthetic labels** are not hand-checked |
+| Known limits | **Binary verdicts only** in the mesh. **LoRA:** serving a trained adapter is manual, and automatic retraining does not cover LoRA. **Agent Lightning** has run training steps on toy tasks with no measured improvement, and the experiment that would justify it (block M2 stage 2) has not run. **Synthetic labels** are not hand-checked |
 | Environment | The repo is in iCloud, and with the disk nearly full files get moved off the Mac and `.venv` reads hang. Recent runs used `/opt/homebrew/bin/python3.11` (same library versions) |
 
 ---
@@ -160,7 +160,7 @@ learn:
 | S1 | Cold-start defaults: a pre-trained `tfidf-lr` and a guard set per task, so a new install works on day one | Needed for plug-and-play |
 | T6 | LoRA serving helper (fuse the adapter, import into Ollama) inside `slmesh tune` | Lets LoRA versions be served without manual steps |
 | T4 | Multi-class verdicts through nodes, cascade and guard | On hold: L5 found LoRA tied with TF-IDF on 77 intents |
-| T7 / S5 | Agent Lightning: reward-based training of the router, learning from implicit signals | Implemented 2026-11-25 (agent, task builders, `agl-rl` wrapper); smoke-tested 2026-11-26 without a GPU (agent, server, controller, rewards); verl training steps run 2026-11-29 on a Kaggle T4, nothing learned; the Tuner has no router mode, so a trained router is not yet checked by the RewardGuard or served |
+| T7 / S5 | Agent Lightning: reward-based training of the router, learning from implicit signals | Implemented 2026-11-25 (agent, task builders, `agl-rl` wrapper); smoke-tested 2026-11-26 without a GPU (agent, server, controller, rewards); verl training steps run 2026-11-29 on a Kaggle T4, no improvement measured; the Tuner has no router mode, so a trained router is not yet checked by the RewardGuard or served |
 
 ### Research (in order)
 1. **Multi-seed check** of the main LoRA results; all are one seed so far.

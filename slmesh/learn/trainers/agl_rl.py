@@ -6,8 +6,8 @@ Agent Lightning, verl or torch installed on the machine you write the files on.
 
 STATUS: written from Agent Lightning's documentation and its calc_x example. The agl-server/agl-controller keys used by run_local.sh and the
 agent contract (agent_class, env_map, AGL_* variables) were exercised on a Mac with agentlightning 1.0.3 (scripts/agl_smoke.py). On a Kaggle T4
-(verl 0.7.1, extra command-line settings) three training steps ran on toy tasks but learned nothing: Qwen3's thinking reply was cut off before it named
-a route. Unconfirmed: that the generated files run unchanged; verl 0.8.0; that LoRA works
+(verl 0.7.1, extra command-line settings) three training steps ran on toy tasks, with a non-zero gradient in two once thinking was off; no
+improvement was measured. Unconfirmed: that the generated files run unchanged; verl 0.8.0; that LoRA works
 (`lora_rank` adds verl's LoRA keys from memory of its docs, not checked); that the env variables arrive as strings the agent can parse.
 Treat the first run as a smoke test: a handful of steps, looking only at whether training and the reward post run.
 

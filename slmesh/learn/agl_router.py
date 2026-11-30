@@ -12,7 +12,7 @@ Reward modes (REWARD_MODE; default table when ROUTE_REWARDS is set, else ips):
          Agent Lightning's trainer fills a missing reward with 0.0, so an unknown reward must never be left unposted; there is no "matched" mode.
 An unparsable reply gets INVALID_REWARD (default -1.0), posted like any other. If the model call itself fails, the error propagates and the rollout
 fails; no reward is invented for an infrastructure error.
-Status: Smoke-tested 2026-11-26 on a Mac (agentlightning 1.0.3, Python 3.14, `scripts/agl_smoke.py`): a real agl-server, agl-controller and proxy, a stub model, and this agent as a subprocess; the reward arrived and matched the task table. On a Kaggle T4 (2026-11-29) verl training steps ran, but a thinking reply cut off at 32 tokens got INVALID_REWARD every time, so nothing was learned (docs/agent-lightning.md).
+Status: Smoke-tested 2026-11-26 on a Mac (agentlightning 1.0.3, Python 3.14, `scripts/agl_smoke.py`): a real agl-server, agl-controller and proxy, a stub model, and this agent as a subprocess; the reward arrived and matched the task table. On a Kaggle T4 (2026-11-29) verl training steps ran on toy tasks; with thinking off the rewards were real and the gradient non-zero in two of three steps, with no measured improvement (docs/agent-lightning.md).
 """
 from __future__ import annotations
 
