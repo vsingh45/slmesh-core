@@ -1652,3 +1652,14 @@ familiar intents ranged from 7/22 (direct debit not recognised) to 11/11 (compro
 Process note: before the run the server was checked with two made-up messages in no data set, as the registration allows; it answered
 "other" to both, including one describing a stolen wallet and card. No prompt or setting was changed.
 
+### Block L14 stage 1: details fixed before the run (written and committed with `research/checked_loop_l14.py`, no stage 1 number exists)
+- The 618 familiar messages of stream B: `train_test_split(unused, train_size=618, random_state=17, stratify=label)`.
+- Order: each stream part is shuffled with `random.Random(order)` (A, then B); flips come from the same generator, so both noise
+  levels see the same order. Guard near-duplicates are dropped before counting. A candidate is built after every 300 stream items
+  and once more for the last partial batch, as in L7.
+- Arm CL trains on Cisco's verdict and drops unparsed answers. Its candidates do not depend on noise, so they are trained once per order.
+- Harmful acceptance compares macro-F1 rounded to 4 decimals, as in L7.
+- "Correct new-intent security labels rejected" counts drift-stream security items whose user label is correct and that the arm did
+  not keep as security.
+- Before the run the whole script was exercised with fake checkers and a fake learner, writing to a scratch folder.
+
