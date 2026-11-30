@@ -1663,3 +1663,41 @@ Process note: before the run the server was checked with two made-up messages in
   not keep as security.
 - Before the run the whole script was exercised with fake checkers and a fake learner, writing to a scratch folder.
 
+### Block L14 STAGE 1 RESULT (REAL data, CC BY 4.0; security grouping is ours; label noise is simulated; run once as registered; `research/results/block_l14_loop.json`)
+`/opt/homebrew/bin/python3.11 research/checked_loop_l14.py`, script, tests and fixed details committed first (`82ffb3c`). 160 runs in
+about 61 minutes; nothing crashed or was re-run. The verdicts below were recounted from the per-run files.
+
+Checkers on the 5,236 stream messages: Cisco recall 0.600 (familiar) / 0.561 (new intents), false-alarm rate 0.004 / 0.000. The
+small checker S recall 0.059 / 0.011: trained on 500 messages (about 28 security) it answers "other" almost always.
+
+Means over 20 orders at the end of the stream (static model: stable 0.689, drift 0.460):
+
+| Noise | Arm | Stable macro-F1 | Drift macro-F1 | Drift security recall | Stable false alarms | Orders with a harmful acceptance (stable / drift) |
+|---|---|---|---|---|---|---|
+| clean | N | 0.940 | 0.944 | 0.858 | 0.0029 | 4 / 13 |
+| clean | C | 0.919 | 0.884 | 0.712 | 0.0024 | 2 / 12 |
+| clean | CL | 0.852 | 0.749 | 0.441 | 0.0013 | 1 / 5 |
+| clean | S | 0.689 | 0.460 | 0.044 | 0.0015 | 0 / 0 |
+| 20% | N | 0.806 | 0.827 | 0.591 | 0.0017 | 4 / 0 |
+| 20% | C | 0.879 | 0.781 | 0.508 | 0.0016 | 1 / 9 |
+| 20% | CL | 0.852 | 0.749 | 0.441 | 0.0013 | 1 / 5 |
+| 20% | S | 0.689 | 0.460 | 0.044 | 0.0015 | 0 / 0 |
+
+Kept labels at 20% flips: N keeps all, of which 25% are "security" and 73% of those are wrong. C keeps 77%, 5.1% "security", 1.8% of
+those wrong; it rejects 43% of the correct new-intent security labels. (In the clean stream security is 8.3% of labels.)
+
+**Registered criteria (C against N, 20% flips):**
+- S1, better: MET. C - N = +0.073 stable macro-F1, 95% interval +0.057 to +0.089; C higher in 20 of 20 orders.
+- S2, safe: **NOT MET.** One harmful acceptance by C (order 7, after 1,200 items, 0.784 to 0.766).
+- S3, learns under drift: MET. Clean N drift gain 0.485; C drift gain 0.321 (at least half).
+**Verdict, as registered: S1 to S3 do not all hold, so the checked loop is NOT SHOWN TO WORK.** No further arms or thresholds are tried.
+
+Fixed readings: user labels did add something (CL is 0.028 below C on stable, 95% +0.013 to +0.042, and 0.032 below on drift, interval
+includes 0). The large checker is more than 0.01 above S, but S failed to learn, so this says nothing about a competent small checker.
+Price of checking with clean labels (C - N): -0.021 stable, -0.060 drift.
+Reported, not judged: **under drift C is below plain N** (-0.046, 95% -0.094 to +0.003; worse in 13 of 20 orders), as anticipated: Cisco
+rejects correct new-intent security labels. C met S3 only because S3 compares with the static model. C's false alarms did not rise.
+Plain N also accepted harmful models (4 of 20 orders, clean and noisy), so the guard lets harmful updates through without noise too.
+Limits: one data set, random flips, one checker prompt; the 20 orders reuse the same messages, so the intervals understate
+uncertainty; both test sets had been scored in earlier blocks.
+
