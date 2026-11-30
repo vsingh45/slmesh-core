@@ -2,7 +2,7 @@
 
 **[AUTHORS, AFFILIATIONS — to be supplied]** · **[VENUE — to be chosen; written in IEEE style]**
 
-*First draft, 2026-11-29. Bracketed notes marked WRITER or CITATION NEEDED must be resolved or removed before submission.*
+*Draft, 2026-11-30. Bracketed notes marked WRITER or CITATION NEEDED must be resolved or removed before submission.*
 
 ## Abstract
 
@@ -15,8 +15,11 @@ that (i) confidence verbalised by the untrained small model was near or below ch
 probabilities from TF-IDF or from the label logits of a fine-tuned model were usable; (ii) a TF-IDF-first cascade matched a
 fine-tuned small model on in-distribution Banking77 data while sending it 2.6% of messages; (iii) under intent shift an
 oracle router had clear headroom, but neither of two cheap learned routers beat a confidence threshold tuned on a held-out
-fold (best learned router: −0.006 reward, 95% interval −0.029 to +0.011); and (iv) with simulated 20% label noise, no
-tested acceptance rule for scheduled retraining both avoided every harmful model update and kept learning. A planned
+fold (best learned router: −0.006 reward, 95% interval −0.029 to +0.011); (iv) with simulated 20% label noise, no
+tested acceptance rule for scheduled retraining both avoided every harmful model update and kept learning; and (v) letting
+a security-specialised 8B model veto training labels raised macro-F1 under that noise by 0.073 over the guard alone, in all
+20 stream orders, but it failed our registered safety criterion (one harmful update) and learned new intents less well than
+retraining without the check. A planned
 comparison of reinforcement-learned and supervised language-model routers was not run. The contribution is a set of
 bounded, mostly negative results with their protocols, not a new routing method.
 
@@ -39,6 +42,8 @@ included learning from implicit user feedback, which this paper does not study (
 - **RQ2.** Does a cheap-first cascade match a stronger model at a lower escalation rate?
 - **RQ3.** Under distribution shift, does a learned router beat a tuned confidence threshold?
 - **RQ4.** Can an acceptance test keep scheduled retraining from making a model worse when some labels are wrong?
+- **RQ5.** Does letting a second model veto training labels make that retraining better and safer? (Posed after the RQ4
+  experiments.)
 
 Our contributions are:
 
@@ -50,6 +55,8 @@ Our contributions are:
    on its intent, and a negative result for two cheap learned routers (V-D).
 4. A negative result on guarded self-training: three acceptance rules, none of which was both safe and productive under
    simulated label noise (V-E).
+5. A registered test of label checking by a second model: a gain under label noise that nevertheless failed its safety
+   criterion, with a measured cost on new intents (V-F).
 
 We do not claim that cascades, threshold routing or guard sets are new.
 
@@ -68,11 +75,16 @@ Section VII, the text features we gave it were designed for SMS scams and transf
 **Confidence.** Neural network confidence can be poorly calibrated [7]. Our measurements concern a narrower question:
 whether a model's confidence separates its correct from its wrong answers well enough to gate escalation.
 
+**Noisy labels.** Removing suspected mislabelled examples before training is long established: Brodley and Friedl filter
+them with consensus or majority votes of classifiers [13], and confident learning estimates the joint distribution of given
+and true labels from predicted probabilities to prune examples [14]. Our check is a much simpler filter, one pretrained
+model that must agree with each label, placed inside a guarded retraining loop. We did not compare it with these methods.
+
 **Agent training frameworks.** Agent Lightning [12] decouples agent execution from reinforcement-learning training. We
 integrated it for router training but report no results from it.
 
 [WRITER: this section is thin. Search for prior work on (a) confidence-based small-to-large cascades, (b) selective
-prediction, (c) safe or gated continual retraining under label noise, and state the difference from each. CITATION NEEDED
+prediction, (c) safe or gated continual retraining under label noise and label filtering with large language models, and state the difference from each. CITATION NEEDED
 for any claim added.]
 
 ## III. System
@@ -109,8 +121,9 @@ style, some labels are noisy, and the SMS source is reported to overlap with an 
 - **TF-IDF:** word 1–2-gram TF-IDF with logistic regression. Two configurations appear on Banking77 and are not
   interchangeable: the *registered baseline* (sublinear term frequency, minimum document frequency 2, C = 10) and the
   *tool baseline* (sublinear term frequency, C chosen by five-fold cross-validation on the training data).
-- **Larger local models:** Foundation-sec 1.1 8B, 4-bit [CITATION NEEDED], used for smishing; Qwen2.5-7B-instruct
-  [CITATION NEEDED] as the escalation or "big" model. Their prompts were not tuned for these tasks.
+- **Larger local models:** Cisco's Foundation-sec 1.1 8B Instruct, 4-bit [15] [WRITER: confirm the report covers version
+  1.1], used for smishing and as the label checker in V-F; Qwen2.5-7B-instruct [CITATION NEEDED] as the escalation or "big"
+  model. Their prompts were not tuned for these tasks.
 
 LoRA settings on Banking77: 2 epochs, batch 8, 8 layers, learning rate 1e-4, maximum length 256, 5% internal validation,
 bare-label completion. On SMS: 3 epochs, batch 4, 8 layers, learning rate 1e-4, 15% validation, 165 training messages after
@@ -118,9 +131,9 @@ removing near-duplicates of the test and guard sets. All runs used one Apple-sil
 
 ### C. Protocol
 
-For blocks L2–L13, M1 and M2 (project identifiers), the setup, criteria and rule of one run were written into the project
+For blocks L2–L14, M1 and M2 (project identifiers), the setup, criteria and rule of one run were written into the project
 log and committed to version control before the run. These registrations were **not** deposited in an external registry.
-Follow-ups motivated by earlier results are L2, L4, L8, L9, L11 and L13, and are marked †. Crashed runs were resumed from
+Follow-ups motivated by earlier results are L2, L4, L8, L9, L11, L13 and L14, and are marked †. Crashed runs were resumed from
 caches; the log records each such event. The cascade study on SMS (block K) fixed its protocol in advance; the remaining SMS
 and simulation blocks are **exploratory**. Router comparisons use a paired cluster bootstrap over the 77 intents (10,000
 resamples) with 95% intervals. Intervals over seeds are t-intervals.
@@ -287,7 +300,54 @@ The benefit of guarding under noise depended on the rule. Relative to no guard i
 0.058 (L8) and 0.053 (L9); R1000 gained 0.045; R100 gained 0.007; and B and C *lost* 0.045. Blocks share data and some
 stream orders, so these are not independent replications. In L7, most of rule A's mean gain came from one stream order.
 
-### F. Adaptation to a rule change (synthetic data, registered, L2†–L4†)
+### F. RQ5: A second model checks the training labels (registered, L14†)
+
+This block reuses the Banking77 security view and rule A of V-E. After 500 labelled messages, 4,000 messages of familiar
+intents arrive, followed by 1,236 of which half come from the seven unseen intents; the other 618 unseen-intent messages
+form a *new-intent test*, alongside the *familiar test* (n = 2,799). A TF-IDF model is retrained after every 300 stream
+messages, over 20 stream orders, with clean labels or 20% flipped. Four arms differ only in the labels used: **N**, every
+label (the safeguard of V-E); **C**, labels that Foundation-sec agrees with; **CL**, Foundation-sec's own labels, ignoring
+the user's; **S**, labels agreed by Qwen3-0.6B fine-tuned on the first 500 messages only.
+
+**Gate.** Before the loop, Foundation-sec was measured on 1,000 held-back familiar messages (security recall 0.564, false-alarm
+rate 0.0042) and on the 618 new-intent stream messages (recall 0.561, no false alarms). Both registered conditions held: the
+expected share of correct "security" labels among those kept was 97% (bar 60%), and new-intent recall was at least 0.50,
+narrowly, with a 95% interval of 0.488–0.632.
+
+**Table VII. Label checking, means over 20 orders at the end of the stream**
+
+| Labels | Arm | Familiar macro-F1 | New-intent macro-F1 | New-intent security recall | Familiar false-alarm rate | Orders with a harmful update |
+|---|---|---|---|---|---|---|
+| — | Static, 500 labels | 0.689 | 0.460 | 0.044 | 0.0015 | — |
+| Clean | N | 0.940 | 0.944 | 0.858 | 0.0029 | 4 |
+| Clean | C | 0.919 | 0.884 | 0.712 | 0.0024 | 2 |
+| Clean | CL | 0.852 | 0.749 | 0.441 | 0.0013 | 1 |
+| Clean | S | 0.689 | 0.460 | 0.044 | 0.0015 | 0 |
+| 20% flipped | N | 0.806 | **0.827** | 0.591 | 0.0017 | 4 |
+| 20% flipped | C | **0.879** | 0.781 | 0.508 | 0.0016 | 1 |
+| 20% flipped | CL | 0.852 | 0.749 | 0.441 | 0.0013 | 1 |
+| 20% flipped | S | 0.689 | 0.460 | 0.044 | 0.0015 | 0 |
+
+Harmful updates are counted on the familiar test, as in V-E. All three criteria, for C against N with 20% flips, were
+required:
+
+- *Better:* met. C exceeded N by 0.073 familiar macro-F1 (95% interval 0.057 to 0.089), in 20 of 20 orders.
+- *Safe:* **not met.** C accepted one harmful update (0.784 to 0.766).
+- *Learns new intents:* met. C gained 0.321 new-intent macro-F1 over the static model, more than half the 0.485 gained by N
+  with clean labels.
+
+**Verdict as registered: the checked loop is not shown to work.** The following were reported without being criteria.
+
+With 20% flips, 25% of the labels N trained on said "security", and 73% of those were wrong; C kept 77% of labels, of which
+5.1% said "security" and 1.8% of those were wrong. C also rejected 43% of the *correct* new-intent security labels, because
+the checker misses those messages. Accordingly C was below N on the new-intent test, by 0.046 (95% interval −0.094 to
++0.003; lower in 13 of 20 orders). On that smaller test C had a harmful update in 9 orders and N in none. With clean labels,
+checking cost 0.021 familiar and 0.060 new-intent macro-F1. Using the checker's own labels was worse than checking the
+user's on the familiar test (by 0.028, interval 0.013 to 0.042); on the new-intent test the difference, 0.032, was not
+established. Arm S never updated: trained on 500 messages with about 28 security examples, its checker found 6% of familiar
+and 1% of new-intent security messages, so S says nothing about a competent small checker.
+
+### G. Adaptation to a rule change (synthetic data, registered, L2†–L4†)
 
 These results use synthetic, unverified labels and should be read as a behaviour check only. A hashing n-gram linear learner
 received feedback after a rule change in two domains. Guarded online updates raised accuracy on the changed finance cases
@@ -299,7 +359,7 @@ criterion after a second attempt but scored below the majority-class accuracy on
 
 [WRITER: if the synthetic labels are not hand-checked before submission, move this subsection to an appendix or delete it.]
 
-### G. Reproducibility across training libraries (registered, L12, L13†)
+### H. Reproducibility across training libraries (registered, L12, L13†)
 
 The same data and hyperparameters were used to train the SMS model with two libraries (mlx-lora and a PyTorch/PEFT
 implementation). Untrained scorers agreed on 97 of 100 decisions (bar 98). Trained adapters agreed on 87 of 100, with guard
@@ -322,7 +382,13 @@ that also receives that probability is the natural next design, and it was not t
 dataset at negligible cost and sized the opportunity on another.
 
 **A guard set is not a safety guarantee.** Strict rules avoided harm by refusing to learn; looser rules learned and
-occasionally accepted a worse model. A system that retrains automatically should keep versions and allow rollback.
+occasionally accepted a worse model, in V-F even when every label was correct. A system that retrains automatically should
+keep versions and allow rollback.
+
+**A label filter inherits the filter's blind spots.** A second model removed most wrong "security" labels without adding
+false alarms, which helped under noise. It also removed correct labels for messages it did not recognise, which are the ones
+a retrained model most needs after a shift. Any such check should report what it rejects, by class and under shift, and not
+only the final score. Whether a filter that treats unfamiliar messages differently avoids this was not tested.
 
 ## VII. Threats to Validity
 
@@ -331,14 +397,15 @@ it to a scam-detection reward is an analogy.
 
 *Internal.* The small models in the cross-fitted study used one seed per fold. LinUCB's features were designed for SMS scams,
 so its result mainly shows that they do not transfer. The learned routers did not receive the confidence the threshold used.
-The TF-IDF router's tuned decision threshold fell at the edge of its grid in five of six folds. Registrations are internal to
-the project repository.
+The TF-IDF router's tuned decision threshold fell at the edge of its grid in five of six folds. The label check used one prompt,
+and its small-model arm failed to learn. Registrations are internal to the project repository.
 
 *Statistical.* Early SMS test sets are small (n = 100–120). Security recall in the routing study rests on six intents. Several
-blocks are single runs.
+blocks are single runs. The 20 orders of V-F reuse the same messages, so their intervals understate uncertainty, and both of
+its test sets had been scored in earlier blocks.
 
 *External.* Two datasets, one small-model family, one escalation model with untuned prompts, one machine. Label noise was
-random and simulated; real feedback is likely to be biased and sparse. Synthetic labels were not hand-verified. No claim is
+random and simulated; real feedback is likely to be biased and sparse, and harder to filter. Synthetic labels were not hand-verified. No claim is
 made about production traffic.
 
 *Scope.* No reinforcement-learned router was evaluated. A training pipeline for one was later exercised on toy tasks only and
@@ -348,7 +415,9 @@ produced no result.
 
 At the small end of the model scale, we found value in cheap-first cascades on in-distribution data and in measuring routing
 headroom before training a router. We did not find that cheap learned routers beat a tuned confidence threshold under intent
-shift, or that any tested acceptance rule made retraining under noisy labels both safe and productive. Next steps are a
+shift, or that any tested acceptance rule made retraining under noisy labels both safe and productive. Having a second model
+veto training labels improved accuracy under random label noise but failed our safety criterion and slowed learning of new
+intents. Next steps are a
 router that sees the small model's probability, a second real dataset with natural distribution shift, a stronger escalation
 model and real, rather than simulated, feedback.
 
@@ -376,6 +445,9 @@ with AI assistance; llama3.1:8b wrote the text of the synthetic datasets.]**
 [10] I. Casanueva, T. Temčinas, D. Gerz, M. Henderson, and I. Vulić, "Efficient intent detection with dual sentence encoders," in *Proc. 2nd Workshop on NLP for Conversational AI*, 2020, pp. 38–45.
 [11] S. Mishra and D. Soni, "SMS phishing dataset for machine learning and pattern recognition," Mendeley Data, v1, 2022, doi: 10.17632/f45bkkt8pr.1.
 [12] X. Luo *et al.*, "Agent Lightning: Train any AI agents with reinforcement learning," arXiv:2508.03680, 2025.
+[13] C. E. Brodley and M. A. Friedl, "Identifying mislabeled training data," *J. Artif. Intell. Res.*, vol. 11, pp. 131–167, 1999, doi: 10.1613/jair.606.
+[14] C. G. Northcutt, L. Jiang, and I. L. Chuang, "Confident learning: Estimating uncertainty in dataset labels," *J. Artif. Intell. Res.*, vol. 70, 2021, doi: 10.1613/jair.1.12125.
+[15] S. Weerawardhena *et al.*, "Llama-3.1-FoundationAI-SecurityLLM-8B-Instruct technical report," arXiv:2508.01059, 2025.
 
 ## Appendix: Registered criteria and verdicts
 
@@ -397,3 +469,5 @@ with AI assistance; llama3.1:8b wrote the text of the synthetic datasets.]**
 | M2 stage 0 | Cross-fitted headroom | pooled ≥ 0.05; ≥ 0.03 in 4 of 6 folds | Passed |
 | M2 stage 1 | Learned beats baseline | ≥ +0.03, interval above 0 | **Not met** |
 | M2 stage 2 | Supervised vs RL router | — | Not run |
+| L14† stage 0 | Is the checker accurate enough? | kept "security" labels ≥ 60% correct; new-intent recall ≥ 0.50 | Passed (second narrowly) |
+| L14† stage 1 | Checked labels vs safeguard | better by ≥ 0.02; no harmful update; learns new intents | Met; **not met**; met. Overall **not shown to work** |

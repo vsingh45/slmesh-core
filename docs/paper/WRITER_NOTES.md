@@ -4,7 +4,7 @@
 | File | What it is |
 |---|---|
 | `DRAFT.md` | First full draft (IEEE style): abstract to appendix, tables filled in |
-| `references.bib` | 12 references, checked by web search on 2026-11-29 |
+| `references.bib` | 15 references, checked by web search on 2026-11-29 and 2026-11-30 |
 | `PAPER_BRIEF.md` | Claims allowed and not allowed, with the full experiment log as Appendix A |
 | `results/` | The result files the numbers come from |
 
@@ -21,11 +21,14 @@ If the draft and a result file disagree, the result file wins.
 - [ ] Authors, affiliations, venue, page limit; move to the venue's template.
 - [ ] Related work is thin: search the three topics named in Section II and say what is new. Novelty is currently weak; the
       strongest angle is the registered negative results.
-- [ ] Hand-check the synthetic labels (`research/synth/review_100.csv`) or delete Section V-F.
-- [ ] Add citations for Foundation-sec 1.1, Qwen2.5, llama3.1 and MLX; verify the SMS dataset overlap remark.
+- [ ] Hand-check the synthetic labels (`research/synth/review_100.csv`) or delete Section V-G.
+- [ ] Add citations for Qwen2.5, llama3.1 and MLX; confirm reference [15] covers Foundation-sec 1.1; verify the SMS dataset
+      overlap remark.
+- [ ] Section V-F needs recent work on label filtering with large language models before any novelty claim.
 - [ ] Verify every reference against the publisher; complete the author lists marked "and others".
+- [ ] Renumber references in order of first citation (use BibTeX in the venue template).
 - [ ] State code and data availability, and the AI-use disclosure the venue requires.
-- [ ] Decide whether V-G (library reproducibility) moves to an appendix.
+- [ ] Decide whether V-H (library reproducibility) moves to an appendix.
 
 ## Suggested figures (not yet drawn)
 1. System diagram: planner, judges, cascade, guard and retraining loop.
@@ -33,12 +36,19 @@ If the draft and a result file disagree, the result file wins.
 3. Per-fold headroom and small-model recall (`block_m2_stage0.json`).
 4. Test macro-F1 over the label stream for each acceptance rule (the `curve` field in the L7 to L9 files).
 
+## How to present the label check (V-F)
+It met two of three registered criteria and failed the safety one, so its registered verdict is "not shown to work". Report the
+verdict next to the gain, in the abstract too. Do not drop the new-intent result, where the check did worse than no check.
+A follow-up needs a new registration and preferably new data.
+
 ## Do not claim
+That the label check works or is safe; that it helps under distribution shift; anything about a competent small-model checker
+(that arm failed to learn).
 Real user feedback; learning from implicit signals; any reinforcement-learning result; that guards make retraining safe;
 anything about production traffic; novelty of cascades or threshold routing.
 
 ## How it was checked
-Tables for blocks K, L2 to L4, L6 to L13, M1, M2 and the confidence measurements were compared with result files. Block G's
+Tables for blocks K, L2 to L4, L6 to L14, M1, M2 and the confidence measurements were compared with result files. Block G's
 cascade figures were compared with its summary. A few figures come only from the experiment log: simulator numbers, dataset
 split sizes of the synthetic sets, and the guard-set calibration error and AUROC (0.029, 0.94) of the fine-tuned SMS model.
 Reference details come from search-result summaries, not from reading the papers.

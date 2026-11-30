@@ -6,8 +6,8 @@ verbatim from `research/PLAN.md`. **Where Part 1 and Appendix A or a result file
 ## 0. Rules for the writer (do not break these)
 
 1. Label every result REAL, SYNTHETIC or SIMULATED. Never present simulated or synthetic numbers as real.
-2. Experiments L2 to L13, M1 and M2 were pre-registered and run once. Report each criterion's verdict as registered,
-   including failures. Say which follow-ups were motivated by earlier results (L2, L4, L8, L9, L11, L13 are).
+2. Experiments L2 to L14, M1 and M2 were pre-registered and run once. Report each criterion's verdict as registered,
+   including failures. Say which follow-ups were motivated by earlier results (L2, L4, L8, L9, L11, L13, L14 are).
 3. Blocks A to K and M0 were not pre-registered in that form (K's protocol was fixed in advance in block J). Call them
    exploratory or descriptive.
 4. Do not invent citations, numbers, baselines or experiments. Verify every reference before citing it.
@@ -34,6 +34,7 @@ Example title: *When Does Routing Help? Cheap Baselines, Confidence Thresholds a
 | C7 | No tested acceptance rule was both free of harmful updates and still learning under 20% random label noise; the gain over no guard depended on the rule (-0.045 to +0.058 macro-F1) | Good as a negative result; noise simulated | L7, L8, L9 |
 | C8 | Router headroom is absent when the first stage is near-perfect and present under intent shift | Descriptive (M0), registered (M1, M2 stage 0) | M0, M1, M2 |
 | C9 | No cheap text-only learned router beat a dev-tuned confidence threshold under shift | Registered, one run | M2 stage 1 |
+| C10 | A second model vetoing training labels raised familiar-test macro-F1 by 0.073 under 20% random flips, but the registered verdict is NOT SHOWN TO WORK (one harmful update) and it was worse than no check on new intents | Registered, one run; state the verdict with the gain | L14 |
 
 **Must NOT be claimed:** that RL routing was evaluated (it was not); that Agent Lightning improves anything; that the system
 learns from implicit feedback in practice; that guards make learning safe; that SLM meshes beat large models in general;
@@ -119,6 +120,11 @@ updates). Replay at 1:1 did not fix SAM. Note the logged correction after L3: th
 
 **L12 and L13 (REAL, 100 items).** mlx-lora guard accuracy 0.97 and 0.92; peft-lora 0.84, 0.83, 0.90. Equivalence not
 established; bf16 ruled out as the cause; seed noise is large.
+
+**L14 (REAL data, SIMULATED 20% label flips), 20 orders, final macro-F1 familiar / new intents.** No check 0.806 / 0.827;
+Cisco check 0.879 / 0.781; Cisco's own labels 0.852 / 0.749; small-model check 0.689 / 0.460 (never updated). Orders with a
+harmful update on the familiar test: 4, 1, 1, 0. Better (+0.073, CI 0.057 to 0.089) met; no harmful update NOT met; learns
+new intents met. Files `block_l14_gate.json`, `block_l14_loop.json`.
 
 ## 6. Threats to validity (include these)
 
@@ -1681,3 +1687,198 @@ After the closure above the user asked for Agent Lightning 1.0 to be implemented
   router beat a tuned threshold, so a GPU run is not expected to pay off; the implementation does not change that judgement.
 - Any later run is a smoke test first (a few steps; does training start, is the reward received), and stage 2 follows its registration. Renting a GPU
   needs the user's approval and a cost cap.
+
+### Block L14: PRE-REGISTRATION of a second-node check on training labels (REAL Banking77 security view, simulated label noise; written and committed BEFORE any L14 script exists)
+Approved by the author on 2026-11-29. Disclosure: motivated by the failures of L7 to L9 and by a design idea from the author. Both
+Banking77 test sets have been scored in earlier blocks (L5 to L11, M1), so they are not fresh. One run per stage; no setting changes
+after seeing results; a crashed run resumes from its cache.
+
+#### 1. Question
+Under wrong user labels, does retraining on only the labels that a second node agrees with beat the current safeguard,
+without accepting harmful models, and can it still learn new intents?
+
+#### 2. Dataset: Banking77 security view (REAL; the security grouping is ours)
+Chosen over SMS because:
+- SMS has no unused scam messages: 259 survive near-duplicate filtering against train, test and guard, and dev and eval2
+  used all of them. A new stream and test cannot be built.
+- Banking77 has the L7 to L9 retraining harness, and intents absent from training give a natural drift condition.
+
+The cost: Cisco's model (Foundation-sec 1.1 8B) has **never been measured on Banking77**, so stage 0 measures it first.
+
+| Set | Source | Size | Use |
+|---|---|---|---|
+| Cold start | `security_train`, stratified, seed 0 | 500 | First model; trains the small-model checker |
+| Gate sample | `security_train`, not in cold start, stratified, seed 14 | 1,000 | Stage 0 only |
+| Stream A | `security_train`, not in the two sets above, stratified, seed 15 | 4,000 | Labels from use, familiar intents |
+| Drift stream / drift test | the 1,236 unseen-intent messages split in half by message, stratified by intent, seed 16 | 618 / 618 | New intents: learn from one half, score on the other |
+| Stream B | drift stream plus as many further unused `security_train` messages | 1,236 | Labels from use after the shift |
+| Stable test | `security_test` | 2,799 | Scoring only |
+| Guard | `security_guard`, tool's rule, tol 0.01 | 100 | The current safeguard, used in every arm |
+
+Stream items that near-duplicate a guard item are dropped (the tool's rule); the count is reported.
+
+#### 3. Stage 0: can Cisco check these labels? (gate)
+Why a gate is needed: security messages are 5.5% of this data. With 20% of labels flipped at random and no check, only
+**19%** of the "security" labels are correct. A checker that raises too many false alarms lets the wrong ones through.
+
+For a checker with security recall r and false-alarm rate f, the expected share of kept "security" labels that are correct is
+`0.8·p·r / (0.8·p·r + 0.2·(1−p)·f)`, with p = 0.0554.
+
+| Checker rates (for scale only) | Kept security labels correct |
+|---|---|
+| No check | 19% |
+| Cisco's SMS rates (r 0.985, f 0.170) | 58% |
+| Qwen2.5-7B on Banking77, from M2 (r 0.893, f 0.054) | 79% |
+
+Run: Foundation-sec on the gate sample and the drift stream, one call per message, temperature 0, the security/other system
+prompt used in L5 and M1, first word parsed; an unparsable answer counts as disagreement with any label (share reported).
+**Gate (both needed):** (G1) the formula, with r and f measured on the gate sample, gives at least 60%; (G2) security recall
+on the drift stream is at least 0.50. If either fails, L14 stops and that result is reported. No prompt change and no other
+checker is substituted without a new registration. Also reported: seconds per message.
+
+Note: with its SMS error rates Cisco would miss G1 (58%). It has to do better on Banking77 to proceed.
+
+#### 4. Stage 1: the loop
+A TF-IDF model (L7 training procedure) starts on the cold start. After every 300 new stream labels it is retrained from
+scratch on the cold start plus all **kept** labels, and replaces the live model only if the guard accepts it. Stream A comes
+first, then stream B. 20 stream orders (seeds 0 to 19). Noise: 0% and 20% of user labels flipped at random.
+
+| Arm | Labels used for retraining |
+|---|---|
+| **N** (current safeguard) | Every user label |
+| **C** (primary) | User labels that Cisco agrees with |
+| **CL** | Cisco's own verdicts; user labels ignored (so noise does not change this arm) |
+| **S** | User labels that a small model agrees with: Qwen3-0.6B LoRA (L5 settings, seed 0) trained once on the cold start, then frozen |
+
+Plus the static cold-start model as a reference. Each checker's verdict is computed once per message and cached.
+S sees only the cold-start labels, the same trusted data every arm begins with, so it can confirm only what it has seen.
+
+#### 5. Measures (per arm, noise level and order)
+- Final macro-F1, security recall and **false-alarm rate** on the stable test and on the drift test, and each over the stream.
+- Of the kept labels: share kept, **class balance**, share wrong in each class, and share of correct new-intent security
+  labels that were rejected.
+- Candidates accepted and rejected; harmful acceptances on each test.
+
+A **harmful acceptance** is an accepted candidate whose stable-test macro-F1 is more than 0.01 below the model it replaced
+(the L7 to L9 definition). The same count on the drift test is reported, not judged: 618 messages make it noisy.
+
+#### 6. Success rule (primary: C against N, 20% flipped labels)
+All three:
+- **S1, better:** mean paired difference in final stable-test macro-F1, C − N, is at least +0.02, and its 95% t-interval over
+  orders is above 0.
+- **S2, safe:** no harmful acceptance by C in any of the 20 orders.
+- **S3, learns under drift:** C's gain over static in drift-test macro-F1 is at least half the gain of arm N with clean
+  labels. Precondition: that clean gain is at least 0.05; otherwise the drift condition is reported as uninformative and S3
+  as not tested.
+
+Fixed readings, reported either way:
+- If CL is within 0.01 of C or better on both tests, **user labels added nothing**: use Cisco's labels directly.
+- If S is within 0.01 of C or better on both tests, **the large checker added nothing** over the small model.
+- C against N with clean labels is the **price of checking** when labels are right.
+
+If S1 to S3 do not all hold, the checked loop is reported as not shown to work. No further arms or thresholds are tried.
+
+#### 7. What could make it fail (stated in advance)
+- Cisco fails the gate.
+- It rejects correct new-intent labels, so C learns drift worse than N.
+- The 100-item guard has no new-intent items and may block drift updates in every arm.
+- S2 allows no harmful update at all; earlier rules had 0 to 2 per 20 orders.
+- Random flips are easier to filter than real user mistakes, which would remain untested.
+
+#### 8. Cost and order of work
+Local only: no download (the Cisco model file is already on this Mac) and no GPU rental.
+Cisco answers about 6,200 messages: roughly 2 to 19 hours at 1 to 11 s each; stage 0 measures the real rate. Run it alone
+(no MLX training at the same time). The S checker trains in minutes; the TF-IDF loops take about as long as L9's.
+
+1. Approve this draft. 2. Append it to `PLAN.md`; commit. 3. Write `cisco_gate_l14.py` and `checked_loop_l14.py` with tests;
+commit. 4. Run stage 0 once. 5. Only if the gate passes, run stage 1 once. 6. Record the result, pass or fail.
+
+#### 9. Paper
+A pass would support: "one node in a mesh can filter the training labels of another". Label filtering with a second model
+is likely to have prior work, which must be searched and cited before any novelty claim. Agent Lightning stays out of this
+block; it is kept for later, for cases where only an accept or undo signal is known.
+
+#### 10. Details fixed at registration (not in the draft)
+- Order of work: each stage's script and tests are committed before that stage runs (the stage 1 script is written only if the gate
+  passes). This replaces item 3 of section 8.
+- Sets (scikit-learn `train_test_split`, stratified): cold start = L7's call (500 of `security_train`, random_state 0, by label);
+  gate sample = 1,000 of the remainder, random_state 14, by label; stream A = 4,000 of what is then left, random_state 15, by label;
+  drift split = the 1,236 unseen-intent messages halved, random_state 16, by intent (first part stream, second part test).
+- Cisco call: `llama-server` with `foundation-sec-1.1-8b-instruct-q4_k_m.gguf`, `--jinja`, chat completions, temperature 0,
+  max_tokens 8, system prompt identical to `SYSTEM` in `router_headroom_m1.py`, user message = the text. Verdict = M1's rule: the
+  first word, lower-cased, surrounding punctuation removed, must be `security` or `other`; anything else is unparsed.
+- r = share of gate-sample security messages answered `security`; f = share of gate-sample other messages answered `security`.
+  An unparsed answer counts in neither numerator. G1 uses p = 465/8400. G1 and G2 are judged on point estimates; Wilson 95%
+  intervals are reported, as are the unparsed share and seconds per message.
+- Before the run the server may be checked with messages that belong to no experiment set.
+
+### Block L14 STAGE 0 RESULT (REAL data, CC BY 4.0; security grouping is ours; run once as registered; `research/results/block_l14_gate.json`)
+`/opt/homebrew/bin/python3.11 research/cisco_gate_l14.py`, script and tests committed first (`f97ff71`). 1,618 answers from
+Foundation-sec 1.1 8B (llama.cpp 0.8.0, `-c 2048 -np 1`), 0.23 s per message on average. Nothing crashed, nothing was re-run.
+
+| Set | n (security) | Security recall [95%] | False-alarm rate [95%] | Unparsed |
+|---|---|---|---|---|
+| Gate sample (familiar intents) | 1,000 (55) | 0.564 [0.433, 0.686] | 0.0042 [0.0016, 0.0108] | 1 |
+| Drift stream (unseen intents) | 618 (180) | 0.561 [0.488, 0.632] | 0.000 [0.000, 0.009] | 7 |
+
+- G1 MET: kept "security" labels would be 97% correct (bar 60%; no check 19%). At the unfavourable ends of both intervals it is 90%.
+- G2 MET, narrowly: drift security recall 0.561 (bar 0.50). The interval reaches below the bar (0.488).
+**Gate passed; stage 1 may run.**
+Reading: Cisco rarely calls a normal message security, but misses about 44% of security messages. In stage 1 that means arm C should
+reject about as large a share of correct security labels. Calculated from these rates (an expectation, not a result): with 20% flips
+about 78% of labels are kept and "security" is about 3.3% of them against a true 5.5%. This is the opposite skew to SMS, where the
+model's errors dropped normal labels. Arm CL (Cisco's labels alone) starts from the same low recall.
+Descriptive, not registered: unseen-intent recall was 39/80 (lost or stolen phone) and 62/100 (cash withdrawal not recognised);
+familiar intents ranged from 7/22 (direct debit not recognised) to 11/11 (compromised card).
+Process note: before the run the server was checked with two made-up messages in no data set, as the registration allows; it answered
+"other" to both, including one describing a stolen wallet and card. No prompt or setting was changed.
+
+### Block L14 stage 1: details fixed before the run (written and committed with `research/checked_loop_l14.py`, no stage 1 number exists)
+- The 618 familiar messages of stream B: `train_test_split(unused, train_size=618, random_state=17, stratify=label)`.
+- Order: each stream part is shuffled with `random.Random(order)` (A, then B); flips come from the same generator, so both noise
+  levels see the same order. Guard near-duplicates are dropped before counting. A candidate is built after every 300 stream items
+  and once more for the last partial batch, as in L7.
+- Arm CL trains on Cisco's verdict and drops unparsed answers. Its candidates do not depend on noise, so they are trained once per order.
+- Harmful acceptance compares macro-F1 rounded to 4 decimals, as in L7.
+- "Correct new-intent security labels rejected" counts drift-stream security items whose user label is correct and that the arm did
+  not keep as security.
+- Before the run the whole script was exercised with fake checkers and a fake learner, writing to a scratch folder.
+
+### Block L14 STAGE 1 RESULT (REAL data, CC BY 4.0; security grouping is ours; label noise is simulated; run once as registered; `research/results/block_l14_loop.json`)
+`/opt/homebrew/bin/python3.11 research/checked_loop_l14.py`, script, tests and fixed details committed first (`82ffb3c`). 160 runs in
+about 61 minutes; nothing crashed or was re-run. The verdicts below were recounted from the per-run files.
+
+Checkers on the 5,236 stream messages: Cisco recall 0.600 (familiar) / 0.561 (new intents), false-alarm rate 0.004 / 0.000. The
+small checker S recall 0.059 / 0.011: trained on 500 messages (about 28 security) it answers "other" almost always.
+
+Means over 20 orders at the end of the stream (static model: stable 0.689, drift 0.460):
+
+| Noise | Arm | Stable macro-F1 | Drift macro-F1 | Drift security recall | Stable false alarms | Orders with a harmful acceptance (stable / drift) |
+|---|---|---|---|---|---|---|
+| clean | N | 0.940 | 0.944 | 0.858 | 0.0029 | 4 / 13 |
+| clean | C | 0.919 | 0.884 | 0.712 | 0.0024 | 2 / 12 |
+| clean | CL | 0.852 | 0.749 | 0.441 | 0.0013 | 1 / 5 |
+| clean | S | 0.689 | 0.460 | 0.044 | 0.0015 | 0 / 0 |
+| 20% | N | 0.806 | 0.827 | 0.591 | 0.0017 | 4 / 0 |
+| 20% | C | 0.879 | 0.781 | 0.508 | 0.0016 | 1 / 9 |
+| 20% | CL | 0.852 | 0.749 | 0.441 | 0.0013 | 1 / 5 |
+| 20% | S | 0.689 | 0.460 | 0.044 | 0.0015 | 0 / 0 |
+
+Kept labels at 20% flips: N keeps all, of which 25% are "security" and 73% of those are wrong. C keeps 77%, 5.1% "security", 1.8% of
+those wrong; it rejects 43% of the correct new-intent security labels. (In the clean stream security is 8.3% of labels.)
+
+**Registered criteria (C against N, 20% flips):**
+- S1, better: MET. C - N = +0.073 stable macro-F1, 95% interval +0.057 to +0.089; C higher in 20 of 20 orders.
+- S2, safe: **NOT MET.** One harmful acceptance by C (order 7, after 1,200 items, 0.784 to 0.766).
+- S3, learns under drift: MET. Clean N drift gain 0.485; C drift gain 0.321 (at least half).
+**Verdict, as registered: S1 to S3 do not all hold, so the checked loop is NOT SHOWN TO WORK.** No further arms or thresholds are tried.
+
+Fixed readings: user labels did add something (CL is 0.028 below C on stable, 95% +0.013 to +0.042, and 0.032 below on drift, interval
+includes 0). The large checker is more than 0.01 above S, but S failed to learn, so this says nothing about a competent small checker.
+Price of checking with clean labels (C - N): -0.021 stable, -0.060 drift.
+Reported, not judged: **under drift C is below plain N** (-0.046, 95% -0.094 to +0.003; worse in 13 of 20 orders), as anticipated: Cisco
+rejects correct new-intent security labels. C met S3 only because S3 compares with the static model. C's false alarms did not rise.
+Plain N also accepted harmful models (4 of 20 orders, clean and noisy), so the guard lets harmful updates through without noise too.
+Limits: one data set, random flips, one checker prompt; the 20 orders reuse the same messages, so the intervals understate
+uncertainty; both test sets had been scored in earlier blocks.
+
