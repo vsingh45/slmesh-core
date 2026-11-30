@@ -48,7 +48,7 @@ Current limits:
 | T4 | Multi-class judges: a verdict with N labels through nodes, cascade and guard | L5 multiclass result (is a 0.6B LoRA useful on 77 intents?) | on hold: L5 found LoRA roughly tied with TF-IDF (0.884 vs 0.888), not ahead |
 | T5 | Scheduled, guard-gated full retraining for `tfidf-lr` (instead of per-batch SGD) | A research test; block H found per-batch updates did not help and full retraining did; L7 tested it with the guard (learns from clean labels; not safe yet with noisy labels) | clean-label case supported by L7 |
 | T6 | LoRA adapter serving helper (fuse, then import into Ollama) wired into `slmesh tune` | Block I checked it by hand | **done**: `slmesh tune mesh.yaml serve [--name N]` runs `mlx_lm.fuse` then `ollama create`, records the name in the registry and deletes the 1.2 GB fused copy. Unit-tested, and run live on 2026-11-22 on block I's accepted smishing adapter: 18 s, and it produced the same Ollama model (ID `ffe919eb28b7`) as the hand-built one, which agreed with MLX on 100/100 guard messages |
-| T7 | Agent Lightning trainer (reward-based, uses implicit feedback) | Its 1.0 API checked; research E5 | implemented 2026-11-25, unverified: `learn/agl_router.py`, `agl_data.py`, `trainers/agl_rl.py`; not wired into Tuner |
+| T7 | Agent Lightning trainer (reward-based, uses implicit feedback) | Its 1.0 API checked; research E5 | implemented 2026-11-25, training steps run 2026-11-29 without learning: `learn/agl_router.py`, `agl_data.py`, `trainers/agl_rl.py`; not wired into Tuner |
 
 ## Self-training mode (the product goal)
 

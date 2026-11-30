@@ -1,7 +1,7 @@
-# Agent Lightning 1.0: training the router (implemented; server/agent path smoke-tested, training never run)
+# Agent Lightning 1.0: training the router (implemented; training steps run on a GPU, nothing learned yet)
 
-**Status.** Written from Agent Lightning's documentation and its `calc_x` example, tested against a stub of its endpoints. It has never been run
-against Agent Lightning, verl or a GPU. Training needs a Linux machine with an NVIDIA GPU (Agent Lightning's own requirement); this repository's tests
+**Status.** Written from Agent Lightning's documentation and its `calc_x` example. On 2026-11-29 three verl training steps ran end to end on a Kaggle T4
+with toy tasks, but the model learned nothing (every reward was -1.0; see the last section). No RL result exists. Training needs a Linux machine with an NVIDIA GPU (Agent Lightning's own requirement); this repository's tests
 run on a laptop. The research experiment this was meant for (block M2 stage 2) has not run, and the earlier stages found no reason to expect it to
 win; see `research/PLAN.md`.
 
@@ -10,7 +10,7 @@ win; see `research/PLAN.md`.
 | Piece | File | What it does |
 |---|---|---|
 | Agent | `slmesh/learn/agl_router.py` | `RouterAgent`, the class Agent Lightning's local runner imports. One rollout = one message: it asks the policy model (through the per-rollout proxy URL `AGL_OPENAI_BASE_URL`) to answer `small` or `big`, looks up the reward and posts it once to `AGL_EVENT_URL` with the Bearer key, as `calc_x` does. |
-| Tasks | `slmesh/learn/agl_data.py` | `table_tasks` (every route's reward known: full information) and `replay_tasks` (one logged route, for inverse-propensity rewards), as `{"input": {...}}` rows. |
+| Tasks | `slmesh/learn/agl_data.py` | `table_tasks` (every route's reward known: full information) and `replay_tasks` (one logged route, for inverse-propensity rewards), as flat rows. |
 | Trainer | `slmesh/learn/trainers/agl_rl.py` | `agl-rl`: writes train/val task files, `overrides.json` (the config merged over Agent Lightning's base config), `train_router.py` and `run_local.sh`. `train()` runs the launcher only on Linux with an NVIDIA GPU. |
 | Scaffold | `slmesh/learn/agent_lightning.py` | `report_reward` now really posts the reward, only inside a process Agent Lightning started. |
 
@@ -43,7 +43,7 @@ AglRlTrainer({"model": "Qwen/Qwen3-0.6B", "group_size": 8}).prepare(table_tasks(
 On 2026-11-26, on a Mac with no GPU, with `agentlightning` 1.0.3 from PyPI (it needs Python 3.12 or newer; pip hides it on older Pythons and offers
 0.3.0, a different API), `scripts/agl_smoke.py` ran a real `agl-server` (with its LLM proxy), a real `agl-controller` (local runner), a stub model, and two
 rollouts of `RouterAgent` started by the controller from `config.local.agent_class` and `env_map`. Both rollouts succeeded, the proxy recorded each model
-request, and each reward event matched the task table (1.0 and 0.7). That confirms: the `AGL_KEY`, `AGL_OPENAI_BASE_URL` and `AGL_EVENT_URL`
+request, and each reward event matched the task table (0.9925 and 0.85). That confirms: the `AGL_KEY`, `AGL_OPENAI_BASE_URL` and `AGL_EVENT_URL`
 variables; the task fields arriving as strings through `env_map`; the reward POST shape; the `agl-server` and `agl-controller` keys that `run_local.sh`
 uses. On Python 3.14.7 hydra 1.3.2 fails on its own help string; `scripts/agl_launch.py` skips that check (not needed on 3.12 or 3.13).
 It does not cover the verl trainer, ray, torch, a GPU, or a real model.
@@ -67,13 +67,14 @@ integration's setup is sound up to the vLLM engine; the install needs these exac
 - That model name `auto` works with a real vLLM behind the proxy (the stub ignored it; the base URL path was confirmed).
 - LoRA: `lora_rank` adds `lora_rank`, `lora_alpha` and `target_modules` to the model config from memory of verl's options. Not checked. The documentation
   of Agent Lightning is silent on LoRA; without it the 0.6B model is trained in full.
-- That a multi-token thinking reply from Qwen3 fits `max_response_length` (128 by default); the agent scores the last route word after any thinking block.
+- How to turn Qwen3's thinking mode off for the router. At `max_response_length=32` the thinking reply never reaches a route (see the last section); the
+  default of 128 was not tried.
 
 ## What is not built
 
 - The Tuner has no router mode, so a trained router is not yet checked by a `RewardGuard`, versioned, rolled back, pinned in `slmesh.lock`, or served.
 - No router-serving planner (an LLM-backed `learned-llm` planner).
-- No run, anywhere. `make_scorer` raises `NotImplementedError` on purpose.
+- No run in which the model learned anything. `make_scorer` raises `NotImplementedError` on purpose.
 
 ## Fixed on the first real trainer run (2026-11-29)
 
@@ -98,4 +99,11 @@ came from the 40,960 context length was wrong. The error is raised inside PyTorc
 `trajectory_max_response_length` (8,192), not to `data.max_prompt_length` / `data.max_response_length`. An attention matrix over 10,240 tokens with 16
 heads at 4 bytes is 6.25 GiB per row, and 25 GiB for four rows: the two allocations seen. The trainer now sets both trajectory lengths to
 `${data.max_prompt_length}` and `${data.max_response_length}`, so command-line overrides of `data.*` apply too. Checked by merging the generated
-overrides over the library's `config.yaml` (row length 10,240 before, 288 with 256 + 32). Whether the weight update now completes is not known.
+overrides over the library's `config.yaml` (row length 10,240 before, 288 with 256 + 32).
+
+**Re-run with the fix (Kaggle T4, 2026-11-29, toy tasks, same settings plus the two trajectory lengths).** Three training steps ran end to end: exit 0,
+no out-of-memory error, no traceback, 32 rollouts with a reward in each step. **The model learned nothing:** every reply was exactly 32 tokens, every
+reward was -1.0, and `actor/pg_loss` and `actor/grad_norm` were 0.0. A separate greedy check with `transformers` on four training messages showed why:
+with Qwen3's default thinking mode the reply opens `<think>` and is cut off before naming a route (parsed as none, the invalid reward); with
+`enable_thinking=False` the reply was one word (`big`, `big`, `small`, `big`). With equal rewards in a group, GRPO has no advantage to learn from.
+Next step, not done: turn thinking off in the router's model requests, then check that rewards vary and the gradient norm is above zero.

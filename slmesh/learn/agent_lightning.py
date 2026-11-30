@@ -12,7 +12,7 @@ How SLMesh fits Agent Lightning v1.0's "train with the real harness" model:
 Status: the old scaffold's placeholder is replaced. `report_reward` now posts the reward to AGL_EVENT_URL with the Bearer key AGL_KEY (the way
 Agent Lightning's calc_x example does), and only inside a process Agent Lightning started for a rollout, where AGL_OPENAI_BASE_URL is that rollout's
 proxy URL (so reading it once at start-up is correct there, and wrong in a long-running server). For training the router itself use
-`learn/agl_router.py` and the `agl-rl` trainer. Never run against Agent Lightning; written from its documentation and example source.
+`learn/agl_router.py` and the `agl-rl` trainer. This scaffold has not been run inside Agent Lightning; the router's own run status is in docs/agent-lightning.md.
 """
 from __future__ import annotations
 
