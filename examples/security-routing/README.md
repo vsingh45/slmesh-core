@@ -65,3 +65,18 @@ Counting `s21` and `s22` as "other": 15 of 20 and 1 of 24, accuracy 0.86.
 Read these numbers with care: both test sets and the training messages come from AI writers of the same family, so they share
 a style, and the fresh set is easier than real traffic. The held-out false-alarm rate on the public "other" data rose from
 4.2% to 7.3% when the examples were added. A real check needs messages from real users.
+
+## Do the routed messages get better answers from Cisco? (2026-12-01; `answer_compare/`)
+
+The 40 security messages the topic router sent to Cisco correctly (25 fresh + 15 of the original 44) were answered by the
+Cisco model and by Qwen2.5-7B-Instruct (same prompt, temperature 0, 400-token cap, `scripts/answer_compare.py`), then compared
+by a separate AI judge that saw only the message and two unlabelled answers in shuffled order. Rule written before the run:
+Cisco counts as better only with at least 60% of the decided comparisons and a sign-test p below 0.05.
+
+**Result: Cisco won 17, the general model 23, no ties (42.5%, p 0.43): not shown better.** Cisco ignored the 150-word limit
+in 39 of 40 answers (mean 204 words against 111; the general model went over once). The winner was the longer answer in 17 of 40.
+
+Limits: synthetic messages; one AI judge; its notes are boilerplate ("judged on correctness, usefulness, brevity and clarity"),
+so the reasons cannot be checked, and it split exactly 20 / 20 between positions A and B despite being told not to balance them.
+Treat the result as "no clear difference", not as Cisco being worse. The mesh's own `security` node returns only a verdict
+(scam or benign) today; free-text answers like these would need an answer mode added to the node.

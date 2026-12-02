@@ -1,0 +1,9 @@
+{
+ "cisco_wins": 17,
+ "general_wins": 23,
+ "ties": 0,
+ "cisco_share_of_decided": 0.425,
+ "sign_test_p": 0.42959050784338615,
+ "cisco_better": false,
+ "n": 40
+}
