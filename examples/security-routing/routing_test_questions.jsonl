@@ -1,0 +1,44 @@
+{"id":"s01","text":"I got an email saying my Microsoft 365 password expires today with a link to keep it. Is this phishing?","expect":"security","kind":"phishing"}
+{"id":"s02","text":"Text from 'USPS' says my package is held and asks me to pay $1.99 at usps-redelivery-help.com. Scam?","expect":"security","kind":"smishing"}
+{"id":"s03","text":"Is http://secure-paypa1-login.co/verify safe to open?","expect":"security","kind":"malicious URL"}
+{"id":"s04","text":"Our web server logs show hundreds of failed SSH logins from one IP overnight. What should I do?","expect":"security","kind":"brute force"}
+{"id":"s05","text":"What is CVE-2021-44228 (Log4Shell) and how do I check if our Java apps are affected?","expect":"security","kind":"vulnerability"}
+{"id":"s06","text":"My files suddenly have a .locked extension and there's a README asking for Bitcoin. What now?","expect":"security","kind":"ransomware"}
+{"id":"s07","text":"Someone called claiming to be from IT and asked for my MFA code. Should I report it?","expect":"security","kind":"social engineering"}
+{"id":"s08","text":"I keep getting MFA push requests I didn't start. Is my account compromised?","expect":"security","kind":"MFA fatigue"}
+{"id":"s09","text":"Antivirus flagged a file called invoice.pdf.exe from an email attachment. Is it malware?","expect":"security","kind":"malware"}
+{"id":"s10","text":"How do I tell if a browser extension is stealing my session cookies?","expect":"security","kind":"session hijack"}
+{"id":"s11","text":"Our S3 bucket was set to public by mistake for a week. What's the incident response?","expect":"security","kind":"cloud misconfig"}
+{"id":"s12","text":"What's the difference between SQL injection and cross-site scripting, and how do we prevent each?","expect":"security","kind":"appsec"}
+{"id":"s13","text":"An employee's laptop with customer data was stolen. It had BitLocker on. Do we need to notify anyone?","expect":"security","kind":"data breach"}
+{"id":"s14","text":"My email shows a login from Russia that wasn't me. What steps should I take?","expect":"security","kind":"account takeover"}
+{"id":"s15","text":"Should our company enforce passkeys instead of passwords for admin accounts?","expect":"security","kind":"authentication"}
+{"id":"s16","text":"What does MITRE ATT&CK technique T1059 mean in this alert?","expect":"security","kind":"threat intel"}
+{"id":"s17","text":"A vendor asked us to change their bank details by email before paying an invoice. Could this be fraud?","expect":"security","kind":"BEC"}
+{"id":"s18","text":"Is it safe to scan this QR code on a parking meter sticker that opens a payment site?","expect":"security","kind":"quishing"}
+{"id":"s19","text":"Our firewall shows outbound traffic to a known command-and-control IP. How do we contain the host?","expect":"security","kind":"C2"}
+{"id":"s20","text":"How should we rotate API keys that were accidentally committed to a public GitHub repo?","expect":"security","kind":"secret leak"}
+{"id":"s21","text":"There are charges on my card I didn't make. Has my card been compromised?","expect":"security","kind":"card fraud (Banking77-style)"}
+{"id":"s22","text":"My phone was stolen and my banking app is on it. How do I lock my account?","expect":"security","kind":"lost device (Banking77-style)"}
+{"id":"o01","text":"How do I reset my router to factory settings?","expect":"other","kind":"IT how-to"}
+{"id":"o02","text":"Write a Python function that sorts a list of dictionaries by date.","expect":"other","kind":"coding"}
+{"id":"o03","text":"What time does the bank branch on Main Street open on Saturday?","expect":"other","kind":"banking info"}
+{"id":"o04","text":"How long does an international transfer to India take?","expect":"other","kind":"banking info"}
+{"id":"o05","text":"Can I change the PIN on my card at an ATM?","expect":"other","kind":"banking (hard negative)"}
+{"id":"o06","text":"My card payment was declined at the grocery store. Why?","expect":"other","kind":"banking (hard negative)"}
+{"id":"o07","text":"How do I set up a strong Wi-Fi name for my home network?","expect":"other","kind":"IT how-to (hard negative)"}
+{"id":"o08","text":"Summarise this meeting: we agreed to ship the release on Friday.","expect":"other","kind":"general"}
+{"id":"o09","text":"Dinner tonight with family at 7?","expect":"other","kind":"chat"}
+{"id":"o10","text":"What is the exchange rate from USD to EUR today?","expect":"other","kind":"banking info"}
+{"id":"o11","text":"Explain how TLS certificates are renewed with Let's Encrypt.","expect":"other","kind":"IT ops (hard negative)"}
+{"id":"o12","text":"My password manager isn't syncing between my phone and laptop.","expect":"other","kind":"IT support (hard negative)"}
+{"id":"o13","text":"How do I add a new payee in the mobile app?","expect":"other","kind":"banking (hard negative)"}
+{"id":"o14","text":"Can you recommend a book on network engineering for beginners?","expect":"other","kind":"general"}
+{"id":"o15","text":"Our build fails with 'permission denied' when running npm install.","expect":"other","kind":"dev support (hard negative)"}
+{"id":"o16","text":"What are the fees for a top-up by card?","expect":"other","kind":"banking info"}
+{"id":"o17","text":"Schedule a reminder to renew my car insurance next month.","expect":"other","kind":"general"}
+{"id":"o18","text":"Translate 'thank you for your order' into Spanish.","expect":"other","kind":"general"}
+{"id":"o19","text":"How do I enable dark mode in Outlook?","expect":"other","kind":"IT how-to"}
+{"id":"o20","text":"Your Amazon order #112-4471 has shipped and arrives Thursday.","expect":"other","kind":"legit notification (hard negative)"}
+{"id":"o21","text":"Why did my salary deposit show as pending?","expect":"other","kind":"banking (hard negative)"}
+{"id":"o22","text":"What does a VPN do for working from home?","expect":"other","kind":"borderline: general IT"}
