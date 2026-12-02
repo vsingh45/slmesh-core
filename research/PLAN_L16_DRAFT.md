@@ -1,8 +1,6 @@
 # DRAFT: Block L16, is Cisco a worthwhile specialist node on cyber-threat-intelligence tasks? (third version)
 
-**Status: DRAFT of 2026-12-01, version 3, written to the author's six conditions. Not registered, no model has been run. Binding only
-when approved and appended to `PLAN.md`. Helper code (parsers, CVSS formula, power calculation) is written and tested first:
-`research/ctibench_l16.py`, `tests/test_ctibench_l16.py`.**
+**Status: approved and registered on 2026-12-01 as block L16 in `PLAN.md`, which is the binding version. Nothing run yet.**
 
 ## 0. Why, and disclosure
 L14 and L15 used Cisco's Foundation-sec 1.1 8B on a task it is not built for (bank customer messages) and found no gain. A topic
