@@ -1806,3 +1806,29 @@ and update the paper (V-F) either way.
 - No extra general-purpose checker (Qwen2.5-7B) in this block.
 - S2 stays strict: no harmful acceptance in any of the 20 orders.
 - One run per stage; no setting changes after seeing results; a crashed run resumes from its cache.
+
+
+#### L15 STAGE 0 AND GATE RESULT (run once, 2026-12-01; `results/block_l15_gate.json`; not re-run)
+**Registered verdict: GATE NOT PASSED. Stage 2 (the loop) was not run and will not be run. This line of work stops.**
+
+| Prompt | DEV security recall (56 security) | DEV false alarms | Unparsed answers |
+|---|---|---|---|
+| P0 (L14 prompt) | 0.643 | 0.2% | 1 |
+| P1 (fuller definition) | 0.839 | **3.5%** (over the 2% cap) | 46 |
+| P2 (P1 plus 8 examples) | 0.000 as registered | 0.0% | **1,000** (see below) |
+
+Choice rule: only P0 had DEV false alarms at or under 0.02, so **P0 was chosen**, i.e. the old prompt. Gate on fresh data with P0:
+CONFIRM recall 0.549 (95% interval 0.434 to 0.660, 71 security) against the 0.75 bar (G2 not met); drift-test recall 0.586
+(0.513 to 0.655, 181 security) against 0.70 (G3 not met); false alarms 0.6% and 0.5% (G4 met); kept-label precision by the
+formula 0.957 (G1 met). Recall stayed where it was in L14 (0.56), so the loop would have behaved as in L14.
+
+Disclosed, not changing the verdict:
+- **P2's 1,000 unparsed answers are a formatting fault, not a model judgement.** The model's answers ended with the literal text
+  `<|im_end|>` (for example "other<|im_end|>"), which the registered first-word parser does not strip, so every P2 answer counted
+  as unparsed and P2's registered recall is 0. Looking afterwards (exploratory, DEV only, not a registered number): with the tag
+  stripped P2 has recall 0.946 but false alarms 0.076, far over the 0.02 cap, so the choice would still have been P0.
+- P1's 46 unparsed answers are words such as "pending" and "reactivate": it sometimes answered the customer instead of labelling.
+- Recall and false alarms moved together: the two prompts that caught more security messages (0.84, 0.95 on DEV) raised false
+  alarms to 3.5% and 7.6%. The registered 2% cap, set before the run, is what excluded them. A different cap would be a new
+  registration on new data, not a reading of this result.
+- No prompt change, re-parse or second run is made for L15. The 71 CONFIRM security messages give a wide interval, as warned.

@@ -19,7 +19,7 @@ fold (best learned router: −0.006 reward, 95% interval −0.029 to +0.011); (i
 tested acceptance rule for scheduled retraining both avoided every harmful model update and kept learning; and (v) letting
 a security-specialised 8B model veto training labels raised macro-F1 under that noise by 0.073 over the guard alone, in all
 20 stream orders, but it failed our registered safety criterion (one harmful update) and learned new intents less well than
-retraining without the check. A planned
+retraining without the check; a second attempt with a fuller checker prompt did not pass its pre-registered gate. A planned
 comparison of reinforcement-learned and supervised language-model routers was not run. The contribution is a set of
 bounded, mostly negative results with their protocols, not a new routing method.
 
@@ -347,6 +347,19 @@ user's on the familiar test (by 0.028, interval 0.013 to 0.042); on the new-inte
 established. Arm S never updated: trained on 500 messages with about 28 security examples, its checker found 6% of familiar
 and 1% of new-intent security messages, so S says nothing about a competent small checker.
 
+**Second attempt (L15†, registered and run once, gate not passed).** Because the checker's weakness was missed security
+messages (59% of familiar and 56% of new-intent security messages caught, from its saved L14 answers), we registered a
+second attempt before running it: three fixed prompts (the original; a fuller banking definition; the fuller definition with
+8 labelled examples from the cold start), one chosen on 1,000 fresh development messages, then a gate on 1,282 fresh
+messages and the new-intent test (security recall at least 0.75 and 0.70, false alarms at most 2%). The fuller prompts caught
+more on the development messages (recall 0.84; 0.95 once a stray end-of-message tag was removed after the fact) but raised
+false alarms to 3.5% and 7.6%, above the 2% cap, so the rule chose the original prompt. On fresh data that prompt caught 55%
+(95% interval 43% to 66%, 71 messages) of familiar and 59% (51% to 66%, 181 messages) of new-intent security messages: gate
+not met, loop not run, line stopped. One prompt's answers all failed the registered first-word parser because they ended
+with the literal text of an end-of-message token; this did not change the choice. In short, within the 2% false-alarm limit
+we set, recall and false alarms moved together, and we did not find a briefing that caught more without raising false alarms.
+The 2% limit is a judgment call; a different limit would be a new registration on new data.
+
 ### G. Adaptation to a rule change (synthetic data, registered, L2†–L4†)
 
 These results use synthetic, unverified labels and should be read as a behaviour check only. A hashing n-gram linear learner
@@ -471,3 +484,4 @@ with AI assistance; llama3.1:8b wrote the text of the synthetic datasets.]**
 | M2 stage 2 | Supervised vs RL router | — | Not run |
 | L14† stage 0 | Is the checker accurate enough? | kept "security" labels ≥ 60% correct; new-intent recall ≥ 0.50 | Passed (second narrowly) |
 | L14† stage 1 | Checked labels vs safeguard | better by ≥ 0.02; no harmful update; learns new intents | Met; **not met**; met. Overall **not shown to work** |
+| L15† gate | Fuller checker prompt on fresh data | recall ≥ 0.75 familiar, ≥ 0.70 new; false alarms ≤ 2%; kept labels ≥ 60% correct | **Not met** (0.55, 0.59); loop not run |

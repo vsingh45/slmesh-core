@@ -1,0 +1,172 @@
+{
+ "REAL_DATA": true,
+ "block": "L15",
+ "stage": "0+gate",
+ "model": "foundation-sec-1.1-8b-instruct-q4_k_m.gguf",
+ "prompts": {
+  "P0": {
+   "system": "You triage customer messages for a bank. Answer with exactly one word: security if the customer reports a payment or withdrawal they do not recognise, a compromised card, or a lost or stolen card or phone; otherwise other.",
+   "examples": []
+  },
+  "P1": {
+   "system": "You triage customer messages for a bank. Answer with exactly one word. Answer security if the customer reports or asks about a card, account, payment or phone that may have been taken, used or accessed without their knowledge or permission: a card payment, direct debit, charge or cash withdrawal they do not recognise or did not make; a card or phone that is lost, stolen or missing; a card or account that may be compromised. Answer other for everything else, including questions about fees, limits, top-ups, transfers, exchange rates and card delivery.",
+   "examples": []
+  },
+  "P2": {
+   "system": "You triage customer messages for a bank. Answer with exactly one word. Answer security if the customer reports or asks about a card, account, payment or phone that may have been taken, used or accessed without their knowledge or permission: a card payment, direct debit, charge or cash withdrawal they do not recognise or did not make; a card or phone that is lost, stolen or missing; a card or account that may be compromised. Answer other for everything else, including questions about fees, limits, top-ups, transfers, exchange rates and card delivery.",
+   "examples": [
+    [
+     "Is there a reason to why I was charged twice for a transaction?",
+     "other"
+    ],
+    [
+     "Help! In the app there is a payment that I don't remember.",
+     "security"
+    ],
+    [
+     "I'm travelling abroad but I've run into a situation where I need to change my PIN immediately. Can I do this from here?",
+     "other"
+    ],
+    [
+     "Need to report a change of address.",
+     "other"
+    ],
+    [
+     "looking back on my transactions from a couple of months ago I have noticed a charge that is fairly large that I'm certain was not completed by me. I know it has been a while but can I please dispute this charge?",
+     "security"
+    ],
+    [
+     "What do I do if my card has been lost or stolen?",
+     "security"
+    ],
+    [
+     "Someone has been using my card. There are unfamiliar transactions on there. Can you freeze the card to keep this from happening?",
+     "security"
+    ],
+    [
+     "The transfer on my account is not showing up.",
+     "other"
+    ]
+   ]
+  }
+ },
+ "thresholds": {
+  "dev_max_false_alarm": 0.02,
+  "G1_min_precision": 0.6,
+  "G2_min_recall_familiar": 0.75,
+  "G3_min_recall_drift": 0.7,
+  "G4_max_false_alarm": 0.02
+ },
+ "set_sizes": {
+  "dev": 1000,
+  "confirm": 1282,
+  "drift_test": 618
+ },
+ "set_security_counts": {
+  "dev": 56,
+  "confirm": 71,
+  "drift_test": 181
+ },
+ "sets_sha256": "2ea278ea1353f6a88785f3d230395dc2e67f9cdb63b3a7e0fa9e820839e95b8a",
+ "dev": {
+  "P0": {
+   "n": 1000,
+   "n_security": 56,
+   "n_other": 944,
+   "recall": 0.6428571428571429,
+   "recall_ci95": [
+    0.5119364571733127,
+    0.7554360729729401
+   ],
+   "false_alarm": 0.00211864406779661,
+   "false_alarm_ci95": [
+    0.0005811888558521581,
+    0.007691923444768536
+   ],
+   "unparsed": 1,
+   "unparsed_share": 0.001
+  },
+  "P1": {
+   "n": 1000,
+   "n_security": 56,
+   "n_other": 944,
+   "recall": 0.8392857142857143,
+   "recall_ci95": [
+    0.7219354555032431,
+    0.9130743035941074
+   ],
+   "false_alarm": 0.034957627118644065,
+   "false_alarm_ci95": [
+    0.024998338384616344,
+    0.04868654736000595
+   ],
+   "unparsed": 46,
+   "unparsed_share": 0.046
+  },
+  "P2": {
+   "n": 1000,
+   "n_security": 56,
+   "n_other": 944,
+   "recall": 0.0,
+   "recall_ci95": [
+    0.0,
+    0.06419614448811528
+   ],
+   "false_alarm": 0.0,
+   "false_alarm_ci95": [
+    0.0,
+    0.004052997884878654
+   ],
+   "unparsed": 1000,
+   "unparsed_share": 1.0
+  }
+ },
+ "chosen": "P0",
+ "confirm": {
+  "n": 1282,
+  "n_security": 71,
+  "n_other": 1211,
+  "recall": 0.5492957746478874,
+  "recall_ci95": [
+   0.4340086039234117,
+   0.6595222666084852
+  ],
+  "false_alarm": 0.005780346820809248,
+  "false_alarm_ci95": [
+   0.0028027463050074265,
+   0.011883612805513647
+  ],
+  "unparsed": 1,
+  "unparsed_share": 0.00078003120124805
+ },
+ "drift_test": {
+  "n": 618,
+  "n_security": 181,
+  "n_other": 437,
+  "recall": 0.585635359116022,
+  "recall_ci95": [
+   0.5128164673085082,
+   0.6548946972778186
+  ],
+  "false_alarm": 0.004576659038901602,
+  "false_alarm_ci95": [
+   0.0012559572292417265,
+   0.016531837751994162
+  ],
+  "unparsed": 3,
+  "unparsed_share": 0.0048543689320388345
+ },
+ "verdict": {
+  "kept_security_label_precision": 0.9570355084209671,
+  "G1": true,
+  "G2": false,
+  "G3": false,
+  "G4": true,
+  "gate_pass": false
+ },
+ "seconds_per_message_dev": {
+  "mean": 0.30648666666666863,
+  "median": 0.215,
+  "max": 2.321
+ }
+}

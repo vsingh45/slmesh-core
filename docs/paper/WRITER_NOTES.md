@@ -48,7 +48,10 @@ Real user feedback; learning from implicit signals; any reinforcement-learning r
 anything about production traffic; novelty of cascades or threshold routing.
 
 ## How it was checked
-Tables for blocks K, L2 to L4, L6 to L14, M1, M2 and the confidence measurements were compared with result files. Block G's
+Tables for blocks K, L2 to L4, L6 to L15, M1, M2 and the confidence measurements were compared with result files. Block G's
 cascade figures were compared with its summary. A few figures come only from the experiment log: simulator numbers, dataset
 split sizes of the synthetic sets, and the guard-set calibration error and AUROC (0.029, 0.94) of the fine-tuned SMS model.
 Reference details come from search-result summaries, not from reading the papers.
+
+## L15 (second attempt at the label check; added 2026-12-01)
+Registered and run once; the gate was NOT passed, so there is no loop result. Present it as a second, failed attempt in V-F (paragraph after the L14 verdict), never as a first try. Do not report P2's registered recall of 0 as a finding: it is a parsing fault (stray `<|im_end|>`), explained in the paper and in PLAN.md. Do not claim that a fuller prompt "fixes" the misses: it raised recall and false alarms together. Source: `results/block_l15_gate.json`, PLAN.md block L15.
