@@ -1,7 +1,6 @@
 # DRAFT: Block L15, can a better-briefed Cisco node check training labels? (second attempt)
 
-**Status: DRAFT of 2026-12-01. Not registered, nothing run. It becomes binding only when approved and appended to
-`PLAN.md`.**
+**Status: approved and registered on 2026-12-01 as block L15 in `PLAN.md`, which is the binding version. Nothing run yet.**
 
 ## 0. Disclosure (goes into the paper whatever happens)
 - This is a **follow-up motivated by the L14 result** (verdict: not shown to work). It is the second attempt at the same idea.
