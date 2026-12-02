@@ -105,7 +105,10 @@ def build_mesh(cfg: dict[str, Any], base_dir: str | Path = ".", seed: int = 0,
     if learn.get("labels"):
         from .learn.tune import LabelStore
         labels = LabelStore(base_dir / learn["labels"])
-    planner = make_planner(planner_override or cfg.get("planner", "rules"), seed)
+    spec = planner_override or cfg.get("planner", "rules")
+    if isinstance(spec, dict) and spec.get("type") == "topic" and spec.get("model"):
+        spec = {**spec, "model": str(Path(base_dir) / spec["model"])}  # relative to the mesh file, like the other paths
+    planner = make_planner(spec, seed)
     if learn.get("explore"):  # opt-in: serve a random route with this probability and log its propensity
         from .planner.explore import ExploringPlanner
         planner = ExploringPlanner(planner, float(learn["explore"]), seed=seed)
@@ -173,4 +176,6 @@ def make_lock(path: str | Path) -> dict[str, Any]:
     planner = cfg.get("planner")
     if isinstance(planner, dict) and planner.get("load"):
         lock["router_sha"] = h((path.parent / planner["load"]).read_text())
+    if isinstance(planner, dict) and planner.get("type") == "topic" and planner.get("model"):
+        lock["router_sha"] = h((path.parent / planner["model"]).read_text())
     return lock

@@ -1,0 +1,17 @@
+# Routing smoke test with a TOPIC router: a TF-IDF model (topic_router/, trained by scripts/train_topic_router.py) decides before any
+# model is called; security-topic messages go to the Cisco node only, everything else to the small classifier only.
+# Same nodes as examples/link-checker/mesh.yaml without the two post nodes (act, explain), so only the route is exercised.
+# Needs: Ollama running with qwen3:0.6b and qwen2.5:7b-instruct pulled, and
+#   llama-server -m ~/slmesh-models/foundation-sec-1.1-8b-instruct-q4_k_m.gguf --port 8081 --jinja
+# (scripts/route_check.py starts and stops the llama-server itself.)
+name: security-routing-topic
+backends:
+  ollama: { type: ollama, base_url: "http://localhost:11434", think: false, num_ctx: 4096 }
+  sec:    { type: openai, base_url: "http://localhost:8081/v1" }
+nodes:
+  classify: { model: "qwen3:0.6b", backend: ollama, adapter: classifier, card: qwen3-0.6b }
+  security: { model: "foundation-sec-1.1-8b-instruct-q4_k_m.gguf", backend: sec, adapter: security, card: foundation-sec-8b-instruct }
+  escalate: { model: "qwen2.5:7b-instruct", backend: ollama, adapter: generalist, card: qwen2.5-7b-instruct }
+planner: { type: topic, model: topic_router/model.json, threshold: 0.5 }
+post: []
+learn: { mode: "off" }

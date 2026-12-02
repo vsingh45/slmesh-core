@@ -2,6 +2,7 @@ from .base import ROUTES, FixedPlanner, Planner
 from .learned import LinUCBPlanner
 from .post import POST_ROUTE, PostClassPlanner
 from .rules import RulesPlanner
+from .topic import TopicPlanner
 
 
 def make_planner(spec: str | dict, seed: int = 0) -> Planner:
@@ -18,6 +19,8 @@ def make_planner(spec: str | dict, seed: int = 0) -> Planner:
             return LinUCBPlanner.load(spec["load"], learn_online=spec.get("online", False))
         return LinUCBPlanner(spec.get("routes"), spec.get("alpha", 0.6),
                              spec.get("online", True), seed)
+    if t == "topic":
+        return TopicPlanner(spec["model"], spec.get("threshold", 0.5), spec.get("hit", "sec"), spec.get("miss", "small"))
     if t == "learned-post":
         if spec.get("load"):
             return PostClassPlanner.load(spec["load"], learn_online=spec.get("online", False))
@@ -25,4 +28,4 @@ def make_planner(spec: str | dict, seed: int = 0) -> Planner:
     raise ValueError(f"unknown planner {spec}")
 
 
-__all__ = ["ROUTES", "Planner", "FixedPlanner", "RulesPlanner", "LinUCBPlanner", "PostClassPlanner", "POST_ROUTE", "make_planner"]
+__all__ = ["ROUTES", "Planner", "FixedPlanner", "RulesPlanner", "LinUCBPlanner", "PostClassPlanner", "TopicPlanner", "POST_ROUTE", "make_planner"]
