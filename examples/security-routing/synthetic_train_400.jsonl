@@ -1,0 +1,400 @@
+{"text": "got an email saying my mailbox is 95% full and I must click 'verify quota' within 24h. sender domain looks like mail-support-helpdsk.example. phishing?", "label": "security", "kind": "phishing_email"}
+{"text": "Our finance team received an email that appears to be from our CEO asking for gift cards. The reply-to doesn't match the from address. How do we report this internally?", "label": "security", "kind": "phishing_email"}
+{"text": "Is it normal for HR to send an 'updated payroll policy' PDF that asks me to sign in again with my work password? The login page looked slightly off.", "label": "security", "kind": "phishing_email"}
+{"text": "how can I tell if the email from 'DocuShare' is fake? the link text says one thing but hovering shows a totally different domain", "label": "security", "kind": "phishing_email"}
+{"text": "Student here: for my security class, what are the common red flags in a spear-phishing email aimed at a university registrar?", "label": "security", "kind": "phishing_email"}
+{"text": "A coworker clicked a link in an email about a 'shared salary spreadsheet' and typed her password before realising. What should we do right now?", "label": "security", "kind": "phishing_email"}
+{"text": "we want to build a phishing awareness campaign for 300 staff. what metrics should I track beyond click rate?", "label": "security", "kind": "phishing_email"}
+{"text": "the attachment on this email is an .html file called Invoice_4471.html and asks me to log in to view it. should I open it?", "label": "security", "kind": "phishing_email"}
+{"text": "teh email I got claims my streaming account is suspended and wants me to 'confirm billing' - sender is noreply@str3am-billing.example. where do I report it?", "label": "security", "kind": "phishing_email"}
+{"text": "How do I configure a DMARC reject policy so spoofed emails pretending to be from our domain get blocked?", "label": "security", "kind": "phishing_email"}
+{"text": "got a text: 'Your toll balance is overdue, pay at tollpay-secure[.]example to avoid a fine'. I don't even drive on toll roads. scam?", "label": "security", "kind": "phishing_sms"}
+{"text": "Someone texted me claiming to be my mobile carrier offering a free upgrade if I tap a link. Is this smishing?", "label": "security", "kind": "phishing_sms"}
+{"text": "sms from unknown number says 'your package could not be delivered, confirm address' with a shortened link. should I tap it?", "label": "security", "kind": "phishing_sms"}
+{"text": "my mum keeps getting texts saying 'Hi Mum, I changed my number' and asking for money. how do we explain this scam to her", "label": "security", "kind": "phishing_sms"}
+{"text": "text says my tax refund of $412 is waiting and to claim it via a link. the sender is a regular mobile number. fake?", "label": "security", "kind": "phishing_sms"}
+{"text": "what is smishing and how do organisations train staff to spot it?", "label": "security", "kind": "phishing_sms"}
+{"text": "Received 'Your account will be closed in 2 hours, reply YES to keep it' from a short code I don't recognise. legit?", "label": "security", "kind": "phishing_sms"}
+{"text": "How do I forward scam texts to my carrier's spam reporting service and block the sender?", "label": "security", "kind": "phishing_sms"}
+{"text": "our employees are getting texts that pretend to be the CEO asking them to buy vouchers. can we block these at the carrier level?", "label": "security", "kind": "phishing_sms"}
+{"text": "a text told me to call back about suspicious activity on my streaming profile. just ignore it?", "label": "security", "kind": "phishing_sms"}
+{"text": "can someone check if hxxp://login-secure-update[.]example/verify is safe? it was sent in a group chat", "label": "security", "kind": "suspicious_link"}
+{"text": "What's the safest way to inspect where a shortened link goes without clicking it?", "label": "security", "kind": "suspicious_link"}
+{"text": "I clicked a link on a forum and my browser opened a page that kept saying 'your system is infected, call support'. closed it. am I ok?", "label": "security", "kind": "suspicious_link"}
+{"text": "the url looks like bankmlnt-login with an l instead of an i. is that the homograph lookalike thing and should I report it", "label": "security", "kind": "suspicious_link"}
+{"text": "How do I scan a suspicious URL in a sandbox before opening it on a company laptop?", "label": "security", "kind": "suspicious_link"}
+{"text": "link in a discord DM says free game keys, redirects through three different domains. what's going on there?", "label": "security", "kind": "suspicious_link"}
+{"text": "our proxy logs show users hitting hxxps://cdn-assets-fast[.]example/a.js from a newly registered domain. should we block it?", "label": "security", "kind": "suspicious_link"}
+{"text": "does a link score as dangerous if only 2 out of 90 scanners flag it? or is that a false positive", "label": "security", "kind": "suspicious_link"}
+{"text": "someone sent my team a calendar invite with a link to a 'meeting recording' on a random file site. how risky is that", "label": "security", "kind": "suspicious_link"}
+{"text": "is it dangerous to open a link that only shows an ip address like 203.0.113.45/login?", "label": "security", "kind": "suspicious_link"}
+{"text": "Defender popped up 'Trojan:Win32/Agent!rfn' quarantined on my laptop, what does that mean and do I need to reinstall?", "label": "security", "kind": "malware_av_alert"}
+{"text": "my antivirus keeps flagging a file in Downloads as PUA. is it harmful or just adware?", "label": "security", "kind": "malware_av_alert"}
+{"text": "ran a scan and it found a keylogger?? how worried should I be about passwords I typed this week", "label": "security", "kind": "malware_av_alert"}
+{"text": "edr alert on host FIN-WS-22: suspicious powershell with encoded command spawned by winword.exe. next steps?", "label": "security", "kind": "malware_av_alert"}
+{"text": "pop-up said my mac has 5 viruses and i installed a 'cleaner' app. now the browser homepage keeps changing", "label": "security", "kind": "malware_av_alert"}
+{"text": "how do I tell a false positive from a real detection when a legit installer gets flagged?", "label": "security", "kind": "malware_av_alert"}
+{"text": "Our AV flagged a cracked game one of the kids installed. Could it have stolen browser cookies?", "label": "security", "kind": "malware_av_alert"}
+{"text": "What is fileless malware and how does endpoint detection catch it?", "label": "security", "kind": "malware_av_alert"}
+{"text": "Found an unknown scheduled task named 'UpdaterSvc' running a script from AppData. malware persistence?", "label": "security", "kind": "malware_av_alert"}
+{"text": "my laptop fan is screaming and task manager shows an unknown process using 90% cpu. cryptominer?", "label": "security", "kind": "malware_av_alert"}
+{"text": "All the files on our shared drive now end in .locked77 and there is a readme asking for bitcoin. what do we do first?", "label": "security", "kind": "ransomware"}
+{"text": "Should a small company ever pay a ransom? looking for the arguments for and against", "label": "security", "kind": "ransomware"}
+{"text": "how do immutable backups help against ransomware and how often should we test restores?", "label": "security", "kind": "ransomware"}
+{"text": "one workstation is encrypting files right now, should I pull the network cable or power it off?", "label": "security", "kind": "ransomware"}
+{"text": "manager here, we got hit by ransomware overnight, who do I need to notify legally and how fast?", "label": "security", "kind": "ransomware"}
+{"text": "is there a way to check if my encrypted files have a free decryptor? the note mentions a group called 'NightLark'", "label": "security", "kind": "ransomware"}
+{"text": "How does double extortion ransomware work, where they steal data before encrypting?", "label": "security", "kind": "ransomware"}
+{"text": "our backup server was also encrypted. what could we have segmented to prevent that", "label": "security", "kind": "ransomware"}
+{"text": "ransom note says we have 72 hours. there's a countdown timer on the desktop wallpaper. help", "label": "security", "kind": "ransomware"}
+{"text": "what controls reduce ransomware spread through SMB shares in a windows domain?", "label": "security", "kind": "ransomware"}
+{"text": "auth.log shows 4,000 failed ssh logins for root from 198.51.100.23 in an hour. fail2ban installed but is it enough?", "label": "security", "kind": "brute_force"}
+{"text": "someone is trying thousands of username/password pairs against our login page, looks like credential stuffing from a leaked list. how do we throttle this?", "label": "security", "kind": "brute_force"}
+{"text": "what's the difference between brute force, password spraying and credential stuffing?", "label": "security", "kind": "brute_force"}
+{"text": "Event ID 4625 spikes at 3am from the same external IP on our RDP server. should rdp even be exposed?", "label": "security", "kind": "brute_force"}
+{"text": "my wordpress admin page gets hammered by bots trying 'admin/admin123'. best way to lock down wp-login?", "label": "security", "kind": "brute_force"}
+{"text": "How many failed attempts before an account lockout is sensible without letting attackers lock out all our users?", "label": "security", "kind": "brute_force"}
+{"text": "Is CAPTCHA enough to stop automated login attempts against a customer portal?", "label": "security", "kind": "brute_force"}
+{"text": "we see a slow low-volume spray: one password tried across 900 accounts every 30 minutes. how to detect that in the SIEM?", "label": "security", "kind": "brute_force"}
+{"text": "student here, how do rate limiting and exponential backoff reduce online guessing attacks?", "label": "security", "kind": "brute_force"}
+{"text": "got 'too many failed login attempts, account locked' on my own email but I never tried to log in. someone guessing my password?", "label": "security", "kind": "brute_force"}
+{"text": "Is CVE-2026-31877 actually exploitable if our server is behind a load balancer? scanner marks it critical", "label": "security", "kind": "vulnerability_cve"}
+{"text": "how do I prioritise 600 findings from our vulnerability scanner, CVSS alone seems misleading", "label": "security", "kind": "vulnerability_cve"}
+{"text": "what does it mean when a bug is on a known-exploited vulnerabilities list and how fast should we patch", "label": "security", "kind": "vulnerability_cve"}
+{"text": "Is there a public proof of concept for the heap overflow in the imaging library our app uses? need to decide if we hotfix", "label": "security", "kind": "vulnerability_cve"}
+{"text": "explain what a zero-day is and how it differs from an n-day vulnerability", "label": "security", "kind": "vulnerability_cve"}
+{"text": "our pen test report says 'outdated OpenSSL 1.0.2 detected'. the vendor says fixes are backported. how do I verify", "label": "security", "kind": "vulnerability_cve"}
+{"text": "someone told me my router firmware has a remote code execution bug. where do I find out if my model is affected?", "label": "security", "kind": "vulnerability_cve"}
+{"text": "What is the difference between a CVSS base score and EPSS and which should I use to rank patches?", "label": "security", "kind": "vulnerability_cve"}
+{"text": "Patch Tuesday dropped 3 critical fixes, one is wormable. do we need an emergency change window?", "label": "security", "kind": "vulnerability_cve"}
+{"text": "Is it ok to run a vulnerable version for two weeks if we put a WAF rule in front as a virtual patch?", "label": "security", "kind": "vulnerability_cve"}
+{"text": "I keep getting push notifications asking me to approve a login I didn't start, 12 in the last hour. what's happening?", "label": "security", "kind": "mfa_fatigue"}
+{"text": "what is MFA fatigue and how does number matching help prevent it", "label": "security", "kind": "mfa_fatigue"}
+{"text": "A guy on the phone said he was IT and asked me to read out the code that was just texted to me. I almost did. is that a thing?", "label": "security", "kind": "mfa_fatigue"}
+{"text": "my authenticator codes suddenly stopped being accepted, could someone have registered a new device on my account", "label": "security", "kind": "mfa_fatigue"}
+{"text": "should we move from SMS codes to FIDO2 keys for admins? worried about sim swapping", "label": "security", "kind": "mfa_fatigue"}
+{"text": "got 3 verification codes by sms from my email provider while I was asleep, I didn't request them. should I worry?", "label": "security", "kind": "mfa_fatigue"}
+{"text": "How do attackers bypass MFA with reverse proxy phishing kits?", "label": "security", "kind": "mfa_fatigue"}
+{"text": "approved an MFA prompt by accident at 2am, can't tell if it was mine. what do I check", "label": "security", "kind": "mfa_fatigue"}
+{"text": "need a policy: how many MFA denials in a row should trigger an alert for the SOC?", "label": "security", "kind": "mfa_fatigue"}
+{"text": "can backup codes be abused if someone gets into my cloud notes where I stored them?", "label": "security", "kind": "mfa_fatigue"}
+{"text": "A caller claiming to be from the IT helpdesk wanted me to install a remote support tool 'to fix a virus'. I hung up. was that a scam?", "label": "security", "kind": "social_engineering_call"}
+{"text": "someone phoned our front desk pretending to be a delivery contractor and asked for the wifi password and who the office manager is. how do we train reception?", "label": "security", "kind": "social_engineering_call"}
+{"text": "My grandfather got a call saying his computer was sending errors to the vendor and he must pay for a fix. how do I explain tech-support scams to him?", "label": "security", "kind": "social_engineering_call"}
+{"text": "what is vishing and what are the typical pretexts used", "label": "security", "kind": "social_engineering_call"}
+{"text": "The caller knew my employee ID and my manager's name and asked me to reset my password over the phone. how did they know?", "label": "security", "kind": "social_engineering_call"}
+{"text": "should helpdesk staff verify callers with a callback to a number on file before resetting credentials? what's best practice", "label": "security", "kind": "social_engineering_call"}
+{"text": "got a voicemail that sounded exactly like our director asking me to approve a wire. could it be a voice clone?", "label": "security", "kind": "social_engineering_call"}
+{"text": "caller said he was from the 'cyber crime unit' and I'm under investigation unless I buy vouchers. clearly a scam, but where to report?", "label": "security", "kind": "social_engineering_call"}
+{"text": "how do I run a pretext-calling exercise safely as part of our red team engagement?", "label": "security", "kind": "social_engineering_call"}
+{"text": "tailgating question: a stranger in a delivery jacket asked me to hold the secure door open. what's the right response?", "label": "security", "kind": "social_engineering_call"}
+{"text": "I got a login alert from a city I've never visited, and my password no longer works. what should I do right now?", "label": "security", "kind": "account_takeover"}
+{"text": "my social account is posting spam links by itself and I'm logged out everywhere. hacked?", "label": "security", "kind": "account_takeover"}
+{"text": "How do I check which devices and sessions are signed in to my mail account and kick them out?", "label": "security", "kind": "account_takeover"}
+{"text": "Impossible travel alert fired for our CFO: sign-ins from two continents 20 minutes apart. false positive or takeover?", "label": "security", "kind": "account_takeover"}
+{"text": "someone added a forwarding rule in my mailbox that sends everything to an outside address. I didn't do that", "label": "security", "kind": "account_takeover"}
+{"text": "the recovery email on my account was changed without me. how do I regain control", "label": "security", "kind": "account_takeover"}
+{"text": "what signals in logs tell you a sign-in used a stolen session cookie instead of a password?", "label": "security", "kind": "account_takeover"}
+{"text": "A user says her account is locked and the reset code went to a phone number she doesn't own. help", "label": "security", "kind": "account_takeover"}
+{"text": "after I reused a password on a small forum that got dumped, strange sign-ins show on my gaming account. what next", "label": "security", "kind": "account_takeover"}
+{"text": "how do we revoke OAuth tokens after a suspected account takeover in our workspace tenant", "label": "security", "kind": "account_takeover"}
+{"text": "accounts payable received new bank details from a supplier we use, but the email thread seems spoofed. how do we verify before paying", "label": "security", "kind": "business_email_compromise"}
+{"text": "invoice #8841 arrived with a changed IBAN and an urgent tone. the real vendor says they didn't send it", "label": "security", "kind": "business_email_compromise"}
+{"text": "what is business email compromise and why does it cost companies more than ransomware", "label": "security", "kind": "business_email_compromise"}
+{"text": "Our CEO's address looks to be spoofed, a message asks me to wire funds for a confidential acquisition. what do I do?", "label": "security", "kind": "business_email_compromise"}
+{"text": "we already sent a payment of 18k to a fraudulent account, how quickly must we contact our bank for a recall?", "label": "security", "kind": "business_email_compromise"}
+{"text": "how can look-alike domains with one letter swapped be detected before they hit our staff", "label": "security", "kind": "business_email_compromise"}
+{"text": "set up a rule: require phone confirmation for any change of vendor payment details. is this good practice?", "label": "security", "kind": "business_email_compromise"}
+{"text": "an attacker seems to be sitting inside a supplier's mailbox and replying within our real thread with a fake invoice. how would we spot that", "label": "security", "kind": "business_email_compromise"}
+{"text": "which email headers should I check to see if an invoice email was really sent from the vendor's mail server", "label": "security", "kind": "business_email_compromise"}
+{"text": "write a short notice for staff warning about fake invoice scams this quarter", "label": "security", "kind": "business_email_compromise"}
+{"text": "We found out customer emails and hashed passwords from our app were posted on a hacking forum. what do we need to do in the first 72 hours?", "label": "security", "kind": "data_breach"}
+{"text": "what does GDPR require when a personal data breach happens", "label": "security", "kind": "data_breach"}
+{"text": "got a letter saying my data was exposed in a breach at a clinic I used. what should I do to protect myself", "label": "security", "kind": "data_breach"}
+{"text": "how can I check whether my email address appears in known breach dumps", "label": "security", "kind": "data_breach"}
+{"text": "Our vendor told us someone had unauthorized access to a database holding our employee records. do we need to notify staff?", "label": "security", "kind": "data_breach"}
+{"text": "the leaked file had unsalted sha1 hashes for our users, how bad is that compared with bcrypt", "label": "security", "kind": "data_breach"}
+{"text": "drafting a customer breach notification email, what should it include and avoid saying?", "label": "security", "kind": "data_breach"}
+{"text": "how do you work out the scope of exfiltrated data after a breach when logging was patchy?", "label": "security", "kind": "data_breach"}
+{"text": "is it required to report a breach affecting 40 people in a US state?", "label": "security", "kind": "data_breach"}
+{"text": "after the breach, should we force a password reset for all users or only those whose hashes leaked", "label": "security", "kind": "data_breach"}
+{"text": "I accidentally pushed an AWS access key into a public repo for about ten minutes. what do I do besides deleting the commit?", "label": "security", "kind": "leaked_secrets"}
+{"text": "a secret scanner found a database password in our git history from 2023. is rotating enough or do we need to scrub history", "label": "security", "kind": "leaked_secrets"}
+{"text": "how do I set up pre-commit hooks that block API keys from being committed", "label": "security", "kind": "leaked_secrets"}
+{"text": "a key starting sk_live_REDACTED showed up in our frontend bundle. is that a problem?", "label": "security", "kind": "leaked_secrets"}
+{"text": "a contractor shared a .env file in slack with prod tokens, how do we clean this up", "label": "security", "kind": "leaked_secrets"}
+{"text": "what's the best way to store secrets for a kubernetes cluster so they don't live in plain yaml in git", "label": "security", "kind": "leaked_secrets"}
+{"text": "GitHub emailed me that a token was detected in my repo and revoked it. do I still need to check for misuse?", "label": "security", "kind": "leaked_secrets"}
+{"text": "do you need to rotate secrets that were only in a private repo that many ex-employees could read", "label": "security", "kind": "leaked_secrets"}
+{"text": "found a hardcoded JWT signing secret in our legacy service, 'changeme123'. how to fix without logging everyone out", "label": "security", "kind": "leaked_secrets"}
+{"text": "student: difference between a secrets manager and environment variables for protecting credentials", "label": "security", "kind": "leaked_secrets"}
+{"text": "our S3 bucket for invoices was set to public read by a terraform change. how do we find out whether anyone accessed it", "label": "security", "kind": "cloud_misconfiguration"}
+{"text": "what cloud misconfigurations most commonly lead to breaches", "label": "security", "kind": "cloud_misconfiguration"}
+{"text": "security group has 0.0.0.0/0 open on port 3389 for a test vm. how bad is that and how do I find others like it", "label": "security", "kind": "cloud_misconfiguration"}
+{"text": "azure storage account allows anonymous blob access, scanner flagged it. fix?", "label": "security", "kind": "cloud_misconfiguration"}
+{"text": "How do I audit IAM roles for wildcard permissions across 40 AWS accounts", "label": "security", "kind": "cloud_misconfiguration"}
+{"text": "we left a mongo database without auth in a cloud VPC with a public IP. found it via an internet scanner. what now", "label": "security", "kind": "cloud_misconfiguration"}
+{"text": "is it risky to give a CI pipeline an admin role in the cloud? how do I scope it down", "label": "security", "kind": "cloud_misconfiguration"}
+{"text": "what does a CSPM tool check and is it worth it for a ten person startup", "label": "security", "kind": "cloud_misconfiguration"}
+{"text": "public container registry exposed our internal images with baked-in config. next steps?", "label": "security", "kind": "cloud_misconfiguration"}
+{"text": "kubernetes dashboard is reachable from the internet without a login, found during a review. how serious is that", "label": "security", "kind": "cloud_misconfiguration"}
+{"text": "we think a server is compromised. should we isolate it or keep it running to observe? need containment advice", "label": "security", "kind": "incident_response"}
+{"text": "what are the phases of an incident response plan, as per NIST", "label": "security", "kind": "incident_response"}
+{"text": "how do I preserve memory and disk evidence on a suspect host before reimaging", "label": "security", "kind": "incident_response"}
+{"text": "Manager here: our SOC has declared a sev-1 security incident. what should I tell leadership in the first hour?", "label": "security", "kind": "incident_response"}
+{"text": "can you help me draft an incident timeline template for a suspected intrusion", "label": "security", "kind": "incident_response"}
+{"text": "after eradication, how do we confirm the attacker no longer has persistence?", "label": "security", "kind": "incident_response"}
+{"text": "how long should we keep logs to be able to investigate an intrusion that was noticed late", "label": "security", "kind": "incident_response"}
+{"text": "what's the difference between containment and eradication in IR, with an example", "label": "security", "kind": "incident_response"}
+{"text": "do we need to involve law enforcement when a security incident involves stolen customer data", "label": "security", "kind": "incident_response"}
+{"text": "post-incident review: how do I write a blameless report about a phishing compromise?", "label": "security", "kind": "incident_response"}
+{"text": "Which MITRE ATT&CK techniques are linked to credential dumping from LSASS and how can we detect them", "label": "security", "kind": "threat_intel_attack"}
+{"text": "how do I map our detection rules to ATT&CK so I can see coverage gaps", "label": "security", "kind": "threat_intel_attack"}
+{"text": "what are indicators of compromise vs indicators of attack", "label": "security", "kind": "threat_intel_attack"}
+{"text": "can you explain the diamond model for intrusion analysis in simple terms", "label": "security", "kind": "threat_intel_attack"}
+{"text": "I got a feed of IOC hashes and domains, how do I ingest it into our SIEM without flooding analysts with false positives", "label": "security", "kind": "threat_intel_attack"}
+{"text": "T1059.001 shows up in our logs. what is that technique and what should we hunt for next", "label": "security", "kind": "threat_intel_attack"}
+{"text": "what's the difference between a threat actor, campaign and malware family in a CTI report", "label": "security", "kind": "threat_intel_attack"}
+{"text": "is it worth subscribing to a commercial threat intelligence feed for a 200-person company", "label": "security", "kind": "threat_intel_attack"}
+{"text": "cyber kill chain vs ATT&CK, which do I use for an executive briefing", "label": "security", "kind": "threat_intel_attack"}
+{"text": "how does TLP marking work when sharing threat intelligence with partners", "label": "security", "kind": "threat_intel_attack"}
+{"text": "our search form returns a database error when I type a single quote, is this sql injection?", "label": "security", "kind": "web_app_security"}
+{"text": "explain stored vs reflected XSS with a simple scenario, no code needed", "label": "security", "kind": "web_app_security"}
+{"text": "how do I stop users injecting script tags into comments on our forum", "label": "security", "kind": "web_app_security"}
+{"text": "pen test says our API has broken object level authorization, changing the id in /api/orders/1042 shows another customer's order. how to fix", "label": "security", "kind": "web_app_security"}
+{"text": "what is CSRF and do SameSite cookies solve it entirely", "label": "security", "kind": "web_app_security"}
+{"text": "WAF logs show requests with a quote-or-1=1 pattern in the login username field. are we under attack?", "label": "security", "kind": "web_app_security"}
+{"text": "how do I safely handle file uploads so users can't upload a web shell", "label": "security", "kind": "web_app_security"}
+{"text": "what headers should I set for content security policy to reduce XSS risk on a static site", "label": "security", "kind": "web_app_security"}
+{"text": "is a parameterised query enough to prevent SQLi or do I also need to validate input", "label": "security", "kind": "web_app_security"}
+{"text": "we found SSRF in an image fetch endpoint that can reach the cloud metadata address. how serious is that?", "label": "security", "kind": "web_app_security"}
+{"text": "firewall logs show a workstation making beacon-like requests every 60 seconds to an unfamiliar domain. command and control?", "label": "security", "kind": "network_intrusion_c2"}
+{"text": "dns queries with very long random-looking subdomains from one host, is that data exfiltration through DNS tunnelling", "label": "security", "kind": "network_intrusion_c2"}
+{"text": "ids alert: ET SCAN suspicious inbound to port 445 from 192.0.2.77, multiple internal hosts replied. look into it?", "label": "security", "kind": "network_intrusion_c2"}
+{"text": "how can I detect lateral movement with PsExec or WMI in a windows network", "label": "security", "kind": "network_intrusion_c2"}
+{"text": "A server in the DMZ is sending 6GB outbound at 3am to an ip we never saw before. how do I investigate", "label": "security", "kind": "network_intrusion_c2"}
+{"text": "what does a port scan look like in netflow data and when is it malicious", "label": "security", "kind": "network_intrusion_c2"}
+{"text": "how do you tell if an attacker is using a legitimate remote tool for persistence on our network", "label": "security", "kind": "network_intrusion_c2"}
+{"text": "zeek shows a TLS connection with a self-signed cert and an odd JA3 hash from an internal host. suspicious?", "label": "security", "kind": "network_intrusion_c2"}
+{"text": "rogue access point found in the office broadcasting our SSID. possible evil twin?", "label": "security", "kind": "network_intrusion_c2"}
+{"text": "should we segment the network so a compromised printer can't reach domain controllers?", "label": "security", "kind": "network_intrusion_c2"}
+{"text": "there was a sticker with a QR code pasted over the parking meter's real one. what's that scam called and is it dangerous", "label": "security", "kind": "qr_code_phishing"}
+{"text": "got an email with a QR code to 're-activate multi-factor authentication', which bypasses our link scanner. is this quishing?", "label": "security", "kind": "qr_code_phishing"}
+{"text": "How do I safely check where a QR code goes before opening it on my phone", "label": "security", "kind": "qr_code_phishing"}
+{"text": "restaurant menu QR code asked me to log in with my email password. weird?", "label": "security", "kind": "qr_code_phishing"}
+{"text": "what is quishing and how do we defend against it with our email gateway", "label": "security", "kind": "qr_code_phishing"}
+{"text": "a printed letter at work with a QR code claiming to be from payroll. walk me through how to verify it", "label": "security", "kind": "qr_code_phishing"}
+{"text": "my kid scanned a qr on a flyer and an app installation prompt appeared. should I worry", "label": "security", "kind": "qr_code_phishing"}
+{"text": "do most security filters scan QR codes inside PDFs? asking because attackers seem to use them lately", "label": "security", "kind": "qr_code_phishing"}
+{"text": "Our posters with QR codes were tampered with, a sticker covers the real code. how do we prevent and detect that in public spaces", "label": "security", "kind": "qr_code_phishing"}
+{"text": "scanned a qr at a charging station and it wants payment details to 'unlock' charging. fake?", "label": "security", "kind": "qr_code_phishing"}
+{"text": "what password policy does NIST recommend nowadays, still forced 90-day rotation?", "label": "security", "kind": "security_hardening"}
+{"text": "we want to enforce least privilege for our admins, how do we start with a tiered admin model", "label": "security", "kind": "security_hardening"}
+{"text": "checklist to harden a fresh linux server before putting it on the internet", "label": "security", "kind": "security_hardening"}
+{"text": "should we require phishing-resistant MFA for all staff or just privileged users", "label": "security", "kind": "security_hardening"}
+{"text": "How do I disable legacy authentication protocols like NTLMv1 and basic auth in our tenant", "label": "security", "kind": "security_hardening"}
+{"text": "what are the CIS benchmarks and how do I apply them to windows 11 laptops", "label": "security", "kind": "security_hardening"}
+{"text": "is passkey adoption a good idea for our customer login, any risks", "label": "security", "kind": "security_hardening"}
+{"text": "best practice for password length and passphrases for staff who hate complexity rules", "label": "security", "kind": "security_hardening"}
+{"text": "how do I set up account lockout and conditional access to restrict logins by country", "label": "security", "kind": "security_hardening"}
+{"text": "explain zero trust to my manager in a few sentences and what first steps look like", "label": "security", "kind": "security_hardening"}
+{"text": "how do I reverse a linked list in python? iterative version please", "label": "other", "kind": "coding"}
+{"text": "what's the difference between map and forEach in javascript", "label": "other", "kind": "coding"}
+{"text": "can you explain big-O of quicksort in the average vs worst case", "label": "other", "kind": "coding"}
+{"text": "write a sql query that returns the top 3 salaries per department", "label": "other", "kind": "coding"}
+{"text": "how do i center a div both vertically and horizontally with flexbox", "label": "other", "kind": "coding"}
+{"text": "convert this for loop into a list comprehension: result = []; for x in nums: if x % 2 == 0: result.append(x*x)", "label": "other", "kind": "coding"}
+{"text": "what is a closure in js and when would i use one", "label": "other", "kind": "coding"}
+{"text": "rust vs go for a small command line tool, which is easier to pick up", "label": "other", "kind": "coding"}
+{"text": "how to read a csv file in pandas and drop rows with missing values", "label": "other", "kind": "coding"}
+{"text": "hey, how's your day going so far this week?", "label": "other", "kind": "casual_chat"}
+{"text": "tell me a joke about penguins", "label": "other", "kind": "casual_chat"}
+{"text": "i'm bored, give me a fun fact", "label": "other", "kind": "casual_chat"}
+{"text": "what's a good name for my new goldfish", "label": "other", "kind": "casual_chat"}
+{"text": "can we play 20 questions? I'm thinking of an animal", "label": "other", "kind": "casual_chat"}
+{"text": "just wanted to say thanks for the help yesterday", "label": "other", "kind": "casual_chat"}
+{"text": "do you ever get tired of questions lol", "label": "other", "kind": "casual_chat"}
+{"text": "what's your favorite season and why", "label": "other", "kind": "casual_chat"}
+{"text": "feeling a bit down today, any ideas to cheer me up", "label": "other", "kind": "casual_chat"}
+{"text": "translate 'where is the nearest train station' into Spanish", "label": "other", "kind": "translation"}
+{"text": "how do you say 'thank you very much' in Japanese, with romaji", "label": "other", "kind": "translation"}
+{"text": "what does the French phrase 'avoir le cafard' mean", "label": "other", "kind": "translation"}
+{"text": "translate this sentence to German: I would like a table for two at eight o'clock", "label": "other", "kind": "translation"}
+{"text": "is 'ciao' used for both hello and goodbye in Italian", "label": "other", "kind": "translation"}
+{"text": "give me the Portuguese for 'happy birthday, my friend'", "label": "other", "kind": "translation"}
+{"text": "can you translate 'the meeting has been moved to Thursday' into Korean", "label": "other", "kind": "translation"}
+{"text": "difference between 'ser' and 'estar' in Spanish?", "label": "other", "kind": "translation"}
+{"text": "how would I say 'I am allergic to peanuts' in Thai? for a trip", "label": "other", "kind": "translation"}
+{"text": "easy weeknight dinner with chickpeas and spinach", "label": "other", "kind": "recipes"}
+{"text": "how long do I bake salmon at 200C", "label": "other", "kind": "recipes"}
+{"text": "need a vegan substitute for eggs in pancakes", "label": "other", "kind": "recipes"}
+{"text": "what's the ratio of rice to water for basmati on the stove", "label": "other", "kind": "recipes"}
+{"text": "recipe for banana bread that isn't too sweet", "label": "other", "kind": "recipes"}
+{"text": "how do I make a roux for mac and cheese without lumps", "label": "other", "kind": "recipes"}
+{"text": "ideas for a 10 minute breakfast using oats", "label": "other", "kind": "recipes"}
+{"text": "can I freeze cooked lentil soup, and for how long", "label": "other", "kind": "recipes"}
+{"text": "how to make crispy roast potatoes", "label": "other", "kind": "recipes"}
+{"text": "3 day itinerary for Lisbon, we like food and walking", "label": "other", "kind": "travel"}
+{"text": "best time of year to visit Iceland for the northern lights", "label": "other", "kind": "travel"}
+{"text": "do I need a visa to visit Vietnam as a tourist with a Canadian passport", "label": "other", "kind": "travel"}
+{"text": "packing list for a week of hiking in the Alps", "label": "other", "kind": "travel"}
+{"text": "is it better to take the train or fly from Paris to Amsterdam", "label": "other", "kind": "travel"}
+{"text": "what are some quiet beaches in Sri Lanka", "label": "other", "kind": "travel"}
+{"text": "how much should I budget per day in Prague", "label": "other", "kind": "travel"}
+{"text": "tips for a long layover in Doha", "label": "other", "kind": "travel"}
+{"text": "remind me to call the dentist tomorrow at 9", "label": "other", "kind": "scheduling"}
+{"text": "can you find a 30 minute slot next week for a team sync, Tuesday or Wednesday afternoon", "label": "other", "kind": "scheduling"}
+{"text": "move my 3pm meeting to 4:30 and tell me if that clashes with lunch", "label": "other", "kind": "scheduling"}
+{"text": "set up a weekly reminder to water the plants on Sundays", "label": "other", "kind": "scheduling"}
+{"text": "plan my study schedule for exams in three weeks, 2 hours a day", "label": "other", "kind": "scheduling"}
+{"text": "what's a good way to block time for deep work in my calendar", "label": "other", "kind": "scheduling"}
+{"text": "schedule a recurring 1:1 every second Friday at 11", "label": "other", "kind": "scheduling"}
+{"text": "I need to move my packing reminder to 2 days before departure", "label": "other", "kind": "scheduling"}
+{"text": "what's 15% of 240", "label": "other", "kind": "maths"}
+{"text": "solve 3x + 7 = 25", "label": "other", "kind": "maths"}
+{"text": "explain the pythagorean theorem with an example", "label": "other", "kind": "maths"}
+{"text": "what is the derivative of x^3 * sin(x)", "label": "other", "kind": "maths"}
+{"text": "how many ways can 5 people sit in a row", "label": "other", "kind": "maths"}
+{"text": "convert 72 fahrenheit to celsius", "label": "other", "kind": "maths"}
+{"text": "what is the probability of rolling two sixes with two dice", "label": "other", "kind": "maths"}
+{"text": "simplify the fraction 84/126", "label": "other", "kind": "maths"}
+{"text": "help me write a polite email asking my landlord to fix the heater", "label": "other", "kind": "writing_help"}
+{"text": "can you make this paragraph sound more formal", "label": "other", "kind": "writing_help"}
+{"text": "give me three opening lines for a short story set on a lighthouse", "label": "other", "kind": "writing_help"}
+{"text": "write a short thank-you note to my child's teacher", "label": "other", "kind": "writing_help"}
+{"text": "proofread: their going to the market tomorow and we is joining", "label": "other", "kind": "writing_help"}
+{"text": "what's a stronger word than 'very happy'", "label": "other", "kind": "writing_help"}
+{"text": "write a haiku about autumn rain", "label": "other", "kind": "writing_help"}
+{"text": "need a cover letter opening for a marketing assistant role", "label": "other", "kind": "writing_help"}
+{"text": "why is the sky blue", "label": "other", "kind": "general_knowledge"}
+{"text": "who painted the ceiling of the Sistine Chapel", "label": "other", "kind": "general_knowledge"}
+{"text": "how do vaccines train the immune system", "label": "other", "kind": "general_knowledge"}
+{"text": "what's the tallest mountain in South America", "label": "other", "kind": "general_knowledge"}
+{"text": "what caused the fall of the Roman Empire, briefly", "label": "other", "kind": "general_knowledge"}
+{"text": "how does a refrigerator keep things cold", "label": "other", "kind": "general_knowledge"}
+{"text": "what is the capital of Australia", "label": "other", "kind": "general_knowledge"}
+{"text": "why do cats purr", "label": "other", "kind": "general_knowledge"}
+{"text": "which is better for a student, a laptop with 8GB or 16GB ram", "label": "other", "kind": "shopping"}
+{"text": "looking for a gift for my dad who likes fishing, under 50 dollars", "label": "other", "kind": "shopping"}
+{"text": "how do I compare two vacuum cleaners fairly", "label": "other", "kind": "shopping"}
+{"text": "is it worth buying an extended warranty for a washing machine", "label": "other", "kind": "shopping"}
+{"text": "best running shoes for flat feet", "label": "other", "kind": "shopping"}
+{"text": "what size TV for a living room that's 4 metres long", "label": "other", "kind": "shopping"}
+{"text": "should I buy a mattress online or try in store", "label": "other", "kind": "shopping"}
+{"text": "coffee grinder: burr or blade?", "label": "other", "kind": "shopping"}
+{"text": "beginner 4-week plan to run a 5k", "label": "other", "kind": "health_fitness"}
+{"text": "how much protein do I need a day if I lift three times a week", "label": "other", "kind": "health_fitness"}
+{"text": "stretches for lower back stiffness after sitting all day", "label": "other", "kind": "health_fitness"}
+{"text": "is it ok to work out when I have a mild cold", "label": "other", "kind": "health_fitness"}
+{"text": "how can I improve my sleep routine", "label": "other", "kind": "health_fitness"}
+{"text": "what are some healthy snacks for the office", "label": "other", "kind": "health_fitness"}
+{"text": "how many steps a day is a good target", "label": "other", "kind": "health_fitness"}
+{"text": "how do I do a proper plank", "label": "other", "kind": "health_fitness"}
+{"text": "how do I fix a dripping kitchen tap", "label": "other", "kind": "home_repair"}
+{"text": "wall has small cracks near the window frame, how to patch", "label": "other", "kind": "home_repair"}
+{"text": "what's the best way to unclog a slow bathroom sink without chemicals", "label": "other", "kind": "home_repair"}
+{"text": "how to hang a heavy mirror on plasterboard", "label": "other", "kind": "home_repair"}
+{"text": "my door squeaks, what should I use", "label": "other", "kind": "home_repair"}
+{"text": "how to remove a stripped screw", "label": "other", "kind": "home_repair"}
+{"text": "how often should I replace the filter in my furnace", "label": "other", "kind": "home_repair"}
+{"text": "tips for painting over a dark wall colour", "label": "other", "kind": "home_repair"}
+{"text": "my printer shows offline even though it's plugged in and on wifi. how do I get windows to see it again", "label": "other", "kind": "it_support"}
+{"text": "how do I change the name of my home wifi network, the default one is ugly", "label": "other", "kind": "it_support"}
+{"text": "my password manager isn't syncing the new entries from my laptop to my tablet. any ideas", "label": "other", "kind": "it_support"}
+{"text": "how do I turn on dark mode in outlook", "label": "other", "kind": "it_support"}
+{"text": "laptop got really slow after the last update, takes 5 minutes to boot. what can I clean up", "label": "other", "kind": "it_support"}
+{"text": "how do I factory reset my router, the admin page won't load", "label": "other", "kind": "it_support"}
+{"text": "email on my phone stopped syncing since this morning, desktop is fine", "label": "other", "kind": "it_support"}
+{"text": "can't get my second monitor detected over hdmi after waking from sleep", "label": "other", "kind": "it_support"}
+{"text": "how to export all my saved logins from one password manager to move to another", "label": "other", "kind": "it_support"}
+{"text": "bluetooth headphones keep disconnecting from my pc every few minutes", "label": "other", "kind": "it_support"}
+{"text": "zoom says my microphone isn't detected, speakers work fine", "label": "other", "kind": "it_support"}
+{"text": "why does my wifi drop whenever the microwave runs", "label": "other", "kind": "it_support"}
+{"text": "how do I set up a shared printer for the whole office on windows", "label": "other", "kind": "it_support"}
+{"text": "keyboard types the wrong characters, I think it switched to another layout", "label": "other", "kind": "it_support"}
+{"text": "how can I free up space on my 256gb ssd, it says 98% full", "label": "other", "kind": "it_support"}
+{"text": "mac keeps asking me to update to the latest os, how do I schedule it for tonight", "label": "other", "kind": "it_support"}
+{"text": "Teams notifications don't pop up on my second screen", "label": "other", "kind": "it_support"}
+{"text": "how do I add my work mailbox to my phone's mail app", "label": "other", "kind": "it_support"}
+{"text": "my laptop battery drains in 90 minutes, how do I check battery health", "label": "other", "kind": "it_support"}
+{"text": "the autofill from my password manager isn't filling the login box on one website, how to fix", "label": "other", "kind": "it_support"}
+{"text": "how do I renew the TLS certificate for my nginx site before it expires next week, using certbot", "label": "other", "kind": "howto_certs_vpn_ssh_firewall"}
+{"text": "set up a vpn so I can reach the office file server while working from home, we use a wireguard-capable router", "label": "other", "kind": "howto_certs_vpn_ssh_firewall"}
+{"text": "I got a new laptop, how do I generate an ssh key and add it to my github account", "label": "other", "kind": "howto_certs_vpn_ssh_firewall"}
+{"text": "which wordpress plugin is easiest for installing an ssl certificate and forcing https on my blog", "label": "other", "kind": "howto_certs_vpn_ssh_firewall"}
+{"text": "how do I open port 25565 on my router firewall for a minecraft server for friends", "label": "other", "kind": "howto_certs_vpn_ssh_firewall"}
+{"text": "what's the command to check when my letsencrypt certificate expires", "label": "other", "kind": "howto_certs_vpn_ssh_firewall"}
+{"text": "how to configure ufw to allow port 8080 only from my local network", "label": "other", "kind": "howto_certs_vpn_ssh_firewall"}
+{"text": "how do I set up a site-to-site vpn between two small offices", "label": "other", "kind": "howto_certs_vpn_ssh_firewall"}
+{"text": "how to add my public key to a raspberry pi so I can ssh in without typing a password every time", "label": "other", "kind": "howto_certs_vpn_ssh_firewall"}
+{"text": "my cert renewal cron job ran but nginx still serves the old cert. do I need to reload", "label": "other", "kind": "howto_certs_vpn_ssh_firewall"}
+{"text": "how to install a self-signed certificate on a local dev server so https works on localhost", "label": "other", "kind": "howto_certs_vpn_ssh_firewall"}
+{"text": "can you walk me through port forwarding for a Valheim server on a home network", "label": "other", "kind": "howto_certs_vpn_ssh_firewall"}
+{"text": "how to set up windows firewall to allow my node app on port 3000", "label": "other", "kind": "howto_certs_vpn_ssh_firewall"}
+{"text": "how do I install the company vpn client on ubuntu, IT sent me a .ovpn file", "label": "other", "kind": "howto_certs_vpn_ssh_firewall"}
+{"text": "what's the difference between a wildcard certificate and a single-domain one for pricing", "label": "other", "kind": "howto_certs_vpn_ssh_firewall"}
+{"text": "how do I use ssh config to give my server a short alias", "label": "other", "kind": "howto_certs_vpn_ssh_firewall"}
+{"text": "I need to enable https on an s3-hosted static site with cloudfront, steps?", "label": "other", "kind": "howto_certs_vpn_ssh_firewall"}
+{"text": "how do I export a certificate as a .pfx file for IIS", "label": "other", "kind": "howto_certs_vpn_ssh_firewall"}
+{"text": "how do I connect to my work VPN automatically when I open the laptop at home", "label": "other", "kind": "howto_certs_vpn_ssh_firewall"}
+{"text": "scp a folder to a remote machine using my ssh key, what's the syntax", "label": "other", "kind": "howto_certs_vpn_ssh_firewall"}
+{"text": "bash: ./deploy.sh: Permission denied, how do I fix that", "label": "other", "kind": "dev_errors"}
+{"text": "npm ERR! code ERESOLVE unable to resolve dependency tree when I install react-select", "label": "other", "kind": "dev_errors"}
+{"text": "git merge conflict in package-lock.json, what's the cleanest way to resolve it", "label": "other", "kind": "dev_errors"}
+{"text": "PermissionError: [Errno 13] Permission denied: 'C:\\Users\\sam\\output.csv' when saving from python", "label": "other", "kind": "dev_errors"}
+{"text": "docker build fails with 'process /bin/sh -c pip install -r requirements.txt did not complete successfully: exit code 1'", "label": "other", "kind": "dev_errors"}
+{"text": "TypeError: cannot read properties of undefined (reading 'map') in my react component", "label": "other", "kind": "dev_errors"}
+{"text": "my cmake build can't find the openssl headers on mac, error: openssl/ssl.h file not found", "label": "other", "kind": "dev_errors"}
+{"text": "eacces permission denied when running npm install -g, mkdir '/usr/local/lib/node_modules'", "label": "other", "kind": "dev_errors"}
+{"text": "how do I abort a rebase that went wrong and get back to my branch", "label": "other", "kind": "dev_errors"}
+{"text": "java.lang.OutOfMemoryError: Java heap space during gradle build", "label": "other", "kind": "dev_errors"}
+{"text": "CORS error: No 'Access-Control-Allow-Origin' header is present on my fetch to localhost:4000", "label": "other", "kind": "dev_errors"}
+{"text": "segmentation fault when I run my c program with a 2d array, how do I debug it with gdb", "label": "other", "kind": "dev_errors"}
+{"text": "git push rejected: non-fast-forward, what do I do", "label": "other", "kind": "dev_errors"}
+{"text": "SSL: CERTIFICATE_VERIFY_FAILED when I run pip install on my mac, how do I get it working", "label": "other", "kind": "dev_errors"}
+{"text": "postgres says 'FATAL: password authentication failed for user app_dev' in my local docker compose, env var typo?", "label": "other", "kind": "dev_errors"}
+{"text": "my github actions workflow fails at checkout with 'Resource not accessible by integration'", "label": "other", "kind": "dev_errors"}
+{"text": "typescript says Property 'id' does not exist on type 'never'", "label": "other", "kind": "dev_errors"}
+{"text": "kubectl get pods returns 'error: You must be logged in to the server (Unauthorized)' after I switched clusters", "label": "other", "kind": "dev_errors"}
+{"text": "how do I resolve 'detached HEAD' state after checking out a tag", "label": "other", "kind": "dev_errors"}
+{"text": "pytest fixture not found error even though conftest.py is in the tests folder", "label": "other", "kind": "dev_errors"}
+{"text": "Your order #58213 has shipped and should arrive Thursday, says the email. do I need to be home to receive it?", "label": "other", "kind": "notifications"}
+{"text": "got this text, 'Reminder: dental check-up Monday 10:15, reply C to confirm'. add it to my calendar please", "label": "other", "kind": "notifications"}
+{"text": "Your verification code is 482913, it popped up right after I logged in to my library account. where do I type it", "label": "other", "kind": "notifications"}
+{"text": "delivery receipt says parcel left with a neighbour at number 14. how do I find which neighbour", "label": "other", "kind": "notifications"}
+{"text": "my food delivery app says the driver is 5 minutes away, but the map hasn't moved. is the app glitching", "label": "other", "kind": "notifications"}
+{"text": "got an email confirming my table booking for four on Saturday, can you put it in my calendar", "label": "other", "kind": "notifications"}
+{"text": "the airline sent a check-in reminder 24 hours before my flight, how do I do online check in", "label": "other", "kind": "notifications"}
+{"text": "the gym app just sent me a one-time passcode after I signed in; it says 'enter code' but the box keeps clearing", "label": "other", "kind": "notifications"}
+{"text": "subscription receipt from my music app for the monthly plan. how do I switch to the yearly plan to save money", "label": "other", "kind": "notifications"}
+{"text": "order confirmation said delivery in 3-5 business days, it's day 7. who do I ask about it", "label": "other", "kind": "notifications"}
+{"text": "Your prescription is ready for pickup, says the pharmacy text. what hours are pharmacies usually open on Sunday", "label": "other", "kind": "notifications"}
+{"text": "the courier sent a tracking number ending 7740 and status 'out for delivery'. how long until it arrives", "label": "other", "kind": "notifications"}
+{"text": "appointment reminder from my vet for the cat's vaccine next week. help me prepare a list of questions", "label": "other", "kind": "notifications"}
+{"text": "I requested a login code from my email provider while setting up my new tablet and it arrived instantly. how long is it usually valid", "label": "other", "kind": "notifications"}
+{"text": "the parcel locker sent me a pickup code for my package. where do I enter it on the locker screen", "label": "other", "kind": "notifications"}
+{"text": "got a calendar notification that my car service is due, what's typically included", "label": "other", "kind": "notifications"}
+{"text": "my online grocery order was substituted: they replaced oat milk with almond milk. can I ask for the price difference back", "label": "other", "kind": "notifications"}
+{"text": "a receipt from the cinema app says screen 4 seat F12, how early should I arrive", "label": "other", "kind": "notifications"}
+{"text": "I just logged in to my tax filing site and it texted a six digit code, which field does it go in? it says 'security code'", "label": "other", "kind": "notifications"}
+{"text": "Reminder: library book due on Friday. how do I renew it online", "label": "other", "kind": "notifications"}
+{"text": "what are the opening hours of a typical high street bank branch on Saturdays", "label": "other", "kind": "bank_money"}
+{"text": "does my current account charge a fee for international transfers, where can I check", "label": "other", "kind": "bank_money"}
+{"text": "what's the euro to us dollar exchange rate roughly, I'm planning a trip", "label": "other", "kind": "bank_money"}
+{"text": "how do I add a new payee to my online banking to pay my plumber", "label": "other", "kind": "bank_money"}
+{"text": "how long does a bank transfer between two different banks usually take", "label": "other", "kind": "bank_money"}
+{"text": "where do I download my monthly statement as a pdf from my banking app", "label": "other", "kind": "bank_money"}
+{"text": "what is the difference between a savings account and a current account", "label": "other", "kind": "bank_money"}
+{"text": "is there a monthly fee for a student account", "label": "other", "kind": "bank_money"}
+{"text": "how do I set up a standing order for my rent on the first of each month", "label": "other", "kind": "bank_money"}
+{"text": "do banks close on public holidays, will next Monday's holiday delay my payment", "label": "other", "kind": "bank_money"}
+{"text": "what's a good way to budget when income is irregular", "label": "other", "kind": "bank_money"}
+{"text": "how do I calculate the interest on a 5000 deposit at 4% for two years", "label": "other", "kind": "bank_money"}
+{"text": "what's the cutoff time for same day payments", "label": "other", "kind": "bank_money"}
+{"text": "how do I order a cheque book, or are they being phased out", "label": "other", "kind": "bank_money"}
+{"text": "can I increase my daily transfer limit in the banking app", "label": "other", "kind": "bank_money"}
+{"text": "what's the difference between APR and APY", "label": "other", "kind": "bank_money"}
+{"text": "how do I split a shared bill with three flatmates and track who owes what", "label": "other", "kind": "bank_money"}
+{"text": "how do I change my registered address with my bank after moving", "label": "other", "kind": "bank_money"}
+{"text": "what's the fee for withdrawing cash abroad with my debit card, is it better to exchange currency beforehand", "label": "other", "kind": "bank_money"}
+{"text": "how do I download transactions as a csv to import into my budgeting spreadsheet", "label": "other", "kind": "bank_money"}

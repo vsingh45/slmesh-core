@@ -46,3 +46,9 @@ def test_the_shipped_topic_mesh_loads_with_its_model_relative_to_the_mesh_file()
     assert mesh.planner.name == "topic"
     ctx = Context(user_text="Is this email a phishing attempt?")
     assert mesh.planner.choose(ctx) in ("sec", "small") and "topic_p" in ctx.meta
+
+
+def test_the_second_shipped_topic_mesh_loads_its_own_model():
+    mesh = load_mesh(ROOT / "examples" / "security-routing" / "mesh.topic2.yaml")
+    ctx = Context(user_text="Someone keeps sending me MFA push requests")
+    assert mesh.planner.name == "topic" and mesh.planner.choose(ctx) in ("sec", "small")

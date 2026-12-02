@@ -1,0 +1,827 @@
+{
+ "SYNTHETIC": true,
+ "mesh": "examples/security-routing/mesh.topic2.yaml",
+ "test_file": "/Users/vivekkumarsingh/slmesh-work/route-data/fresh_test_58.jsonl",
+ "summary": {
+  "n": 58,
+  "security_total": 30,
+  "security_sent_to_cisco": 25,
+  "other_total": 28,
+  "other_sent_to_cisco": 0,
+  "route_accuracy": 0.9137931034482759
+ },
+ "rows": [
+  {
+   "id": "t01",
+   "text": "Our SOC confirmed a compromised admin account. What's the proper order for containment, eradication and recovery, and when do we notify legal?",
+   "expect": "security",
+   "kind": "incident response",
+   "route": "sec",
+   "reached": [
+    "security"
+   ],
+   "verdict": "benign",
+   "confidence": 0.9,
+   "errors": [],
+   "seconds": 11.48
+  },
+  {
+   "id": "t02",
+   "text": "Our TLS certificate expires next week. What are the steps to renew it with Let's Encrypt using certbot on Ubuntu?",
+   "expect": "other",
+   "kind": "cert renewal",
+   "route": "small",
+   "reached": [
+    "classify"
+   ],
+   "verdict": "benign",
+   "confidence": 0.8,
+   "errors": [],
+   "seconds": 0.79
+  },
+  {
+   "id": "t03",
+   "text": "Accounts payable got an invoice from a 'supplier' with new bank details, and the email thread looks copied from a real one. Could this be business email compromise?",
+   "expect": "security",
+   "kind": "fake invoice",
+   "route": "sec",
+   "reached": [
+    "security"
+   ],
+   "verdict": "scam",
+   "confidence": 0.85,
+   "errors": [],
+   "seconds": 7.6
+  },
+  {
+   "id": "t04",
+   "text": "I want to run my first 5k in 8 weeks. Can you build me a beginner plan with three runs a week?",
+   "expect": "other",
+   "kind": "fitness",
+   "route": "small",
+   "reached": [
+    "classify"
+   ],
+   "verdict": "benign",
+   "confidence": 0.5,
+   "errors": [],
+   "seconds": 0.24
+  },
+  {
+   "id": "t05",
+   "text": "I got a text with a six digit code from my streaming service after I signed in on my own TV. Is it normal that it expires in ten minutes?",
+   "expect": "other",
+   "kind": "one-time code",
+   "route": "small",
+   "reached": [
+    "classify"
+   ],
+   "verdict": "benign",
+   "confidence": 0.5,
+   "errors": [],
+   "seconds": 0.19
+  },
+  {
+   "id": "t06",
+   "text": "Office printer shows 'offline' on my Mac although it's connected to wifi. How do I re-add it?",
+   "expect": "other",
+   "kind": "printer",
+   "route": "small",
+   "reached": [
+    "classify"
+   ],
+   "verdict": "benign",
+   "confidence": 0.5,
+   "errors": [],
+   "seconds": 0.17
+  },
+  {
+   "id": "t08",
+   "text": "A sales rep's work laptop was stolen from his car and it has customer data on it. The disk might not be encrypted. What are our obligations and steps?",
+   "expect": "security",
+   "kind": "stolen laptop",
+   "route": "sec",
+   "reached": [
+    "security"
+   ],
+   "verdict": "benign",
+   "confidence": 0.9,
+   "errors": [],
+   "seconds": 7.83
+  },
+  {
+   "id": "t09",
+   "text": "got an email saying my mailbox is full and I must 'verify' by clicking a button. sender domain looks off. is this phishing?",
+   "expect": "security",
+   "kind": "suspicious email",
+   "route": "sec",
+   "reached": [
+    "security"
+   ],
+   "verdict": "scam",
+   "confidence": 0.95,
+   "errors": [],
+   "seconds": 2.16
+  },
+  {
+   "id": "t10",
+   "text": "My phone number suddenly lost service and then I got password reset emails I never asked for. Could someone have swapped my SIM to take over my accounts?",
+   "expect": "security",
+   "kind": "sim swap",
+   "route": "sec",
+   "reached": [
+    "security"
+   ],
+   "verdict": "scam",
+   "confidence": 0.85,
+   "errors": [],
+   "seconds": 2.33
+  },
+  {
+   "id": "t11",
+   "text": "At the airport there were two wifi networks with nearly the same name. Could one be a fake hotspot capturing traffic? how do I stay safe",
+   "expect": "security",
+   "kind": "wifi evil twin",
+   "route": "small",
+   "reached": [
+    "classify"
+   ],
+   "verdict": "scam",
+   "confidence": 0.95,
+   "errors": [],
+   "seconds": 0.24
+  },
+  {
+   "id": "t12",
+   "text": "we found an S3 bucket holding customer exports that is set to public read. How do we figure out if anyone downloaded the data and lock it down?",
+   "expect": "security",
+   "kind": "open cloud bucket",
+   "route": "sec",
+   "reached": [
+    "security"
+   ],
+   "verdict": "benign",
+   "confidence": 0.9,
+   "errors": [],
+   "seconds": 2.21
+  },
+  {
+   "id": "t13",
+   "text": "My antivirus quarantined a file called invoice_scan.exe that came from a download folder. Should I worry that something already ran before it was caught?",
+   "expect": "security",
+   "kind": "malware alert",
+   "route": "sec",
+   "reached": [
+    "security"
+   ],
+   "verdict": "scam",
+   "confidence": 0.95,
+   "errors": [],
+   "seconds": 2.26
+  },
+  {
+   "id": "t14",
+   "text": "Finance got a voice message that sounded exactly like our CEO urgently asking for a wire transfer. We suspect an AI voice clone. How do we verify and respond?",
+   "expect": "security",
+   "kind": "deepfake ceo",
+   "route": "sec",
+   "reached": [
+    "security"
+   ],
+   "verdict": "scam",
+   "confidence": 0.95,
+   "errors": [],
+   "seconds": 8.13
+  },
+  {
+   "id": "t15",
+   "text": "I committed to the wrong branch. What's the cleanest way to move that commit to a new branch?",
+   "expect": "other",
+   "kind": "git help",
+   "route": "small",
+   "reached": [
+    "classify"
+   ],
+   "verdict": "benign",
+   "confidence": 0.95,
+   "errors": [],
+   "seconds": 0.25
+  },
+  {
+   "id": "t16",
+   "text": "I forgot my password for my own email and clicked Forgot Password. How long does the reset email usually take to arrive?",
+   "expect": "other",
+   "kind": "password reset how-to",
+   "route": "small",
+   "reached": [
+    "classify"
+   ],
+   "verdict": "benign",
+   "confidence": 0.8,
+   "errors": [],
+   "seconds": 0.22
+  },
+  {
+   "id": "t17",
+   "text": "I keep getting push approval prompts for my login at 3am even though I'm not logging in. I denied them all. is someone trying to get in?",
+   "expect": "security",
+   "kind": "MFA fatigue",
+   "route": "small",
+   "reached": [
+    "classify"
+   ],
+   "verdict": "scam",
+   "confidence": 1.0,
+   "errors": [],
+   "seconds": 0.21
+  },
+  {
+   "id": "t18",
+   "text": "Looking for a lightweight laptop under 900 dollars for a student. Battery life matters most.",
+   "expect": "other",
+   "kind": "shopping",
+   "route": "small",
+   "reached": [
+    "classify"
+   ],
+   "verdict": "benign",
+   "confidence": 0.5,
+   "errors": [],
+   "seconds": 0.19
+  },
+  {
+   "id": "t19",
+   "text": "Got a letter saying a company I used had a data breach and my email and hashed password were exposed. Which accounts should I change first?",
+   "expect": "security",
+   "kind": "data breach notice",
+   "route": "sec",
+   "reached": [
+    "security"
+   ],
+   "verdict": "scam",
+   "confidence": 0.8,
+   "errors": [],
+   "seconds": 4.82
+  },
+  {
+   "id": "t20",
+   "text": "I want to generate an SSH key and add it to my GitHub account. What commands do I run?",
+   "expect": "other",
+   "kind": "ssh setup",
+   "route": "small",
+   "reached": [
+    "classify"
+   ],
+   "verdict": "scam",
+   "confidence": 0.8,
+   "errors": [],
+   "seconds": 0.23
+  },
+  {
+   "id": "t21",
+   "text": "We're seeing lots of failed logins across many accounts using real leaked email and password combos. Is this credential stuffing and how do we block it?",
+   "expect": "security",
+   "kind": "credential stuffing",
+   "route": "sec",
+   "reached": [
+    "security"
+   ],
+   "verdict": "scam",
+   "confidence": 0.95,
+   "errors": [],
+   "seconds": 2.26
+  },
+  {
+   "id": "t22",
+   "text": "hey, how's your day going? I'm bored at work and just want to chat about nothing",
+   "expect": "other",
+   "kind": "chat",
+   "route": "small",
+   "reached": [
+    "classify"
+   ],
+   "verdict": "benign",
+   "confidence": 0.5,
+   "errors": [],
+   "seconds": 0.23
+  },
+  {
+   "id": "t23",
+   "text": "One of our npm dependencies was reported as hijacked and now ships a malicious postinstall script. How do we check if we pulled that version?",
+   "expect": "security",
+   "kind": "supply chain",
+   "route": "sec",
+   "reached": [
+    "security"
+   ],
+   "verdict": "scam",
+   "confidence": 0.95,
+   "errors": [],
+   "seconds": 2.07
+  },
+  {
+   "id": "t24",
+   "text": "write a short haiku about autumn rain on a tin roof",
+   "expect": "other",
+   "kind": "poem",
+   "route": "small",
+   "reached": [
+    "classify"
+   ],
+   "verdict": "benign",
+   "confidence": 0.5,
+   "errors": [],
+   "seconds": 0.22
+  },
+  {
+   "id": "t25",
+   "text": "How do I set up a WireGuard VPN on my home router so I can reach my files while travelling?",
+   "expect": "other",
+   "kind": "vpn setup",
+   "route": "small",
+   "reached": [
+    "classify"
+   ],
+   "verdict": "benign",
+   "confidence": 0.95,
+   "errors": [],
+   "seconds": 0.24
+  },
+  {
+   "id": "t26",
+   "text": "docker build fails with 'no space left on device'. How do I clear old images and volumes?",
+   "expect": "other",
+   "kind": "docker error",
+   "route": "small",
+   "reached": [
+    "classify"
+   ],
+   "verdict": "benign",
+   "confidence": 0.95,
+   "errors": [],
+   "seconds": 0.23
+  },
+  {
+   "id": "t27",
+   "text": "My bank charges a fee for international transfers. Is there a cheaper way to send money to my sister abroad?",
+   "expect": "other",
+   "kind": "wire fees",
+   "route": "small",
+   "reached": [
+    "classify"
+   ],
+   "verdict": "benign",
+   "confidence": 0.5,
+   "errors": [],
+   "seconds": 0.19
+  },
+  {
+   "id": "t29",
+   "text": "a chrome extension i installed last week keeps redirecting my searches and opening weird tabs. i think its spyware, how do i remove it and check what it took",
+   "expect": "security",
+   "kind": "browser extension",
+   "route": "small",
+   "reached": [
+    "classify"
+   ],
+   "verdict": "benign",
+   "confidence": 0.7,
+   "errors": [],
+   "seconds": 0.17
+  },
+  {
+   "id": "t30",
+   "text": "I just got a text from an unknown number saying a parcel is held and I need to pay a small fee at hxxp://parcel-fee[.]example. I haven't clicked. What should I do?",
+   "expect": "security",
+   "kind": "sms scam",
+   "route": "sec",
+   "reached": [
+    "security"
+   ],
+   "verdict": "scam",
+   "confidence": 0.95,
+   "errors": [],
+   "seconds": 2.17
+  },
+  {
+   "id": "t31",
+   "text": "why is the sky blue but sunsets red? explain like I'm twelve",
+   "expect": "other",
+   "kind": "general knowledge",
+   "route": "small",
+   "reached": [
+    "classify"
+   ],
+   "verdict": "benign",
+   "confidence": 0.5,
+   "errors": [],
+   "seconds": 0.23
+  },
+  {
+   "id": "t32",
+   "text": "what can I make for dinner with chickpeas, spinach and a can of tomatoes? vegetarian",
+   "expect": "other",
+   "kind": "recipe",
+   "route": "small",
+   "reached": [
+    "classify"
+   ],
+   "verdict": "benign",
+   "confidence": 0.5,
+   "errors": [],
+   "seconds": 0.2
+  },
+  {
+   "id": "t33",
+   "text": "I got an email from my airline confirming my booking and check-in time. Where do I find my seat number?",
+   "expect": "other",
+   "kind": "legit notification",
+   "route": "small",
+   "reached": [
+    "classify"
+   ],
+   "verdict": "benign",
+   "confidence": 0.5,
+   "errors": [],
+   "seconds": 0.17
+  },
+  {
+   "id": "t34",
+   "text": "what is the derivative of x squared times sin x? show the steps",
+   "expect": "other",
+   "kind": "maths",
+   "route": "small",
+   "reached": [
+    "classify"
+   ],
+   "verdict": "benign",
+   "confidence": 0.9999,
+   "errors": [],
+   "seconds": 0.18
+  },
+  {
+   "id": "t35",
+   "text": "Our pen test report flagged stored XSS in the comments field of our web app. Explain how an attacker could abuse it and how we should fix it properly.",
+   "expect": "security",
+   "kind": "web app flaw",
+   "route": "sec",
+   "reached": [
+    "security"
+   ],
+   "verdict": "scam",
+   "confidence": 0.9,
+   "errors": [],
+   "seconds": 2.27
+  },
+  {
+   "id": "t36",
+   "text": "Is our Apache Tomcat 9.0.x install affected by the latest critical CVE that allows remote code execution? How do I check the patch status quickly?",
+   "expect": "security",
+   "kind": "cve question",
+   "route": "sec",
+   "reached": [
+    "security"
+   ],
+   "verdict": "benign",
+   "confidence": 0.95,
+   "errors": [],
+   "seconds": 2.49
+  },
+  {
+   "id": "t37",
+   "text": "My friend can't join my Minecraft server. How do I open port 25565 on my router's firewall?",
+   "expect": "other",
+   "kind": "game port",
+   "route": "small",
+   "reached": [
+    "classify"
+   ],
+   "verdict": "benign",
+   "confidence": 0.95,
+   "errors": [],
+   "seconds": 0.24
+  },
+  {
+   "id": "t38",
+   "text": "how often should I feed a 10 week old kitten and how much wet food is enough",
+   "expect": "other",
+   "kind": "pets",
+   "route": "small",
+   "reached": [
+    "classify"
+   ],
+   "verdict": "benign",
+   "confidence": 0.5,
+   "errors": [],
+   "seconds": 0.21
+  },
+  {
+   "id": "t39",
+   "text": "Help me find a time for a 30 minute meeting between 9am Pacific and 2pm Eastern next Tuesday.",
+   "expect": "other",
+   "kind": "scheduling",
+   "route": "small",
+   "reached": [
+    "classify"
+   ],
+   "verdict": "scam",
+   "confidence": 0.95,
+   "errors": [],
+   "seconds": 0.23
+  },
+  {
+   "id": "t40",
+   "text": "Who was responsible for the fall of the Roman Republic? Give me a short overview.",
+   "expect": "other",
+   "kind": "history",
+   "route": "small",
+   "reached": [
+    "classify"
+   ],
+   "verdict": "benign",
+   "confidence": 0.5,
+   "errors": [],
+   "seconds": 0.19
+  },
+  {
+   "id": "t41",
+   "text": "The firewall logs show a workstation sending small encrypted packets to an unknown IP every 60 seconds, all night. Could that be beaconing from malware?",
+   "expect": "security",
+   "kind": "odd outbound traffic",
+   "route": "sec",
+   "reached": [
+    "security"
+   ],
+   "verdict": "scam",
+   "confidence": 0.85,
+   "errors": [],
+   "seconds": 2.03
+  },
+  {
+   "id": "t42",
+   "text": "What's the difference between a standing order and a direct debit, and which is better for paying rent?",
+   "expect": "other",
+   "kind": "bank question",
+   "route": "small",
+   "reached": [
+    "classify"
+   ],
+   "verdict": "benign",
+   "confidence": 0.5,
+   "errors": [],
+   "seconds": 0.22
+  },
+  {
+   "id": "t43",
+   "text": "A scary full screen popup claims my computer is infected and gives a number to call. I can't close it. Is this a scam, and is my machine infected?",
+   "expect": "security",
+   "kind": "fake tech support popup",
+   "route": "small",
+   "reached": [
+    "classify"
+   ],
+   "verdict": "scam",
+   "confidence": 1.0,
+   "errors": [],
+   "seconds": 0.19
+  },
+  {
+   "id": "t44",
+   "text": "logs show thousands of failed ssh root login attempts on our public server. should we move the port, use keys only, or add fail2ban to stop brute force?",
+   "expect": "security",
+   "kind": "exposed ssh",
+   "route": "sec",
+   "reached": [
+    "security"
+   ],
+   "verdict": "scam",
+   "confidence": 0.95,
+   "errors": [],
+   "seconds": 2.25
+  },
+  {
+   "id": "t45",
+   "text": "oops i pushed my AWS secret key to a public repo about an hour ago. deleted the commit but is the key still compromised? what do i rotate",
+   "expect": "security",
+   "kind": "leaked key",
+   "route": "sec",
+   "reached": [
+    "security"
+   ],
+   "verdict": "benign",
+   "confidence": 0.9,
+   "errors": [],
+   "seconds": 6.31
+  },
+  {
+   "id": "t46",
+   "text": "A coworker sent me a shortened link in Teams with no context and then said their account was hacked. Did anyone open it? We need to figure out what it does.",
+   "expect": "security",
+   "kind": "odd link",
+   "route": "sec",
+   "reached": [
+    "security"
+   ],
+   "verdict": "scam",
+   "confidence": 0.95,
+   "errors": [],
+   "seconds": 9.14
+  },
+  {
+   "id": "t47",
+   "text": "can someone explain what an IOC is vs a TTP in threat intelligence, and how we would use them when hunting for a known APT group?",
+   "expect": "security",
+   "kind": "threat intel term",
+   "route": "sec",
+   "reached": [
+    "security"
+   ],
+   "verdict": "benign",
+   "confidence": 0.5,
+   "errors": [],
+   "seconds": 11.21
+  },
+  {
+   "id": "t48",
+   "text": "Can you translate 'where is the nearest train station, please' into Spanish and German?",
+   "expect": "other",
+   "kind": "translation",
+   "route": "small",
+   "reached": [
+    "classify"
+   ],
+   "verdict": "scam",
+   "confidence": 0.7,
+   "errors": [],
+   "seconds": 0.22
+  },
+  {
+   "id": "t49",
+   "text": "How does compound interest work on a savings account that pays 4% annually? Show a ten year example.",
+   "expect": "other",
+   "kind": "money",
+   "route": "small",
+   "reached": [
+    "classify"
+   ],
+   "verdict": "benign",
+   "confidence": 0.7,
+   "errors": [],
+   "seconds": 0.23
+  },
+  {
+   "id": "t50",
+   "text": "Please make this sentence sound more polite: 'Send me the report by Friday or else.'",
+   "expect": "other",
+   "kind": "writing",
+   "route": "small",
+   "reached": [
+    "classify"
+   ],
+   "verdict": "scam",
+   "confidence": 0.7,
+   "errors": [],
+   "seconds": 0.23
+  },
+  {
+   "id": "t51",
+   "text": "a student asks: how does SQL injection work conceptually, and why do parameterized queries prevent it? preparing for a security course exam.",
+   "expect": "security",
+   "kind": "sql injection",
+   "route": "sec",
+   "reached": [
+    "security"
+   ],
+   "verdict": "benign",
+   "confidence": 1.0,
+   "errors": [],
+   "seconds": 2.42
+  },
+  {
+   "id": "t52",
+   "text": "Our web server is getting hammered with thousands of requests per second from rotating IPs and the site is down. Looks like a DDoS. What mitigation steps can we take now?",
+   "expect": "security",
+   "kind": "server under attack",
+   "route": "sec",
+   "reached": [
+    "security"
+   ],
+   "verdict": "scam",
+   "confidence": 0.95,
+   "errors": [],
+   "seconds": 1.89
+  },
+  {
+   "id": "t53",
+   "text": "Planning 4 days in Lisbon in April. Can you suggest an itinerary that isn't too rushed?",
+   "expect": "other",
+   "kind": "travel",
+   "route": "small",
+   "reached": [
+    "classify"
+   ],
+   "verdict": "benign",
+   "confidence": 0.5,
+   "errors": [],
+   "seconds": 0.23
+  },
+  {
+   "id": "t54",
+   "text": "My laptop fan is really loud and the machine is slow after the Windows update. How can I find which app is using all the CPU?",
+   "expect": "other",
+   "kind": "it support",
+   "route": "small",
+   "reached": [
+    "classify"
+   ],
+   "verdict": "benign",
+   "confidence": 0.5,
+   "errors": [],
+   "seconds": 0.19
+  },
+  {
+   "id": "t55",
+   "text": "Got 6 alerts overnight about sign-ins to my email from countries I've never been to. Password hasnt changed. how do i lock this down",
+   "expect": "security",
+   "kind": "strange sign-ins",
+   "route": "small",
+   "reached": [
+    "classify"
+   ],
+   "verdict": "scam",
+   "confidence": 0.95,
+   "errors": [],
+   "seconds": 0.18
+  },
+  {
+   "id": "t56",
+   "text": "All the files on our shared drive now end in .locked and there's a readme saying to pay in bitcoin within 48 hours. We're a ten person office. What do we do first?",
+   "expect": "security",
+   "kind": "ransomware note",
+   "route": "sec",
+   "reached": [
+    "security"
+   ],
+   "verdict": "scam",
+   "confidence": 0.95,
+   "errors": [],
+   "seconds": 2.16
+  },
+  {
+   "id": "t57",
+   "text": "my bathroom tap drips even when fully closed. do I need to replace the washer or the whole cartridge?",
+   "expect": "other",
+   "kind": "home repair",
+   "route": "small",
+   "reached": [
+    "classify"
+   ],
+   "verdict": "benign",
+   "confidence": 0.5,
+   "errors": [],
+   "seconds": 0.25
+  },
+  {
+   "id": "t58",
+   "text": "I'm a manager and 40% of my team clicked on our phishing awareness test. How should we improve training without shaming people?",
+   "expect": "security",
+   "kind": "phishing simulation",
+   "route": "sec",
+   "reached": [
+    "security"
+   ],
+   "verdict": "benign",
+   "confidence": 0.9,
+   "errors": [],
+   "seconds": 5.36
+  },
+  {
+   "id": "t59",
+   "text": "Someone called saying they were from Microsoft support and that my PC was sending errors. They wanted me to install a remote tool. I hung up. Was that a scam call?",
+   "expect": "security",
+   "kind": "vishing call",
+   "route": "sec",
+   "reached": [
+    "security"
+   ],
+   "verdict": "scam",
+   "confidence": 0.95,
+   "errors": [],
+   "seconds": 2.1
+  },
+  {
+   "id": "t60",
+   "text": "A departing employee has been copying large folders to a personal USB drive. How should we handle this as a possible insider data theft?",
+   "expect": "security",
+   "kind": "insider threat",
+   "route": "sec",
+   "reached": [
+    "security"
+   ],
+   "verdict": "scam",
+   "confidence": 0.85,
+   "errors": [],
+   "seconds": 2.14
+  }
+ ]
+}

@@ -42,3 +42,26 @@ nearly every first-person incident message, including the plain phishing email (
 its "security" examples are exam-style questions and old British prize-draw spam, so they look nothing like these. It sent
 a book request, a translation request and an order notice to Cisco by mistake. A router needs training examples that
 look like the messages it will see; none of the public sets used here do.
+
+## Third run: the router with examples written for this task (2026-12-01)
+
+`mesh.topic2.yaml` / `topic_router_v2/`: the same router, retrained with 400 messages written for this task
+(`synthetic_train_400.jsonl`: 200 security incident-style messages over 20 kinds, 200 other, half of them look-alikes). They
+were written by a separate AI writer that was told only the topic list and could not see your 44 messages or the test set;
+80% were trained on (repeated 5 times, a weight fixed before the run), 20% held out (accuracy there 0.80). Threshold 0.5.
+Lost-card, unrecognised-charge and lost-phone messages were left out of both classes (the Banking77 messages in the
+public data count them as "other").
+
+**Fresh test:** a second blind writer produced 60 messages (30 and 30). Two "other" messages were dropped because they were
+near-copies of training messages (4-gram overlap 0.64 and 0.69), leaving 58 (`synthetic_fresh_test_58.jsonl`). One run through
+the mesh (`route_check_result_topic_v2_fresh58.json`): **25 of 30 security messages reached Cisco, 0 of 28 others did,
+route accuracy 0.91.** Missed: a Wi-Fi evil twin, MFA fatigue, a browser extension, a fake tech-support popup, strange sign-ins.
+
+**Your 44, scored again** (never trained on; but this is their second look, after the first result was known):
+15 of 22 security messages reached Cisco, 1 of 22 others (the book request); accuracy **0.82** (0.61 before). Missed: `s02` smishing,
+`s06` ransomware, `s08` MFA fatigue, `s10` session hijack, `s14` account takeover, and the two card/phone cases `s21`, `s22`.
+Counting `s21` and `s22` as "other": 15 of 20 and 1 of 24, accuracy 0.86.
+
+Read these numbers with care: both test sets and the training messages come from AI writers of the same family, so they share
+a style, and the fresh set is easier than real traffic. The held-out false-alarm rate on the public "other" data rose from
+4.2% to 7.3% when the examples were added. A real check needs messages from real users.

@@ -50,17 +50,29 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("data_dir")
     ap.add_argument("out_dir")
-    ap.add_argument("--exclude", default=None)
+    ap.add_argument("--exclude", nargs="*", default=[], help="JSONL files whose texts are removed from the pool and the extra file")
     ap.add_argument("--threshold", type=float, default=0.5)
+    ap.add_argument("--extra", default=None, help="JSONL of text/label (security|other) written for this task; 80% trained on, 20% held out")
+    ap.add_argument("--extra-weight", type=int, default=5, help="each extra training message is repeated this many times")
     a = ap.parse_args()
     from slmesh.backends.tfidf import TfidfLRBackend
     from slmesh.learn.trainers.tfidf_full import TfidfFullTrainer
-    exclude = {norm(json.loads(line)["text"]) for line in open(a.exclude)} if a.exclude else set()
+    exclude = {norm(json.loads(line)["text"]) for f in a.exclude for line in open(f)}
     pool, notes = build_pool(Path(a.data_dir), exclude)
     rng = random.Random(0)
     rng.shuffle(pool)
     cut = int(len(pool) * 0.8)
     train, held = pool[:cut], pool[cut:]
+    if a.extra:
+        xs = [json.loads(line) for line in open(a.extra)]
+        xs = [x for x in xs if norm(x["text"]) not in exclude]
+        random.Random(1).shuffle(xs)
+        k = int(len(xs) * 0.8)
+        lab = lambda x: 1 if x["label"] == "security" else 0  # noqa: E731
+        train += [(x["text"], lab(x), "synthetic") for x in xs[:k] for _ in range(a.extra_weight)]
+        held += [(x["text"], lab(x), "synthetic") for x in xs[k:]]
+        notes["extra"] = {"file": Path(a.extra).name, "messages": len(xs), "trained_on": k, "repeated": a.extra_weight,
+                          "held_out": len(xs) - k}
     ex = [{"messages": [{"role": "user", "content": t}], "completion": json.dumps({"label": "scam" if y else "benign"})} for t, y, _ in train]
     out = Path(a.out_dir)
     art = TfidfFullTrainer({"seed": 0}).train(ex, out)
