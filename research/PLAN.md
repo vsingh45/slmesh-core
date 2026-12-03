@@ -1928,3 +1928,11 @@ time, over several nights, resumable.** The Mac has about 2.6 GB of disk free: c
 - Fresh CVE window 2026-01-01 to 2026-11-30; LoRA training CVEs 2022 to 2024.
 - Non-security multiple-choice set: MMLU, as in section 5.
 - The result is final: if the verdict is "not shown", the Cisco line stops and this is reported. One run per stage; no setting changes after seeing results.
+
+#### L16 deviation 1 (2026-12-03, during the Cisco answers; nothing scored or read for accuracy)
+- Cisco's `llama-server` was restarted with `--cache-ram 0`, which turns off its host-memory prompt cache (8 GB by default). With the cache
+  full the process held about 9.7 GB, mostly compressed, and the run all but stopped (1 answer in about 14 minutes) after the Mac had also
+  run down its battery and slept briefly.
+- Model file, chat template, prompts, temperature, token limits and context size are unchanged. All sets before the fresh CVSS set, and its
+  first 74 answers, were produced with the cache on; the rest of the fresh CVSS set (reported only, not judged) with it off. The change is a
+  memory setting; bitwise identity of answers with and without it was not checked.

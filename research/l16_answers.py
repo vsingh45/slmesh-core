@@ -86,8 +86,9 @@ def run_task(items: list[dict], cache: Path, ask, max_tokens: int, every: int = 
 
 
 def start_server(log) -> subprocess.Popen:
-    proc = subprocess.Popen(["llama-server", "-m", str(GGUF), "--jinja", "--host", "127.0.0.1", "--port", str(PORT), "-c", "4096", "-np", "1"],
-                            stdout=log, stderr=log)
+    # --cache-ram 0: llama-server's host-memory prompt cache (8 GB by default) pushed a 32 GB Mac into swap during the L16 run.
+    proc = subprocess.Popen(["llama-server", "-m", str(GGUF), "--jinja", "--host", "127.0.0.1", "--port", str(PORT), "-c", "4096", "-np", "1",
+                             "--cache-ram", "0"], stdout=log, stderr=log)
     for _ in range(600):
         if proc.poll() is not None:
             raise RuntimeError("llama-server exited while starting; see its log")
