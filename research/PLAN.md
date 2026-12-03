@@ -1936,3 +1936,6 @@ time, over several nights, resumable.** The Mac has about 2.6 GB of disk free: c
 - Model file, chat template, prompts, temperature, token limits and context size are unchanged. All sets before the fresh CVSS set, and its
   first 74 answers, were produced with the cache on; the rest of the fresh CVSS set (reported only, not judged) with it off. The change is a
   memory setting; bitwise identity of answers with and without it was not checked.
+- Correction, same day: after the restart the process held about 5.5 GB and about 7 GB of memory was free, but generation stayed at about
+  1.3 tokens a second (normally about 24) with a system load average near 300 and the CPU mostly idle. So the prompt cache explains the
+  memory use but is not the main cause of the slowdown, which looks like the state of the machine since it ran low on battery and slept.
