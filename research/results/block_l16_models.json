@@ -1,0 +1,324 @@
+{
+ "REAL_DATA": true,
+ "block": "L16",
+ "stage": 1,
+ "rule": {
+  "pass_min_gain": 0.02,
+  "power_ok": 0.8,
+  "bootstrap": 10000
+ },
+ "comparisons": {
+  "llama": {
+   "mcq": {
+    "mean": 0.1612,
+    "ci95": [
+     0.14,
+     0.18200999999999984
+    ],
+    "n": 2500,
+    "discordant_share": 0.318,
+    "power_at_observed_share": 0.759205141559844,
+    "passed": true,
+    "label": "pass"
+   },
+   "rcm_ctibench": {
+    "mean": 0.131,
+    "ci95": [
+     0.105,
+     0.157
+    ],
+    "n": 1000,
+    "discordant_share": 0.191,
+    "power_at_observed_share": 0.5854500926724241,
+    "passed": true,
+    "label": "pass"
+   },
+   "rcm_2021": {
+    "mean": 0.138,
+    "ci95": [
+     0.111,
+     0.166
+    ],
+    "n": 1000,
+    "discordant_share": 0.214,
+    "power_at_observed_share": 0.5378758561542853,
+    "passed": true,
+    "label": "pass"
+   },
+   "rcm_pooled": {
+    "mean": 0.1345,
+    "ci95": [
+     0.116,
+     0.153
+    ],
+    "n": 2000,
+    "discordant_share": 0.2025,
+    "power_at_observed_share": 0.8403807192674936,
+    "passed": true,
+    "label": "pass"
+   },
+   "fresh_rcm": {
+    "mean": 0.148,
+    "ci95": [
+     0.108,
+     0.188
+    ],
+    "n": 500,
+    "discordant_share": 0.232,
+    "power_at_observed_share": 0.2861812015509112,
+    "passed": true,
+    "label": "pass"
+   },
+   "mmlu_heldout": {
+    "mean": 0.128,
+    "ci95": [
+     0.078,
+     0.176
+    ],
+    "n": 500,
+    "discordant_share": 0.324,
+    "power_at_observed_share": 0.21774003955522314,
+    "passed": true,
+    "label": "pass"
+   },
+   "mcq_cutoff_check": {
+    "mean": 0.1456,
+    "ci95": [
+     0.1244,
+     0.1668
+    ],
+    "n": 2500,
+    "discordant_share": 0.3184,
+    "power_at_observed_share": 0.7586820977993632,
+    "passed": true,
+    "label": "pass"
+   }
+  },
+  "qwen": {
+   "mcq": {
+    "mean": 0.0104,
+    "ci95": [
+     -0.0088,
+     0.0292
+    ],
+    "n": 2500,
+    "discordant_share": 0.236,
+    "power_at_observed_share": 0.8487769168550352,
+    "passed": false,
+    "label": "no edge of 3 points"
+   },
+   "rcm_ctibench": {
+    "mean": 0.108,
+    "ci95": [
+     0.08,
+     0.137
+    ],
+    "n": 1000,
+    "discordant_share": 0.222,
+    "power_at_observed_share": 0.5229512291671534,
+    "passed": true,
+    "label": "pass"
+   },
+   "rcm_2021": {
+    "mean": 0.083,
+    "ci95": [
+     0.053,
+     0.113
+    ],
+    "n": 1000,
+    "discordant_share": 0.233,
+    "power_at_observed_share": 0.5036591063608509,
+    "passed": true,
+    "label": "pass"
+   },
+   "rcm_pooled": {
+    "mean": 0.0955,
+    "ci95": [
+     0.075,
+     0.116
+    ],
+    "n": 2000,
+    "discordant_share": 0.2275,
+    "power_at_observed_share": 0.8046707588616755,
+    "passed": true,
+    "label": "pass"
+   },
+   "fresh_rcm": {
+    "mean": 0.114,
+    "ci95": [
+     0.07,
+     0.16
+    ],
+    "n": 500,
+    "discordant_share": 0.274,
+    "power_at_observed_share": 0.24940808435842077,
+    "passed": true,
+    "label": "pass"
+   },
+   "mmlu_heldout": {
+    "mean": -0.126,
+    "ci95": [
+     -0.172,
+     -0.08
+    ],
+    "n": 500,
+    "discordant_share": 0.29,
+    "power_at_observed_share": 0.23811464435692298,
+    "passed": false,
+    "label": "inconclusive"
+   },
+   "mcq_cutoff_check": {
+    "mean": 0.0112,
+    "ci95": [
+     -0.008,
+     0.03
+    ],
+    "n": 2500,
+    "discordant_share": 0.236,
+    "power_at_observed_share": 0.8487769168550352,
+    "passed": false,
+    "label": "no edge of 3 points"
+   }
+  }
+ },
+ "contamination_C": {
+  "fresh_gain": 0.148,
+  "ctibench_rcm_gain": 0.131,
+  "met": true
+ },
+ "severity": {
+  "ctibench_vsp": {
+   "n": 1000,
+   "mean_abs_score_error": {
+    "cisco": 1.8756,
+    "other": 1.8578000000000001
+   },
+   "field_match": {
+    "cisco": 0.719875,
+    "other": 0.70825
+   },
+   "parsed_share": {
+    "cisco": 0.94,
+    "other": 0.996
+   },
+   "error_difference_cisco_minus_other": {
+    "mean": 0.01779999999999997,
+    "ci95": [
+     -0.13651000000000005,
+     0.17609999999999995
+    ]
+   }
+  },
+  "fresh_vsp": {
+   "n": 500,
+   "mean_abs_score_error": {
+    "cisco": 2.4924,
+    "other": 1.7842
+   },
+   "field_match": {
+    "cisco": 0.6585,
+    "other": 0.69925
+   },
+   "parsed_share": {
+    "cisco": 0.886,
+    "other": 1.0
+   },
+   "error_difference_cisco_minus_other": {
+    "mean": 0.7082,
+    "ci95": [
+     0.45178999999999997,
+     0.9725999999999999
+    ]
+   }
+  }
+ },
+ "accuracy": {
+  "cisco": {
+   "mcq": 0.6364,
+   "mmlu_heldout": 0.524,
+   "rcm": 0.704,
+   "rcm2021": 0.656,
+   "fresh_rcm": 0.506
+  },
+  "llama": {
+   "mcq": 0.4752,
+   "mmlu_heldout": 0.396,
+   "rcm": 0.573,
+   "rcm2021": 0.518,
+   "fresh_rcm": 0.358
+  },
+  "qwen": {
+   "mcq": 0.626,
+   "mmlu_heldout": 0.65,
+   "rcm": 0.596,
+   "rcm2021": 0.573,
+   "fresh_rcm": 0.392
+  }
+ },
+ "mcq_cutoff_check_accuracy": {
+  "cisco": 0.6372,
+  "llama": 0.4916,
+  "qwen": 0.626
+ },
+ "unparsed_share": {
+  "cisco": {
+   "mcq": 0.0128,
+   "mmlu_heldout": 0.112,
+   "rcm": 0.006,
+   "rcm2021": 0.005,
+   "fresh_rcm": 0.004,
+   "vsp": 0.06,
+   "fresh_vsp": 0.114
+  },
+  "llama": {
+   "mcq": 0.0652,
+   "mmlu_heldout": 0.292,
+   "rcm": 0.0,
+   "rcm2021": 0.0,
+   "fresh_rcm": 0.0,
+   "vsp": 0.004,
+   "fresh_vsp": 0.0
+  },
+  "qwen": {
+   "mcq": 0.0,
+   "mmlu_heldout": 0.0,
+   "rcm": 0.011,
+   "rcm2021": 0.003,
+   "fresh_rcm": 0.008
+  }
+ },
+ "truncated_share": {
+  "cisco": {
+   "mcq": 0.0156,
+   "mmlu_heldout": 0.134,
+   "rcm": 0.0,
+   "rcm2021": 0.0,
+   "fresh_rcm": 0.0,
+   "vsp": 0.066,
+   "fresh_vsp": 0.116
+  },
+  "llama": {
+   "mcq": 0.0748,
+   "mmlu_heldout": 0.302,
+   "rcm": 0.013,
+   "rcm2021": 0.011,
+   "fresh_rcm": 0.008,
+   "vsp": 0.0,
+   "fresh_vsp": 0.0
+  },
+  "qwen": {
+   "mcq": 0.0,
+   "mmlu_heldout": 0.0,
+   "rcm": 0.0,
+   "rcm2021": 0.0,
+   "fresh_rcm": 0.0
+  }
+ },
+ "verdict": {
+  "V1": true,
+  "V2": false,
+  "C": true,
+  "stage1_decision": "V1 holds: run the mesh stage (R1, R2, E)",
+  "verdict_so_far": "not shown"
+ }
+}

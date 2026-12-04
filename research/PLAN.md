@@ -1950,3 +1950,38 @@ time, over several nights, resumable.** The Mac has about 2.6 GB of disk free: c
 - Rule: the registered MCQ comparison is reported unchanged. The same comparison is also computed with the second replies in place of the
   cut-off ones. MCQ counts as passed in V1 (and in V2) only if it passes BOTH ways. The check can only make passing harder.
 - Not covered: held-out MMLU (reported only), the CWE sets (limit 512) and the severity sets (reported only).
+
+#### L16 stage 1 RESULT (REAL data; run 2026-12-02 to 2026-12-04; scored once, 2026-12-04, `l16_analyse.py`; `results/block_l16_models.json`)
+**V1 holds, V2 fails, C holds. By section 7 the verdict is therefore "not shown": V2 failed on CTI-MCQ, labelled "no edge of 3 points".**
+Stage 2 cannot change this verdict.
+
+| accuracy | Cisco | Llama-3.1-8B (parent) | Qwen2.5-7B |
+|---|---|---|---|
+| CTI-MCQ (2,500), as registered | 0.636 | 0.475 | 0.626 |
+| CTI-MCQ, cut-off replies replaced (addition 2) | 0.637 | 0.492 | 0.626 |
+| CTI-RCM (1,000) | 0.704 | 0.573 | 0.596 |
+| CTI-RCM-2021 (1,000) | 0.656 | 0.518 | 0.573 |
+| Fresh 2026 CVEs, RCM (500) | 0.506 | 0.358 | 0.392 |
+| MMLU held out (500, non-security) | 0.524 | 0.396 | 0.650 |
+
+| Cisco minus other, paired bootstrap | gain | 95% interval | label |
+|---|---|---|---|
+| Llama: MCQ | +0.161 | +0.140 to +0.182 | pass |
+| Llama: MCQ, cut-off check | +0.146 | +0.124 to +0.167 | pass |
+| Llama: pooled RCM | +0.135 | +0.116 to +0.153 | pass |
+| Qwen: MCQ | +0.010 | -0.009 to +0.029 | no edge of 3 points |
+| Qwen: MCQ, cut-off check | +0.011 | -0.008 to +0.030 | no edge of 3 points |
+| Qwen: pooled RCM | +0.096 | +0.075 to +0.116 | pass |
+
+- C: fresh-CVE gain over Llama +0.148 (interval +0.108 to +0.188) against +0.131 on CTI-RCM; met.
+- CTI-VSP (reported, not judged), mean absolute score error, Cisco against Llama: CTIBench 1.88 against 1.86 (difference interval -0.14 to
+  +0.18); fresh CVEs 2.49 against 1.78 (+0.45 to +0.97, Cisco worse). Cisco had no parsable vector on 6.0% and 11.4% of these (Llama 0.4% and
+  0%); each counts as an error of 10, which could account for much of the fresh-set gap. Field match: 0.72 against 0.71; 0.66 against 0.70.
+- Replies without a parsable answer, CTI-MCQ: Cisco 1.3%, Llama 6.5%, Qwen 0%. CWE sets: at most 1.1% for every model.
+- MMLU held out: Cisco is also +0.128 above Llama on non-security questions, so not all of the gain over the parent is shown to be specific
+  to security. Llama had no parsable letter on 29% of these (16-token limit; Cisco 11%), and addition 2 does not cover this set, so that gap
+  is not interpretable. Against Qwen, Cisco is -0.126.
+- Run notes: besides deviation 1, the Mac lost power during the Llama run (2026-12-03) and the Qwen run (2026-12-04, RCM-2021, followed by a
+  slow period and a restart). Each run resumed from its answer cache; bitwise identity across restarts was not checked.
+- Not run: stage 2 (R1, R2, E; permitted by section 5 because V1 holds) and the optional LoRA arm (section 6). Whether to run them is the
+  author's decision, in view of section 10 (verdict "not shown": the Cisco line stops).
