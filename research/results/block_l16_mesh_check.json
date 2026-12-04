@@ -1,0 +1,26 @@
+{
+ "REAL_DATA": true,
+ "block": "L16",
+ "stage": 2,
+ "what": "mesh answers against the cached stage-1 answers",
+ "tasks": {
+  "mcq": {
+   "items": 50,
+   "equal": 50,
+   "unparsed_by_the_node": 1,
+   "different": []
+  },
+  "rcm": {
+   "items": 50,
+   "equal": 50,
+   "unparsed_by_the_node": 0,
+   "different": []
+  },
+  "vsp": {
+   "items": 50,
+   "equal": 50,
+   "unparsed_by_the_node": 3,
+   "different": []
+  }
+ }
+}

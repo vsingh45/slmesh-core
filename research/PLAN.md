@@ -2009,3 +2009,18 @@ Stage 2 cannot change this verdict.
   - E: security items are the 5,000 with an accuracy and a Qwen answer (MCQ as registered, both RCM files, fresh RCM; not VSP). Non-security
     items with an answer from both models are only the 500 held-out MMLU questions, so "as many" is done by giving the two groups equal
     weight: E = (mean over security items + mean over the 500) / 2, each item answered by Cisco if routed there, else by Qwen2.5-7B.
+
+#### L16 stage 2 RESULT (REAL data; run once, 2026-12-04; `results/block_l16_mesh_check.json`, `results/block_l16_mesh.json`)
+**R1 holds, R2 fails. The stage-1 verdict, "not shown", is unchanged; V2 and R2 are the failed conditions.**
+- Answer check: 150 of 150 replies through the mesh equal the cached stage-1 replies (50 each of CTI-MCQ, CTI-RCM, CTI-VSP). The node could
+  not parse 1 MCQ and 3 CVSS replies (those steps fail).
+- R1: 0.997 of the 5,500 CTIBench items routed to Cisco (needed 0.95): MCQ 0.994, the other files 1.000. Fresh CVE prompts: all.
+- R2: 0.065 of 1,253 held-out non-security items routed to Cisco (allowed 0.02): MMLU 0.148 (74 of 500), ham SMS 0.027, synthetic 0.024,
+  Dolly 0.014, Banking77 0.000.
+- Test messages (reported): security 15 of 22 and 24 of 30 sent to Cisco; other 0 of 22 and 0 of 28.
+- E (reported): equal-weight accuracy routed mesh 0.637, always Qwen2.5-7B 0.618, always Cisco 0.582. Security items: 0.641, 0.586, 0.641.
+  MMLU held out: 0.634, 0.650, 0.524. No interval was computed.
+- Router: trained on 9,479 entries (one CVE description or question removed as found in a held-out prompt); held-out security recall 0.976;
+  kept in `~/slmesh-work/l16/router`, sha256 f1d7d4f8...1436.
+- The check ran partly on battery power; its replies matched. The optional LoRA arm was not run. No threshold, pool or model was changed
+  after seeing these results.

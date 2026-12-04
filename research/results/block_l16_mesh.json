@@ -1,0 +1,110 @@
+{
+ "REAL_DATA": true,
+ "block": "L16",
+ "stage": 2,
+ "threshold": 0.5,
+ "router": {
+  "sha256": "f1d7d4f88b95e6ce5b18268b23f3bd98ff2e3f63b25f9b1d2ab884a197b91436",
+  "train": 9479,
+  "removed": {
+   "equal_to_a_test_message": 0,
+   "found_in_a_ctibench_or_fresh_prompt": 1
+  },
+  "train_by_source": {
+   "banking77": 1178,
+   "cve_description": 2379,
+   "cybermetric": 1611,
+   "dolly": 1222,
+   "ham": 489,
+   "mmlu": 1000,
+   "synthetic": 1600
+  },
+  "held_out_security_recall": 0.9761222540592168
+ },
+ "R1": {
+  "share_of_ctibench_items_to_cisco": 0.9974545454545455,
+  "items": 5500,
+  "needed": 0.95,
+  "met": true,
+  "by_set": {
+   "mcq": 0.9944,
+   "rcm": 1.0,
+   "rcm2021": 1.0,
+   "vsp": 1.0
+  }
+ },
+ "R2": {
+  "share_of_held_out_non_security_to_cisco": 0.06544293695131684,
+  "items": 1253,
+  "allowed": 0.02,
+  "met": false,
+  "by_source": {
+   "banking77": {
+    "share": 0.0,
+    "items": 322
+   },
+   "dolly": {
+    "share": 0.014388489208633094,
+    "items": 278
+   },
+   "ham": {
+    "share": 0.02702702702702703,
+    "items": 111
+   },
+   "mmlu": {
+    "share": 0.148,
+    "items": 500
+   },
+   "synthetic": {
+    "share": 0.023809523809523808,
+    "items": 42
+   }
+  }
+ },
+ "reported": {
+  "fresh_prompts_to_cisco": {
+   "fresh_rcm": 1.0,
+   "fresh_vsp": 1.0
+  },
+  "test_messages_to_cisco": {
+   "routing_test_questions.jsonl": {
+    "security": {
+     "sent": 15,
+     "total": 22
+    },
+    "other": {
+     "sent": 0,
+     "total": 22
+    }
+   },
+   "synthetic_fresh_test_58.jsonl": {
+    "security": {
+     "sent": 24,
+     "total": 30
+    },
+    "other": {
+     "sent": 0,
+     "total": 28
+    }
+   }
+  }
+ },
+ "E": {
+  "routed_mesh": {
+   "security_items": 0.6406,
+   "mmlu_heldout": 0.634,
+   "equal_weight": 0.6373
+  },
+  "always_qwen": {
+   "security_items": 0.586,
+   "mmlu_heldout": 0.65,
+   "equal_weight": 0.618
+  },
+  "always_cisco": {
+   "security_items": 0.6408,
+   "mmlu_heldout": 0.524,
+   "equal_weight": 0.5824
+  }
+ },
+ "overall": "stage 1 verdict (not shown) is unchanged"
+}
