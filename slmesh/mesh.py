@@ -48,7 +48,10 @@ class Mesh:
         verdict = self._judge(route, ctx, trace)
         if verdict is not None:
             trace.verdict, trace.confidence = verdict.output["label"], verdict.output["confidence"]
-        self._post(ctx, trace)
+        if verdict is not None and "answer" in verdict.output:  # an answer mode: no scam verdict to act on or explain
+            trace.answer = verdict.output["answer"]
+        else:
+            self._post(ctx, trace)
         if self.log_path:
             with open(self.log_path, "a") as f:
                 f.write(json.dumps(trace.to_dict()) + "\n")

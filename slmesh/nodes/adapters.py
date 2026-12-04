@@ -115,6 +115,68 @@ class FoundationSecAnalyzer:
 
 
 # --------------------------------------------------------------------------- #
+# Security answer modes: the same model asked a question whose answer is not a verdict. The request text is sent as
+# the only user turn, unchanged; the answer is a multiple-choice letter, a CWE id or a CVSS 3.x vector. An answer that
+# cannot be parsed fails the step, so the route's fallback applies. No confidence is measured (reported as 0): meant for a
+# planner that picks the node by topic (planner: topic), not for the confidence cascade. Set max_tokens on the node.
+# --------------------------------------------------------------------------- #
+_CVSS = re.compile(r"CVSS:3\.[01]/(?:[A-Z]{1,2}:[A-Z]/?){8}")
+_CVSS_VALUES = {"AV": "NALP", "AC": "LH", "PR": "NLH", "UI": "NR", "S": "UC", "C": "HLN", "I": "HLN", "A": "HLN"}
+
+
+def _answer_letter(text: str) -> str | None:
+    t = text.strip()
+    if t and t[0] in "ABCD" and (len(t) == 1 or not t[1].isalnum()):
+        return t[0]
+    m = re.search(r"\b([ABCD])\b", t)
+    return m.group(1) if m else None
+
+
+def _answer_cwe(text: str) -> str | None:
+    found = re.findall(r"CWE-(\d+)", text, flags=re.I)
+    return f"CWE-{int(found[-1])}" if found else None
+
+
+def _answer_cvss(text: str) -> str | None:
+    for raw in reversed(_CVSS.findall(text)):
+        raw = raw.rstrip("/")
+        parts = dict(p.split(":") for p in raw.split("/")[1:])
+        if set(parts) == set(_CVSS_VALUES) and all(v in _CVSS_VALUES[k] for k, v in parts.items()):
+            return raw
+    return None
+
+
+class _SecurityAnswer:
+    kind = "security"
+    stop = None
+    what = ""
+
+    def format(self, step: Step, ctx: Context) -> list[Message]:
+        return [{"role": "user", "content": ctx.user_text}]
+
+    def parse(self, raw: str) -> dict[str, Any]:
+        answer = self.extract(strip_think(raw))
+        if answer is None:
+            raise ValueError(f"no {self.what} in output: {raw[-80:]!r}")
+        return {"label": answer, "answer": answer, "confidence": 0.0}
+
+
+class SecurityChoice(_SecurityAnswer):
+    what = "answer letter"
+    extract = staticmethod(_answer_letter)
+
+
+class SecurityWeakness(_SecurityAnswer):
+    what = "CWE id"
+    extract = staticmethod(_answer_cwe)
+
+
+class SecuritySeverity(_SecurityAnswer):
+    what = "CVSS vector"
+    extract = staticmethod(_answer_cvss)
+
+
+# --------------------------------------------------------------------------- #
 # Actions — Google FunctionGemma 270M.
 # Quirk: needs the `developer` role with this exact opening sentence, or it
 # ignores the tool definitions. Emits <start_function_call>call:name{...}.
@@ -239,6 +301,9 @@ ADAPTERS = {
     "classifier": QwenClassifier,
     "tfidf_lr": TfidfClassifier,
     "security": FoundationSecAnalyzer,
+    "security_mcq": SecurityChoice,
+    "security_cwe": SecurityWeakness,
+    "security_cvss": SecuritySeverity,
     "function_call": FunctionGemmaActor,
     "explain": GemmaExplainer,
     "generalist": GeneralistJudge,
