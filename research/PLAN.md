@@ -1985,3 +1985,27 @@ Stage 2 cannot change this verdict.
   slow period and a restart). Each run resumed from its answer cache; bitwise identity across restarts was not checked.
 - Not run: stage 2 (R1, R2, E; permitted by section 5 because V1 holds) and the optional LoRA arm (section 6). Whether to run them is the
   author's decision, in view of section 10 (verdict "not shown": the Cisco line stops).
+
+#### L16 stage 2: details fixed before running (written 2026-12-04, after the stage-1 result, before any stage-2 code ran)
+- Run at the author's request ("Run routing test") after stage 1 gave "not shown". Section 5 permits it because V1 holds. **It cannot change
+  the stage-1 verdict**: whatever R1, R2 and E show, "Cisco is a worthwhile specialist node" stays not shown (V2 failed).
+- Section 5 leaves some points open; they are fixed here:
+  - Answer modes are three adapters of the security node (`security_mcq`, `security_cwe`, `security_cvss`): the request text is the single
+    user turn; token limits 16, 512, 640 set on the node. The 50 check items per task are drawn with seed 0 from CTI-MCQ, CTI-RCM and
+    CTI-VSP. The check compares the raw reply text with the cached stage-1 reply and reports the number equal. A difference caused by a bug
+    in the new code may be fixed and the check repeated, disclosed; any other difference is reported as it is.
+  - Router training pool. Security: all LoRA training CVE descriptions as they are; all CyberMetric-2000 questions in the CTI-MCQ prompt
+    layout (so both classes have multiple-choice text of the same format); the security half of the 400 synthetic messages. Other: the 1,000
+    MMLU router-training questions; 1,500 Banking77 train messages, 1,500 Dolly instructions without a security word and 600 ham SMS (the
+    sizes and filter of `scripts/train_topic_router.py`); the other half of the synthetic messages. Smishing SMS are not used (section 5
+    does not list them). Any pool text equal to one of the 44 or 58 test messages, or any CyberMetric question or CVE description found in a
+    CTIBench or fresh prompt, is removed and counted.
+  - Split, as in the earlier router script: the pool without MMLU and synthetic is shuffled (seed 0), 80% trained on, 20% held out; the
+    synthetic messages likewise (seed 1), training copies repeated 5 times. MMLU keeps its fixed 1,000 / 500 split. Trainer: `tfidf-lr`
+    (seed 0). One run, threshold 0.5.
+  - R1 is measured on the 5,500 CTIBench items (MCQ, both RCM files, VSP), as the topic planner would route their prompts; the fresh CVE
+    prompts are reported beside it. R2 is measured on all held-out non-security items together (500 MMLU plus the held-out other pool and
+    synthetic messages); shares by source and on the 44 and 58 messages are reported.
+  - E: security items are the 5,000 with an accuracy and a Qwen answer (MCQ as registered, both RCM files, fresh RCM; not VSP). Non-security
+    items with an answer from both models are only the 500 held-out MMLU questions, so "as many" is done by giving the two groups equal
+    weight: E = (mean over security items + mean over the 500) / 2, each item answered by Cisco if routed there, else by Qwen2.5-7B.
