@@ -1939,3 +1939,14 @@ time, over several nights, resumable.** The Mac has about 2.6 GB of disk free: c
 - Correction, same day: after the restart the process held about 5.5 GB and about 7 GB of memory was free, but generation stayed at about
   1.3 tokens a second (normally about 24) with a system load average near 300 and the CPU mostly idle. So the prompt cache explains the
   memory use but is not the main cause of the slowdown, which looks like the state of the machine since it ran low on battery and slept.
+
+#### L16 addition 2: cut-off check on CTI-MCQ (written 2026-12-03, before any answer was scored; Qwen had not run)
+- Why: counting cut-off replies (not scoring them) showed that the registered 16-token limit on CTI-MCQ leaves very different numbers of
+  replies without any letter: Cisco 25 of 2,500, Llama-3.1-8B 163 of 2,500. Unparsed replies count as wrong, so this gap (5.5 points)
+  exceeds the +0.02 pass threshold. This addition is motivated by that count, which is a result of the run; it is disclosed as such.
+- What: after the registered answers, each of the three models is asked again every CTI-MCQ item whose reply was cut off (`truncated`),
+  whether or not a letter could be parsed, with the same prompt and settings and a limit of 512 new tokens. Same parser. A second reply
+  that is still cut off is scored as it is. One pass.
+- Rule: the registered MCQ comparison is reported unchanged. The same comparison is also computed with the second replies in place of the
+  cut-off ones. MCQ counts as passed in V1 (and in V2) only if it passes BOTH ways. The check can only make passing harder.
+- Not covered: held-out MMLU (reported only), the CWE sets (limit 512) and the severity sets (reported only).

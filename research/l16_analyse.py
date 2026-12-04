@@ -5,7 +5,7 @@ Rules, all fixed in the plan: paired bootstrap (10,000 resamples, seed 0, 95% pe
 a task PASSES when the interval for (Cisco minus other) is above 0 and the measured gain is at least +0.02; V1 = MCQ and pooled RCM (CTI-RCM
 plus CTI-RCM-2021) pass against Llama-3.1-8B; V2 = the same against Qwen2.5-7B; C = on the fresh CVEs Cisco minus Llama (RCM accuracy) is positive and
 at least half its gain on CTI-RCM. A failed task is INCONCLUSIVE when the power at the observed discordant share is below 0.8, otherwise
-NO EDGE OF 3 POINTS. CTI-VSP is reported (score error, field match), not judged. Parsing and scoring: ctibench_l16.py.
+NO EDGE OF 3 POINTS. Addition 2: MCQ must also pass with the cut-off replies replaced by l16_cutoff.py's longer ones. CTI-VSP is reported (score error, field match), not judged. Parsing and scoring: ctibench_l16.py.
 """
 import json
 import sys
@@ -74,6 +74,23 @@ def paired_diffs(a: dict, b: dict) -> np.ndarray:
     return np.array([a[i] - b[i] for i in ids], dtype=float)
 
 
+def with_cutoff_check(model: str, mcq_scores: dict, items: list) -> dict:
+    """CTI-MCQ scores with every cut-off registered reply replaced by the second, longer one; refuses if any is missing."""
+    first, second = load(model, "mcq"), load(model, "mcq_cut")
+    out = dict(mcq_scores)
+    for it in items:
+        if first[it["id"]]["truncated"]:
+            if it["id"] not in second:
+                raise SystemExit(f"{model}: cut-off item {it['id']} has no second reply; run l16_cutoff.py {model}")
+            out[it["id"]] = score_item("mcq", second[it["id"]]["raw"], it["gt"])
+    return out
+
+
+def mcq_ok(v: dict) -> bool:
+    """MCQ passes only if it passes as registered and, where computed, in the cut-off check."""
+    return bool(v["mcq"]["passed"] and v.get("mcq_cutoff_check", {"passed": True})["passed"])
+
+
 def severity_report(a: dict, b: dict) -> dict:
     ids = sorted(set(a) & set(b))
     err = np.array([a[i][0] - b[i][0] for i in ids])     # negative: Cisco's score error is smaller
@@ -85,8 +102,8 @@ def severity_report(a: dict, b: dict) -> dict:
 
 def decide(v1: dict, v2: dict | None, c: dict) -> dict:
     """The stage-1 reading of the registered verdict; R1, R2 and the mesh stage come later and only if V1 holds."""
-    v1_ok = v1["mcq"]["passed"] and v1["rcm_pooled"]["passed"]
-    v2_ok = bool(v2 and v2["mcq"]["passed"] and v2["rcm_pooled"]["passed"])
+    v1_ok = mcq_ok(v1) and v1["rcm_pooled"]["passed"]
+    v2_ok = bool(v2 and mcq_ok(v2) and v2["rcm_pooled"]["passed"])
     return {"V1": v1_ok, "V2": v2_ok, "C": c["met"],
             "stage1_decision": ("V1 failed: the Cisco line stops here (registered); the mesh stage is not run" if not v1_ok else
                                 "V1 holds: run the mesh stage (R1, R2, E)" + ("" if c["met"] else "; C failed, so the edge may be training overlap and is not accepted")),
@@ -98,13 +115,15 @@ def main():
     items = {t: A.items_for(t) for t in tasks}
     S = {m: scores(m, tuple(t for t in tasks if t in A.MATRIX[m] and t not in ("vsp", "fresh_vsp")), items) for m in A.MATRIX}
     sev = {m: scores(m, ("vsp", "fresh_vsp"), items) for m in ("cisco", "llama")}
+    checked = {m: with_cutoff_check(m, {it["id"]: S[m][it["id"]] for it in items["mcq"]}, items["mcq"]) for m in A.MATRIX}
     comp = {}
     for other in ("llama", "qwen"):
         d = lambda ids: paired_diffs({i: S["cisco"][i] for i in ids}, {i: S[other][i] for i in ids})  # noqa: E731
         ids = lambda *ts: [it["id"] for t in ts for it in items[t]]  # noqa: E731
         comp[other] = {"mcq": task_verdict(d(ids("mcq"))), "rcm_ctibench": task_verdict(d(ids("rcm"))),
                        "rcm_2021": task_verdict(d(ids("rcm2021"))), "rcm_pooled": task_verdict(d(ids(*RCM_POOL))),
-                       "fresh_rcm": task_verdict(d(ids("fresh_rcm"))), "mmlu_heldout": task_verdict(d(ids("mmlu_heldout")))}
+                       "fresh_rcm": task_verdict(d(ids("fresh_rcm"))), "mmlu_heldout": task_verdict(d(ids("mmlu_heldout"))),
+                       "mcq_cutoff_check": task_verdict(paired_diffs(checked["cisco"], checked[other]))}
     rcm_gain, fresh_gain = comp["llama"]["rcm_ctibench"]["mean"], comp["llama"]["fresh_rcm"]["mean"]
     c = {"fresh_gain": fresh_gain, "ctibench_rcm_gain": rcm_gain, "met": bool(fresh_gain > 0 and fresh_gain >= 0.5 * rcm_gain)}
     unparsed = {m: {t: float(np.mean([C.parse_letter(r["raw"]) is None if t in ("mcq", "mmlu_heldout") else
@@ -120,6 +139,7 @@ def main():
                                                      {i: sev["llama"][i] for i in sev["llama"] if i.startswith("fresh_vsp:")})},
            "accuracy": {m: {t: float(np.mean([S[m][it["id"]] for it in items[t]])) for t in tasks
                             if t in A.MATRIX[m] and t not in ("vsp", "fresh_vsp")} for m in A.MATRIX},
+           "mcq_cutoff_check_accuracy": {m: float(np.mean(list(checked[m].values()))) for m in checked},
            "unparsed_share": unparsed, "truncated_share": truncated,
            "verdict": decide(comp["llama"], comp["qwen"], c)}
     (HERE / "results" / "block_l16_models.json").write_text(json.dumps(out, indent=1))

@@ -141,3 +141,34 @@ def test_stage_one_decision_stops_when_v1_fails():
     assert d["V1"] and d["V2"] and not d["C"] and d["verdict_so_far"] == "not shown" and "overlap" in d["stage1_decision"]
     d = AN.decide(ok, ok, {"met": True})
     assert d["verdict_so_far"].startswith("models part passes")
+
+
+def test_cutoff_check_can_only_make_mcq_harder_to_pass():
+    yes, no = {"passed": True}, {"passed": False}
+    good = {"mcq": yes, "rcm_pooled": yes, "mcq_cutoff_check": yes}
+    assert AN.decide(good, good, {"met": True})["V1"]
+    assert not AN.decide({**good, "mcq_cutoff_check": no}, good, {"met": True})["V1"]
+    assert not AN.decide({**good, "mcq": no}, good, {"met": True})["V1"]      # a pass in the check alone does not rescue MCQ
+    assert not AN.decide(good, {**good, "mcq_cutoff_check": no}, {"met": True})["V2"]
+
+
+def test_cutoff_replies_replace_only_cut_off_items(tmp_path, monkeypatch):
+    items = [{"id": f"mcq:{k}", "prompt": "p", "gt": "B"} for k in range(3)]
+    monkeypatch.setattr(A, "WORK", tmp_path)
+    monkeypatch.setattr(A, "items_for", lambda task: items)
+    import l16_cutoff as CUT
+
+    def write(name, rows):
+        (tmp_path / name).write_text("".join(json.dumps(r) + "\n" for r in rows))
+    write("m_mcq.jsonl", [{"id": "mcq:0", "raw": "B", "truncated": False}, {"id": "mcq:1", "raw": "To answer", "truncated": True},
+                          {"id": "mcq:2", "raw": "A good", "truncated": True}])
+    assert [it["id"] for it in CUT.cut_items("m")] == ["mcq:1", "mcq:2"]
+    first = {it["id"]: AN.score_item("mcq", r, "B") for it, r in zip(items, ("B", "To answer", "A good"))}
+    write("m_mcq_cut.jsonl", [{"id": "mcq:1", "raw": "...\nB", "truncated": False}])
+    with pytest.raises(SystemExit):
+        AN.with_cutoff_check("m", first, items)                                  # one cut-off item still unanswered
+    write("m_mcq_cut.jsonl", [{"id": "mcq:1", "raw": "...\nB", "truncated": False}, {"id": "mcq:2", "raw": "...\nC", "truncated": False}])
+    assert AN.with_cutoff_check("m", first, items) == {"mcq:0": 1.0, "mcq:1": 1.0, "mcq:2": 0.0}
+    write("m_mcq.jsonl", [{"id": "mcq:0", "raw": "B", "truncated": False}])
+    with pytest.raises(SystemExit):
+        CUT.cut_items("m")                                                       # registered answers incomplete
