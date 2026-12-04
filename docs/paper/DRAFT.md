@@ -2,7 +2,7 @@
 
 **[AUTHORS, AFFILIATIONS — to be supplied]** · **[VENUE — to be chosen; written in IEEE style]**
 
-*Draft, 2026-11-30. Bracketed notes marked WRITER or CITATION NEEDED must be resolved or removed before submission.*
+*Draft, 2026-12-04. Bracketed notes marked WRITER or CITATION NEEDED must be resolved or removed before submission.*
 
 ## Abstract
 
@@ -19,7 +19,10 @@ fold (best learned router: −0.006 reward, 95% interval −0.029 to +0.011); (i
 tested acceptance rule for scheduled retraining both avoided every harmful model update and kept learning; and (v) letting
 a security-specialised 8B model veto training labels raised macro-F1 under that noise by 0.073 over the guard alone, in all
 20 stream orders, but it failed our registered safety criterion (one harmful update) and learned new intents less well than
-retraining without the check; a second attempt with a fuller checker prompt did not pass its pre-registered gate. A planned
+retraining without the check; a second attempt with a fuller checker prompt did not pass its pre-registered gate; and (vi) on a
+public cyber-threat-intelligence benchmark that security model was more accurate than the general model it was built from, but
+not than a general 7B model on multiple-choice questions, and the topic router that sent it work exceeded our limit on wrongly
+routed requests, so it was not shown to be a worthwhile specialist node. A planned
 comparison of reinforcement-learned and supervised language-model routers was not run. The contribution is a set of
 bounded, mostly negative results with their protocols, not a new routing method.
 
@@ -44,6 +47,8 @@ included learning from implicit user feedback, which this paper does not study (
 - **RQ4.** Can an acceptance test keep scheduled retraining from making a model worse when some labels are wrong?
 - **RQ5.** Does letting a second model veto training labels make that retraining better and safer? (Posed after the RQ4
   experiments.)
+- **RQ6.** Is a security-specialised model a worthwhile node of such a mesh on the tasks it is built for? (Posed after the
+  RQ5 experiments.)
 
 Our contributions are:
 
@@ -57,6 +62,8 @@ Our contributions are:
    simulated label noise (V-E).
 5. A registered test of label checking by a second model: a gain under label noise that nevertheless failed its safety
    criterion, with a measured cost on new intents (V-F).
+6. A registered test of a security-specialised model as a mesh node, against both its parent model and a strong general
+   model, with a topic router in front of it (V-G).
 
 We do not claim that cascades, threshold routing or guard sets are new.
 
@@ -74,6 +81,11 @@ Section VII, the text features we gave it were designed for SMS scams and transf
 
 **Confidence.** Neural network confidence can be poorly calibrated [7]. Our measurements concern a narrower question:
 whether a model's confidence separates its correct from its wrong answers well enough to gate escalation.
+
+**Security-specialised models.** CTIBench [16] evaluates language models on cyber-threat-intelligence tasks, among them
+multiple-choice knowledge questions, mapping vulnerability descriptions to weakness classes and predicting severity vectors.
+Foundation-sec is a security-specialised model derived from Llama 3.1 [15], [17]. We ask a narrower, system-level question: given
+a strong general model of similar size, does adding the specialist as a routed node pay off?
 
 **Noisy labels.** Removing suspected mislabelled examples before training is long established: Brodley and Friedl filter
 them with consensus or majority votes of classifiers [13], and confident learning estimates the joint distribution of given
@@ -94,6 +106,10 @@ a larger judge, or a cascade or gated combination. A judge returns a verdict and
 next judge when confidence falls below a threshold. Feedback returns as labels and rewards. Retraining is gated by a guard
 set that is never trained on; accepted models are numbered, can be rolled back, and are recorded with file hashes.
 
+For V-G we added two parts. A *topic planner* chooses the security judge from a TF-IDF logistic-regression model over the request
+text, before any language model is called. The security judge also gained *answer modes*, in which the request is passed on
+unchanged and the reply is read as a multiple-choice letter, a weakness (CWE) identifier or a CVSS severity vector.
+
 Unless stated otherwise, the reward for one message is +1 for a correct verdict, −1 for a missed scam and 0 for a false
 alarm, minus 0.3 × c / 40, where c is a relative cost in "cost units". Cost units are fixed per model (small model 1,
 security and 7B models 8, TF-IDF 0.05, large model 40 in simulation). They are not measurements of money, energy or time.
@@ -108,6 +124,10 @@ security and 7B models 8, TF-IDF 0.05, large model 40 in simulation). They are n
 | Banking77 [10]: 13,083 queries, 77 intents | Real | 77-way (train 8,501, validation 1,498, test 3,079) and our binary security view |
 | Security view of Banking77 | Real text, **our grouping** | Train 8,400 (465 security), guard 100 (40), test 2,799 (160), unseen-intent 1,236 (361; seven intents absent from training) |
 | Router folds from Banking77 | Real text, our grouping | 13,078 messages in six intent-disjoint folds, one security intent per fold (1,039 security messages) |
+| CTIBench [16] | Real benchmark | Multiple choice (2,500), CVE-to-CWE (two files of 1,000), CVSS vector (1,000) |
+| Fresh CVEs from the National Vulnerability Database [CITATION NEEDED] | Real; labels as published | 500, published 2026-01-01 to 2026-11-30, drawn over weeks from 5,918 candidates |
+| MMLU [19], all subjects but computer security | Real | 1,000 router training, 500 held out as non-security questions |
+| Router training for V-G: CVE descriptions (2022–2024), CyberMetric questions, Dolly instructions [CITATION NEEDED], Banking77, SMS ham, AI-written messages | Real and **synthetic** | 9,479 entries after an 80/20 split (synthetic training copies repeated five times) |
 | SAM and finance rule sets | **Synthetic** | Facts invented, labels from rules, text written by llama3.1:8b; **labels not hand-checked** |
 
 The security/other grouping is our judgement and is not part of Banking77. In Banking77 experiments "scam" denotes the
@@ -122,8 +142,10 @@ style, some labels are noisy, and the SMS source is reported to overlap with an 
   interchangeable: the *registered baseline* (sublinear term frequency, minimum document frequency 2, C = 10) and the
   *tool baseline* (sublinear term frequency, C chosen by five-fold cross-validation on the training data).
 - **Larger local models:** Cisco's Foundation-sec 1.1 8B Instruct, 4-bit [15] [WRITER: confirm the report covers version
-  1.1], used for smishing and as the label checker in V-F; Qwen2.5-7B-instruct [CITATION NEEDED] as the escalation or "big"
+  1.1], used for smishing and as the label checker in V-F; Qwen2.5-7B-instruct [18] as the escalation or "big"
   model. Their prompts were not tuned for these tasks.
+- **For V-G:** Foundation-sec 1.1 8B Instruct, Llama-3.1-8B-Instruct [17] and Qwen2.5-7B-instruct, all 4-bit (Q4_K_M), the
+  first served by llama.cpp with the chat template stored in its model file, the other two by Ollama.
 
 LoRA settings on Banking77: 2 epochs, batch 8, 8 layers, learning rate 1e-4, maximum length 256, 5% internal validation,
 bare-label completion. On SMS: 3 epochs, batch 4, 8 layers, learning rate 1e-4, 15% validation, 165 training messages after
@@ -131,9 +153,9 @@ removing near-duplicates of the test and guard sets. All runs used one Apple-sil
 
 ### C. Protocol
 
-For blocks L2–L14, M1 and M2 (project identifiers), the setup, criteria and rule of one run were written into the project
+For blocks L2–L16, M1 and M2 (project identifiers), the setup, criteria and rule of one run were written into the project
 log and committed to version control before the run. These registrations were **not** deposited in an external registry.
-Follow-ups motivated by earlier results are L2, L4, L8, L9, L11, L13 and L14, and are marked †. Crashed runs were resumed from
+Follow-ups motivated by earlier results are L2, L4, L8, L9, L11, L13, L14, L15 and L16, and are marked †. Crashed runs were resumed from
 caches; the log records each such event. The cascade study on SMS (block K) fixed its protocol in advance; the remaining SMS
 and simulation blocks are **exploratory**. Router comparisons use a paired cluster bootstrap over the 77 intents (10,000
 resamples) with 95% intervals. Intervals over seeds are t-intervals.
@@ -360,7 +382,73 @@ with the literal text of an end-of-message token; this did not change the choice
 we set, recall and false alarms moved together, and we did not find a briefing that caught more without raising false alarms.
 The 2% limit is a judgment call; a different limit would be a new registration on new data.
 
-### G. Adaptation to a rule change (synthetic data, registered, L2†–L4†)
+### G. RQ6: Is a security specialist a worthwhile node? (registered, L16†)
+
+In earlier blocks the security model was used on tasks it was not built for. After building the topic planner we also compared its
+free-text answers with the general 7B model's on 40 AI-written security messages, judged by one AI judge: 17 wins against 23, not
+shown better (exploratory). L16 therefore tests it on CTIBench, where a security model could be expected to help. Two comparisons
+were registered: against Llama-3.1-8B-Instruct, the model it was built from (V1), and against Qwen2.5-7B-instruct, the strongest
+general local model (V2). Prompts were the benchmark's own, temperature 0, with limits of 16 new tokens for multiple choice, 512
+for CWE and 640 for CVSS; unparsed replies counted as wrong. A task *passed* if the paired bootstrap 95% interval (10,000
+resamples over items) of the specialist minus the other model lay above zero and the gain was at least 0.02. V1 and V2 each
+required multiple choice and the two CWE files pooled. To check for overlap with training data (C), the gain over the parent on
+500 CVEs published after the specialist's release had to be positive and at least half its gain on CTI-RCM. The routing stage,
+run only if V1 held, required at least 95% of CTIBench items to reach the specialist (R1) and at most 2% of held-out
+non-security items (R2). The specialist would count as worthwhile only if V1, V2, C, R1 and R2 all held.
+
+**Table VIII. Accuracy**
+
+| Items (n) | Foundation-sec 8B | Llama-3.1-8B | Qwen2.5-7B |
+|---|---|---|---|
+| CTI multiple choice (2,500) | 0.636 | 0.475 | 0.626 |
+| — cut-off replies replaced (see below) | 0.637 | 0.492 | 0.626 |
+| CTI-RCM (1,000) | 0.704 | 0.573 | 0.596 |
+| CTI-RCM-2021 (1,000) | 0.656 | 0.518 | 0.573 |
+| Fresh 2026 CVEs, CWE (500) | 0.506 | 0.358 | 0.392 |
+| MMLU held out, non-security (500) | 0.524 | 0.396 | 0.650 |
+
+**Table IX. Registered comparisons (specialist minus other model)**
+
+| Comparison | Gain | 95% interval | Result |
+|---|---|---|---|
+| vs. Llama, multiple choice | +0.161 | +0.140 to +0.182 | pass |
+| vs. Llama, multiple choice, cut-off check | +0.146 | +0.124 to +0.167 | pass |
+| vs. Llama, CWE pooled | +0.135 | +0.116 to +0.153 | pass |
+| vs. Qwen, multiple choice | +0.010 | −0.009 to +0.029 | **no edge of 3 points** |
+| vs. Qwen, multiple choice, cut-off check | +0.011 | −0.008 to +0.030 | **no edge of 3 points** |
+| vs. Qwen, CWE pooled | +0.096 | +0.075 to +0.116 | pass |
+
+The 16-token limit cut off 25 specialist and 163 Llama replies to multiple-choice items before any letter (a further 7 specialist
+replies were complete but named no letter). After counting the cut-off ones,
+and before any scoring, we added a check that asked every cut-off item again with 512 tokens; multiple choice had to pass both
+ways. The label "no edge of 3 points" means the comparison failed although it had at least 0.8 power, at the observed rate of
+disagreement, to detect a true gain of 0.03.
+
+V1 held and V2 did not. C held: on the fresh CVEs the gain over the parent was 0.148 (95% interval 0.108 to 0.188), against 0.131
+on CTI-RCM. On CVSS prediction, reported but not judged, the specialist's mean absolute error in base score was 1.88 against
+Llama's 1.86 on the benchmark (difference interval −0.14 to +0.18) and 2.49 against 1.78 on the fresh CVEs (interval of the
+difference 0.45 to 0.97, specialist worse). It gave no parsable vector for 6.0% and 11.4% of these (Llama 0.4% and 0%), each
+counted as the maximum error, which may account for much of the second gap. Its lead over the parent on non-security MMLU (0.128)
+means the advantage over the parent is not shown to be specific to security, although Llama gave no parsable letter on 29% of
+those items under the 16-token limit, which the added check did not cover.
+
+**Routing.** The routing stage was run after the first-stage result was known; it could not change the verdict. Through the mesh,
+all 150 replies checked (50 per task) equalled the saved ones. The topic router, trained once at a threshold of 0.5, sent 99.7%
+of 5,500 CTIBench items to the specialist (R1 met) but also 6.5% of 1,253 held-out non-security items (R2 **not met**): 14.8% of
+MMLU questions, 2.7% of ordinary SMS, 2.4% of AI-written messages, 1.4% of Dolly instructions and no Banking77 query.
+
+**Table X. Mixed stream, reported only (the two groups weighted equally)**
+
+| Policy | Security items (5,000) | MMLU held out (500) | Equal weight |
+|---|---|---|---|
+| Routed mesh (specialist or Qwen) | 0.641 | 0.634 | 0.637 |
+| Always Qwen2.5-7B | 0.586 | 0.650 | 0.618 |
+| Always specialist | 0.641 | 0.524 | 0.582 |
+
+**Verdict as registered: not shown** (V2 and R2 failed). The routed mesh scored 0.019 above always using the general model on
+this equally weighted mix; no interval was computed, the weighting is ours, and this was not a criterion.
+
+### H. Adaptation to a rule change (synthetic data, registered, L2†–L4†)
 
 These results use synthetic, unverified labels and should be read as a behaviour check only. A hashing n-gram linear learner
 received feedback after a rule change in two domains. Guarded online updates raised accuracy on the changed finance cases
@@ -372,7 +460,7 @@ criterion after a second attempt but scored below the majority-class accuracy on
 
 [WRITER: if the synthetic labels are not hand-checked before submission, move this subsection to an appendix or delete it.]
 
-### H. Reproducibility across training libraries (registered, L12, L13†)
+### I. Reproducibility across training libraries (registered, L12, L13†)
 
 The same data and hyperparameters were used to train the SMS model with two libraries (mlx-lora and a PyTorch/PEFT
 implementation). Untrained scorers agreed on 97 of 100 decisions (bar 98). Trained adapters agreed on 87 of 100, with guard
@@ -403,6 +491,11 @@ false alarms, which helped under noise. It also removed correct labels for messa
 a retrained model most needs after a shift. Any such check should report what it rejects, by class and under shift, and not
 only the final score. Whether a filter that treats unfamiliar messages differently avoids this was not tested.
 
+**A specialist has to beat the best generalist, not only its parent.** The security model's advantage over the model it was built
+from was large and held on newer vulnerabilities, but a general 7B model of a different family matched it on multiple-choice
+questions and was clearly better on other questions. Its remaining advantage was in mapping descriptions to weakness classes.
+Routing to it for that task alone is a hypothesis suggested by these results and would need a new test.
+
 ## VII. Threats to Validity
 
 *Construct.* The reward weights and cost units were chosen by hand. The Banking77 "security" grouping is ours, and mapping
@@ -421,6 +514,13 @@ its test sets had been scored in earlier blocks.
 random and simulated; real feedback is likely to be biased and sparse, and harder to filter. Synthetic labels were not hand-verified. No claim is
 made about production traffic.
 
+*Specialist test (V-G).* One run per model; intervals reflect sampling of items only. The three models are quantised and two
+runtimes were used. CTIBench may overlap training data; the fresh set is small and its database labels are noisy. During the
+specialist's run its server's prompt cache was switched off for part of the reported-only CVSS set; the laptop also lost power
+during two runs, which resumed from cached replies without a check that replies were bitwise identical. The router's security and
+non-security examples come from different sources, so it may separate sources as much as topics, and multiple-choice format was
+its main confusion. These tasks test knowledge about vulnerabilities, not finding them in source code.
+
 *Scope.* No reinforcement-learned router was evaluated. A training pipeline for one was later exercised on toy tasks only and
 produced no result.
 
@@ -430,13 +530,16 @@ At the small end of the model scale, we found value in cheap-first cascades on i
 headroom before training a router. We did not find that cheap learned routers beat a tuned confidence threshold under intent
 shift, or that any tested acceptance rule made retraining under noisy labels both safe and productive. Having a second model
 veto training labels improved accuracy under random label noise but failed our safety criterion and slowed learning of new
-intents. Next steps are a
+intents. A security-specialised model beat its parent on threat-intelligence tasks but was not shown to be worth adding
+beside a strong general model: it did not beat that model on multiple-choice questions, and our router sent it too many other
+requests. Next steps are a
 router that sees the small model's probability, a second real dataset with natural distribution shift, a stronger escalation
 model and real, rather than simulated, feedback.
 
 ## Data and Code Availability
 
-SMS data [11] and Banking77 [10] are public under CC BY 4.0. **[AUTHOR: state whether and where the code, registrations and
+SMS data [11] and Banking77 [10] are public under CC BY 4.0. CTIBench [16] is distributed under CC BY-NC-SA 4.0; we do not
+redistribute it. **[AUTHOR: state whether and where the code, registrations and
 result files will be released; the repository is not currently published.]**
 
 ## Use of AI Tools
@@ -461,6 +564,10 @@ with AI assistance; llama3.1:8b wrote the text of the synthetic datasets.]**
 [13] C. E. Brodley and M. A. Friedl, "Identifying mislabeled training data," *J. Artif. Intell. Res.*, vol. 11, pp. 131–167, 1999, doi: 10.1613/jair.606.
 [14] C. G. Northcutt, L. Jiang, and I. L. Chuang, "Confident learning: Estimating uncertainty in dataset labels," *J. Artif. Intell. Res.*, vol. 70, 2021, doi: 10.1613/jair.1.12125.
 [15] S. Weerawardhena *et al.*, "Llama-3.1-FoundationAI-SecurityLLM-8B-Instruct technical report," arXiv:2508.01059, 2025.
+[16] M. T. Alam, D. Bhusal, L. Nguyen, and N. Rastogi, "CTIBench: A benchmark for evaluating LLMs in cyber threat intelligence," in *Proc. NeurIPS Datasets and Benchmarks Track*, 2024 (arXiv:2406.07599).
+[17] A. Grattafiori *et al.*, "The Llama 3 herd of models," arXiv:2407.21783, 2024.
+[18] A. Yang *et al.* (Qwen Team), "Qwen2.5 technical report," arXiv:2412.15115, 2024.
+[19] D. Hendrycks, C. Burns, S. Basart, A. Zou, M. Mazeika, D. Song, and J. Steinhardt, "Measuring massive multitask language understanding," in *Proc. ICLR*, 2021 (arXiv:2009.03300).
 
 ## Appendix: Registered criteria and verdicts
 
@@ -485,3 +592,5 @@ with AI assistance; llama3.1:8b wrote the text of the synthetic datasets.]**
 | L14† stage 0 | Is the checker accurate enough? | kept "security" labels ≥ 60% correct; new-intent recall ≥ 0.50 | Passed (second narrowly) |
 | L14† stage 1 | Checked labels vs safeguard | better by ≥ 0.02; no harmful update; learns new intents | Met; **not met**; met. Overall **not shown to work** |
 | L15† gate | Fuller checker prompt on fresh data | recall ≥ 0.75 familiar, ≥ 0.70 new; false alarms ≤ 2%; kept labels ≥ 60% correct | **Not met** (0.55, 0.59); loop not run |
+| L16† stage 1 | Security specialist on CTIBench | beats parent (V1) and general 7B (V2) on multiple choice and CWE by ≥ 0.02; fresh-CVE check (C) | Met; **not met**; met. Overall **not shown** |
+| L16† stage 2 | Topic router | ≥ 95% of CTIBench items to specialist (R1); ≤ 2% of non-security (R2) | Met; **not met** |

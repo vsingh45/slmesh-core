@@ -3,6 +3,8 @@
 Source of every number: `research/results/block_l16_models.json` (stage 1, commit f5e13bb); plan, deviation and addition in
 `research/PLAN.md`, block L16. Stage 2 numbers: `research/results/block_l16_mesh_check.json` and `block_l16_mesh.json`.
 
+**Added to DRAFT.md on 2026-12-04** (Section V-G and related places); the draft now supersedes the wording below.
+
 ## Suggested placement in DRAFT.md
 - V. Results: new subsection "RQ6: Is a security specialist model a worthwhile mesh node? (registered, L16)".
 - IV.A / IV.B: add the data and models below. VII: add the threats. Appendix: add the verdict row. Abstract and VIII: one sentence.

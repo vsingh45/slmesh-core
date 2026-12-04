@@ -4,7 +4,7 @@
 | File | What it is |
 |---|---|
 | `DRAFT.md` | First full draft (IEEE style): abstract to appendix, tables filled in |
-| `references.bib` | 15 references, checked by web search on 2026-11-29 and 2026-11-30 |
+| `references.bib` | 19 references, checked by web search on 2026-11-29, 2026-11-30 and 2026-12-04 |
 | `PAPER_BRIEF.md` | Claims allowed and not allowed, with the full experiment log as Appendix A |
 | `results/` | The result files the numbers come from |
 
@@ -21,14 +21,14 @@ If the draft and a result file disagree, the result file wins.
 - [ ] Authors, affiliations, venue, page limit; move to the venue's template.
 - [ ] Related work is thin: search the three topics named in Section II and say what is new. Novelty is currently weak; the
       strongest angle is the registered negative results.
-- [ ] Hand-check the synthetic labels (`research/synth/review_100.csv`) or delete Section V-G.
-- [ ] Add citations for Qwen2.5, llama3.1 and MLX; confirm reference [15] covers Foundation-sec 1.1; verify the SMS dataset
+- [ ] Hand-check the synthetic labels (`research/synth/review_100.csv`) or delete Section V-H.
+- [ ] Add citations for MLX, the National Vulnerability Database, CyberMetric and Dolly; confirm reference [15] covers Foundation-sec 1.1; verify the SMS dataset
       overlap remark.
 - [ ] Section V-F needs recent work on label filtering with large language models before any novelty claim.
 - [ ] Verify every reference against the publisher; complete the author lists marked "and others".
 - [ ] Renumber references in order of first citation (use BibTeX in the venue template).
 - [ ] State code and data availability, and the AI-use disclosure the venue requires.
-- [ ] Decide whether V-H (library reproducibility) moves to an appendix.
+- [ ] Decide whether V-I (library reproducibility) moves to an appendix.
 
 ## Suggested figures (not yet drawn)
 1. System diagram: planner, judges, cascade, guard and retraining loop.
@@ -55,3 +55,11 @@ Reference details come from search-result summaries, not from reading the papers
 
 ## L15 (second attempt at the label check; added 2026-12-01)
 Registered and run once; the gate was NOT passed, so there is no loop result. Present it as a second, failed attempt in V-F (paragraph after the L14 verdict), never as a first try. Do not report P2's registered recall of 0 as a finding: it is a parsing fault (stray `<|im_end|>`), explained in the paper and in PLAN.md. Do not claim that a fuller prompt "fixes" the misses: it raised recall and false alarms together. Source: `results/block_l15_gate.json`, PLAN.md block L15.
+
+## L16 (security specialist on CTIBench; added 2026-12-04)
+Section V-G. Registered verdict "not shown" (V2 and R2 failed): state it next to the gains, in the abstract too. The routing stage
+ran after the first-stage result was known. Do not claim: that the specialist beats general models; that its gain over its parent
+is all due to security training; that the routed mesh is better than the general model (0.637 against 0.618 has no interval and
+rests on an equal weighting chosen by us); that it finds vulnerabilities in code. Using it for CWE mapping only is a new
+hypothesis. Sources: `results/block_l16_models.json`, `block_l16_mesh_check.json`, `block_l16_mesh.json`, PLAN.md block L16.
+The Foundation-sec report's own reported margins were seen only in search summaries and are not quoted.

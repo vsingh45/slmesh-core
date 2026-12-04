@@ -2024,3 +2024,8 @@ Stage 2 cannot change this verdict.
   kept in `~/slmesh-work/l16/router`, sha256 f1d7d4f8...1436.
 - The check ran partly on battery power; its replies matched. The optional LoRA arm was not run. No threshold, pool or model was changed
   after seeing these results.
+
+#### L16 correction to addition 2 (written 2026-12-04, found while checking the paper's numbers)
+Addition 2 gives "replies without any letter: Cisco 25 of 2,500, Llama 163". The 25 are the Cisco replies that were cut off before a letter;
+7 more Cisco replies were complete but had no letter, 32 in all (Llama: all 163 were cut off). The gap is 5.2 points counting all, 5.5 counting
+the cut-off ones. The registered rule, the re-asked items and every score are unaffected.

@@ -6,8 +6,8 @@ verbatim from `research/PLAN.md`. **Where Part 1 and Appendix A or a result file
 ## 0. Rules for the writer (do not break these)
 
 1. Label every result REAL, SYNTHETIC or SIMULATED. Never present simulated or synthetic numbers as real.
-2. Experiments L2 to L15, M1 and M2 were pre-registered and run once. Report each criterion's verdict as registered,
-   including failures. Say which follow-ups were motivated by earlier results (L2, L4, L8, L9, L11, L13, L14, L15 are).
+2. Experiments L2 to L16, M1 and M2 were pre-registered and run once. Report each criterion's verdict as registered,
+   including failures. Say which follow-ups were motivated by earlier results (L2, L4, L8, L9, L11, L13, L14, L15, L16 are).
 3. Blocks A to K and M0 were not pre-registered in that form (K's protocol was fixed in advance in block J). Call them
    exploratory or descriptive.
 4. Do not invent citations, numbers, baselines or experiments. Verify every reference before citing it.
@@ -36,6 +36,7 @@ Example title: *When Does Routing Help? Cheap Baselines, Confidence Thresholds a
 | C9 | No cheap text-only learned router beat a dev-tuned confidence threshold under shift | Registered, one run | M2 stage 1 |
 | C10 | A second model vetoing training labels raised familiar-test macro-F1 by 0.073 under 20% random flips, but the registered verdict is NOT SHOWN TO WORK (one harmful update) and it was worse than no check on new intents | Registered, one run; state the verdict with the gain | L14 |
 | C11 | A second attempt with a fuller Cisco prompt did not pass its registered gate: fresh-data security recall 0.55 familiar / 0.59 new intents against bars of 0.75 / 0.70; fuller prompts caught more but raised false alarms to 3.5% and 7.6% (cap 2%); loop not run | Registered, one run; second attempt, say so; P2's all-unparsed answers are a parser fault | L15 |
+| C12 | Foundation-sec 1.1 8B beat its parent Llama-3.1-8B on CTIBench (multiple choice +0.161, CWE +0.135; held on 500 newer CVEs) but not Qwen2.5-7B on multiple choice (+0.010; CWE +0.096); the topic router sent 99.7% of CTIBench items and 6.5% of held-out non-security items to it (cap 2%); registered verdict NOT SHOWN | Registered, one run; state the verdict with the gains; the routed-mesh figure (0.637 against 0.618) is reported only, no interval | L16 |
 
 **Must NOT be claimed:** that RL routing was evaluated (it was not); that Agent Lightning improves anything; that the system
 learns from implicit feedback in practice; that guards make learning safe; that SLM meshes beat large models in general;
@@ -126,6 +127,11 @@ established; bf16 ruled out as the cause; seed noise is large.
 Cisco check 0.879 / 0.781; Cisco's own labels 0.852 / 0.749; small-model check 0.689 / 0.460 (never updated). Orders with a
 harmful update on the familiar test: 4, 1, 1, 0. Better (+0.073, CI 0.057 to 0.089) met; no harmful update NOT met; learns
 new intents met. Files `block_l14_gate.json`, `block_l14_loop.json`.
+
+**L16 (REAL CTIBench, NVD and MMLU).** Accuracy, Foundation-sec / Llama-3.1-8B / Qwen2.5-7B: multiple choice 0.636 / 0.475 / 0.626;
+CTI-RCM 0.704 / 0.573 / 0.596; CTI-RCM-2021 0.656 / 0.518 / 0.573; fresh 2026 CVEs 0.506 / 0.358 / 0.392; non-security MMLU 0.524 /
+0.396 / 0.650. Routing: R1 0.997 (met), R2 0.065 (not met). Files `block_l16_models.json`, `block_l16_mesh_check.json`,
+`block_l16_mesh.json`.
 
 ## 6. Threats to validity (include these)
 
@@ -2014,3 +2020,199 @@ Disclosed, not changing the verdict:
   alarms to 3.5% and 7.6%. The registered 2% cap, set before the run, is what excluded them. A different cap would be a new
   registration on new data, not a reading of this result.
 - No prompt change, re-parse or second run is made for L15. The 71 CONFIRM security messages give a wide interval, as warned.
+
+### Block L16: PRE-REGISTRATION of Cisco as a specialist node on CTIBench tasks (REAL CTIBench, fresh NVD CVEs, MMLU look-alikes; written and committed BEFORE any L16 answer exists)
+Approved by the author on 2026-12-01, with six conditions written by the author (parent model as the main comparison; prompts and metrics fixed, no tuning; full task sets scored exactly, power computed beforehand; a fresh post-release CVE set against training overlap; two separate results, model against model and the whole mesh; an optional tuned Qwen3-0.6B LoRA arm). Source draft: `PLAN_L16_DRAFT.md` (version 3). Helpers: `ctibench_l16.py`. Nothing has been run.
+
+#### 0. Why, and disclosure
+L14 and L15 used Cisco's Foundation-sec 1.1 8B on a task it is not built for (bank customer messages) and found no gain. A topic
+router can send security messages to Cisco (accuracy 0.91 on a fresh synthetic set, `examples/security-routing/`), but Cisco's
+free-text answers on those messages were not shown better than Qwen2.5-7B's (17 against 23, p 0.43, one AI judge, synthetic messages).
+This block tests Cisco **where its own report claims an edge** (CTIBench: above its parent Llama-3.1-8B by more than 3 points on
+question answering, above GPT-4o-mini by 6.1 on CVE-to-weakness mapping; from search summaries, not read in full). The tasks, prompts,
+metrics and thresholds are fixed here, before any answer exists; no prompt tuning. **The result is final: if Cisco shows no edge here,
+the Cisco line stops and that is reported.** Scope: vulnerability and threat-intelligence knowledge, not finding bugs in source code.
+Licence: CTIBench is CC BY-NC-SA 4.0 (dataset card and repository): fine for this research, not redistributed here (files stay in
+`~/slmesh-work`, only ids, scripts and results are committed), cited.
+
+#### 1. Two separate results
+- **(a) Model against model.** V1 (main): Cisco against **Llama-3.1-8B-Instruct**, the model it was built from, so any gain comes from
+  the security training. V2 (second): Cisco against **Qwen2.5-7B-Instruct**, the strongest general local model.
+- **(b) The whole mesh.** Does the router send CVE-style and exam-style security inputs to Cisco, keep other inputs away, and what is
+  the end-to-end accuracy against always-Qwen and always-Cisco?
+
+#### 2. Data
+| Set | Source | Items | Used for |
+|---|---|---|---|
+| CTI-MCQ | CTIBench, whole file | 2,500 | accuracy (judged) |
+| CTI-RCM + CTI-RCM-2021 | CTIBench, both whole files, pooled | 1,000 + 1,000 | CWE accuracy (judged) |
+| CTI-VSP | CTIBench, whole file | 1,000 | CVSS score error (reported, not judged) |
+| **Fresh CVEs** | NVD API: published 2026-01-01 to 2026-11-30, after Cisco 1.1's release on 2025-11-20 and after the training cut-offs of all three models; drawn uniformly over weeks, seed 0 | 500 | contamination check (RCM and VSP) |
+| LoRA training CVEs | NVD, published 2022 to 2024, seed 0, **minus every CVE id in CTIBench or the fresh set** | 3,000 | optional arm (section 6) |
+Fresh and training CVEs keep only: one distinct specific CWE in the NVD record (the Primary entry; `NVD-CWE-Other` and `noinfo` are dropped), an
+English description, and a CVSS v3.1 vector. Labels are NVD's own and are noisy (many come from the issuing vendor); counts after
+filtering are reported. Their prompts are CTIBench's RCM and VSP prompts with the description replaced.
+
+#### 3. Prompts, answers, metrics (fixed)
+- Prompts: the dataset's own `Prompt` column, verbatim. Temperature 0. Chat template of each model. Maximum new tokens: 16 (MCQ), 512 (RCM),
+  640 (VSP; the prompts ask for a short justification first). Cisco: llama-server, GGUF Q4_K_M, as in L14. Llama and Qwen: Ollama
+  (`llama3.1:8b`, `qwen2.5:7b-instruct`, Q4_K_M, digests recorded). All local, one model at a time, answers cached.
+- Parsing and scoring as in `ctibench_l16.py`: first standalone A to D; last `CWE-n`; last complete valid CVSS v3 vector. Unparsable
+  answers count as wrong (MCQ, RCM) or as a score error of 10 (VSP); their share is reported. VSP: mean absolute difference of the base
+  score (CTIBench's metric, computed from the vectors with the tested CVSS 3.1 formula) and the share of the 8 fields matched.
+
+#### 4. Analysis and criteria
+Paired bootstrap (10,000 resamples, seed 0), 95% percentile intervals, on items answered by both models.
+- **A task passes** when the interval for (Cisco minus other model) is above 0 **and** the measured gain is at least +0.02.
+- **V1** passes when MCQ **and** pooled RCM pass against Llama-3.1-8B. **V2** passes when they pass against Qwen2.5-7B.
+- **C (contamination):** on the fresh CVEs, Cisco minus Llama (RCM accuracy) is positive and at least half its gain on CTI-RCM; its interval is
+  reported (500 items cannot make it significant). If V1 passes but C fails, the edge may be training overlap and is not accepted.
+**Power** (chance that a true +0.03 gain passes; discordant share = items where exactly one model is right; from `power_table()`):
+| items | 0.1 | 0.2 | 0.3 | 0.4 |
+|---|---|---|---|---|
+| 1,000 | 0.84 | 0.57 | 0.41 | 0.32 |
+| 2,000 (pooled RCM) | 0.92 | 0.84 | 0.69 | 0.57 |
+| 2,500 (MCQ) | 0.94 | 0.87 | 0.78 | 0.66 |
+So MCQ is adequately powered unless the models disagree on nearly half of the items, RCM is borderline at 0.3, and the fresh set (500) is
+not powered for significance. After the run the real discordant share is computed: a failed task is called **inconclusive** (power below 0.8
+at the observed share) or **no edge of 3 points** (otherwise). Either way the verdict is "not shown".
+
+#### 5. Stage 2: the mesh (b), run only if V1 passes
+1. Add answer modes (`mcq`, `cwe`, `cvss`) to the security node, with tests; check on 50 items per task that the mesh's answers equal the cached
+   stage-1 answers (same prompt, temperature 0).
+2. Retrain the topic router on: CVE descriptions from the LoRA training CVEs and CyberMetric-2000 exam questions (already downloaded) as
+   "security"; as "other", non-security multiple-choice questions of the same format: MMLU (`cais/mmlu`, MIT licence, `all/test` parquet 3.5 MB), every subject except `computer_security`, 1,500 questions drawn with seed 0, formatted with the CTI-MCQ prompt; 1,000 for router training and 500 held out (the 500 are also answered by Qwen2.5-7B, against MMLU's answer key, for E), Dolly, Banking77, ham SMS and the 400 synthetic task messages. Held out
+   and never trained on: all CTIBench and fresh items, the 44 and 58 hand- or AI-written messages.
+3. **R1:** at least 0.95 of the CTIBench items reach Cisco. **R2:** at most 0.02 of held-out non-security items reach Cisco. One run, threshold 0.5.
+4. **E (reported, not judged):** on a mixed stream (all test items plus as many non-security items), accuracy of the routed mesh (security
+   to Cisco, rest to Qwen2.5-7B) against always-Qwen2.5-7B and always-Cisco, computed from the cached answers.
+
+#### 6. Optional arm, stage 3: a tuned small node against the vendor specialist
+Qwen3-0.6B LoRA (the L5 settings, seed 0, one run) trained on the 3,000 LoRA CVEs to output the CWE id, then scored on pooled CTI-RCM and the fresh
+CVEs. **Reported, not part of the verdict**: does a tuned 0.6B node match Cisco and the two 7B-8B models on CWE mapping, at about a fiftieth of the
+size? Its output format is short (a CWE id), unlike the CTIBench prompt, which is stated beside the result. Not run while another model is.
+
+#### 7. Verdict
+"Cisco is a worthwhile specialist node" only if **V1, V2, C, R1 and R2 all hold**. Otherwise: not shown, which condition failed, and whether
+inconclusive. No other prompts, models, samples or thresholds are tried after seeing results; one run per stage; a crash resumes from its cache.
+
+#### 8. What could make it fail
+- The reported edge is about 3 points and may not exist for the 1.1 Instruct model against Llama-3.1-8B-Instruct.
+- Qwen2.5-7B is newer than Cisco's parent and may simply be better (V2).
+- Prompt-format and chat-template differences between runtimes; answers cut at the token limit.
+- Overlap with training data (C addresses it only partly; 500 fresh items are few and NVD labels are noisy).
+- The router may pass R1 on style alone; the format-matched negatives are there to expose that.
+
+#### 9. Cost and time
+Local only: no rental, no model download; data is megabytes (CTIBench about 6 MB, NVD a few tens of MB). Estimated answer time from earlier
+runs (about 10 s per long answer): Cisco about 12 hours (MCQ, both RCM files, VSP, fresh RCM and VSP); Llama-3.1-8B about 12 hours;
+Qwen2.5-7B about 7 hours (MCQ, both RCM files and fresh RCM only; VSP is not judged); LoRA arm under 1 hour. **About 30 to 35 hours of machine
+time, over several nights, resumable.** The Mac has about 2.6 GB of disk free: cached answers are small, but free space first.
+
+#### 10. Choices fixed at registration
+- Qwen2.5-7B answers CTI-MCQ, both RCM files, the fresh CVEs (RCM) and the 500 held-out MMLU questions; not CTI-VSP.
+- The optional LoRA arm (section 6) is included.
+- Fresh CVE window 2026-01-01 to 2026-11-30; LoRA training CVEs 2022 to 2024.
+- Non-security multiple-choice set: MMLU, as in section 5.
+- The result is final: if the verdict is "not shown", the Cisco line stops and this is reported. One run per stage; no setting changes after seeing results.
+
+#### L16 deviation 1 (2026-12-03, during the Cisco answers; nothing scored or read for accuracy)
+- Cisco's `llama-server` was restarted with `--cache-ram 0`, which turns off its host-memory prompt cache (8 GB by default). With the cache
+  full the process held about 9.7 GB, mostly compressed, and the run all but stopped (1 answer in about 14 minutes) after the Mac had also
+  run down its battery and slept briefly.
+- Model file, chat template, prompts, temperature, token limits and context size are unchanged. All sets before the fresh CVSS set, and its
+  first 74 answers, were produced with the cache on; the rest of the fresh CVSS set (reported only, not judged) with it off. The change is a
+  memory setting; bitwise identity of answers with and without it was not checked.
+- Correction, same day: after the restart the process held about 5.5 GB and about 7 GB of memory was free, but generation stayed at about
+  1.3 tokens a second (normally about 24) with a system load average near 300 and the CPU mostly idle. So the prompt cache explains the
+  memory use but is not the main cause of the slowdown, which looks like the state of the machine since it ran low on battery and slept.
+
+#### L16 addition 2: cut-off check on CTI-MCQ (written 2026-12-03, before any answer was scored; Qwen had not run)
+- Why: counting cut-off replies (not scoring them) showed that the registered 16-token limit on CTI-MCQ leaves very different numbers of
+  replies without any letter: Cisco 25 of 2,500, Llama-3.1-8B 163 of 2,500. Unparsed replies count as wrong, so this gap (5.5 points)
+  exceeds the +0.02 pass threshold. This addition is motivated by that count, which is a result of the run; it is disclosed as such.
+- What: after the registered answers, each of the three models is asked again every CTI-MCQ item whose reply was cut off (`truncated`),
+  whether or not a letter could be parsed, with the same prompt and settings and a limit of 512 new tokens. Same parser. A second reply
+  that is still cut off is scored as it is. One pass.
+- Rule: the registered MCQ comparison is reported unchanged. The same comparison is also computed with the second replies in place of the
+  cut-off ones. MCQ counts as passed in V1 (and in V2) only if it passes BOTH ways. The check can only make passing harder.
+- Not covered: held-out MMLU (reported only), the CWE sets (limit 512) and the severity sets (reported only).
+
+#### L16 stage 1 RESULT (REAL data; run 2026-12-02 to 2026-12-04; scored once, 2026-12-04, `l16_analyse.py`; `results/block_l16_models.json`)
+**V1 holds, V2 fails, C holds. By section 7 the verdict is therefore "not shown": V2 failed on CTI-MCQ, labelled "no edge of 3 points".**
+Stage 2 cannot change this verdict.
+
+| accuracy | Cisco | Llama-3.1-8B (parent) | Qwen2.5-7B |
+|---|---|---|---|
+| CTI-MCQ (2,500), as registered | 0.636 | 0.475 | 0.626 |
+| CTI-MCQ, cut-off replies replaced (addition 2) | 0.637 | 0.492 | 0.626 |
+| CTI-RCM (1,000) | 0.704 | 0.573 | 0.596 |
+| CTI-RCM-2021 (1,000) | 0.656 | 0.518 | 0.573 |
+| Fresh 2026 CVEs, RCM (500) | 0.506 | 0.358 | 0.392 |
+| MMLU held out (500, non-security) | 0.524 | 0.396 | 0.650 |
+
+| Cisco minus other, paired bootstrap | gain | 95% interval | label |
+|---|---|---|---|
+| Llama: MCQ | +0.161 | +0.140 to +0.182 | pass |
+| Llama: MCQ, cut-off check | +0.146 | +0.124 to +0.167 | pass |
+| Llama: pooled RCM | +0.135 | +0.116 to +0.153 | pass |
+| Qwen: MCQ | +0.010 | -0.009 to +0.029 | no edge of 3 points |
+| Qwen: MCQ, cut-off check | +0.011 | -0.008 to +0.030 | no edge of 3 points |
+| Qwen: pooled RCM | +0.096 | +0.075 to +0.116 | pass |
+
+- C: fresh-CVE gain over Llama +0.148 (interval +0.108 to +0.188) against +0.131 on CTI-RCM; met.
+- CTI-VSP (reported, not judged), mean absolute score error, Cisco against Llama: CTIBench 1.88 against 1.86 (difference interval -0.14 to
+  +0.18); fresh CVEs 2.49 against 1.78 (+0.45 to +0.97, Cisco worse). Cisco had no parsable vector on 6.0% and 11.4% of these (Llama 0.4% and
+  0%); each counts as an error of 10, which could account for much of the fresh-set gap. Field match: 0.72 against 0.71; 0.66 against 0.70.
+- Replies without a parsable answer, CTI-MCQ: Cisco 1.3%, Llama 6.5%, Qwen 0%. CWE sets: at most 1.1% for every model.
+- MMLU held out: Cisco is also +0.128 above Llama on non-security questions, so not all of the gain over the parent is shown to be specific
+  to security. Llama had no parsable letter on 29% of these (16-token limit; Cisco 11%), and addition 2 does not cover this set, so that gap
+  is not interpretable. Against Qwen, Cisco is -0.126.
+- Run notes: besides deviation 1, the Mac lost power during the Llama run (2026-12-03) and the Qwen run (2026-12-04, RCM-2021, followed by a
+  slow period and a restart). Each run resumed from its answer cache; bitwise identity across restarts was not checked.
+- Not run: stage 2 (R1, R2, E; permitted by section 5 because V1 holds) and the optional LoRA arm (section 6). Whether to run them is the
+  author's decision, in view of section 10 (verdict "not shown": the Cisco line stops).
+
+#### L16 stage 2: details fixed before running (written 2026-12-04, after the stage-1 result, before any stage-2 code ran)
+- Run at the author's request ("Run routing test") after stage 1 gave "not shown". Section 5 permits it because V1 holds. **It cannot change
+  the stage-1 verdict**: whatever R1, R2 and E show, "Cisco is a worthwhile specialist node" stays not shown (V2 failed).
+- Section 5 leaves some points open; they are fixed here:
+  - Answer modes are three adapters of the security node (`security_mcq`, `security_cwe`, `security_cvss`): the request text is the single
+    user turn; token limits 16, 512, 640 set on the node. The 50 check items per task are drawn with seed 0 from CTI-MCQ, CTI-RCM and
+    CTI-VSP. The check compares the raw reply text with the cached stage-1 reply and reports the number equal. A difference caused by a bug
+    in the new code may be fixed and the check repeated, disclosed; any other difference is reported as it is.
+  - Router training pool. Security: all LoRA training CVE descriptions as they are; all CyberMetric-2000 questions in the CTI-MCQ prompt
+    layout (so both classes have multiple-choice text of the same format); the security half of the 400 synthetic messages. Other: the 1,000
+    MMLU router-training questions; 1,500 Banking77 train messages, 1,500 Dolly instructions without a security word and 600 ham SMS (the
+    sizes and filter of `scripts/train_topic_router.py`); the other half of the synthetic messages. Smishing SMS are not used (section 5
+    does not list them). Any pool text equal to one of the 44 or 58 test messages, or any CyberMetric question or CVE description found in a
+    CTIBench or fresh prompt, is removed and counted.
+  - Split, as in the earlier router script: the pool without MMLU and synthetic is shuffled (seed 0), 80% trained on, 20% held out; the
+    synthetic messages likewise (seed 1), training copies repeated 5 times. MMLU keeps its fixed 1,000 / 500 split. Trainer: `tfidf-lr`
+    (seed 0). One run, threshold 0.5.
+  - R1 is measured on the 5,500 CTIBench items (MCQ, both RCM files, VSP), as the topic planner would route their prompts; the fresh CVE
+    prompts are reported beside it. R2 is measured on all held-out non-security items together (500 MMLU plus the held-out other pool and
+    synthetic messages); shares by source and on the 44 and 58 messages are reported.
+  - E: security items are the 5,000 with an accuracy and a Qwen answer (MCQ as registered, both RCM files, fresh RCM; not VSP). Non-security
+    items with an answer from both models are only the 500 held-out MMLU questions, so "as many" is done by giving the two groups equal
+    weight: E = (mean over security items + mean over the 500) / 2, each item answered by Cisco if routed there, else by Qwen2.5-7B.
+
+#### L16 stage 2 RESULT (REAL data; run once, 2026-12-04; `results/block_l16_mesh_check.json`, `results/block_l16_mesh.json`)
+**R1 holds, R2 fails. The stage-1 verdict, "not shown", is unchanged; V2 and R2 are the failed conditions.**
+- Answer check: 150 of 150 replies through the mesh equal the cached stage-1 replies (50 each of CTI-MCQ, CTI-RCM, CTI-VSP). The node could
+  not parse 1 MCQ and 3 CVSS replies (those steps fail).
+- R1: 0.997 of the 5,500 CTIBench items routed to Cisco (needed 0.95): MCQ 0.994, the other files 1.000. Fresh CVE prompts: all.
+- R2: 0.065 of 1,253 held-out non-security items routed to Cisco (allowed 0.02): MMLU 0.148 (74 of 500), ham SMS 0.027, synthetic 0.024,
+  Dolly 0.014, Banking77 0.000.
+- Test messages (reported): security 15 of 22 and 24 of 30 sent to Cisco; other 0 of 22 and 0 of 28.
+- E (reported): equal-weight accuracy routed mesh 0.637, always Qwen2.5-7B 0.618, always Cisco 0.582. Security items: 0.641, 0.586, 0.641.
+  MMLU held out: 0.634, 0.650, 0.524. No interval was computed.
+- Router: trained on 9,479 entries (one CVE description or question removed as found in a held-out prompt); held-out security recall 0.976;
+  kept in `~/slmesh-work/l16/router`, sha256 f1d7d4f8...1436.
+- The check ran partly on battery power; its replies matched. The optional LoRA arm was not run. No threshold, pool or model was changed
+  after seeing these results.
+
+#### L16 correction to addition 2 (written 2026-12-04, found while checking the paper's numbers)
+Addition 2 gives "replies without any letter: Cisco 25 of 2,500, Llama 163". The 25 are the Cisco replies that were cut off before a letter;
+7 more Cisco replies were complete but had no letter, 32 in all (Llama: all 163 were cut off). The gap is 5.2 points counting all, 5.5 counting
+the cut-off ones. The registered rule, the re-asked items and every score are unaffected.
