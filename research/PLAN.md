@@ -2094,3 +2094,10 @@ Local only. Cisco 2,000 items about 4 to 5 hours, Qwen about 2 to 3 hours at nor
 #### Limits that will remain
 NVD labels are noisy; negatives and positives still come from different sources; no real user traffic; knowledge of vulnerabilities, not
 finding bugs in code.
+
+#### L17 routing result (REAL data; run once, 2026-12-04, before any L17 model answer; `results/block_l17_routing.json`)
+**R1 and R2 hold, so the model runs go ahead.** R1: 1.000 (CTI-RCM form) and 1.000 (plain form) of the 2,000 new CVE
+requests routed. R2: 0.0036 of 5,000 test negatives (banking77 0.008, cti_mcq 0.000, dolly 0.016, ham 0.012, mmlu 0.000). Threshold 0.02 (from dev: recall 1.000, false
+0.0073). Reported: bare descriptions routed 0.995; the 44 and 58 test messages 0.069.
+Reading: the very low threshold and near-perfect recall say that CVE descriptions are easy to tell from these negatives; the negatives hold
+no other request about a CVE, so this is not evidence that the router tells weakness mapping apart from other CVE questions.
