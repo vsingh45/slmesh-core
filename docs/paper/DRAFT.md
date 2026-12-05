@@ -2,7 +2,7 @@
 
 **[AUTHORS, AFFILIATIONS — to be supplied]** · **[VENUE — to be chosen; written in IEEE style]**
 
-*Draft, 2026-12-04. Bracketed notes marked WRITER or CITATION NEEDED must be resolved or removed before submission.*
+*Draft, 2026-12-05. Bracketed notes marked WRITER or CITATION NEEDED must be resolved or removed before submission.*
 
 ## Abstract
 
@@ -22,7 +22,11 @@ a security-specialised 8B model veto training labels raised macro-F1 under that 
 retraining without the check; a second attempt with a fuller checker prompt did not pass its pre-registered gate; and (vi) on a
 public cyber-threat-intelligence benchmark that security model was more accurate than the general model it was built from, but
 not than a general 7B model on multiple-choice questions, and the topic router that sent it work exceeded our limit on wrongly
-routed requests, so it was not shown to be a worthwhile specialist node. A planned
+routed requests, so it was not shown to be a worthwhile specialist node. A registered follow-up, which reopened a line that test's
+stop rule had closed, showed a narrower claim: on 2,000 new vulnerability descriptions the specialist mapped weaknesses more
+accurately than the general model (0.518 against 0.390) while a topic router kept other requests away from it. In a further
+registered end-to-end run, a 0.6B language-model router trained automatically by our tool sent only 1.7% of security requests
+to the specialist and earned less than a TF-IDF topic router, which in turn sent 44.7% of other requests to the specialist. A planned
 comparison of reinforcement-learned and supervised language-model routers was not run. The contribution is a set of
 bounded, mostly negative results with their protocols, not a new routing method.
 
@@ -49,6 +53,9 @@ included learning from implicit user feedback, which this paper does not study (
   experiments.)
 - **RQ6.** Is a security-specialised model a worthwhile node of such a mesh on the tasks it is built for? (Posed after the
   RQ5 experiments.)
+- **RQ7.** Is the specialist worth routing to for weakness mapping alone? (A follow-up to RQ6.)
+- **RQ8.** Does a small language-model router, trained automatically from a bake-off of the nodes, beat simpler routers on
+  fresh items?
 
 Our contributions are:
 
@@ -64,6 +71,10 @@ Our contributions are:
    criterion, with a measured cost on new intents (V-F).
 6. A registered test of a security-specialised model as a mesh node, against both its parent model and a strong general
    model, with a topic router in front of it (V-G).
+7. A registered follow-up showing that routing only weakness mapping to the specialist raises accuracy on new
+   vulnerabilities (V-H), with the limits of that claim.
+8. A registered negative result for an automatically trained language-model router, and the failure of the TF-IDF router
+   beside it on kinds of text its examples did not contain (V-I, V-J).
 
 We do not claim that cascades, threshold routing or guard sets are new.
 
@@ -110,6 +121,11 @@ For V-G we added two parts. A *topic planner* chooses the security judge from a 
 text, before any language model is called. The security judge also gained *answer modes*, in which the request is passed on
 unchanged and the reply is read as a multiple-choice letter, a weakness (CWE) identifier or a CVSS severity vector.
 
+For V-I the tool gained a one-command *automatic mode*: it splits labelled examples into training, development, guard and test
+parts, asks every node each training item once (the *bake-off*), fine-tunes the small node, builds a skill-table bandit and a
+language-model router from the bake-off, and deploys only what the guard accepts. After that run a *simple mode* was added in
+which the examples carry only a domain label and one TF-IDF model per specialist routes (V-J).
+
 Unless stated otherwise, the reward for one message is +1 for a correct verdict, −1 for a missed scam and 0 for a false
 alarm, minus 0.3 × c / 40, where c is a relative cost in "cost units". Cost units are fixed per model (small model 1,
 security and 7B models 8, TF-IDF 0.05, large model 40 in simulation). They are not measurements of money, energy or time.
@@ -126,6 +142,8 @@ security and 7B models 8, TF-IDF 0.05, large model 40 in simulation). They are n
 | Router folds from Banking77 | Real text, our grouping | 13,078 messages in six intent-disjoint folds, one security intent per fold (1,039 security messages) |
 | CTIBench [16] | Real benchmark | Multiple choice (2,500), CVE-to-CWE (two files of 1,000), CVSS vector (1,000) |
 | Fresh CVEs from the National Vulnerability Database [CITATION NEEDED] | Real; labels as published | 500, published 2026-01-01 to 2026-11-30, drawn over weeks from 5,918 candidates |
+| For V-H: new 2026 CVEs not used in V-G, MMLU questions not used there, CTIBench multiple choice, Dolly, Banking77, SMS ham | Real | 2,000 CVEs for accuracy, 500 for router development; 5,000 non-CWE test items |
+| For V-I: further 2026 CVEs, MMLU, Banking77 test, Dolly, SMS ham | Real | 1,600 labelled examples given to the tool; 1,800 test items (600 CVE, 300 MMLU, 300 Banking77 graded; 300 Dolly, 300 ham without a right answer) |
 | MMLU [19], all subjects but computer security | Real | 1,000 router training, 500 held out as non-security questions |
 | Router training for V-G: CVE descriptions (2022–2024), CyberMetric questions, Dolly instructions [CITATION NEEDED], Banking77, SMS ham, AI-written messages | Real and **synthetic** | 9,479 entries after an 80/20 split (synthetic training copies repeated five times) |
 | SAM and finance rule sets | **Synthetic** | Facts invented, labels from rules, text written by llama3.1:8b; **labels not hand-checked** |
@@ -153,9 +171,9 @@ removing near-duplicates of the test and guard sets. All runs used one Apple-sil
 
 ### C. Protocol
 
-For blocks L2–L16, M1 and M2 (project identifiers), the setup, criteria and rule of one run were written into the project
+For blocks L2–L18, M1 and M2 (project identifiers), the setup, criteria and rule of one run were written into the project
 log and committed to version control before the run. These registrations were **not** deposited in an external registry.
-Follow-ups motivated by earlier results are L2, L4, L8, L9, L11, L13, L14, L15 and L16, and are marked †. Crashed runs were resumed from
+Follow-ups motivated by earlier results are L2, L4, L8, L9, L11, L13, L14, L15, L16 and L17, and are marked †. Crashed runs were resumed from
 caches; the log records each such event. The cascade study on SMS (block K) fixed its protocol in advance; the remaining SMS
 and simulation blocks are **exploratory**. Router comparisons use a paired cluster bootstrap over the 77 intents (10,000
 resamples) with 95% intervals. Intervals over seeds are t-intervals.
@@ -448,7 +466,81 @@ MMLU questions, 2.7% of ordinary SMS, 2.4% of AI-written messages, 1.4% of Dolly
 **Verdict as registered: not shown** (V2 and R2 failed). The routed mesh scored 0.019 above always using the general model on
 this equally weighted mix; no interval was computed, the weighting is ours, and this was not a criterion.
 
-### H. Adaptation to a rule change (synthetic data, registered, L2†–L4†)
+### H. RQ7: Routing only weakness mapping to the specialist (registered, L17†)
+
+L16's registration said that after "not shown" the specialist line would stop. L17 **reopened it** with a narrower claim,
+suggested by L16's results: that sending requests to map a vulnerability description to a weakness class to Foundation-sec,
+and everything else to Qwen2.5-7B, is more accurate than Qwen alone without sending other requests to the specialist. L16's
+verdict stands. Half of the 2,000 new CVEs were asked in the CTI-RCM prompt and half as a plain question. A TF-IDF topic router
+was trained for this (threshold 0.02, the lowest keeping false routing on a development set at or below 1%). Criteria, all
+required: (A) the specialist's gain on CWE accuracy has a paired bootstrap 95% interval above zero and is at least 0.02; (R1) at
+least 95% of the CWE requests reach it in each form; (R2) at most 2% of non-CWE items do, and at most 5% of each source. The
+routing criteria were run first, with no language model.
+
+**Table XI. L17, 2,000 new CVEs**
+
+| Prompt form | Foundation-sec 8B | Qwen2.5-7B | Gain [95% interval] |
+|---|---|---|---|
+| Both | 0.518 | 0.390 | +0.128 [0.105, 0.152] |
+| CTI-RCM prompt | — | — | +0.117 [0.084, 0.150] |
+| Plain question | — | — | +0.138 [0.105, 0.171] |
+
+R1 was 1.000 in both forms and R2 0.0036 of 5,000 items. **Verdict: shown.** About half of the specialist's answers are still
+wrong. The very low threshold with near-perfect recall says that CVE descriptions are easy to tell from these non-CWE items; the
+latter contain no other request about a CVE, so the router is not shown to separate weakness mapping from other questions about
+a vulnerability.
+
+### I. RQ8: An automatically trained router against simpler ones (registered, L18)
+
+The tool ran once on 1,600 labelled examples with three nodes: Qwen3-0.6B (fine-tuned by the tool; cost 1), Foundation-sec 8B
+(cost 8) and Qwen2.5-7B (cost 8). The router was Qwen3-0.6B fine-tuned with mlx-lora to name the cheapest node that had
+answered correctly in the bake-off. It was compared on 1,800 fresh items with a TF-IDF topic router, a skill-table bandit, the
+best single node chosen on training and development data, and an oracle. Reward was correctness minus 0.3 × cost / 40 on the
+1,200 graded items. Criteria, all required for the trained router: at least 95% of 600 security items to the specialist; at
+most 2% of 1,200 other items to it; and reward above the best baseline by at least 0.02 with a paired bootstrap 95% interval
+above zero.
+
+**Table XII. L18, 1,800 test items**
+
+| Router | Reward (1,200 graded) | Security to specialist | Other to specialist |
+|---|---|---|---|
+| Trained Qwen3-0.6B | 0.502 | 1.7% | 0.2% |
+| TF-IDF topic router | 0.539 | 100% | 44.7% |
+| Skill-table bandit | 0.533 | 0% | 0% |
+| Best single node (small) | 0.453 | 0% | 0% |
+| Oracle (upper bound) | 0.740 | — | — |
+
+**Verdict: not shown.** The first and third criteria failed; the trained router's reward was 0.037 below the TF-IDF router's
+(95% interval −0.068 to −0.007). The guard had rejected it during the run. Accuracy on the graded items for the fine-tuned small
+node, Foundation-sec and Qwen2.5-7B was 0.500, 0.577 and 0.440 on CVEs in the CTI-RCM prompt, 0.413, 0.467 and 0.373 on CVEs
+asked plainly, 0.367, 0.610 and 0.687 on MMLU, and 0.563, 0.607 and 0.673 on Banking77.
+
+The TF-IDF router's threshold (0.02) had passed its development check, but the development data held no casual text: on the
+test items it sent 96% of ordinary SMS messages, 81% of Dolly instructions, 1.3% of MMLU questions and no Banking77 query to the
+specialist. Reward counted graded items only and so did not charge this. A likely cause of the trained router's failure is that
+its labels came from the bake-off of the fine-tuned small node on the rows it had been fine-tuned on (security accuracy 0.624
+there against 0.443 on development data); this was found after the run and was not tested.
+
+Departures, all recorded in the project log: two code corrections made after registration and before any result existed (a
+near-duplicate filter that removed most templated rows; a model reply loop treated as a server failure), and one correction to
+the scoring script after all answers had been collected and before any test score was computed (row identifiers that differed by
+surrounding whitespace). No model was asked anything again.
+
+### J. After the registered runs: changes to the tool (exploratory)
+
+None of the following was registered; each was prompted by results already seen.
+
+- *A higher threshold.* With a threshold of at least 0.5, as the simple mode uses, a TF-IDF router trained on L18's split sent
+  600 of 600 security items and 5 of 1,200 other items of the L18 test set to the specialist.
+- *Writing style, not topic.* A simple-mode router whose security examples were all vulnerability descriptions routed its own
+  held-out test correctly (330 of 330) but would have sent 1 of 2,000 CyberMetric security questions to the specialist.
+- *A guard that could not be beaten.* After 55 of those questions were returned as feedback, the retrained router, which would
+  have taken 1,035 of the other 1,945, was rejected: the live router already scored 1.000 on the fixed guard set. The tool now
+  keeps about 30% of feedback texts for the guard set and never trains on them. Replaying the same 55 items, the retrained
+  router was accepted and took 798 of the 1,945; on L18's test items it sent 2 of 1,200 non-security items to the specialist.
+  This replay reuses the data that exposed the fault and is not evidence of how well the change generalises.
+
+### K. Adaptation to a rule change (synthetic data, registered, L2†–L4†)
 
 These results use synthetic, unverified labels and should be read as a behaviour check only. A hashing n-gram linear learner
 received feedback after a rule change in two domains. Guarded online updates raised accuracy on the changed finance cases
@@ -460,7 +552,7 @@ criterion after a second attempt but scored below the majority-class accuracy on
 
 [WRITER: if the synthetic labels are not hand-checked before submission, move this subsection to an appendix or delete it.]
 
-### I. Reproducibility across training libraries (registered, L12, L13†)
+### L. Reproducibility across training libraries (registered, L12, L13†)
 
 The same data and hyperparameters were used to train the SMS model with two libraries (mlx-lora and a PyTorch/PEFT
 implementation). Untrained scorers agreed on 97 of 100 decisions (bar 98). Trained adapters agreed on 87 of 100, with guard
@@ -494,7 +586,14 @@ only the final score. Whether a filter that treats unfamiliar messages different
 **A specialist has to beat the best generalist, not only its parent.** The security model's advantage over the model it was built
 from was large and held on newer vulnerabilities, but a general 7B model of a different family matched it on multiple-choice
 questions and was clearly better on other questions. Its remaining advantage was in mapping descriptions to weakness classes.
-Routing to it for that task alone is a hypothesis suggested by these results and would need a new test.
+Routing to it for that task alone was a hypothesis suggested by these results; a new registered test then supported it (V-H).
+
+**A development set without a kind of text cannot protect against it.** In L18 a very low router threshold passed its check
+because no casual text was in the development data, and the same lesson recurred when all security examples were of one writing
+style (V-J). Routing scores on held-out items of the same sources say little about new ones.
+
+**A fixed guard can stop learning.** Once the live model is perfect on it, no candidate can be accepted, however much better it
+is on new kinds of request.
 
 ## VII. Threats to Validity
 
@@ -521,6 +620,11 @@ during two runs, which resumed from cached replies without a check that replies 
 non-security examples come from different sources, so it may separate sources as much as topics, and multiple-choice format was
 its main confusion. These tasks test knowledge about vulnerabilities, not finding them in source code.
 
+*Follow-up and end-to-end tests (V-H to V-J).* L17 reopened a line closed by L16's stop rule, after its results were known.
+Its negatives hold no other question about a CVE. L18 is one run with one seed; its router labels were affected as described in
+V-I, and its scoring script was corrected after the answers existed. The observations in V-J are exploratory, reuse data already
+seen, and rest on one security dataset.
+
 *Scope.* No reinforcement-learned router was evaluated. A training pipeline for one was later exercised on toy tasks only and
 produced no result.
 
@@ -532,7 +636,8 @@ shift, or that any tested acceptance rule made retraining under noisy labels bot
 veto training labels improved accuracy under random label noise but failed our safety criterion and slowed learning of new
 intents. A security-specialised model beat its parent on threat-intelligence tasks but was not shown to be worth adding
 beside a strong general model: it did not beat that model on multiple-choice questions, and our router sent it too many other
-requests. Next steps are a
+requests. For weakness mapping alone, a follow-up showed a gain from routing to it. A small language-model router trained
+automatically did not learn to do so. Next steps are a
 router that sees the small model's probability, a second real dataset with natural distribution shift, a stronger escalation
 model and real, rather than simulated, feedback.
 
@@ -594,3 +699,5 @@ with AI assistance; llama3.1:8b wrote the text of the synthetic datasets.]**
 | L15† gate | Fuller checker prompt on fresh data | recall ≥ 0.75 familiar, ≥ 0.70 new; false alarms ≤ 2%; kept labels ≥ 60% correct | **Not met** (0.55, 0.59); loop not run |
 | L16† stage 1 | Security specialist on CTIBench | beats parent (V1) and general 7B (V2) on multiple choice and CWE by ≥ 0.02; fresh-CVE check (C) | Met; **not met**; met. Overall **not shown** |
 | L16† stage 2 | Topic router | ≥ 95% of CTIBench items to specialist (R1); ≤ 2% of non-security (R2) | Met; **not met** |
+| L17† | Route weakness mapping only to the specialist | gain ≥ 0.02, interval above 0 (A); ≥ 95% of CWE requests (R1); ≤ 2% of others (R2) | **All met** |
+| L18 | Automatically trained language-model router | ≥ 95% of security to specialist; ≤ 2% of others; reward ≥ +0.02 over best baseline, interval above 0 | **Not met**, met, **not met**. Overall **not shown** |

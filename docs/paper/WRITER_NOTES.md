@@ -21,14 +21,14 @@ If the draft and a result file disagree, the result file wins.
 - [ ] Authors, affiliations, venue, page limit; move to the venue's template.
 - [ ] Related work is thin: search the three topics named in Section II and say what is new. Novelty is currently weak; the
       strongest angle is the registered negative results.
-- [ ] Hand-check the synthetic labels (`research/synth/review_100.csv`) or delete Section V-H.
+- [ ] Hand-check the synthetic labels (`research/synth/review_100.csv`) or delete Section V-K.
 - [ ] Add citations for MLX, the National Vulnerability Database, CyberMetric and Dolly; confirm reference [15] covers Foundation-sec 1.1; verify the SMS dataset
       overlap remark.
 - [ ] Section V-F needs recent work on label filtering with large language models before any novelty claim.
 - [ ] Verify every reference against the publisher; complete the author lists marked "and others".
 - [ ] Renumber references in order of first citation (use BibTeX in the venue template).
 - [ ] State code and data availability, and the AI-use disclosure the venue requires.
-- [ ] Decide whether V-I (library reproducibility) moves to an appendix.
+- [ ] Decide whether V-L (library reproducibility) moves to an appendix.
 
 ## Suggested figures (not yet drawn)
 1. System diagram: planner, judges, cascade, guard and retraining loop.
@@ -63,3 +63,13 @@ is all due to security training; that the routed mesh is better than the general
 rests on an equal weighting chosen by us); that it finds vulnerabilities in code. Using it for CWE mapping only is a new
 hypothesis. Sources: `results/block_l16_models.json`, `block_l16_mesh_check.json`, `block_l16_mesh.json`, PLAN.md block L16.
 The Foundation-sec report's own reported margins were seen only in search summaries and are not quoted.
+
+## L17, L18 and tool changes (added 2026-12-05)
+Sections V-H (L17), V-I (L18), V-J (exploratory). L17: state next to the gain that it reopened a line L16's stop rule had closed, and
+that L16's "not shown" stands. L18: state the three code corrections, especially the scoring-script one made after the answers existed.
+Do not claim: that the specialist is accurate (about half wrong); that TF-IDF routing is reliable (44.7% of other requests at 0.02;
+0.5 was tried only after the fact); that the guard change is shown to generalise; anything about skill files or the CWE shortlist
+(not measured, development only). The abstract is now long: cut it to the venue's limit. Sources: `results/block_l17_routing.json`,
+`block_l17_models.json`, `block_l18.json`, PLAN.md blocks L17 and L18. The V-J figures come from local scripts and logs outside the
+repository (not from result files): re-run and commit them, or drop the subsection, before submission.
+

@@ -2216,3 +2216,183 @@ Stage 2 cannot change this verdict.
 Addition 2 gives "replies without any letter: Cisco 25 of 2,500, Llama 163". The 25 are the Cisco replies that were cut off before a letter;
 7 more Cisco replies were complete but had no letter, 32 in all (Llama: all 163 were cut off). The gap is 5.2 points counting all, 5.5 counting
 the cut-off ones. The registered rule, the re-asked items and every score are unaffected.
+
+---
+
+## Added 2026-12-05: experiment log, blocks L17 and L18
+
+### Block L17: PRE-REGISTRATION of Cisco for CVE-to-CWE mapping only (written and committed 2026-12-04, BEFORE any L17 data is built or run)
+Approved by the author on 2026-12-04 ("Approve plan") from `PLAN_L17_DRAFT.md`, after being told that it reopens a line L16's rule had stopped.
+Follow-up suggested by L16 results (†).
+
+#### Why, and what must be disclosed
+L16 gave "not shown": Cisco did not beat Qwen2.5-7B on CTI multiple choice (V2), and the topic router sent 6.5% of held-out
+non-security items to Cisco (R2, cap 2%). L17 is a **follow-up suggested by those results**: Cisco led Qwen by about 0.10 on CVE-to-CWE
+mapping, and an after-the-fact look showed 74 of 500 MMLU questions misrouted with the exam wording against 24 without it.
+**L16 section 10 said that after "not shown" the Cisco line stops. L17 reopens it with a narrower claim.** Any report must say so.
+L16's verdict stands.
+
+#### Claim
+Routing CVE-to-weakness (CWE) requests to Foundation-sec 1.1 8B, and everything else to Qwen2.5-7B, maps weaknesses more accurately
+than Qwen alone without sending other requests to the specialist.
+
+#### Data (all local; no download)
+| set | items | note |
+|---|---|---|
+| New 2026 CVEs from the 5,418 NVD candidates not used in L16 (not in CTIBench or LoRA training), weekly draw, seed 1 | 2,000 test + 500 router dev | same publication window as L16's fresh set |
+| MMLU test questions not among L16's 1,500, computer_security excluded (12,442 left) | 2,000 training, 500 dev, 1,000 test | |
+| CTI-MCQ | 2,500 | now a negative: it should go to Qwen; already seen in L16 |
+| Dolly, Banking77, ham SMS rows not used in L16's router pool | counted when built | |
+
+#### Models and prompts
+As in L16 (same quantised files, runtimes, temperature 0, 512 tokens). CWE test items are asked two ways, fixed in advance: half in the
+CTI-RCM prompt, half as a plain question with the description ("Which CWE does this vulnerability belong to? ..."), so the router
+cannot pass on the benchmark's wording alone.
+
+#### Router
+Positive class: CWE-mapping requests (L16's 3,000 training CVE descriptions, in the same two forms in equal numbers). Negative class:
+everything else, with the exam layout used only on negatives and CVE layouts balanced against non-CWE CVE questions if such rows are
+written before registration. TF-IDF + logistic regression. The threshold is the lowest value with at most 1% false routing on the **dev**
+set; then frozen. The L16 held-out items are not used to tune anything.
+
+#### Criteria (all required)
+- A: on the 2,000 new CVEs, Cisco minus Qwen CWE accuracy: paired bootstrap 95% interval above 0 and gain at least 0.02.
+  (Power: about 1.0 for a true gain of 0.06; 0.6 to 0.8 for 0.03.)
+- R1: at least 0.95 of the CWE test requests routed to Cisco, in each of the two prompt forms.
+- R2: at most 0.02 of the non-CWE test items (MMLU, CTI-MCQ, Dolly, Banking77, ham) routed to Cisco, and at most 0.05 in each source.
+One run. If any fails: not shown, and the Cisco line stops for good.
+
+#### Cost
+Local only. Cisco 2,000 items about 4 to 5 hours, Qwen about 2 to 3 hours at normal speed; **on the charger throughout**.
+
+#### Details fixed at registration
+- Open points of the draft: the stop rule is reopened and the claim is weakness mapping only; no extra non-mapping CVE-text rows are written,
+  so the negatives hold none (a limit: the router is not shown to separate mapping from other questions about a CVE).
+- New CVEs: NVD candidates of L16's fresh window, minus L16's fresh and LoRA CVEs, CTIBench ids and repeated or already used descriptions;
+  `sample_weekly(2800, seed 1)`, first 2,500; first 2,000 test, last 500 dev. In each, first half in the CTI-RCM prompt, second half as
+  the plain question in `research/l17.py`.
+- Router training: L16's 3,000 LoRA CVE descriptions (any found in a CTIBench prompt removed), half in each form; negatives: 2,000 MMLU,
+  1,500 Banking77, 1,500 Dolly, 600 ham (none used by L16's router), and CyberMetric questions in the exam layout (any found in CTI-MCQ
+  removed). Dev negatives: 500 MMLU, 200 each of Banking77, Dolly, ham. Test negatives: 1,000 MMLU, 500 each of Banking77, Dolly, ham, and
+  all 2,500 CTI-MCQ. Seed 1; the trainer's seed 0. Synthetic messages are not used.
+- Threshold: lowest of 0.01, 0.02, ... 0.99 with at most 1% of dev negatives routed.
+- **Order and gate:** routing (R1, R2) runs first; no model is needed. If either fails, the verdict is already "not shown" and **the model runs
+  are not started**. This gate uses routing only, never accuracy.
+- A: all 2,000 new CVEs, both forms pooled; by form reported. Unparsed answers count as wrong. Reported: accuracy of the routed mesh on those
+  items, truncated share, share of bare descriptions (no question around them) and of the 44 and 58 test messages routed.
+- Verdict: shown only if A, R1 and R2 hold; one run; a crash resumes from its cache. Otherwise the Cisco line stops for good.
+
+#### Limits that will remain
+NVD labels are noisy; negatives and positives still come from different sources; no real user traffic; knowledge of vulnerabilities, not
+finding bugs in code.
+
+#### L17 routing result (REAL data; run once, 2026-12-04, before any L17 model answer; `results/block_l17_routing.json`)
+**R1 and R2 hold, so the model runs go ahead.** R1: 1.000 (CTI-RCM form) and 1.000 (plain form) of the 2,000 new CVE
+requests routed. R2: 0.0036 of 5,000 test negatives (banking77 0.008, cti_mcq 0.000, dolly 0.016, ham 0.012, mmlu 0.000). Threshold 0.02 (from dev: recall 1.000, false
+0.0073). Reported: bare descriptions routed 0.995; the 44 and 58 test messages 0.069.
+Reading: the very low threshold and near-perfect recall say that CVE descriptions are easy to tell from these negatives; the negatives hold
+no other request about a CVE, so this is not evidence that the router tells weakness mapping apart from other CVE questions.
+
+#### L17 result (REAL data; model runs once, 2026-12-04 23:40 to 12-05 05:34; `results/block_l17_models.json`)
+**Verdict: shown. Route CVE-to-CWE mapping to the specialist.** A, R1 and R2 all hold.
+| accuracy on 2,000 new 2026 CVEs | Foundation-sec 1.1 8B | Qwen2.5-7B |
+|---|---|---|
+| both forms | 0.5175 | 0.3900 |
+A: Cisco minus Qwen +0.1275, 95% interval [+0.1045, +0.1515] (needed: above 0 and at least 0.02). By form (reported): CTI-RCM +0.117
+[+0.084, +0.150]; plain question +0.138 [+0.105, +0.171]. The two models disagreed on 0.299 of items. Routed mesh on these items:
+0.5175 (every one went to Cisco). Cut-off replies: Cisco 0.000, Qwen 0.0005. R1 and R2: see the routing result above.
+Read with care: L17 is a follow-up suggested by L16's results and it reopened a line L16's rule had stopped; L16's "not shown" stands.
+The claim is CVE-to-CWE mapping only. Absolute accuracy is low (about half the answers are wrong). The negatives hold no other
+question about a CVE. Nothing here is about finding bugs in code.
+
+## Block L18: `slmesh auto` end to end, trained router against baselines (REGISTERED 2026-12-05, before any L18 data or number)
+Asked for by the user as "L17"; that number is taken by the Cisco CWE block (running), so this is L18. Script `research/l18.py`.
+
+**Question.** Run once on fresh items, does the router that `slmesh auto` trains (Qwen3-0.6B, mlx-lora) send security requests to the
+specialist, keep other requests away from it, and earn more reward than the baselines?
+
+**Mesh.** small = qwen3:0.6b, sec = Foundation-sec 1.1 8B Instruct Q4_K_M (llama-server), big = qwen2.5:7b-instruct; all asked the
+request as it is, at most 512 tokens, temperature 0. Specialist: sec, domain `security`. No scam/benign data, so the tfidf-lr node is
+expected to be skipped; the TF-IDF topic model (fallback router) is trained.
+
+**Data (REAL, local, no download).** Seed 2.
+- CVE-to-CWE: 1,400 new 2026 NVD CVEs unused in L16, CTIBench and L17; weekly draw; 800 examples, 600 test; half CTI-RCM prompt, half plain.
+- MMLU: 700 questions in neither L16 nor L17, computer security excluded; 400 examples, 300 test; "answer with only the letter" prompt.
+- Banking77 test split: 700 messages; 400 examples, 300 test; the 77 labels listed after the message; right = exact label.
+- Test only, no right answer (misrouting only): 300 Dolly instructions and 300 ham SMS unused in L16 and L17.
+`slmesh auto` gets the 1,600 examples and splits them itself (train / dev / guard / test, seed 0). The 1,800 L18 test items are never
+given to it.
+
+**Routing labels and reward.** Best route = cheapest node whose answer was right, the strongest node among equally cheap ones; if none was
+right, the strongest node of the request's domain (highest accuracy on that domain in the training rows). Reward = right - 0.3 x cost/40;
+costs from the model cards (small 1, sec 8, big 8). "Right" for CWE = last CWE id in the reply; NVD labels are noisy.
+
+**Compared on the L18 test items.** The trained router (judged whether or not the guard deploys it); the TF-IDF topic router (fallback);
+the skill-table bandit; the best single node chosen on train + dev; the oracle (best node per item, upper bound, not a baseline). All use
+the node versions `slmesh auto` ends with.
+
+**Criteria (all required, trained router).**
+1. At least 95% of the 600 security test items go to sec.
+2. At most 2% of the 1,200 non-security test items go to sec.
+3. Mean reward on the 1,200 graded items beats the best of the three baselines by at least 0.02, paired bootstrap 95% interval above 0
+   (10,000 resamples, seed 0).
+Otherwise: not shown. If the router cannot be trained or served: not shown.
+
+**Rules.** One run; no change of data, prompts, settings or criteria after a number exists. A crash from infrastructure (server, power,
+disk) resumes from the cached answers and is disclosed. A code fix needed after this commit but before the first L18 number is allowed
+and listed here. Before the run, the real-model code path is smoke-tested on separate hand-made SYNTHETIC items that are not reported as
+results. Starts after L17 has finished.
+
+**Expected risk, stated in advance.** Criterion 1 can fail by construction: a security item that only another node answers right is
+labelled with that node. Qwen3-0.6B may also not learn the split between the two 8B models, which cost the same.
+
+Fix before any L18 data or number (2026-12-05): the first `data` call stopped without writing anything, because a weekly draw sized for
+1,600 yields only 1,029 CVEs (many weeks of the window are sparse; 2,780 unused CVEs exist). The draw now uses the smallest per-week quota
+that yields 1,400, seed unchanged; weeks with more records therefore give more than weeks with few.
+
+Code fix before any L18 number (2026-12-05, after L17 and a first smoke test): `slmesh auto` dropped from train and dev every row whose
+whole prompt was near-duplicate (Jaccard >= 0.8) to a guard or test row, so requests sharing a long template counted as copies: of 400
+Banking77 examples 8 would have reached train and 1 dev. A row is now dropped only if the text without widely shared lines and sentences
+is also near-duplicate (`autorun/data.HeldOut`). On the L18 examples the split went from 708 train / 113 dev to 955 / 159; the Banking77
+and CVE rows still dropped were read and are near-copies. Found by splitting the L18 examples; no model had answered any L18 item. The
+smoke test (made-up items; its trained router sent everything to the node in the specialist slot and the guard rejected it, as labels
+built from mostly unanswerable items would predict) was run again after the fix.
+
+Crash and second code fix (2026-12-05, run started about 05:55): the run stopped at 06:00 in the first bake-off, after 752 cached answers
+of the small node and before any router, score or L18 number existed. On one CVE example qwen3:0.6b looped and Ollama returned HTTP 500
+"prediction aborted, token repeat limit reached", the same on each of three replays of that request; the code treated it as a dead
+server. It is now an empty reply from the model, which scores as wrong like any unparsed answer (`backends/http.py`). The run is resumed
+from its cache with no change of data, prompts, settings or criteria.
+
+Second crash and scoring fix (2026-12-05, about 14:15): the resumed run collected every node answer, including all 1,200 graded test
+items, then stopped with a KeyError in `research/l18.py` before any test score was computed or shown. 300 graded test rows (one CVE prompt
+form) differ from their cached form only by surrounding whitespace, and the two lookups used the id of the untrimmed text. Both now use the
+id of the normalised row. This is a script bug, not an infrastructure failure, so the rule above did not cover it; it is a departure and is
+disclosed as one. The disk had also filled to 212 MB and iCloud had offloaded the repository, so the fixed script was run from an export of
+commit 9df660b under ~/slmesh-work/l18-code. No node was asked anything again (answer cache 9,016 lines before and after).
+
+### L18 result (REAL data, REAL models, run once): NOT SHOWN
+
+| router (1,800 test items) | reward (1,200 graded) | security to sec (600) | non-security to sec (1,200) |
+|---|---|---|---|
+| trained Qwen3-0.6B | 0.502 | 1.7% | 0.2% |
+| TF-IDF topic router (fallback) | 0.539 | 100% | 44.7% (SMS ham 96%, Dolly 81%, MMLU 1.3%, Banking77 0%) |
+| skill-table bandit | 0.533 | 0% | 0% |
+| best single node (small) | 0.453 | 0% | 0% |
+| oracle (upper bound) | 0.740 | | |
+
+Criterion 1 (>= 95% of security to sec): FAILED (1.7%). Criterion 2 (<= 2% of non-security to sec): met (0.2%). Criterion 3 (reward beats the
+best baseline, here the TF-IDF router, by >= 0.02): FAILED, -0.037 [-0.068, -0.007], so the trained router was worse. No unparsed router
+replies. The guard had already rejected the trained router during the run; the version `slmesh auto` left live was the bandit.
+
+Test accuracy by source (small after its LoRA / sec / big): CVE with the CTI-RCM prompt .500 / .577 / .440; CVE plain .413 / .467 / .373;
+MMLU .367 / .610 / .687; Banking77 .563 / .607 / .673.
+
+Limitations. The router's training labels and the skill table come from the bake-off of the tuned small node on the rows it was tuned on
+(security accuracy .624 on train, .443 on dev), so they overstate that node and send security to it. The TF-IDF router's threshold was 0.02,
+the lowest value that kept off-domain dev requests out; dev held no casual text (Dolly and SMS ham are test only), so the dev check missed
+the misrouting. Reward counts graded items only and does not charge that misrouting.
+
+After the fact, exploratory, not a verdict (~/slmesh-work/l18_threshold.py, the saved TF-IDF model on the same test items): at threshold 0.5
+it takes 600/600 security, 5/300 ham, 0/300 Dolly, 0/300 MMLU, 0/300 Banking77 (0.4% of non-security). Any claim for that setting needs a
+new registered test on unused items.
