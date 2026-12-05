@@ -10,3 +10,19 @@ Not started as an experiment: nothing here is registered, and no gain is claimed
 - **Before any claim:** tune on development items, write the pass mark in research/PLAN.md, test once on unused items.
 - **Other ideas, untried:** LoRA on the specialist, a trained classifier node for fixed-label tasks, letting the general model reason
   before it answers, skill files per node (built; their effect on answer quality is not measured).
+
+## Goal
+
+A proper open-source tool for small language models: tell a user which local model to use for which task, from measurements.
+
+## Steps (agreed 2026-12-05)
+
+0. Finish the CWE development run, including the arm with definitions.
+1. Development baseline of every local base model, plain prompts: `research/phase2/baseline.py` (weakness mapping, security and
+   general multiple choice, Banking77 intent, smishing; 200 development items each; a TF-IDF classifier beside them where there is
+   training text). Tuned models and the function-calling model are left out. Finance, health and software asset management are not
+   covered: there is no real labelled data for them here.
+2. On the best models, try changes to the request (shortlist, reasoning first, skill files), on development items.
+3. Register the pass mark in research/PLAN.md.
+4. One final test on unused items.
+5. Add to the tool only what passes.
