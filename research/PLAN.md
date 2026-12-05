@@ -2166,3 +2166,9 @@ is also near-duplicate (`autorun/data.HeldOut`). On the L18 examples the split w
 and CVE rows still dropped were read and are near-copies. Found by splitting the L18 examples; no model had answered any L18 item. The
 smoke test (made-up items; its trained router sent everything to the node in the specialist slot and the guard rejected it, as labels
 built from mostly unanswerable items would predict) was run again after the fix.
+
+Crash and second code fix (2026-12-05, run started about 05:55): the run stopped at 06:00 in the first bake-off, after 752 cached answers
+of the small node and before any router, score or L18 number existed. On one CVE example qwen3:0.6b looped and Ollama returned HTTP 500
+"prediction aborted, token repeat limit reached", the same on each of three replays of that request; the code treated it as a dead
+server. It is now an empty reply from the model, which scores as wrong like any unparsed answer (`backends/http.py`). The run is resumed
+from its cache with no change of data, prompts, settings or criteria.

@@ -23,7 +23,13 @@ def _post(url: str, body: dict, headers: dict[str, str] | None = None, timeout: 
     try:
         with urllib.request.urlopen(req, timeout=timeout) as resp:
             return json.loads(resp.read().decode())
-    except urllib.error.URLError as e:  # includes HTTPError
+    except urllib.error.HTTPError as e:
+        try:
+            detail = e.read().decode(errors="replace")[:300]  # the server's own reason
+        except OSError:
+            detail = ""
+        raise BackendError(f"POST {url} failed: {e} {detail}".rstrip()) from e
+    except urllib.error.URLError as e:
         raise BackendError(f"POST {url} failed: {e}") from e
 
 
@@ -50,7 +56,13 @@ class OllamaBackend:
             body["think"] = self.think
         if logprobs:
             body["logprobs"], body["top_logprobs"] = True, int(logprobs)
-        out = _post(f"{self.base_url}/api/chat", body)
+        try:
+            out = _post(f"{self.base_url}/api/chat", body)
+        except BackendError as e:
+            if "token repeat limit reached" not in str(e):
+                raise
+            # the model looped and Ollama cut it off: that is an empty reply from the model, not a server that is down
+            return Completion(text="", latency_ms=(time.perf_counter() - t0) * 1000)
         return Completion(text=out.get("message", {}).get("content", ""),
                           latency_ms=(time.perf_counter() - t0) * 1000, logprobs=out.get("logprobs"))
 
