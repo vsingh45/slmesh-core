@@ -95,10 +95,10 @@ def apo(tasks: list[dict], dev_tasks: list[dict], prompt: str, python: str, base
     out.mkdir(parents=True, exist_ok=True)
     as_task = lambda t: {"user": t["text"], "route_rewards": json.loads(t["route_rewards"]), "invalid": -1.0}  # noqa: E731
     spec = {"base_url": base_url, "api_key": "local", "router_model": router_model, "optimizer_model": optimizer_model, "prompt": prompt,
-            "train": [as_task(t) for t in tasks], "val": [as_task(t) for t in dev_tasks], "out": str(out / "prompt.json"),
+            "train": [as_task(t) for t in tasks], "val": [as_task(t) for t in dev_tasks], "out": str(out.resolve() / "prompt.json"),
             "rounds": rounds, "beam": 2, "branch": 2}
     with open(out / "apo.log", "w") as f:
-        r = run([python, str(Path(__file__).with_name("_apo_run.py"))], input=json.dumps(spec), text=True, stdout=f, stderr=subprocess.STDOUT,
+        r = run([python, str(Path(__file__).with_name("_apo_run.py"))], input=json.dumps(spec), text=True, stdout=f, stderr=subprocess.STDOUT, cwd=str(out),  # Agent Lightning drops agentops.log in its folder
                 env={**os.environ, "OBJC_DISABLE_INITIALIZE_FORK_SAFETY": "YES"})  # macOS: APO's runners are forked
     if r.returncode != 0 or not (out / "prompt.json").exists():
         raise RuntimeError(f"APO failed (exit {r.returncode}); see {out / 'apo.log'}")
