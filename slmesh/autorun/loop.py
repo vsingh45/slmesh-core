@@ -9,7 +9,7 @@ from typing import Any, Mapping
 
 from ..types import Trace
 from .bakeoff import reward
-from .data import is_correct, item_id
+from .data import HeldOut, is_correct, item_id
 from .pipeline import Deps, Setup, deployed_mesh, prepare, train_round
 
 
@@ -76,9 +76,8 @@ class AutoLoop:
 
     def merged_split(self) -> Mapping[str, Any]:
         """The saved split with the feedback rows added to train (never to guard or test, and nothing near-duplicate to them)."""
-        from ..learn.guard import NearDup
         sp = json.loads((self.s.work / "split.json").read_text())
-        held = NearDup([r["text"] for r in sp["guard"] + sp["test"]])
+        held = HeldOut([r["text"] for r in sp["guard"] + sp["test"]], [r["text"] for part in sp.values() for r in part])
         train = {r["id"]: r for r in sp["train"]}
         for line in self.path.read_text().splitlines() if self.path.exists() else []:
             r = json.loads(line)

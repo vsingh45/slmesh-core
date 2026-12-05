@@ -23,7 +23,7 @@ from ..nodes import Node, make_adapter
 from . import trainers as T
 from .bakeoff import (answering_nodes, reward, run_bakeoff, skill_table, strongest,
                       strongest_by_domain)
-from .data import read_examples, split
+from .data import HeldOut, read_examples, split
 from .deploy import WORK, Registry
 from .hardware import ROUTER_BASE, Plan, interpreter, plan as make_plan
 from .router import (T_GRID, AutoPlanner, FallbackRouter, LearnedRouter, SkillTableRouter, describe_nodes, first_pass, keep_threshold,
@@ -157,8 +157,7 @@ def load_split(s: Setup, data: str | Path) -> dict[str, list[dict]]:
     if path.exists():
         old = json.loads(path.read_text())
         known = {r["id"] for part in old.values() for r in part}
-        from ..learn.guard import NearDup
-        held = NearDup([r["text"] for r in old["guard"] + old["test"]])
+        held = HeldOut([r["text"] for r in old["guard"] + old["test"]], [r["text"] for r in rows])
         old["train"] += [r for r in rows if r["id"] not in known and not held(r["text"])]
     else:
         old = split(rows, SPLIT_SEED)

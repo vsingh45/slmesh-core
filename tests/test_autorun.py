@@ -377,3 +377,14 @@ def test_router_labels_use_the_strongest_node_of_each_domain():
     labels = [e["completion"] for e in T.router_examples(rows, table, {}, "sys", by)]
     assert labels == ["sec" if r["domain"] == "security" else "big" for r in rows]
     assert best_route({"big": {"correct": True, "cost": 8}, "sec": {"correct": True, "cost": 8}}, "sec") == "sec"
+
+
+def test_a_shared_prompt_template_is_not_a_duplicate():
+    from slmesh.autorun.data import HeldOut
+    template = "Which intent is it? Reply with exactly one label: " + " ".join(f"label{i}name" for i in range(80))
+    texts = [f"Customer message: question{i} about thing{i} again\n{template}" for i in range(800)]
+    rows = [normalise_row({"text": t, "answer": "x"}) for t in texts]
+    sp = split(rows, 0)
+    assert len(sp["train"]) + len(sp["dev"]) + len(sp["guard"]) + len(sp["test"]) == 800
+    held = HeldOut(texts[:100], texts)
+    assert held(texts[0]) and held(texts[0].upper() + " !") and not held(texts[500])

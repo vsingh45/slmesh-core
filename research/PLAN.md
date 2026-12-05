@@ -2158,3 +2158,11 @@ labelled with that node. Qwen3-0.6B may also not learn the split between the two
 Fix before any L18 data or number (2026-12-05): the first `data` call stopped without writing anything, because a weekly draw sized for
 1,600 yields only 1,029 CVEs (many weeks of the window are sparse; 2,780 unused CVEs exist). The draw now uses the smallest per-week quota
 that yields 1,400, seed unchanged; weeks with more records therefore give more than weeks with few.
+
+Code fix before any L18 number (2026-12-05, after L17 and a first smoke test): `slmesh auto` dropped from train and dev every row whose
+whole prompt was near-duplicate (Jaccard >= 0.8) to a guard or test row, so requests sharing a long template counted as copies: of 400
+Banking77 examples 8 would have reached train and 1 dev. A row is now dropped only if the text without widely shared lines and sentences
+is also near-duplicate (`autorun/data.HeldOut`). On the L18 examples the split went from 708 train / 113 dev to 955 / 159; the Banking77
+and CVE rows still dropped were read and are near-copies. Found by splitting the L18 examples; no model had answered any L18 item. The
+smoke test (made-up items; its trained router sent everything to the node in the specialist slot and the guard rejected it, as labels
+built from mostly unanswerable items would predict) was run again after the fix.
