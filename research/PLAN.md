@@ -2142,3 +2142,7 @@ results. Starts after L17 has finished.
 
 **Expected risk, stated in advance.** Criterion 1 can fail by construction: a security item that only another node answers right is
 labelled with that node. Qwen3-0.6B may also not learn the split between the two 8B models, which cost the same.
+
+Fix before any L18 data or number (2026-12-05): the first `data` call stopped without writing anything, because a weekly draw sized for
+1,600 yields only 1,029 CVEs (many weeks of the window are sparse; 2,780 unused CVEs exist). The draw now uses the smallest per-week quota
+that yields 1,400, seed unchanged; weeks with more records therefore give more than weeks with few.

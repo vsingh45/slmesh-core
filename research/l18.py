@@ -58,6 +58,12 @@ def write(path: Path, rows: list):
     path.write_text("".join(json.dumps(r) + "\n" for r in rows))
 
 
+def weekly_quota(by_week: dict, need: int) -> int:
+    """The smallest number of items per week (a week gives all it has if it has fewer) that yields at least `need` in all."""
+    most = max(map(len, by_week.values()), default=0)
+    return next((q for q in range(1, most + 1) if sum(min(q, len(v)) for v in by_week.values()) >= need), most)
+
+
 def data():
     import pandas as pd
     import l16_data as D
@@ -85,7 +91,7 @@ def data():
                 keep.append(r)
         weeks[f.stem] = keep
     n = CVE_EXAMPLES + CVE_TEST
-    cves = D.sample_weekly(weeks, n + 200, seed=SEED)[:n]
+    cves = D.sample_weekly(weeks, weekly_quota(weeks, n) * len(weeks), seed=SEED)[:n]
     if len(cves) < n:
         raise SystemExit(f"only {len(cves)} new CVEs")
     cve_rows = lambda rs: [{"text": r["prompt"], "answer": r["gt"], "metric": "cwe", "domain": "security", "source": f"cve_{r['form']}"}

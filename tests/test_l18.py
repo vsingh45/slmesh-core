@@ -30,3 +30,9 @@ def test_ungraded_items_count_for_routing_only():
 def test_prompts_put_the_request_first():
     assert l18.banking_prompt("my card", ["a", "b"]).startswith("Customer message: my card")
     assert l18.mmlu_prompt("why?", ["1", "2", "3", "4"]).endswith("D) 4")
+
+
+def test_weekly_quota():
+    weeks = {"a": [1] * 100, "b": [1] * 2, "c": []}
+    assert l18.weekly_quota(weeks, 12) == 10
+    assert l18.weekly_quota(weeks, 1000) == 100
