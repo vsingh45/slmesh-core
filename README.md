@@ -39,13 +39,34 @@ SLMesh connects small models (Google's FunctionGemma, Cisco's security models, Q
 
 ## Quickstart: one command
 
-```bash
-pip install -e ".[train]"
-slmesh auto mesh.yaml --data examples.jsonl      # check, bake off, train nodes and router, guard, deploy, serve, keep learning
-curl -s localhost:8700/v1/chat/completions -d '{"messages":[{"role":"user","content":"my card was stolen"}]}'
+Send each request to a specialist model or to a general one. You give example requests labelled with their domain
+(`general` = no specialist), in a CSV file:
+
+```csv
+text,domain
+"How is interest on my loan calculated?",finance
+"I have had a headache and a fever since Monday",health
+"Suggest a film for tonight",general
 ```
 
-Details, data format and what has and has not been run: [`docs/auto.md`](docs/auto.md).
+```bash
+pip install -e ".[train]"
+slmesh auto examples.csv --general qwen2.5:7b-instruct --specialist finance=<model> --specialist health=<model>
+curl -s localhost:8700/v1/chat/completions -d '{"messages":[{"role":"user","content":"is my loan interest too high?"}]}'
+```
+
+`<model>` is an Ollama model name, or `openai:MODEL@http://host:port/v1` for a model on an OpenAI-compatible server. You need at least
+200 examples, and about 35 per domain at the very least (100 or more training examples per domain is advisable). The command writes
+`mesh.yaml`, checks what is missing, trains a TF-IDF + logistic regression router, lets it go live only if it passes a guard set,
+prints a report per domain and serves. Afterwards: `slmesh up mesh.yaml`, `slmesh rollback mesh.yaml N`, and feedback
+(`POST /v1/feedback` with `request_id` and the right `domain`) that retrains the router in guarded batches.
+
+Limits: it needs domain labels; it checks routing only, not whether a specialist answers better than the general model; it has only
+been tested on Apple silicon with stub models and synthetic rows, not against real model servers in this mode and not on real finance
+or health data. Details: [`docs/auto.md`](docs/auto.md).
+
+An **experimental advanced mode** (`slmesh auto advanced.yaml --data examples.jsonl`: bake-off, LoRA and an LLM router) is described
+in the same document.
 
 ## Other ways in
 

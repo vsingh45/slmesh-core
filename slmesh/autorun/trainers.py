@@ -26,9 +26,11 @@ def _xy(texts: Sequence[str], positive: Sequence[bool]) -> list[dict]:
 
 
 def topic_models(train: Sequence[Mapping], dev: Sequence[Mapping], specialists: Mapping[str, str], out: Path,
-                 factory: Callable = TfidfFullTrainer) -> tuple[dict[str, Path], dict[str, float], list[str]]:
-    """One TF-IDF "is this request in the specialist's domain?" model per specialist. Threshold: the lowest on the grid at which at
-    most 1% of off-domain dev requests are taken. A specialist with fewer than 20 examples on either side gets no model."""
+                 factory: Callable = TfidfFullTrainer, floor: float = 0.0
+                 ) -> tuple[dict[str, Path], dict[str, float], list[str]]:
+    """One TF-IDF "is this request in the specialist's domain?" model per specialist. Threshold: the lowest on the grid (and not
+    below `floor`) at which at most 1% of off-domain dev requests are taken. A specialist with fewer than 20 examples on either side
+    gets no model."""
     paths, thresholds, notes = {}, {}, []
     for node, domain in specialists.items():
         pos = [r["domain"] == domain for r in train]
@@ -38,7 +40,7 @@ def topic_models(train: Sequence[Mapping], dev: Sequence[Mapping], specialists: 
         art = factory({"seed": 0}).train(_xy([r["text"] for r in train], pos), out / f"topic-{node}")
         m = TfidfLRBackend(art)
         off = [m.prob_positive(r["text"]) for r in dev if r["domain"] != domain]
-        t = next((t for t in T_GRID if not off or sum(p >= t for p in off) / len(off) <= MAX_FALSE_ON_DEV), None)
+        t = next((t for t in T_GRID if t >= floor and (not off or sum(p >= t for p in off) / len(off) <= MAX_FALSE_ON_DEV)), None)
         if t is None:
             notes.append(f"no topic threshold for {node}: off-domain dev requests cannot be kept under {MAX_FALSE_ON_DEV:.0%}")
             continue

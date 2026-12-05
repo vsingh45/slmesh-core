@@ -10,6 +10,7 @@ Each problem comes with the command that fixes it. Statuses: ok, missing, unreac
 """
 from __future__ import annotations
 
+import os
 import shutil
 import subprocess
 import sys
@@ -56,7 +57,7 @@ class Report:
         return "\n".join(lines)
 
 
-def _node_findings(cfg: dict, base: Path, get: Callable) -> list[Finding]:
+def node_findings(cfg: dict, base: Path, get: Callable = M.http_get_json) -> list[Finding]:
     out, seen = [], set()
     backends = cfg.get("backends") or {}
     for name, n in (cfg.get("nodes") or {}).items():
@@ -81,8 +82,9 @@ def _node_findings(cfg: dict, base: Path, get: Callable) -> list[Finding]:
         elif kind == "openai" or kind in OPENAI_ENGINES:
             url = b.get("base_url", f"http://localhost:{OPENAI_ENGINES.get(kind, 8080)}/v1").rstrip("/")
             what = f"node {name} -> server {url} model {model}"
+            key = b.get("api_key") or (os.environ.get(b["api_key_env"]) if b.get("api_key_env") else None)
             try:
-                data = get(f"{url}/models", timeout=2.0, headers={"Authorization": f"Bearer {b['api_key']}"} if b.get("api_key") else None)
+                data = get(f"{url}/models", timeout=2.0, headers={"Authorization": f"Bearer {key}"} if key else None)
                 ids = [m.get("id", "") for m in data.get("data", [])]
             except Exception:
                 out.append(Finding("unreachable", what, f"no answer from {url}/models",
@@ -146,7 +148,7 @@ def check(cfg: dict[str, Any], base_dir: str | Path = ".", *, deep: bool = False
           size_fn: Callable = M.hf_size, free_fn: Callable = M.free_bytes, hardware: Hardware | None = None) -> Report:
     rep = Report()
     rep.findings.append(_hardware_finding(hardware or detect_hardware()))
-    rep.findings += _node_findings(cfg, Path(base_dir), get)
+    rep.findings += node_findings(cfg, Path(base_dir), get)
     rep.findings += _trainer_findings(cfg, deep, size_fn)
     free = free_fn(M.hf_cache_dir())
     rep.findings.append(Finding("warn" if free < M.LOW_DISK else "ok", "disk for models", f"{M.fmt_bytes(free)} free at {M.hf_cache_dir()}",

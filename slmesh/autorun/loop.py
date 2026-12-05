@@ -1,4 +1,7 @@
-"""Keep learning while serving: every labelled feedback updates the bandit at once and is kept; after `auto.min_new` new ones a batch
+"""Keep learning while serving. Routing mode (RoutingLoop): the right domain of served requests is collected, and after `auto.min_new`
+new ones the router is retrained in the background and guarded as at the first run.
+
+Advanced mode (AutoLoop): every labelled feedback updates the bandit at once and is kept; after `auto.min_new` new ones a batch
 round (bake-off of the new rows, nodes, router, guard) runs in the background, and the mesh switches only to what the guard accepted."""
 from __future__ import annotations
 
@@ -9,7 +12,8 @@ from typing import Any, Mapping
 
 from ..types import Trace
 from .bakeoff import reward
-from .data import HeldOut, is_correct, item_id
+from . import routing as R
+from .data import is_correct, item_id, merge_feedback, route_row
 from .pipeline import Deps, Setup, deployed_mesh, prepare, train_round
 
 
@@ -76,15 +80,7 @@ class AutoLoop:
 
     def merged_split(self) -> Mapping[str, Any]:
         """The saved split with the feedback rows added to train (never to guard or test, and nothing near-duplicate to them)."""
-        sp = json.loads((self.s.work / "split.json").read_text())
-        held = HeldOut([r["text"] for r in sp["guard"] + sp["test"]], [r["text"] for part in sp.values() for r in part])
-        train = {r["id"]: r for r in sp["train"]}
-        for line in self.path.read_text().splitlines() if self.path.exists() else []:
-            r = json.loads(line)
-            if not held(r["text"]):
-                train[r["id"]] = r  # the latest answer for a text wins
-        sp["train"] = list(train.values())
-        return sp
+        return merge_feedback(json.loads((self.s.work / "split.json").read_text()), self.path)
 
     def retrain(self) -> None:
         try:
@@ -99,6 +95,56 @@ class AutoLoop:
                 self.mesh.planner = new.planner
             self.error = None
             self.deps.out(f"slmesh auto: batch round done, version {report['version']}, live router {report['live_router']}")
+        except Exception as e:  # a failed round never takes the server down
+            self.error = f"{type(e).__name__}: {e}"
+            self.s.registry.decision("batch round", False, self.error)
+            self.deps.out(f"slmesh auto: batch round failed, still serving the same version: {self.error}")
+
+
+class RoutingLoop(AutoLoop):
+    """Feedback is the domain a served request belongs to. Counting survives a restart (<work>/feedback_used), so a restart after a
+    rollback does not by itself train the rolled-back version away."""
+    routing = True
+
+    def __init__(self, setup: Setup, mesh, deps: Deps):
+        self.s, self.mesh, self.deps = setup, mesh, deps
+        self.min_new = int(setup.opts.get("min_new", R.MIN_NEW))
+        self.path = setup.work / R.FEEDBACK
+        self.used_path = setup.work / "feedback_used"
+        self.used = min(int(self.used_path.read_text()), self._count()) if self.used_path.exists() else 0
+        self._thread: threading.Thread | None = None
+        self.error: str | None = None
+        self.last: dict | None = None
+        mesh.autoloop = self
+
+    @property
+    def domains(self) -> list[str]:
+        return R.domains_of(self.s)
+
+    def feedback(self, ctx, trace: Trace, domain: str) -> str:
+        """`domain` is where the request belonged. Kept for the next batch round; returns the domain as stored."""
+        domain = domain.strip().lower()
+        if domain not in self.domains:
+            raise ValueError(f"unknown domain {domain!r}; one of {', '.join(self.domains)}")
+        with open(self.path, "a") as f:
+            f.write(json.dumps(route_row(ctx.user_text.strip(), domain)) + "\n")
+        self.notify()
+        return domain
+
+    def retrain(self) -> None:
+        used = self.used
+        try:
+            s, report = R.retrain(self.s.config, self.deps)
+            new = deployed_mesh(s, self.deps)
+            with self.mesh.lock:
+                self.s, self.mesh.nodes = s, new.nodes
+                new.planner.mesh = self.mesh
+                self.mesh.planner = new.planner
+            self.used_path.write_text(str(used))
+            self.last, self.error = report, None
+            verdict = f"ACCEPTED, now version {report['version']}" if report["accepted"] else \
+                f"REJECTED ({report['why']}), still version {report['version']}"
+            self.deps.out(f"slmesh auto: batch round done: new router {verdict}")
         except Exception as e:  # a failed round never takes the server down
             self.error = f"{type(e).__name__}: {e}"
             self.s.registry.decision("batch round", False, self.error)

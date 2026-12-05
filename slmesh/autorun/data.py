@@ -1,10 +1,13 @@
 """Examples for `slmesh auto`: reading them, scoring an answer against them, and the fixed-seed split.
 
-One JSON object per line: {"text": ..., "answer": ... (or "label": ...), "domain": "security" | "general" | ..., "task": ...,
+Routing mode (read_route_examples) needs only {"text", "domain"}, as JSONL or CSV with a `text,domain` header.
+
+Advanced mode: one JSON object per line: {"text": ..., "answer": ... (or "label": ...), "domain": "security" | "general" | ..., "task": ...,
 "metric": "label" (default) | "letter" | "cwe" | "exact"}. `domain` says which specialist, if any, the request belongs to.
 """
 from __future__ import annotations
 
+import csv
 import hashlib
 import json
 import random
@@ -52,6 +55,84 @@ def read_examples(path: str | Path) -> list[dict[str, Any]]:
             raise ValueError(f"{path}, line {n}: {e}") from None
         out[row["id"]] = row
     return list(out.values())
+
+
+def _route_records(path: Path):
+    """(line number, record or None, problem or None) for every data line of a .csv or .jsonl file."""
+    kind = path.suffix.lower()
+    if kind not in (".csv", ".jsonl"):
+        raise ValueError(f"{path}: the examples file must end in .csv (header: text,domain) or .jsonl")
+    try:
+        content = path.read_text(encoding="utf-8-sig")  # -sig: spreadsheet exports often start with a byte-order mark
+    except FileNotFoundError:
+        raise ValueError(f"{path}: no such file") from None
+    except UnicodeDecodeError as e:
+        raise ValueError(f"{path}: not UTF-8 text ({e.reason} at byte {e.start}); save it as UTF-8") from None
+    if kind == ".csv":
+        reader = csv.DictReader(content.splitlines(keepends=True))
+        try:
+            names = {(f or "").strip().lower(): f for f in reader.fieldnames or []}
+            if "text" not in names or "domain" not in names:
+                raise ValueError(f"{path}: the first line must name the columns `text` and `domain`; found {reader.fieldnames}")
+            for r in reader:
+                if None in r:
+                    yield reader.line_num, None, "more values than columns (put quotes around a text that contains commas)"
+                else:
+                    yield reader.line_num, {"text": r[names["text"]], "domain": r[names["domain"]]}, None
+        except csv.Error as e:
+            raise ValueError(f"{path}, line {reader.line_num}: {e}") from None
+    else:
+        for n, line in enumerate(content.split("\n"), 1):
+            if not line.strip():
+                continue
+            try:
+                r = json.loads(line)
+            except json.JSONDecodeError as e:
+                yield n, None, f"not valid JSON ({e.msg})"
+                continue
+            if not isinstance(r, dict):
+                yield n, None, "each line must be an object like {\"text\": ..., \"domain\": ...}"
+            else:
+                yield n, r, None
+
+
+def route_row(text: str, domain: str) -> dict[str, Any]:
+    return {"id": item_id(text), "text": text, "domain": domain}
+
+
+def read_route_examples(path: str | Path, show: int = 10) -> tuple[list[dict[str, Any]], list[str]]:
+    """Routing examples and notes. Domains are lower-cased. The last row for a repeated text wins (noted if the domain differs).
+    Raises ValueError that lists every bad line (the first `show` of them)."""
+    out: dict[str, dict] = {}
+    bad, repeated, conflicts = [], 0, []
+    for n, r, why in _route_records(Path(path)):
+        if why is None:
+            text, domain = r.get("text"), r.get("domain")
+            if not isinstance(text, str) or not text.strip():
+                why = "no `text`"
+            elif not isinstance(domain, str) or not domain.strip():
+                why = "no `domain` (use `general` for requests no specialist should get)"
+        if why is not None:
+            bad.append(f"line {n}: {why}")
+            continue
+        row = route_row(text.strip(), domain.strip().lower())
+        old = out.get(row["id"])
+        if old is not None:
+            repeated += 1
+            if old["domain"] != row["domain"]:
+                conflicts.append(f"line {n} ({old['domain']} -> {row['domain']})")
+        out[row["id"]] = row
+    if bad:
+        more = f"; and {len(bad) - show} more" if len(bad) > show else ""
+        raise ValueError(f"{path}: {len(bad)} bad line(s): " + "; ".join(bad[:show]) + more)
+    if not out:
+        raise ValueError(f"{path}: no examples")
+    notes = []
+    if repeated:
+        notes.append(f"{repeated} repeated text(s) counted once")
+    if conflicts:
+        notes.append(f"{len(conflicts)} text(s) have two different domains, the last one is used: " + ", ".join(conflicts[:5]))
+    return list(out.values()), notes
 
 
 def _plain(s: str) -> str:
@@ -115,10 +196,24 @@ class HeldOut:
         return any(jaccard(full, f) >= self.threshold and jaccard(own, o) >= self.threshold for f, o in self.sets)
 
 
-def split(rows: Sequence[Mapping[str, Any]], seed: int = 0, min_guard: int = MIN_SIZE) -> dict[str, list[dict]]:
-    """train / dev / guard / test. Guard and test come out first and train and dev lose anything near-duplicate (Jaccard >= 0.8) to them."""
+def _interleave(rows: list[dict], key: str) -> list[dict]:
+    """Reorder (keeping the order within each value of `key`) so that every slice holds each value in about its overall share."""
+    total, seen = Counter(r[key] for r in rows), Counter()
+    place = []
+    for r in rows:
+        place.append((seen[r[key]] + 0.5) / total[r[key]])
+        seen[r[key]] += 1
+    return [rows[i] for i in sorted(range(len(rows)), key=place.__getitem__)]
+
+
+def split(rows: Sequence[Mapping[str, Any]], seed: int = 0, min_guard: int = MIN_SIZE,
+          stratify: str | None = None) -> dict[str, list[dict]]:
+    """train / dev / guard / test. Guard and test come out first and train and dev lose anything near-duplicate (Jaccard >= 0.8) to them.
+    `stratify` names a field (routing mode: "domain") whose values every part should hold in about their overall share."""
     rs = [dict(r) for r in rows]
     random.Random(seed).shuffle(rs)
+    if stratify:
+        rs = _interleave(rs, stratify)
     n = len(rs)
     size = {k: int(n * f) for k, f in FRACTIONS.items()}
     size["guard"] = max(size["guard"], min_guard)
@@ -133,3 +228,18 @@ def split(rows: Sequence[Mapping[str, Any]], seed: int = 0, min_guard: int = MIN
     out["train"] = [r for r in rs[i:] if not held(r["text"])]
     out["dev"] = [r for r in out["dev"] if not held(r["text"])]
     return out
+
+
+def merge_feedback(sp: Mapping[str, list[dict]], path: str | Path) -> dict[str, list[dict]]:
+    """A copy of the split with the feedback rows in `path` added to train (never to guard or test, and nothing near-duplicate to them)."""
+    sp = dict(sp)
+    held = HeldOut([r["text"] for r in sp["guard"] + sp["test"]], [r["text"] for part in sp.values() for r in part])
+    train = {r["id"]: r for r in sp["train"]}
+    for line in Path(path).read_text().split("\n") if Path(path).exists() else []:
+        if not line.strip():
+            continue
+        r = json.loads(line)
+        if not held(r["text"]):
+            train[r["id"]] = r  # the latest answer for a text wins
+    sp["train"] = list(train.values())
+    return sp

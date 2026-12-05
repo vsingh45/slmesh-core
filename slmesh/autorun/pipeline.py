@@ -4,6 +4,7 @@ hardware path can be tested with stubs."""
 from __future__ import annotations
 
 import copy
+import importlib.util
 import json
 import subprocess
 import sys
@@ -30,6 +31,7 @@ from .router import (T_GRID, AutoPlanner, FallbackRouter, LearnedRouter, SkillTa
                      system_prompt, timed)
 
 SPLIT_SEED = 0
+ROUTING = "routing"  # auto.mode of a mesh made by the simple mode (routing.py)
 LOCAL_OLLAMA = "http://localhost:11434"
 SMALL_BASES = ("qwen3:0.6b",)  # small nodes whose training weights are known; others need auto.node_base
 
@@ -56,6 +58,8 @@ class Deps:
     interactive: bool | None = None
     run: Callable = subprocess.run
     out: Callable = print
+    get: Callable = M.http_get_json          # GET on an OpenAI-compatible server (routing mode's check)
+    sklearn: Callable = lambda: importlib.util.find_spec("sklearn") is not None
 
 
 @dataclass
@@ -91,7 +95,7 @@ def prepare(config: str | Path, deps: Deps, router_model: str | None = None, tra
         raise ValueError("slmesh auto needs at least two nodes that can answer a request")
     hw = deps.hardware()
     opts = dict(cfg.get("auto") or {})
-    work = config.parent / opts.get("work", WORK)
+    work = (config.parent / opts.get("work", WORK)).resolve()  # saved model paths must not depend on the current folder
     return Setup(config, cfg, mesh, work, Registry(work), make_plan(hw, trainer), hw.describe(), specialists_of(cfg, mesh),
                  router_model or (cfg.get("router") or {}).get("model"), opts)
 
@@ -444,7 +448,8 @@ def train_round(s: Setup, sp: Mapping, deps: Deps) -> dict[str, Any]:
             deps.run(["ollama", "rm", r["learned"].model], capture_output=True)
         routers.pop("learned", None)
     state = {"live": live, "routers": routers, "nodes": nodes_state, "keep_conf": r["keep"], "first_node": r["first"],
-             "fallback_node": r["strong"], "specialists": s.specialists, "trainer": r["trainer_used"], "guard": live_metrics}
+             "fallback_node": r["strong"], "specialists": s.specialists, "trainer": r["trainer_used"], "guard": live_metrics,
+             "config": s.config.name}
     deps.out("8. deploying")
     report["version"] = reg.add(state, s.config)
     report["live_router"], report["trainer_used"] = live, r["trainer_used"]
@@ -456,19 +461,57 @@ def _guard_any(s: Setup, items):
     return RouteChoiceGuard(items, s.specialists, latency_ms=float(s.opts.get("latency_ms", 1500.0)), min_size=1)
 
 
+def routing_router(s: Setup, state: Mapping, out: Callable = print) -> FallbackRouter:
+    """The router of a routing-mode version, limited to the specialists the mesh file has now."""
+    f = state["routers"]["fallback"]
+    topics = {n: p for n, p in f["topics"].items() if n in s.specialists and n in s.mesh.nodes}
+    gone = sorted(set(f["topics"]) - set(topics))
+    if gone:
+        out(f"  note: the saved router knows specialist(s) that {s.config.name} no longer has ({', '.join(gone)}); "
+            "their requests stay on the general model")
+    default = s.opts.get("default", f["default"])
+    return FallbackRouter(topics, f["thresholds"], default)
+
+
 def deployed_mesh(s: Setup, deps: Deps):
     """The mesh as the active version describes it, with the auto planner."""
     e = s.registry.active()
     if e is None:
         raise ValueError("nothing is deployed yet; run slmesh auto with --data first")
     state = e["state"]
+    if (state.get("mode") == ROUTING) != (s.opts.get("mode") == ROUTING):
+        raise ValueError(f"version {e['v']} in {s.work} was deployed by the other mode of slmesh auto than {s.config.name} describes")
     mesh = build_mesh({**s.cfg, "planner": "rules"}, s.config.parent, auto=False)
+    if state.get("mode") == ROUTING:
+        router = routing_router(s, state, deps.out)
+        mesh.planner = AutoPlanner(mesh, router, None, router.default)
+        mesh.post = []
+        return mesh
     apply_nodes(mesh, state["nodes"], deps)
     bandit = router_from_state(state, "bandit", deps)
     live = bandit if state["live"] == "bandit" else router_from_state(state, state["live"], deps)
     mesh.planner = AutoPlanner(mesh, live, bandit, state["fallback_node"], state["first_node"], state["keep_conf"])
     mesh.post = []
     return mesh
+
+
+def load_deployment(config: str | Path, deps: Deps | None = None) -> tuple[Setup, Any] | None:
+    """(setup, mesh) as `slmesh auto` deployed it next to this mesh file, for `slmesh up` and `slmesh run`; None if it never did.
+    Reads only: nothing is created for a mesh that `slmesh auto` never saw."""
+    config = Path(config)
+    cfg = yaml.safe_load(config.read_text())
+    opts = cfg.get("auto") or {}
+    registry = config.parent / opts.get("work", WORK) / "registry.json"
+    e = Registry(registry.parent).active() if registry.exists() else None
+    if e is not None and e["state"].get("config", config.name) != config.name:
+        e = None  # another mesh file in the same folder
+    if e is None:
+        if opts.get("mode") == ROUTING:
+            raise ValueError(f"nothing is deployed for {config} yet; run: slmesh auto {config} --data <examples>")
+        return None
+    deps = deps or Deps()
+    s = prepare(config, deps, None, "none")
+    return s, deployed_mesh(s, deps)
 
 
 def summary(report: Mapping, url: str | None) -> str:
@@ -508,4 +551,4 @@ def run_auto(config: str | Path, data: str | Path | None, deps: Deps | None = No
     return s, train_round(s, sp, deps)
 
 
-__all__ = ["Deps", "run_auto", "train_round", "deployed_mesh", "summary", "prepare", "load_split"]
+__all__ = ["Deps", "run_auto", "train_round", "deployed_mesh", "load_deployment", "summary", "prepare", "load_split"]

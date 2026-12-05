@@ -1,18 +1,122 @@
 # `slmesh auto`
 
+Two modes. The **simple mode** sends each request to a specialist model or to a general model, using TF-IDF + logistic regression.
+The **advanced mode** (experimental) also bakes off and trains models and an LLM router.
+
+## Simple mode
+
 ```bash
-slmesh auto mesh.yaml --data examples.jsonl
+pip install -e ".[train]"        # adds scikit-learn
+slmesh auto examples.csv --general qwen2.5:7b-instruct \
+    --specialist finance=<model> --specialist health=<model>
 ```
 
-Overrides only: `--no-serve`, `--router-model`, `--trainer mlx-lora|peft-lora|agl-rl|apo|none`. After the first run, `slmesh auto mesh.yaml`
-(no `--data`) serves what is deployed; `slmesh rollback mesh.yaml N` goes back to version N.
+`<model>` is one of:
 
-## Examples file
+| write | meaning |
+|---|---|
+| `NAME` or `ollama:NAME` | a model in Ollama on this machine (`http://localhost:11434`) |
+| `openai:MODEL@http://host:port/v1` | a model on an OpenAI-compatible server that you run (llama-server, vLLM, LM Studio, ...). `/v1` is added if the address has no path |
+| `llama-cpp:MODEL`, `mlx:MODEL`, `vllm:MODEL`, `sglang:MODEL` | the same, on that engine's default port; `@URL` overrides it |
+
+For a server that needs a key, add `api_key_env: NAME_OF_VARIABLE` to its backend in the generated `mesh.yaml`.
+
+Options: `--no-serve` stops after deploying.
+
+### The examples file
+
+CSV with a header line `text,domain` (put quotes around a text that contains commas), or JSONL with `{"text": ..., "domain": ...}` per
+line. No answers are needed. `domain` is one of your specialists, or `general` for a request no specialist should get. Domains are not
+case sensitive. A repeated text counts once; if its domains differ, the last one is used and you are told.
+
+How many:
+
+- at least 200 different examples in all, so that the guard set has 30 items;
+- at least 20 *training* examples for `general` and for every specialist (about 60% of the examples become training examples, so about
+  35 per domain);
+- below about 100 training examples per domain you get a warning;
+- the 2% limit below allows **no wrong pick at all** until the guard set has 50 `general` items (about 330 `general` examples).
+
+### What the command does
+
+1. Writes `mesh.yaml` next to the examples. It never overwrites a `mesh.yaml` that you edited or that it did not write. If you edit it
+   and repeat the same command, your file is used; if you also change the models on the command line, it stops and says so.
+2. Checks everything first and lists every problem together: bad data lines, domains without a model, too few examples, scikit-learn
+   missing, Ollama or another server not answering. A server that is up but lists other models only gets a note. A model that Ollama
+   does not have is downloaded with `ollama pull`; above 2 GB in total, or if the size cannot be found, it asks first.
+3. Splits into train / dev / guard / test with a fixed seed, every domain in about its overall share. Training and dev lose texts that
+   are near-duplicates of guard or test texts.
+4. Trains one TF-IDF "is this request for this specialist?" model per specialist. A specialist gets a request only if its model gives
+   at least 0.5 (higher if needed to take at most 1% of other dev requests); if several do, the highest wins; otherwise `general`.
+5. Guard check. A new router goes live only if it sends **more guard requests to the right model** than the live one (the first time:
+   than sending everything to `general`) **and** its wrong picks of a specialist are at most 2% of the number of `general` guard items.
+   A pick of the wrong specialist counts too.
+6. Deploys a numbered version (`.slmesh/registry.json`, `decisions.jsonl`, `slmesh.lock`) and prints a report: per domain how many
+   test requests reached the right model, how many `general` ones went to a specialist, confusions between specialists, warnings.
+7. Serves `http://127.0.0.1:8700/v1` (OpenAI-compatible). Only the last user message of a request is sent to the chosen model. If a
+   specialist does not answer, the general model is asked.
+
+If the first router fails the guard, nothing is deployed and the command exits with an error; correct the data and run it again.
+
+### Later
+
+```bash
+slmesh up mesh.yaml [--port 8700]             # serve the deployed version, and collect feedback
+slmesh auto mesh.yaml                         # the same on port 8700, after checking the models
+slmesh auto examples.csv                      # retrain from the (grown) file, with the existing mesh.yaml, then serve
+slmesh run mesh.yaml "my card was stolen"     # one request through the deployed version
+slmesh rollback mesh.yaml 1                   # go back to version 1; restart the server
+```
+
+Once something is deployed the split is kept: guard and test items never move into training, new rows go to training, and a new
+specialist's examples also add to guard and test. A changed domain label reaches training rows but not guard or test rows. Rows removed
+from your file stay in the saved split. To split again, delete `.slmesh/split.json`.
+
+### Feedback
+
+```bash
+curl -s localhost:8700/v1/feedback -d '{"request_id": "<slmesh.request_id of the reply>", "domain": "finance"}'
+```
+
+`domain` is where the request belonged. Rows are kept in `.slmesh/feedback.jsonl`; after every 50 new ones (`auto.min_new`) the router
+is retrained in the background, with the same guard, and the server switches only if the new one is accepted. Feedback never enters the
+guard or test sets. Request ids are only known to the server process that answered them. After a rollback, the next batch is trained from
+all collected feedback again; remove bad rows from the file first.
+
+### Limits
+
+- **You need domain labels.** Nothing is labelled for you.
+- **It checks routing only**, not whether a specialist answers better than the general model. Measure that yourself.
+- **The guard set is fixed.** A new router must beat the live one *on it*. If the live router already gets every guard request right, or
+  feedback is about kinds of request the guard set does not contain, retrained routers are rejected, however useful the feedback is.
+- A small guard set gives a rough verdict; the report says how big it is.
+- TF-IDF sees words, not meaning: wording unlike the examples tends to stay on the general model, and mistakes are possible.
+- **Put everyday requests in the `general` examples.** The router only knows the kinds of `general` text it has seen. In block L18
+  (research/PLAN.md), the advanced mode's TF-IDF router, with a threshold of 0.02, sent 96% of ordinary SMS messages and 81% of casual
+  instructions to the security model; neither kind was in its examples. Simple mode never goes below 0.5. Tried afterwards on the same
+  items (exploratory, not a registered test), it sent 600/600 security requests to the specialist and 5/1,200 others.
+- Saved versions hold absolute paths; after moving the folder, delete `.slmesh` and run again.
+- **What has been tested:** on one Apple silicon Mac, with synthetic finance / health / general rows and stub models in place of every
+  model server (`tests/test_routing.py`; the TF-IDF routers are really trained). Simple mode has **not** been run against a real Ollama
+  or OpenAI-compatible server, on Linux or Windows, or on real finance or health data.
+
+## Advanced mode (experimental)
+
+```bash
+slmesh auto advanced.yaml --data examples.jsonl
+```
+
+For a mesh file you write yourself. Overrides: `--no-serve`, `--router-model`, `--trainer mlx-lora|peft-lora|agl-rl|apo|none`. After the
+first run, `slmesh auto advanced.yaml` (no `--data`) serves what is deployed and keeps learning; `slmesh up` serves the deployed version
+without batch rounds; `slmesh rollback advanced.yaml N` goes back to version N. Keep it in another folder than a simple-mode mesh: both
+use `.slmesh` and `slmesh.lock`.
+
+### Examples file
 
 One JSON object per line: `text`, `answer` (or `label`), and optionally `domain` (which specialist the request belongs to; default
 `general`), `metric` (`label` default, `letter`, `cwe`, `exact`). At least 667 examples, so the guard set has 100.
 
-## mesh.yaml
+### mesh.yaml
 
 Nodes as usual. Use `adapter: answer` for a general model on tasks that are not scam verdicts. Optional:
 
@@ -26,14 +130,14 @@ auto:
   node_base: <HF or MLX id>           # training weights of the small node, if it is not qwen3:0.6b
 ```
 
-## Steps
+### Steps
 
 1. Hardware and disk. 2. Missing models; asks first if more than 2 GB. 3. Split train / dev / guard / test with a fixed seed, kept in
 `.slmesh/split.json`. 4. Bake-off: every node once, cached. 5. Nodes: a tfidf-lr node (scam/benign data only, since that format is
 binary), a LoRA on the small node (not on CPU-only machines). 6. Router. 7. Guard. 8. Deploy: `.slmesh/registry.json`,
 `decisions.jsonl`, `slmesh.lock`. 9. Serve and learn. 10. Summary.
 
-## Routing
+### Routing
 
 1. If a tfidf-lr node is at least `keep_conf` sure (picked on dev: right at least 99% of the time), its answer stands.
 2. Otherwise the live router names one node: the learned Qwen3-0.6B router (thinking off; a reply that is not exactly one node name goes
@@ -43,7 +147,7 @@ The best route in the training data is the cheapest node that was right, else th
 A candidate router goes live only if its guard reward is higher than the live one's, it sends at most 2% of off-task guard items to a
 specialist, and its p95 decision time is within the budget.
 
-## Trainers by hardware, and how far each has run
+### Trainers by hardware, and how far each has run
 
 | machine | nodes | router | verified |
 |---|---|---|---|

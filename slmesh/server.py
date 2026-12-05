@@ -3,7 +3,8 @@
 POST /v1/chat/completions   — runs the mesh on the last user message
 GET  /v1/models             — lists the mesh as one model
 POST /v1/feedback           — {"request_id": ..., "reward": float, "label": "scam"|"benign"} (either) for learning
-                              (`slmesh auto` meshes also take {"answer": the right answer, "domain": ..., "metric": ...})
+                              (`slmesh auto`, routing mode: {"request_id": ..., "domain": where the request belonged};
+                              advanced mode also takes {"answer": the right answer, "domain": ..., "metric": ...})
 """
 from __future__ import annotations
 
@@ -67,6 +68,8 @@ def make_handler(mesh: Mesh, model_name: str = "mesh"):
             if path == "/v1/feedback":
                 rid, reward, label = body.get("request_id"), body.get("reward"), body.get("label")
                 event = body.get("event")
+                if getattr(mesh.autoloop, "routing", False):
+                    return self._route_feedback(rid, body.get("domain"))
                 if mesh.autoloop is not None:
                     return self._auto_feedback(rid, reward, body.get("answer", label), body)
                 if (reward is None and label is None and event is None) or (
@@ -96,6 +99,19 @@ def make_handler(mesh: Mesh, model_name: str = "mesh"):
             return self._send(400, {"error": "unknown request_id"})
         return self._send(200, {"ok": True, "reward": given})
 
+    def _route_feedback(self, rid, domain):
+        domains = mesh.autoloop.domains
+        if not isinstance(domain, str) or domain.strip().lower() not in domains:
+            return self._send(400, {"error": f"send the right domain of the request, one of: {', '.join(domains)}"})
+        with lock:
+            got = pending.pop(rid, None)
+            if got is not None:
+                stored = mesh.autoloop.feedback(got[0], got[1], domain)
+        if got is None:
+            return self._send(400, {"error": "unknown request_id"})
+        return self._send(200, {"ok": True, "domain": stored})
+
+    Handler._route_feedback = _route_feedback
     Handler._auto_feedback = _auto_feedback
     return Handler
 

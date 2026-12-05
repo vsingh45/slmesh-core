@@ -175,10 +175,10 @@ def timed(router, items: Sequence[Mapping[str, Any]], first_node: str | None, ke
 
 
 class AutoPlanner:
-    """The planner a deployed mesh uses. `bandit` learns from every reward, whichever router is live."""
+    """The planner a deployed mesh uses. `bandit` (None in routing mode) learns from every reward, whichever router is live."""
     name = "auto"
 
-    def __init__(self, mesh, live, bandit: SkillTableRouter, fallback_node: str, first_node: str | None = None,
+    def __init__(self, mesh, live, bandit: SkillTableRouter | None, fallback_node: str, first_node: str | None = None,
                  keep_conf: float | None = None):
         self.mesh, self.live, self.bandit = mesh, live, bandit
         self.fallback_node, self.first_node, self.keep_conf = fallback_node, first_node, keep_conf
@@ -195,7 +195,7 @@ class AutoPlanner:
         return NODE_ROUTE + decide(self.live, ctx.user_text, self.first_node, conf, self.keep_conf)
 
     def update(self, ctx: Context, route: str, reward: float) -> None:
-        if route.startswith(NODE_ROUTE):
+        if self.bandit is not None and route.startswith(NODE_ROUTE):
             self.bandit.update(ctx.user_text, ctx.meta.get("first_conf"), route[len(NODE_ROUTE):], reward)
             if self.on_update:
                 self.on_update()

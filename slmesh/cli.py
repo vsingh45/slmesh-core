@@ -1,9 +1,13 @@
 """slmesh command line.
 
-  slmesh auto mesh.yaml --data ex.jsonl   do everything: check, bake off, train nodes and router, guard, deploy, serve, keep learning
+  slmesh auto examples.csv --general M --specialist DOMAIN=M [--specialist ...] [--no-serve]
+                 route requests to specialist models: check, split, train a TF-IDF router, guard, deploy, serve, keep learning.
+                 examples: CSV (text,domain) or JSONL. M: an Ollama model, or openai:MODEL@http://host:port/v1. Writes mesh.yaml.
+  slmesh auto mesh.yaml [--data ex]      the same mesh again: retrain from new examples, or (without --data) serve what is deployed
+  slmesh auto advanced.yaml --data ex.jsonl   (experimental) bake off, train nodes and an LLM router, guard, deploy, serve
                  [--no-serve] [--router-model M] [--trainer mlx-lora|peft-lora|agl-rl|apo|none]
   slmesh rollback mesh.yaml N            go back to deployed version N of `slmesh auto`
-  slmesh up mesh.yaml [--port 8700]      serve an OpenAI-compatible endpoint
+  slmesh up mesh.yaml [--port 8700]      serve an OpenAI-compatible endpoint (what `slmesh auto` deployed, if it did)
   slmesh run mesh.yaml "message text"    run once and print the trace
   slmesh engines                         this machine's hardware, which inference engines suit it, and how to start each
   slmesh engines start ENGINE --model M  start an engine (refuses unsuitable hardware or a model that is not here; --print shows the command)
@@ -23,8 +27,10 @@ from __future__ import annotations
 
 import argparse
 import json
+import sys
 from pathlib import Path
 
+from .backends.base import BackendError
 from .config import list_cards, load_mesh, make_lock
 
 
@@ -33,11 +39,14 @@ def main(argv: list[str] | None = None) -> int:
     sub = ap.add_subparsers(dest="cmd", required=True)
 
     au = sub.add_parser("auto", help="train, guard, deploy, serve and keep learning, in one command")
-    au.add_argument("config")
-    au.add_argument("--data", help="examples.jsonl (needed the first time)")
+    au.add_argument("config", metavar="examples.csv|mesh.yaml", help="examples (.csv or .jsonl with text,domain), or a mesh file")
+    au.add_argument("--general", metavar="MODEL", help="with an examples file: the model for everything without a specialist")
+    au.add_argument("--specialist", action="append", metavar="DOMAIN=MODEL", help="with an examples file: repeat per specialist")
+    au.add_argument("--data", help="with a mesh file: the examples (needed the first time)")
     au.add_argument("--no-serve", action="store_true")
-    au.add_argument("--router-model", help="override router.model")
-    au.add_argument("--trainer", choices=["mlx-lora", "peft-lora", "agl-rl", "apo", "none"], help="override the hardware choice")
+    au.add_argument("--router-model", help="advanced mode: override router.model")
+    au.add_argument("--trainer", choices=["mlx-lora", "peft-lora", "agl-rl", "apo", "none"],
+                    help="advanced mode: override the hardware choice")
 
     rb = sub.add_parser("rollback", help="activate an earlier version deployed by slmesh auto")
     rb.add_argument("config")
@@ -98,11 +107,15 @@ def main(argv: list[str] | None = None) -> int:
     elif a.cmd == "rollback":
         return _rollback(a)
     elif a.cmd == "up":
-        from .server import serve
-        _preflight_note(a.config)
-        serve(load_mesh(a.config), a.host, a.port)
+        return _up(a)
     elif a.cmd == "run":
-        trace, _ = load_mesh(a.config, auto=False).run(a.text)
+        from .autorun.pipeline import Deps, load_deployment
+        try:
+            got = load_deployment(a.config, Deps(out=lambda s: print(s, file=sys.stderr)))
+        except (ValueError, RuntimeError, OSError, BackendError) as e:
+            print(f"error: {e}")
+            return 1
+        trace, _ = (got[1] if got else load_mesh(a.config, auto=False)).run(a.text)
         print(json.dumps(trace.to_dict(), indent=2))
     elif a.cmd == "engines":
         return _engines_start(a) if a.action == "start" else _engines_verify(a) if a.action == "verify" else _engines()
@@ -123,7 +136,93 @@ def main(argv: list[str] | None = None) -> int:
     return 0
 
 
+def _up(a, deps=None, serve_fn=None) -> int:
+    from .autorun.loop import RoutingLoop
+    from .autorun.pipeline import ROUTING, Deps, load_deployment
+    from .server import serve
+    deps = deps or Deps()
+    _preflight_note(a.config)
+    try:
+        got = load_deployment(a.config, deps)
+    except (ValueError, RuntimeError, OSError, BackendError) as e:
+        print(f"error: {e}")
+        return 1
+    if got is None:
+        mesh = load_mesh(a.config)
+    else:
+        s, mesh = got
+        deps.out(f"serving version {s.registry.active()['v']}, as deployed by slmesh auto")
+        if s.opts.get("mode") == ROUTING:
+            RoutingLoop(s, mesh, deps)
+        else:
+            deps.out(f"note: no batch rounds here; `slmesh auto {a.config}` also keeps learning from feedback")
+    (serve_fn or serve)(mesh, a.host, a.port)
+    return 0
+
+
+def _is_routing(a) -> bool:
+    """Simple mode: an examples file, the flags that go with one, or a mesh file that says auto.mode: routing."""
+    if getattr(a, "general", None) or getattr(a, "specialist", None) or Path(a.config).suffix.lower() in (".csv", ".jsonl"):
+        return True
+    try:
+        import yaml
+        return ((yaml.safe_load(Path(a.config).read_text()) or {}).get("auto") or {}).get("mode") == "routing"
+    except Exception:  # missing or broken file: the advanced path reports it as before
+        return False
+
+
+def _auto_routing(a, deps=None, serve_fn=None) -> int:
+    import yaml
+    from .autorun.loop import RoutingLoop
+    from .autorun.pipeline import Deps, deployed_mesh
+    from .autorun.routing import mesh_text, parse_specialists, render, run_routing, write_mesh
+    deps = deps or Deps()
+    general, specialists = getattr(a, "general", None), getattr(a, "specialist", None)
+    path = Path(a.config)
+    try:
+        if a.router_model or a.trainer:
+            raise ValueError("--router-model and --trainer belong to the advanced mode; simple mode always trains TF-IDF routers")
+        if path.suffix.lower() in (".csv", ".jsonl"):
+            if a.data:
+                raise ValueError("give the examples file once (not also --data)")
+            if not path.is_file():
+                raise ValueError(f"{path}: no such file")
+            config, data = path.parent / "mesh.yaml", path
+            if general or specialists:
+                if not (general and specialists):
+                    raise ValueError("give both --general MODEL and at least one --specialist DOMAIN=MODEL")
+                status = write_mesh(config, mesh_text(general, parse_specialists(specialists)))
+                deps.out(f"mesh file: {config} ({status})")
+            elif not config.exists():
+                raise ValueError("the first run needs the models: --general MODEL --specialist DOMAIN=MODEL [--specialist ...]")
+        else:
+            if general or specialists:
+                raise ValueError("--general and --specialist go with an examples file: slmesh auto examples.csv --general ...")
+            config, data = path, a.data
+        s, report = run_routing(config, data, deps)
+        if report is not None:
+            deps.out(render(report))
+        if s.registry.active() is None:
+            return 1
+        mesh = None if a.no_serve else deployed_mesh(s, deps)
+    except (ValueError, RuntimeError, OSError, BackendError, yaml.YAMLError) as e:
+        print(f"error: {e}")
+        return 1
+    if mesh is None:
+        deps.out(f"not serving (--no-serve); later: slmesh up {config}")
+        return 0
+    from .server import serve
+    host, port = "127.0.0.1", 8700
+    loop = RoutingLoop(s, mesh, deps)
+    deps.out(f"endpoint http://{host}:{port}/v1; feedback: POST /v1/feedback with request_id and domain; "
+             f"the router is retrained after every {loop.min_new} new ones")
+    (serve_fn or serve)(mesh, host, port)
+    return 0
+
+
 def _auto(a, deps=None, serve_fn=None) -> int:
+    if _is_routing(a):
+        return _auto_routing(a, deps, serve_fn)
     from .autorun.loop import AutoLoop
     from .autorun.pipeline import Deps, deployed_mesh, run_auto, summary
     deps = deps or Deps()
@@ -237,7 +336,6 @@ def _tune(a) -> int:
     import yaml
     from .learn.tune import build_tuner, export_sft, read_labelled_file
     from .learn import trainers  # noqa: F401  (registers the optional trainers)
-    from .backends.base import BackendError
     cfg = yaml.safe_load(Path(a.config).read_text())
     base = Path(a.config).parent
     try:

@@ -355,6 +355,31 @@ def test_cli_and_server_feedback(tmp_path, world, capsys):
     assert main(["rollback", str(cfg), "9"]) == 2 and main(["rollback", str(cfg), "1"]) == 0
 
 
+def test_up_serves_the_deployed_version_and_follows_rollback(tmp_path, world, monkeypatch):
+    from slmesh import cli
+    from slmesh.autorun.pipeline import load_deployment
+    cfg, data = project(tmp_path)
+    assert load_deployment(cfg, deps(APPLE, [])) is None and not (tmp_path / ".slmesh").exists()
+    s, _ = run_auto(cfg, data, deps(APPLE, []))
+    s.registry.add({**s.registry.active()["state"], "live": "fallback"}, cfg)  # a second version
+    monkeypatch.setattr(cli, "_preflight_note", lambda c: None)
+    monkeypatch.chdir(tmp_path)
+
+    class A:
+        config, host, port = "mesh.yaml", "127.0.0.1", 0
+    for version in (2, 1):
+        if version == 1:
+            assert cli.main(["rollback", "mesh.yaml", "1"]) == 0
+        got = {}
+        assert cli._up(A, deps(APPLE, [], out=lambda t: got.setdefault("first", t)),
+                       lambda mesh, h, p: got.update(mesh=mesh)) == 0
+        assert got["first"] == f"serving version {version}, as deployed by slmesh auto"
+        assert got["mesh"].planner.name == "auto" and got["mesh"].autoloop is None
+        assert got["mesh"].run("CVE overflow vulnerability exploit report z")[0].route == "node:sec"
+    (tmp_path / "other.yaml").write_text(cfg.read_text())  # another mesh file in the same folder keeps its own planner
+    assert load_deployment(tmp_path / "other.yaml", deps(APPLE, [])) is None
+
+
 def test_agent_lightning_router_in_node_mode():
     from slmesh.learn.agl_router import ENV_MAPS, RouterAgent
     from slmesh.learn.trainers.agl_rl import AglRlTrainer
