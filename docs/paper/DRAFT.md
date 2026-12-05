@@ -83,32 +83,57 @@ We do not claim that cascades, threshold routing or guard sets are new.
 **Cascades and routers.** FrugalGPT studies strategies for lowering inference cost and learns cascades over hosted models
 [2]. Hybrid LLM routes a query to a small or large model according to predicted difficulty and a desired quality level [3].
 RouteLLM trains routers between a stronger and a weaker model from human preference data [4]. Router-R1 trains a language
-model with reinforcement learning to route and aggregate over several models across multiple rounds [5]. In contrast, we
-study binary classification tasks with very small models and ask whether learned routing improves on a threshold on the
-small model's own probability.
+model with reinforcement learning to route and aggregate over several models across multiple rounds [5]. For deferral in
+cascades, Gupta *et al.* report that learned rules over token-level uncertainty can beat simple aggregates of it [20];
+AutoMix escalates according to a small model's self-verification, using a router that allows for the noise in it [21];
+others add early abstention [22], conformal prediction for a distribution-free accuracy guarantee [23], reuse of the
+large model's strategies as context for the small one [24], or reinforcement learning to calibrate the small model's
+stated confidence [25]. We propose no new deferral rule and give no guarantee. We ask, on small classification tasks and
+very small models, whether a learned router improves on a threshold on a confidence or topic score.
+
+**How much routers gain.** Benchmarks such as RouterBench [26] and LLMRouterBench [27] compare routing methods under one
+protocol, and [27] reports that many perform similarly and that several recent ones do not reliably beat a simple
+baseline. A well-tuned nearest-neighbour router can match or beat learned ones [28], and many methods have been reported
+to level off far below an oracle [29]. A study of six commercial routers found none better than random choice between two
+well-chosen models at matched cost [30], and another found that a deployable prompt router recovered only a small share of
+the oracle's gain over the best single model [31]. Our two negative router results (Sections V-D and V-I) point the same
+way, at a much smaller scale and with few models; they are not a general test of learned routing.
+
+**Confidence and selective prediction.** Neural network confidence can be poorly calibrated [7]. Selective classification
+lets a model reject inputs to reach a chosen risk level [32]. Language models' verbalised confidence tends to be
+overconfident [33], and for small open models a recent study separates calibration from certified deferral and finds that
+few model-task pairs earn a certificate [34]. Our measurements concern a narrower question: whether the probability a small
+model gives its label separates its correct from its wrong answers well enough to gate escalation.
 
 **Bandits.** LinUCB [6] is a standard linear contextual bandit. We use it as one cheap online router; as discussed in
 Section VII, the text features we gave it were designed for SMS scams and transfer poorly.
 
-**Confidence.** Neural network confidence can be poorly calibrated [7]. Our measurements concern a narrower question:
-whether a model's confidence separates its correct from its wrong answers well enough to gate escalation.
-
 **Security-specialised models.** CTIBench [16] evaluates language models on cyber-threat-intelligence tasks, among them
-multiple-choice knowledge questions, mapping vulnerability descriptions to weakness classes and predicting severity vectors.
-Foundation-sec is a security-specialised model derived from Llama 3.1 [15], [17]. We ask a narrower, system-level question: given
-a strong general model of similar size, does adding the specialist as a routed node pay off?
+multiple-choice knowledge questions, mapping vulnerability descriptions to weakness classes and predicting severity vectors,
+and CyberMetric [35] is a set of multiple-choice security questions. Foundation-sec is a security-specialised model family
+derived from Llama 3.1 [17]; its report describes the first instruct release [15], and we ran the later version 1.1 [36].
+We ask a narrower, system-level question: given a strong general model of similar size, does adding the specialist as a
+routed node pay off?
 
 **Noisy labels.** Removing suspected mislabelled examples before training is long established: Brodley and Friedl filter
 them with consensus or majority votes of classifiers [13], and confident learning estimates the joint distribution of given
-and true labels from predicted probabilities to prune examples [14]. Our check is a much simpler filter, one pretrained
-model that must agree with each label, placed inside a guarded retraining loop. We did not compare it with these methods.
+and true labels from predicted probabilities to prune examples [14]. Recent work brings language models in, to relabel
+samples that small models flag as noisy [37], or studies how to learn from labels that a language model produced, by
+calibrating the classifier [38], weighting samples through co-training [39] or iteratively refining the labels [40]. Our
+check is a much simpler filter, one pretrained model that must agree with each label, placed inside a guarded retraining
+loop. We did not compare it with any of these methods.
+
+**Model updates that do not regress.** A new model version can get wrong what the old one got right. Positive-congruent
+training penalises such negative flips during training [41], a compatibility adapter has been proposed for the same
+problem when language models are updated [42], and item-level churn has been recommended as a measure to report beside
+accuracy [43]. We leave training unchanged and instead gate deployment on a held-out guard set. We found no rule among those
+we registered that met all of its criteria under noisy labels (Section V-E).
 
 **Agent training frameworks.** Agent Lightning [12] decouples agent execution from reinforcement-learning training. We
 integrated it for router training but report no results from it.
 
-[WRITER: this section is thin. Search for prior work on (a) confidence-based small-to-large cascades, (b) selective
-prediction, (c) safe or gated continual retraining under label noise and label filtering with large language models, and state the difference from each. CITATION NEEDED
-for any claim added.]
+[WRITER: sources [20]-[43] were checked against their arXiv or publisher records and abstracts only (2026-12-05); read
+each paper before submission. Several are recent preprints.]
 
 ## III. System
 
@@ -141,26 +166,25 @@ security and 7B models 8, TF-IDF 0.05, large model 40 in simulation). They are n
 | Security view of Banking77 | Real text, **our grouping** | Train 8,400 (465 security), guard 100 (40), test 2,799 (160), unseen-intent 1,236 (361; seven intents absent from training) |
 | Router folds from Banking77 | Real text, our grouping | 13,078 messages in six intent-disjoint folds, one security intent per fold (1,039 security messages) |
 | CTIBench [16] | Real benchmark | Multiple choice (2,500), CVE-to-CWE (two files of 1,000), CVSS vector (1,000) |
-| Fresh CVEs from the National Vulnerability Database [CITATION NEEDED] | Real; labels as published | 500, published 2026-01-01 to 2026-11-30, drawn over weeks from 5,918 candidates |
+| Fresh CVEs from the National Vulnerability Database [46] | Real; labels as published | 500, published 2026-01-01 to 2026-11-30, drawn over weeks from 5,918 candidates |
 | For V-H: new 2026 CVEs not used in V-G, MMLU questions not used there, CTIBench multiple choice, Dolly, Banking77, SMS ham | Real | 2,000 CVEs for accuracy, 500 for router development; 5,000 non-CWE test items |
 | For V-I: further 2026 CVEs, MMLU, Banking77 test, Dolly, SMS ham | Real | 1,600 labelled examples given to the tool; 1,800 test items (600 CVE, 300 MMLU, 300 Banking77 graded; 300 Dolly, 300 ham without a right answer) |
 | MMLU [19], all subjects but computer security | Real | 1,000 router training, 500 held out as non-security questions |
-| Router training for V-G: CVE descriptions (2022–2024), CyberMetric questions, Dolly instructions [CITATION NEEDED], Banking77, SMS ham, AI-written messages | Real and **synthetic** | 9,479 entries after an 80/20 split (synthetic training copies repeated five times) |
+| Router training for V-G: CVE descriptions (2022–2024), CyberMetric questions [35], Dolly instructions [45], Banking77, SMS ham, AI-written messages | Real and **synthetic** | 9,479 entries after an 80/20 split (synthetic training copies repeated five times) |
 | SAM and finance rule sets | **Synthetic** | Facts invented, labels from rules, text written by llama3.1:8b; **labels not hand-checked** |
 
 The security/other grouping is our judgement and is not part of Banking77. In Banking77 experiments "scam" denotes the
 security class; these messages are account-security requests, not scams. The SMS corpus is easy: smishing and ham differ in
-style, some labels are noisy, and the SMS source is reported to overlap with an earlier public SMS collection
-[WRITER: verify and cite].
+style, some labels are noisy, and its dataset page thanks the authors of an earlier SMS spam study [47] for making messages
+available and links to their collection; we did not measure the overlap.
 
 ### B. Models
 
-- **Small model:** Qwen3-0.6B [9] (MLX bf16 weights), untrained or fine-tuned with LoRA [8].
+- **Small model:** Qwen3-0.6B [9] (MLX [44] bf16 weights), untrained or fine-tuned with LoRA [8].
 - **TF-IDF:** word 1–2-gram TF-IDF with logistic regression. Two configurations appear on Banking77 and are not
   interchangeable: the *registered baseline* (sublinear term frequency, minimum document frequency 2, C = 10) and the
   *tool baseline* (sublinear term frequency, C chosen by five-fold cross-validation on the training data).
-- **Larger local models:** Cisco's Foundation-sec 1.1 8B Instruct, 4-bit [15] [WRITER: confirm the report covers version
-  1.1], used for smishing and as the label checker in V-F; Qwen2.5-7B-instruct [18] as the escalation or "big"
+- **Larger local models:** Cisco's Foundation-sec 1.1 8B Instruct, 4-bit [36], used for smishing and as the label checker in V-F; Qwen2.5-7B-instruct [18] as the escalation or "big"
   model. Their prompts were not tuned for these tasks.
 - **For V-G:** Foundation-sec 1.1 8B Instruct, Llama-3.1-8B-Instruct [17] and Qwen2.5-7B-instruct, all 4-bit (Q4_K_M), the
   first served by llama.cpp with the chat template stored in its model file, the other two by Ollama.
@@ -673,6 +697,34 @@ with AI assistance; llama3.1:8b wrote the text of the synthetic datasets.]**
 [17] A. Grattafiori *et al.*, "The Llama 3 herd of models," arXiv:2407.21783, 2024.
 [18] A. Yang *et al.* (Qwen Team), "Qwen2.5 technical report," arXiv:2412.15115, 2024.
 [19] D. Hendrycks, C. Burns, S. Basart, A. Zou, M. Mazeika, D. Song, and J. Steinhardt, "Measuring massive multitask language understanding," in *Proc. ICLR*, 2021 (arXiv:2009.03300).
+[20] N. Gupta, H. Narasimhan, W. Jitkrittum, A. S. Rawat, A. K. Menon, and S. Kumar, "Language Model Cascades: Token-level uncertainty and beyond," arXiv:2404.10136, 2024.
+[21] P. Aggarwal *et al.*, "AutoMix: Automatically Mixing Language Models," in *Proc. NeurIPS*, 2024 (arXiv:2310.12963).
+[22] M. J. Zellinger, R. Liu, and M. Thomson, "Cost-Saving LLM Cascades with Early Abstention," arXiv:2502.09054, 2025.
+[23] Y. Dou, S. Lian, and S. Li, "Conformal Cascade: Distribution-Free Accuracy Guarantees for Multi-Tier LLM Inference," arXiv:2607.25018, 2026.
+[24] Y. Wu, S. Wu, Y. Tao, Y. Li, and A. D. Sarwate, "From Deferral to Learning: Online In-Context Knowledge Distillation for LLM Cascades," arXiv:2509.22984, 2025.
+[25] C. Zhang *et al.*, "Confidence-Calibrated Small-Large Language Model Collaboration for Cost-Efficient Reasoning," in *Proc. EACL*, 2026 (arXiv:2603.03752).
+[26] Q. J. Hu *et al.*, "RouterBench: A Benchmark for Multi-LLM Routing System," arXiv:2403.12031, 2024.
+[27] H. Li *et al.*, "LLMRouterBench: A Massive Benchmark and Unified Framework for LLM Routing," arXiv:2601.07206, 2026.
+[28] Y. Li, "Rethinking Predictive Modeling for LLM Routing: When Simple kNN Beats Complex Learned Routers," arXiv:2505.12601, 2025.
+[29] Y. Lu *et al.*, "The Routing Plateau: Understanding the Accuracy Limits of LLM Routers," arXiv:2606.07587, 2026.
+[30] S. Wang, J. White, S. Allahyar, D. Atreja, U. Zaratiana, and K. Zhang, "Dynamic LLM Routers are Often Misguided," arXiv:2610.02762, 2026.
+[31] I. F. Shihab, A. S.-A. M. M.-I. A. Ahsan, and M. N. Swaqeeb, "Opportunity Is Not Realizability: Selection-Valid Diagnostics for Multi-LLM Routing," arXiv:2608.08265, 2026.
+[32] Y. Geifman and R. El-Yaniv, "Selective Classification for Deep Neural Networks," in *Proc. NeurIPS*, 2017 (arXiv:1705.08500).
+[33] M. Xiong *et al.*, "Can LLMs Express Their Uncertainty? An Empirical Evaluation of Confidence Elicitation in LLMs," in *Proc. ICLR*, 2024 (arXiv:2306.13063).
+[34] J. Shen, "Provable Limits and Certified Deferral for Verbalized Uncertainty in Small Language Models," in *Proc. MIWAI*, 2026, to appear (arXiv:2608.05064).
+[35] N. Tihanyi, M. A. Ferrag, R. Jain, T. Bisztray, and M. Debbah, "CyberMetric: A benchmark dataset based on retrieval-augmented generation for evaluating LLMs in cybersecurity knowledge," in *Proc. IEEE Int. Conf. Cyber Security and Resilience (CSR)*, 2024, pp. 296–302, doi: 10.1109/CSR61664.2024.10679494.
+[36] Cisco Foundation AI, "Foundation-Sec-1.1-8B-Instruct," model card. [Online]. Available: https://huggingface.co/fdtn-ai/Foundation-Sec-1.1-8B-Instruct (accessed Dec. 5, 2026).
+[37] B. Yuan, Y. Chen, Y. Zhang, and W. Jiang, "Hide and Seek in Noise Labels: Noise-Robust Collaborative Active Learning with LLM-Powered Assistance," arXiv:2504.02901, 2025.
+[38] L. Ye, A. Shah, C. Zhang, and S. Chava, "Calibrating Pre-trained Language Classifiers on LLM-generated Noisy Labels via Iterative Refinement," in *Proc. KDD*, 2025 (arXiv:2505.19675).
+[39] M. M. Rahman and C. Caragea, "LLM-Guided Co-Training for Text Classification," arXiv:2509.16516, 2025.
+[40] H. Asano, T. Kozuno, and Y. Baba, "Self Iterative Label Refinement via Robust Unlabeled Learning," in *Proc. NeurIPS*, 2025 (arXiv:2502.12565).
+[41] S. Yan *et al.*, "Positive-Congruent Training: Towards Regression-Free Model Updates," in *Proc. CVPR*, 2021 (arXiv:2011.09161).
+[42] J. Echterhoff *et al.*, "MUSCLE: A Model Update Strategy for Compatible LLM Evolution," arXiv:2407.09435, 2024.
+[43] J.-P. Cacioli, "Beyond the Mean: Within-Model Reliable Change Detection for LLM Evaluation," arXiv:2604.27405, 2026.
+[44] A. Hannun, J. Digani, A. Katharopoulos, and R. Collobert, "MLX: Efficient and flexible machine learning on Apple silicon," software, 2023. [Online]. Available: https://github.com/ml-explore
+[45] M. Conover *et al.*, "Free Dolly: Introducing the world's first truly open instruction-tuned LLM," Databricks blog, 2023. [Online]. Available: https://www.databricks.com/blog/2023/04/12/dolly-first-open-commercially-viable-instruction-tuned-llm
+[46] National Institute of Standards and Technology, "National Vulnerability Database." [Online]. Available: https://nvd.nist.gov [WRITER: confirm the access date.]
+[47] T. A. Almeida, J. M. G. Hidalgo, and A. Yamakami, "Contributions to the study of SMS spam filtering," in *Proc. 11th ACM Symp. Document Engineering*, 2011, pp. 259–262, doi: 10.1145/2034691.2034742.
 
 ## Appendix: Registered criteria and verdicts
 

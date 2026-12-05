@@ -4,7 +4,7 @@
 | File | What it is |
 |---|---|
 | `DRAFT.md` | First full draft (IEEE style): abstract to appendix, tables filled in |
-| `references.bib` | 19 references, checked by web search on 2026-11-29, 2026-11-30 and 2026-12-04 |
+| `references.bib` | 47 references; [1]–[19] checked by web search 2026-11-29 to 12-04, [20]–[47] against arXiv, publisher, dataset or model pages 2026-12-05 (abstracts only) |
 | `PAPER_BRIEF.md` | Claims allowed and not allowed, with the full experiment log as Appendix A |
 | `results/` | The result files the numbers come from |
 
@@ -19,12 +19,14 @@ If the draft and a result file disagree, the result file wins.
 
 ## To do before submission
 - [ ] Authors, affiliations, venue, page limit; move to the venue's template.
-- [ ] Related work is thin: search the three topics named in Section II and say what is new. Novelty is currently weak; the
-      strongest angle is the registered negative results.
+- [ ] Related work rewritten 2026-12-05 with [20]–[43]: read each paper (only abstracts were read), check each one-line
+      summary and our stated difference, cut what a page limit cannot hold. Novelty is still modest: mostly careful small-scale
+      and negative results.
 - [ ] Hand-check the synthetic labels (`research/synth/review_100.csv`) or delete Section V-K.
-- [ ] Add citations for MLX, the National Vulnerability Database, CyberMetric and Dolly; confirm reference [15] covers Foundation-sec 1.1; verify the SMS dataset
-      overlap remark.
-- [ ] Section V-F needs recent work on label filtering with large language models before any novelty claim.
+- [ ] Citations added for MLX, NVD, CyberMetric, Dolly, the Cisco 1.1 model card and the earlier SMS study. [15] is the report
+      of the first instruct release, not 1.1 (the text now says so). Confirm the NVD access date; NVD's page refused our fetch.
+      The NeurIPS 2017 venue of [32] is not shown on its arXiv record: confirm.
+- [ ] Section II now cites recent work on language-model labels ([37]–[40]); read it before any novelty claim for Section V-F.
 - [ ] Verify every reference against the publisher; complete the author lists marked "and others".
 - [ ] Renumber references in order of first citation (use BibTeX in the venue template).
 - [ ] State code and data availability, and the AI-use disclosure the venue requires.
