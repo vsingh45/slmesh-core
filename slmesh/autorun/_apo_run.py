@@ -12,15 +12,18 @@ import sys
 
 def main() -> None:
     spec = json.load(sys.stdin)
+    import multiprocessing
+    if sys.platform != "win32":  # Agent Lightning 0.3 starts runners with a local function, which "spawn" (the macOS default) cannot pickle
+        multiprocessing.set_start_method("fork", force=True)
     import agentlightning as agl
     from openai import AsyncOpenAI, OpenAI
 
     client = OpenAI(base_url=spec["base_url"], api_key=spec["api_key"])
 
     @agl.rollout
-    def route(task, router_prompt: agl.PromptTemplate) -> float:
+    def route(task, prompt_template: agl.PromptTemplate) -> float:  # APO matches the parameter name
         reply = client.chat.completions.create(model=spec["router_model"], temperature=0.0, max_tokens=24,
-                                               messages=[{"role": "system", "content": router_prompt.template},
+                                               messages=[{"role": "system", "content": prompt_template.template},
                                                          {"role": "user", "content": task["user"]}]).choices[0].message.content or ""
         name = re.sub(r"<think>.*?</think>", "", reply, flags=re.S).strip().strip("\"'`*. \n")
         return float(task["route_rewards"].get(name, task["invalid"]))

@@ -49,6 +49,6 @@ specialist, and its p95 decision time is within the budget.
 |---|---|---|---|
 | Apple silicon | mlx-lora | mlx-lora, served through Ollama | see research/PLAN.md, block L18 |
 | Linux + NVIDIA | peft-lora | peft-lora, then Agent Lightning + verl GRPO | not run end to end; verl output is used only if it leaves a merged model in `.slmesh/run*/agl/merged` |
-| CPU only | skipped | Agent Lightning APO on the router prompt + bandit | APO needs `agentlightning[apo]==0.3.0` in `auto.python` (Agent Lightning 1.0 has no APO); stub-tested, not yet run on real models |
+| CPU only | skipped | Agent Lightning APO on the router prompt + bandit | APO needs `agentlightning[apo]==0.3.0` in `auto.python` (Agent Lightning 1.0 has no APO); ran once against a fake OpenAI server on a Mac (2026-12-05, SIMULATED), never on real models |
 
 If the router cannot meet the misroute limit with Qwen3-0.6B, the next model to try is Qwen3-1.7B (same family).
