@@ -47,7 +47,7 @@ specialist, and its p95 decision time is within the budget.
 
 | machine | nodes | router | verified |
 |---|---|---|---|
-| Apple silicon | mlx-lora | mlx-lora, served through Ollama | see research/PLAN.md, block L18 |
+| Apple silicon | mlx-lora | mlx-lora, served through Ollama | run end to end on real data and models (block L18): NOT SHOWN, the trained router sent 1.7% of security requests to the specialist |
 | Linux + NVIDIA | peft-lora | peft-lora, then Agent Lightning + verl GRPO | not run end to end; verl output is used only if it leaves a merged model in `.slmesh/run*/agl/merged` |
 | CPU only | skipped | Agent Lightning APO on the router prompt + bandit | APO needs `agentlightning[apo]==0.3.0` in `auto.python` (Agent Lightning 1.0 has no APO); ran once against a fake OpenAI server on a Mac (2026-12-05, SIMULATED), never on real models |
 

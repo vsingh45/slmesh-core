@@ -2172,3 +2172,37 @@ of the small node and before any router, score or L18 number existed. On one CVE
 "prediction aborted, token repeat limit reached", the same on each of three replays of that request; the code treated it as a dead
 server. It is now an empty reply from the model, which scores as wrong like any unparsed answer (`backends/http.py`). The run is resumed
 from its cache with no change of data, prompts, settings or criteria.
+
+Second crash and scoring fix (2026-12-05, about 14:15): the resumed run collected every node answer, including all 1,200 graded test
+items, then stopped with a KeyError in `research/l18.py` before any test score was computed or shown. 300 graded test rows (one CVE prompt
+form) differ from their cached form only by surrounding whitespace, and the two lookups used the id of the untrimmed text. Both now use the
+id of the normalised row. This is a script bug, not an infrastructure failure, so the rule above did not cover it; it is a departure and is
+disclosed as one. The disk had also filled to 212 MB and iCloud had offloaded the repository, so the fixed script was run from an export of
+commit 9df660b under ~/slmesh-work/l18-code. No node was asked anything again (answer cache 9,016 lines before and after).
+
+### L18 result (REAL data, REAL models, run once): NOT SHOWN
+
+| router (1,800 test items) | reward (1,200 graded) | security to sec (600) | non-security to sec (1,200) |
+|---|---|---|---|
+| trained Qwen3-0.6B | 0.502 | 1.7% | 0.2% |
+| TF-IDF topic router (fallback) | 0.539 | 100% | 44.7% (SMS ham 96%, Dolly 81%, MMLU 1.3%, Banking77 0%) |
+| skill-table bandit | 0.533 | 0% | 0% |
+| best single node (small) | 0.453 | 0% | 0% |
+| oracle (upper bound) | 0.740 | | |
+
+Criterion 1 (>= 95% of security to sec): FAILED (1.7%). Criterion 2 (<= 2% of non-security to sec): met (0.2%). Criterion 3 (reward beats the
+best baseline, here the TF-IDF router, by >= 0.02): FAILED, -0.037 [-0.068, -0.007], so the trained router was worse. No unparsed router
+replies. The guard had already rejected the trained router during the run; the version `slmesh auto` left live was the bandit.
+
+Test accuracy by source (small after its LoRA / sec / big): CVE with the CTI-RCM prompt .500 / .577 / .440; CVE plain .413 / .467 / .373;
+MMLU .367 / .610 / .687; Banking77 .563 / .607 / .673.
+
+Limitations. The router's training labels and the skill table come from the bake-off of the tuned small node on the rows it was tuned on
+(security accuracy .624 on train, .443 on dev), so they overstate that node and send security to it. The TF-IDF router's threshold was 0.02,
+the lowest value that kept off-domain dev requests out; dev held no casual text (Dolly and SMS ham are test only), so the dev check missed
+the misrouting. Reward counts graded items only and does not charge that misrouting.
+
+After the fact, exploratory, not a verdict (~/slmesh-work/l18_threshold.py, the saved TF-IDF model on the same test items): at threshold 0.5
+it takes 600/600 security, 5/300 ham, 0/300 Dolly, 0/300 MMLU, 0/300 Banking77 (0.4% of non-security). Any claim for that setting needs a
+new registered test on unused items.
+

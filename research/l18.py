@@ -185,7 +185,7 @@ def run():
     from slmesh.autorun.bakeoff import answering_nodes, reward, run_bakeoff
     from slmesh.autorun.pipeline import Deps, apply_nodes, prepare, router_from_state, run_auto, summary
     from slmesh.autorun.router import decide
-    from slmesh.autorun.data import normalise_row, item_id
+    from slmesh.autorun.data import normalise_row
     if RESULT.exists():
         raise SystemExit(f"{RESULT.name} exists: L18 is run once")
 
@@ -228,10 +228,10 @@ def run():
             if kind == "learned":
                 unparsed = router.unparsed
         choices["best_single"] = [single] * len(test)
-        rewards = [({n: reward(table[item_id(r["text"])][n]) for n in names} if "answer" in r else None) for r in test]
+        rewards = [({n: reward(table[normalise_row(r)["id"]][n]) for n in names} if "answer" in r else None) for r in test]
         out = {"REAL_DATA": True, "REAL_MODELS": True, "SIMULATED": False, "SYNTHETIC": False, "block": "L18",
                "auto": report, "best_single": single, "learned_unparsed": unparsed if "learned" in choices else None,
-               "test_accuracy": {n: {src: sum(table[item_id(r['text'])][n]['correct'] for r in test if r.get('source') == src) /
+               "test_accuracy": {n: {src: sum(table[normalise_row(r)['id']][n]['correct'] for r in test if r.get('source') == src) /
                                      max(1, sum(r.get('source') == src for r in test))
                                      for src in sorted({r['source'] for r in test if 'answer' in r})} for n in names},
                **score(test, choices, rewards)}

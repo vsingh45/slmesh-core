@@ -1,0 +1,248 @@
+{
+ "REAL_DATA": true,
+ "REAL_MODELS": true,
+ "SIMULATED": false,
+ "SYNTHETIC": false,
+ "block": "L18",
+ "auto": {
+  "hardware": "darwin arm64, Apple silicon GPU (Metal)",
+  "plan": "Apple silicon: supervised LoRA with mlx-lora",
+  "split": {
+   "guard": 240,
+   "test": 240,
+   "dev": 159,
+   "train": 955
+  },
+  "nodes": [
+   "tfidf-lr node skipped: it learns scam/benign labels only, and there are fewer than 20 of each",
+   "LoRA (mlx-lora) on small: live, guard accuracy 0.129 -> 0.492"
+  ],
+  "skills": {
+   "general": {
+    "small": {
+     "n": 482,
+     "accuracy": 0.5954356846473035,
+     "cost": 1.0
+    },
+    "sec": {
+     "n": 482,
+     "accuracy": 0.5954356846473027,
+     "cost": 8.0
+    },
+    "big": {
+     "n": 482,
+     "accuracy": 0.6742738589211617,
+     "cost": 8.0
+    }
+   },
+   "security": {
+    "small": {
+     "n": 473,
+     "accuracy": 0.623678646934461,
+     "cost": 1.0
+    },
+    "sec": {
+     "n": 473,
+     "accuracy": 0.4926004228329807,
+     "cost": 8.0
+    },
+    "big": {
+     "n": 473,
+     "accuracy": 0.3890063424947147,
+     "cost": 8.0
+    }
+   }
+  },
+  "router_notes": [],
+  "strongest_by_domain": {
+   "general": "big",
+   "security": "small"
+  },
+  "router_dev": {
+   "fallback": {
+    "reward": 0.512327044025156,
+    "accuracy": 0.5723270440251572,
+    "cost": 8.0,
+    "misroute": 0.0,
+    "specialist_share": 1.0,
+    "latency_p95_ms": 0.2169579965993762,
+    "choices": {
+     "sec": 79,
+     "big": 80
+    }
+   },
+   "bandit": {
+    "reward": 0.5069654088050315,
+    "accuracy": 0.5408805031446541,
+    "cost": 4.522012578616352,
+    "misroute": 0.0,
+    "specialist_share": 0.0,
+    "latency_p95_ms": 0.1756670026225038,
+    "choices": {
+     "small": 79,
+     "big": 80
+    }
+   },
+   "learned": {
+    "reward": 0.45561320754716994,
+    "accuracy": 0.4716981132075472,
+    "cost": 2.1446540880503147,
+    "misroute": 0.0,
+    "specialist_share": 0.02531645569620253,
+    "latency_p95_ms": 290.8924160001334,
+    "choices": {
+     "small": 133,
+     "big": 24,
+     "sec": 2
+    }
+   }
+  },
+  "router_guard": {
+   "fallback": {
+    "reward": 0.523333333333332,
+    "accuracy": 0.5833333333333334,
+    "cost": 8.0,
+    "misroute": 0.008928571428571428,
+    "specialist_share": 1.0,
+    "latency_p95_ms": 0.3695839986903593,
+    "choices": {
+     "sec": 129,
+     "big": 111
+    }
+   },
+   "bandit": {
+    "reward": 0.5515520833333343,
+    "accuracy": 0.5833333333333334,
+    "cost": 4.2375,
+    "misroute": 0.0,
+    "specialist_share": 0.0,
+    "latency_p95_ms": 0.18979200103785843,
+    "choices": {
+     "small": 129,
+     "big": 111
+    }
+   },
+   "learned": {
+    "reward": 0.5381354166666691,
+    "accuracy": 0.5541666666666667,
+    "cost": 2.1375,
+    "misroute": 0.008928571428571428,
+    "specialist_share": 0.0390625,
+    "latency_p95_ms": 248.29387499630684,
+    "choices": {
+     "small": 201,
+     "big": 33,
+     "sec": 6
+    }
+   }
+  },
+  "guard": [
+   "bandit router accepted: reward 0.5233 -> 0.5516",
+   "learned router rejected: reward 0.5381 does not beat the live router's 0.5516"
+  ],
+  "version": 1,
+  "live_router": "bandit",
+  "trainer_used": "mlx-lora"
+ },
+ "best_single": "small",
+ "learned_unparsed": 0,
+ "test_accuracy": {
+  "small": {
+   "banking77": 0.5633333333333334,
+   "cve_plain": 0.41333333333333333,
+   "cve_rcm": 0.5,
+   "mmlu": 0.36666666666666664
+  },
+  "sec": {
+   "banking77": 0.6066666666666667,
+   "cve_plain": 0.4666666666666667,
+   "cve_rcm": 0.5766666666666667,
+   "mmlu": 0.61
+  },
+  "big": {
+   "banking77": 0.6733333333333333,
+   "cve_plain": 0.37333333333333335,
+   "cve_rcm": 0.44,
+   "mmlu": 0.6866666666666666
+  }
+ },
+ "items": 1800,
+ "graded": 1200,
+ "routers": {
+  "fallback": {
+   "reward": 0.5391666666666747,
+   "security_to_specialist": 1.0,
+   "non_security_to_specialist": 0.44666666666666666,
+   "non_security_by_source": {
+    "banking77": 0.0,
+    "dolly": 0.8133333333333334,
+    "ham": 0.96,
+    "mmlu": 0.013333333333333334
+   },
+   "chosen": {
+    "sec": 1136,
+    "big": 664
+   }
+  },
+  "bandit": {
+   "reward": 0.5330916666666777,
+   "security_to_specialist": 0.0,
+   "non_security_to_specialist": 0.0,
+   "non_security_by_source": {
+    "banking77": 0.0,
+    "dolly": 0.0,
+    "ham": 0.0,
+    "mmlu": 0.0
+   },
+   "chosen": {
+    "small": 1136,
+    "big": 664
+   }
+  },
+  "learned": {
+   "reward": 0.5018208333333304,
+   "security_to_specialist": 0.016666666666666666,
+   "non_security_to_specialist": 0.0016666666666666668,
+   "non_security_by_source": {
+    "banking77": 0.0,
+    "dolly": 0.006666666666666667,
+    "ham": 0.0,
+    "mmlu": 0.0
+   },
+   "chosen": {
+    "small": 1581,
+    "sec": 12,
+    "big": 207
+   }
+  },
+  "best_single": {
+   "reward": 0.45333333333333653,
+   "security_to_specialist": 0.0,
+   "non_security_to_specialist": 0.0,
+   "non_security_by_source": {
+    "banking77": 0.0,
+    "dolly": 0.0,
+    "ham": 0.0,
+    "mmlu": 0.0
+   },
+   "chosen": {
+    "small": 1800
+   }
+  },
+  "oracle": {
+   "reward": 0.7399520833333296
+  }
+ },
+ "best_baseline": "fallback",
+ "gain": -0.037345833333332974,
+ "gain_ci95": [
+  -0.06804901041666661,
+  -0.00743333333333328
+ ],
+ "criteria": {
+  "security_recall": false,
+  "misroute": true,
+  "gain": false
+ },
+ "verdict": "not shown"
+}
