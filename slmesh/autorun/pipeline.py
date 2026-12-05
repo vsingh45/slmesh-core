@@ -21,7 +21,8 @@ from ..engines import detect_hardware
 from ..learn.reward_guard import RouteChoiceGuard
 from ..nodes import Node, make_adapter
 from . import trainers as T
-from .bakeoff import answering_nodes, reward, run_bakeoff, skill_table, strongest
+from .bakeoff import (answering_nodes, reward, run_bakeoff, skill_table, strongest,
+                      strongest_by_domain)
 from .data import read_examples, split
 from .deploy import WORK, Registry
 from .hardware import ROUTER_BASE, Plan, interpreter, plan as make_plan
@@ -285,6 +286,7 @@ def build_routers(s: Setup, sp: Mapping, table: Mapping, run_dir: Path, deps: De
     """Fallback, bandit and (if it can be trained) the learned router, plus the shared thresholds."""
     mesh, names = s.mesh, answering_nodes(s.mesh)
     strong = strongest(mesh, [n for n in names if n not in s.specialists] or names)
+    by_domain = strongest_by_domain(sp["train"], table, strong)
     first = first_node_of(mesh)
     rows = [r for k in ("train", "dev", "guard") for r in sp[k]]
     confs = {}
@@ -318,12 +320,13 @@ def build_routers(s: Setup, sp: Mapping, table: Mapping, run_dir: Path, deps: De
         for n in bandit.allowed(bandit.bucket(r["text"], c)):
             bandit.update(r["text"], c, n, reward(table[r["id"]][n]))
     system = system_prompt(describe_nodes(mesh, names))
-    learned, used = train_router(s, sp, table, confs, system, names, strong, fallback, run_dir, deps, report)
+    report["strongest_by_domain"] = by_domain
+    learned, used = train_router(s, sp, table, confs, system, names, strong, by_domain, fallback, run_dir, deps, report)
     return {"fallback": fallback, "bandit": bandit, "learned": learned, "trainer_used": used, "system": system, "confs": confs,
             "keep": keep, "first": first, "strong": strong, "names": names}
 
 
-def train_router(s, sp, table, confs, system, names, strong, fallback, run_dir, deps, report):
+def train_router(s, sp, table, confs, system, names, strong, by_domain, fallback, run_dir, deps, report):
     notes = report.setdefault("router_notes", [])
     kind = s.plan.router_trainer
     if kind == "none":
@@ -334,7 +337,7 @@ def train_router(s, sp, table, confs, system, names, strong, fallback, run_dir, 
     if py is None:
         notes.append(f"no learned router: no Python with the {kind} libraries")
         return None, "none"
-    ex = T.router_examples(sp["train"], table, confs, system, strong)
+    ex = T.router_examples(sp["train"], table, confs, system, by_domain)
     try:
         if kind in ("mlx-lora", "peft-lora"):
             got = deps.lora(kind, router_base(s), py, ex, run_dir / "router", tag, s.opts.get("lora"))
@@ -414,6 +417,9 @@ def train_round(s: Setup, sp: Mapping, deps: Deps) -> dict[str, Any]:
     candidates = {k: r[k] for k in ("fallback", "bandit", "learned") if r[k] is not None}
     report["router_dev"] = {k: evaluate(v, dev, _guard_any(s, dev), r["first"], r["keep"]) for k, v in candidates.items()}
     report["router_guard"] = {k: evaluate(v, guard_items, guard, r["first"], r["keep"]) for k, v in candidates.items()}
+    (run_dir / "candidates.json").write_text(json.dumps({  # every candidate, also the ones the guard will reject
+        "routers": {k: v.spec() for k, v in candidates.items()}, "keep_conf": r["keep"], "first_node": r["first"],
+        "fallback_node": r["strong"], "nodes": nodes_state, "trainer": r["trainer_used"]}, indent=1))
     live, live_metrics = "fallback", report["router_guard"]["fallback"]
     previous_kept = False
     if previous and previous["state"]["live"] != "fallback":

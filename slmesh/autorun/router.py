@@ -36,7 +36,9 @@ def system_prompt(nodes_text: str) -> str:
 
 def user_prompt(text: str, first_conf: float | None) -> str:
     conf = "none" if first_conf is None else f"{first_conf:.2f}"
-    return f"First-pass confidence: {conf}\nRequest:\n{text[:2000]} /no_think"
+    if len(text) > 2000:  # keep the start and the end: long prompts often carry the actual item last
+        text = text[:1500] + " ... " + text[-500:]
+    return f"First-pass confidence: {conf}\nRequest:\n{text} /no_think"
 
 
 def router_messages(system: str, text: str, first_conf: float | None) -> list[dict]:

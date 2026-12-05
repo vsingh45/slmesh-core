@@ -73,9 +73,15 @@ def reward(outcome: Mapping[str, Any], cfg: RewardConfig = RewardConfig()) -> fl
 
 
 def best_route(outcomes: Mapping[str, Mapping[str, Any]], strong: str) -> str:
-    """The cheapest node that was right; if none was, the strongest node."""
+    """The cheapest node that was right (the strongest one among equally cheap); if none was right, the strongest node."""
     right = [n for n, o in outcomes.items() if o["correct"]]
-    return min(right, key=lambda n: outcomes[n]["cost"]) if right else strong
+    return min(right, key=lambda n: (outcomes[n]["cost"], n != strong)) if right else strong
+
+
+def strongest_by_domain(rows: Sequence[Mapping[str, Any]], table: Mapping[str, Mapping], default: str) -> dict[str, str]:
+    """{domain: the node with the highest bake-off accuracy on it}; ties go to the higher cost, then to `default`."""
+    stats = skill_table([{**r, "task": r["domain"]} for r in rows], table)
+    return {d: max(s, key=lambda n: (round(s[n]["accuracy"], 9), s[n]["cost"], n == default)) for d, s in stats.items()}
 
 
 def skill_table(rows: Sequence[Mapping[str, Any]], table: Mapping[str, Mapping]) -> dict[str, dict[str, dict[str, float]]]:

@@ -8,7 +8,7 @@ import yaml
 pytest.importorskip("sklearn")
 
 from slmesh.autorun import trainers as T
-from slmesh.autorun.bakeoff import best_route, reward, run_bakeoff, strongest
+from slmesh.autorun.bakeoff import best_route, reward, run_bakeoff, strongest, strongest_by_domain
 from slmesh.autorun.data import extract_answer, is_correct, normalise_row, read_examples, split
 from slmesh.autorun.hardware import interpreter, plan
 from slmesh.autorun.loop import AutoLoop
@@ -368,9 +368,12 @@ def test_agent_lightning_router_in_node_mode():
         assert got["r"] == want
 
 
-def test_router_examples_are_balanced():
-    rows = [{"id": str(i), "text": str(i)} for i in range(1000)]
-    table = {str(i): {"a": {"correct": True, "cost": 1}, "b": {"correct": i < 40, "cost": 0.5}} for i in range(1000)}
-    ex = T.router_examples(rows, table, {}, "sys", "a")
-    c = [e["completion"] for e in ex]
-    assert c.count("b") == 40 and c.count("a") == 120
+def test_router_labels_use_the_strongest_node_of_each_domain():
+    rows = [{"id": str(i), "text": str(i), "domain": "security" if i % 2 else "general"} for i in range(40)]
+    table = {r["id"]: {"sec": {"correct": r["domain"] == "security" and int(r["id"]) % 4 == 1, "cost": 8},
+                       "big": {"correct": r["domain"] == "general" and int(r["id"]) % 4 == 0, "cost": 8}} for r in rows}
+    by = strongest_by_domain(rows, table, "big")
+    assert by == {"security": "sec", "general": "big"}
+    labels = [e["completion"] for e in T.router_examples(rows, table, {}, "sys", by)]
+    assert labels == ["sec" if r["domain"] == "security" else "big" for r in rows]
+    assert best_route({"big": {"correct": True, "cost": 8}, "sec": {"correct": True, "cost": 8}}, "sec") == "sec"

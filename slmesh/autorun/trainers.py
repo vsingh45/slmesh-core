@@ -4,9 +4,7 @@ from __future__ import annotations
 
 import json
 import os
-import random
 import subprocess
-from collections import Counter
 from pathlib import Path
 from typing import Any, Callable, Mapping, Sequence
 
@@ -57,22 +55,11 @@ def tfidf_node(train: Sequence[Mapping], out: Path, factory: Callable = TfidfFul
     return art, f"tfidf-lr node trained on {len(rows)} scam/benign examples"
 
 
-def router_examples(rows: Sequence[Mapping], table: Mapping, first_conf: Mapping[str, float | None], system: str, strong: str,
-                    max_ratio: float = 3.0, seed: int = 0) -> list[dict]:
-    """(request -> best route). No node may outnumber the rarest chosen node by more than max_ratio (the extra rows are dropped)."""
-    ex = [{"messages": router_messages(system, r["text"], first_conf.get(r["id"])), "completion": best_route(table[r["id"]], strong)}
-          for r in rows]
-    counts = Counter(e["completion"] for e in ex)
-    cap = int(max_ratio * min(counts.values())) if len(counts) > 1 else len(ex)
-    cap = max(cap, 50)
-    random.Random(seed).shuffle(ex)
-    kept: Counter = Counter()
-    out = []
-    for e in ex:
-        if kept[e["completion"]] < cap:
-            kept[e["completion"]] += 1
-            out.append(e)
-    return out
+def router_examples(rows: Sequence[Mapping], table: Mapping, first_conf: Mapping[str, float | None], system: str,
+                    strong: Mapping[str, str]) -> list[dict]:
+    """(request -> best route), one per training row; `strong` is the strongest node of each domain."""
+    return [{"messages": router_messages(system, r["text"], first_conf.get(r["id"])),
+             "completion": best_route(table[r["id"]], strong[r["domain"]])} for r in rows]
 
 
 def lora(kind: str, base: str, python: str, examples: list[dict], out: Path, name: str, opts: Mapping[str, Any] | None = None,

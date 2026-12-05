@@ -2101,3 +2101,44 @@ requests routed. R2: 0.0036 of 5,000 test negatives (banking77 0.008, cti_mcq 0.
 0.0073). Reported: bare descriptions routed 0.995; the 44 and 58 test messages 0.069.
 Reading: the very low threshold and near-perfect recall say that CVE descriptions are easy to tell from these negatives; the negatives hold
 no other request about a CVE, so this is not evidence that the router tells weakness mapping apart from other CVE questions.
+
+## Block L18: `slmesh auto` end to end, trained router against baselines (REGISTERED 2026-12-05, before any L18 data or number)
+Asked for by the user as "L17"; that number is taken by the Cisco CWE block (running), so this is L18. Script `research/l18.py`.
+
+**Question.** Run once on fresh items, does the router that `slmesh auto` trains (Qwen3-0.6B, mlx-lora) send security requests to the
+specialist, keep other requests away from it, and earn more reward than the baselines?
+
+**Mesh.** small = qwen3:0.6b, sec = Foundation-sec 1.1 8B Instruct Q4_K_M (llama-server), big = qwen2.5:7b-instruct; all asked the
+request as it is, at most 512 tokens, temperature 0. Specialist: sec, domain `security`. No scam/benign data, so the tfidf-lr node is
+expected to be skipped; the TF-IDF topic model (fallback router) is trained.
+
+**Data (REAL, local, no download).** Seed 2.
+- CVE-to-CWE: 1,400 new 2026 NVD CVEs unused in L16, CTIBench and L17; weekly draw; 800 examples, 600 test; half CTI-RCM prompt, half plain.
+- MMLU: 700 questions in neither L16 nor L17, computer security excluded; 400 examples, 300 test; "answer with only the letter" prompt.
+- Banking77 test split: 700 messages; 400 examples, 300 test; the 77 labels listed after the message; right = exact label.
+- Test only, no right answer (misrouting only): 300 Dolly instructions and 300 ham SMS unused in L16 and L17.
+`slmesh auto` gets the 1,600 examples and splits them itself (train / dev / guard / test, seed 0). The 1,800 L18 test items are never
+given to it.
+
+**Routing labels and reward.** Best route = cheapest node whose answer was right, the strongest node among equally cheap ones; if none was
+right, the strongest node of the request's domain (highest accuracy on that domain in the training rows). Reward = right - 0.3 x cost/40;
+costs from the model cards (small 1, sec 8, big 8). "Right" for CWE = last CWE id in the reply; NVD labels are noisy.
+
+**Compared on the L18 test items.** The trained router (judged whether or not the guard deploys it); the TF-IDF topic router (fallback);
+the skill-table bandit; the best single node chosen on train + dev; the oracle (best node per item, upper bound, not a baseline). All use
+the node versions `slmesh auto` ends with.
+
+**Criteria (all required, trained router).**
+1. At least 95% of the 600 security test items go to sec.
+2. At most 2% of the 1,200 non-security test items go to sec.
+3. Mean reward on the 1,200 graded items beats the best of the three baselines by at least 0.02, paired bootstrap 95% interval above 0
+   (10,000 resamples, seed 0).
+Otherwise: not shown. If the router cannot be trained or served: not shown.
+
+**Rules.** One run; no change of data, prompts, settings or criteria after a number exists. A crash from infrastructure (server, power,
+disk) resumes from the cached answers and is disclosed. A code fix needed after this commit but before the first L18 number is allowed
+and listed here. Before the run, the real-model code path is smoke-tested on separate hand-made SYNTHETIC items that are not reported as
+results. Starts after L17 has finished.
+
+**Expected risk, stated in advance.** Criterion 1 can fail by construction: a security item that only another node answers right is
+labelled with that node. Qwen3-0.6B may also not learn the split between the two 8B models, which cost the same.
