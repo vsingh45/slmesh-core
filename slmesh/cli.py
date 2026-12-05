@@ -1,6 +1,6 @@
 """slmesh command line.
 
-  slmesh auto examples.csv --general M --specialist DOMAIN=M [--specialist ...] [--no-serve]
+  slmesh auto examples.csv --general M --specialist DOMAIN=M [--specialist ...] [--skill DOMAIN=FILE ...] [--no-serve]
                  route requests to specialist models: check, split, train a TF-IDF router, guard, deploy, serve, keep learning.
                  examples: CSV (text,domain) or JSONL. M: an Ollama model, or openai:MODEL@http://host:port/v1. Writes mesh.yaml.
   slmesh auto mesh.yaml [--data ex]      the same mesh again: retrain from new examples, or (without --data) serve what is deployed
@@ -42,6 +42,8 @@ def main(argv: list[str] | None = None) -> int:
     au.add_argument("config", metavar="examples.csv|mesh.yaml", help="examples (.csv or .jsonl with text,domain), or a mesh file")
     au.add_argument("--general", metavar="MODEL", help="with an examples file: the model for everything without a specialist")
     au.add_argument("--specialist", action="append", metavar="DOMAIN=MODEL", help="with an examples file: repeat per specialist")
+    au.add_argument("--skill", action="append", metavar="DOMAIN=FILE",
+                    help="with an examples file: a text file of instructions for that model (DOMAIN may be general)")
     au.add_argument("--data", help="with a mesh file: the examples (needed the first time)")
     au.add_argument("--no-serve", action="store_true")
     au.add_argument("--router-model", help="advanced mode: override router.model")
@@ -162,7 +164,7 @@ def _up(a, deps=None, serve_fn=None) -> int:
 
 def _is_routing(a) -> bool:
     """Simple mode: an examples file, the flags that go with one, or a mesh file that says auto.mode: routing."""
-    if getattr(a, "general", None) or getattr(a, "specialist", None) or Path(a.config).suffix.lower() in (".csv", ".jsonl"):
+    if getattr(a, "general", None) or getattr(a, "specialist", None) or getattr(a, "skill", None) or Path(a.config).suffix.lower() in (".csv", ".jsonl"):
         return True
     try:
         import yaml
@@ -175,9 +177,10 @@ def _auto_routing(a, deps=None, serve_fn=None) -> int:
     import yaml
     from .autorun.loop import RoutingLoop
     from .autorun.pipeline import Deps, deployed_mesh
-    from .autorun.routing import mesh_text, parse_specialists, render, run_routing, write_mesh
+    from .autorun.routing import mesh_text, parse_skills, parse_specialists, render, run_routing, write_mesh
     deps = deps or Deps()
     general, specialists = getattr(a, "general", None), getattr(a, "specialist", None)
+    skills = getattr(a, "skill", None)
     path = Path(a.config)
     try:
         if a.router_model or a.trainer:
@@ -188,16 +191,18 @@ def _auto_routing(a, deps=None, serve_fn=None) -> int:
             if not path.is_file():
                 raise ValueError(f"{path}: no such file")
             config, data = path.parent / "mesh.yaml", path
-            if general or specialists:
+            if general or specialists or skills:
                 if not (general and specialists):
                     raise ValueError("give both --general MODEL and at least one --specialist DOMAIN=MODEL")
-                status = write_mesh(config, mesh_text(general, parse_specialists(specialists)))
+                parsed = parse_specialists(specialists)
+                files = parse_skills(skills or [], ["general", *parsed], config.parent)
+                status = write_mesh(config, mesh_text(general, parsed, files))
                 deps.out(f"mesh file: {config} ({status})")
             elif not config.exists():
                 raise ValueError("the first run needs the models: --general MODEL --specialist DOMAIN=MODEL [--specialist ...]")
         else:
-            if general or specialists:
-                raise ValueError("--general and --specialist go with an examples file: slmesh auto examples.csv --general ...")
+            if general or specialists or skills:
+                raise ValueError("--general, --specialist and --skill go with an examples file: slmesh auto examples.csv --general ...")
             config, data = path, a.data
         s, report = run_routing(config, data, deps)
         if report is not None:

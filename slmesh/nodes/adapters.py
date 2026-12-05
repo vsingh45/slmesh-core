@@ -302,8 +302,12 @@ class PlainAnswer:
     kind = "generalist"
     stop = None
 
+    def __init__(self, skill: str | None = None):
+        self.skill = skill
+
     def format(self, step: Step, ctx: Context) -> list[Message]:
-        return [{"role": "user", "content": ctx.user_text}]
+        system = [{"role": "system", "content": self.skill}] if self.skill else []
+        return [*system, {"role": "user", "content": ctx.user_text}]
 
     def parse(self, raw: str) -> dict[str, Any]:
         text = strip_think(raw)

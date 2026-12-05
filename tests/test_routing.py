@@ -380,3 +380,33 @@ def test_feedback_about_a_new_kind_of_request_can_beat_a_router_that_was_perfect
     assert loop.error is None and loop.last["accepted"] and loop.last["version"] == 2
     assert loop.last["guard_from_feedback"] > 0 and loop.last["guard_new"]["right"] > loop.last["guard_live"]["right"]
 
+
+def test_a_skill_file_is_sent_to_its_model_only_on_any_server(tmp_path, monkeypatch, capsys):
+    seen = {}
+
+    def chat(self, model, messages, **kw):
+        seen[model] = messages
+        return Completion(text="ok", latency_ms=1.0)
+    monkeypatch.setattr(OllamaBackend, "chat", chat)
+    monkeypatch.setattr(OpenAICompatBackend, "chat", chat)
+    data = examples(tmp_path)
+    (tmp_path / "skills").mkdir()
+    health = tmp_path / "skills" / "health.md"
+    health.write_text("---\nname: Health\ndescription: x\n---\nAlways name the source.\n")
+    assert command([data, *MODELS, "--skill", f"health={health}", "--no-serve"], deps()) == 0
+    cfg = yaml.safe_load((tmp_path / "mesh.yaml").read_text())
+    assert cfg["nodes"]["health"]["skill"] == "skills/health.md" and "skill" not in cfg["nodes"]["finance"]
+    s, mesh = load_deployment(tmp_path / "mesh.yaml", deps())
+    mesh.run("fever symptom doctor medicine headache")  # health: the OpenAI-compatible server
+    assert seen["med-model"] == [{"role": "system", "content": "Always name the source."},
+                                 {"role": "user", "content": "fever symptom doctor medicine headache"}]
+    mesh.run("invoice loan mortgage interest account")
+    assert [m["role"] for m in seen["fin-model"]] == ["user"]
+    locked = json.loads((tmp_path / "slmesh.lock").read_text())["nodes"]
+    assert locked["health"]["skill_sha"] and "skill_sha" not in locked["finance"]
+    capsys.readouterr()
+    for bad in ([data, *MODELS, "--skill", "legal=" + str(health)], [data, *MODELS, "--skill", "health=" + str(tmp_path / "no.md")]):
+        assert command([*bad, "--no-serve"], deps()) == 1
+    out = capsys.readouterr().out
+    assert "no model for `legal`" in out and "no such file" in out
+

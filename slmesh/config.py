@@ -15,6 +15,7 @@ from .engines import OPENAI_ENGINES
 from .mesh import CascadeConfig, Mesh
 from .nodes import Node, make_adapter
 from .planner import make_planner
+from .skills import read_skill
 from .types import ModelCard
 
 CARDS_DIR = Path(__file__).parent / "cards"
@@ -91,7 +92,12 @@ def build_mesh(cfg: dict[str, Any], base_dir: str | Path = ".", seed: int = 0,
         if n["backend"] not in backends:
             raise ValueError(f"node '{name}' uses undefined backend '{n['backend']}'")
         card = load_card(n.get("card", n["model"]))
-        nodes[name] = Node(name=name, model=n["model"], adapter=make_adapter(n["adapter"]),
+        extra = {}
+        if n.get("skill"):
+            if n["adapter"] != "answer":
+                raise ValueError(f"node '{name}': a skill file needs `adapter: answer`; '{n['adapter']}' has its own instructions")
+            extra["skill"] = read_skill(base_dir / n["skill"])  # relative to the mesh file
+        nodes[name] = Node(name=name, model=n["model"], adapter=make_adapter(n["adapter"], **extra),
                            backend=backends[n["backend"]], card=card,
                            temperature=n.get("temperature", 0.0), max_tokens=n.get("max_tokens", 256),
                            samples=int(n.get("samples", 1)), confidence=_confidence(name, n),
@@ -167,6 +173,8 @@ def make_lock(path: str | Path) -> dict[str, Any]:
         cp = CARDS_DIR / f"{n.get('card', n['model'])}.yaml"
         lock["nodes"][name] = {"model": n["model"], "adapter": n["adapter"],
                                "card_sha": h(cp.read_text()) if cp.exists() else None}
+        if n.get("skill"):
+            lock["nodes"][name]["skill_sha"] = h(read_skill(path.parent / n["skill"]))
     tune = (cfg.get("learn") or {}).get("tune") if isinstance(cfg.get("learn"), dict) else None
     if tune:
         from .learn.tune import lock_entry

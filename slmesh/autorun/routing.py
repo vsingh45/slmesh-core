@@ -22,6 +22,7 @@ from .. import models as M
 from ..engines import OPENAI_ENGINES
 from ..learn.reward_guard import RouteChoiceGuard
 from ..preflight import node_findings
+from ..skills import LONG, read_skill
 from . import trainers as T
 from .data import HeldOut, merge_feedback, read_route_examples, split
 from .pipeline import ROUTING, SPLIT_SEED, Deps, Setup, prepare, pull_models, routing_router
@@ -77,7 +78,25 @@ def parse_specialists(items: Sequence[str]) -> dict[str, str]:
     return out
 
 
-def mesh_text(general: str, specialists: Mapping[str, str]) -> str:
+def parse_skills(items: Sequence[str], nodes: Sequence[str], mesh_dir: Path) -> dict[str, str]:
+    """["finance=skills/finance.md", ...] -> {node: path as written into mesh.yaml (relative to it when the file is below it)}."""
+    out: dict[str, str] = {}
+    for item in items:
+        node, eq, file = item.partition("=")
+        node, file = node.strip().lower(), file.strip()
+        if not eq or not file:
+            raise ValueError(f"--skill {item!r}: write DOMAIN=FILE, for example finance=skills/finance.md")
+        if node not in nodes:
+            raise ValueError(f"--skill {item!r}: there is no model for `{node}`; one of {', '.join(nodes)}")
+        if node in out:
+            raise ValueError(f"--skill {node} is given twice")
+        full, base = Path(file).resolve(), mesh_dir.resolve()
+        read_skill(full)  # a missing or empty file stops here, before mesh.yaml is written
+        out[node] = str(full.relative_to(base) if full.is_relative_to(base) else full)
+    return out
+
+
+def mesh_text(general: str, specialists: Mapping[str, str], skills: Mapping[str, str] | None = None) -> str:
     """The mesh.yaml of routing mode (without the line that marks it as generated)."""
     backends: dict[str, dict] = {}
     nodes: dict[str, dict] = {}
@@ -90,6 +109,8 @@ def mesh_text(general: str, specialists: Mapping[str, str]) -> str:
             bname = next((k for k, v in backends.items() if v == b), f"server-{name}")
         backends[bname] = b
         nodes[name] = {"model": model, "backend": bname, "adapter": "answer", "max_tokens": 1024}
+        if skills and name in skills:
+            nodes[name]["skill"] = skills[name]
     cfg = {"backends": backends, "nodes": nodes, "post": [],
            "auto": {"mode": ROUTING, "default": GENERAL, "specialists": {d: d for d in specialists}, "min_new": MIN_NEW}}
     return ("# Routing mesh for `slmesh auto`. You may edit it: once edited, slmesh never overwrites it.\n"
@@ -233,6 +254,12 @@ def prerequisites(s: Setup, data: str | Path | None, deps: Deps) -> tuple[dict |
         problems.append("scikit-learn is not installed (it trains the router): pip install 'slmesh[train]'")
     bad, more = check_models(s, deps)
     problems += bad
+    for name, n in s.cfg["nodes"].items():
+        if n.get("skill"):
+            size = len(read_skill(s.config.parent / n["skill"]))
+            if size > LONG:
+                more.append(f"the skill file of `{name}` is long ({size:,} characters): every request to it carries all of it, which is "
+                            "slower and may not fit the model's context")
     for n in notes + more:
         deps.out(f"  note: {n}")
     if problems:

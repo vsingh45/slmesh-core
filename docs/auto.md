@@ -72,6 +72,23 @@ Once something is deployed the split is kept: guard and test items never move in
 specialist's examples also add to guard and test. A changed domain label reaches training rows but not guard or test rows. Rows removed
 from your file stay in the saved split. To split again, delete `.slmesh/split.json`.
 
+### Skill files
+
+Plain-text instructions for one model, sent as its system message with every request routed to it. It works with any model server,
+including one that serves a model you fine-tuned yourself.
+
+```bash
+slmesh auto examples.csv --general qwen2.5:7b-instruct \
+    --specialist finance=openai:our-finance-model@http://localhost:8000/v1 \
+    --skill finance=skills/finance.md
+```
+
+Or add `skill: skills/finance.md` (relative to `mesh.yaml`) to a node in `mesh.yaml`. A `---` header block, as in `SKILL.md` files, is
+removed. The file is read when the server starts: restart after editing it. `slmesh rollback` goes back to an earlier router, not to
+earlier skill text; `slmesh.lock` records a fingerprint of the text at deployment. It is instructions only: no script is run and no
+other file is read. Every request carries the whole file, so keep it short. A model whose chat template has no system role may refuse
+or ignore it. It does not change routing. Whether it improves answers is for you to measure.
+
 ### Feedback
 
 ```bash
