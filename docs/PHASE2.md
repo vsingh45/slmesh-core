@@ -26,6 +26,8 @@ A proper open-source tool for small language models: tell a user which local mod
 3. Register the pass mark in research/PLAN.md.
 4. One final test on unused items.
 5. Add to the tool only what passes.
+6. Build NVD lookup, optional and off by default (see "NVD lookup and fresh labels" below). Retraining on newer NVD data comes
+   after it.
 
 ## Planned, not built: NVD lookup and fresh labels
 
