@@ -33,6 +33,7 @@ WARN_TRAIN = 100
 MIN_GUARD = 30          # guard items in all; with the 15% guard share this needs 200 examples
 MIN_THRESHOLD = 0.5     # a specialist gets a request only if its model says it is more likely than not in the domain
 MIN_NEW = 50            # new feedback rows before a batch round (written into mesh.yaml)
+FEEDBACK_GUARD = 0.3    # share of feedback texts that judge routers instead of training them
 FEEDBACK = "feedback.jsonl"
 MARK = "# slmesh:generated sha256="
 _NAME = re.compile(r"^[a-z0-9][a-z0-9_-]*$")
@@ -128,6 +129,10 @@ def domains_of(s: Setup) -> list[str]:
     return [GENERAL, *dict.fromkeys(s.specialists.values())]
 
 
+def with_feedback(sp: Mapping[str, list[dict]], work: Path) -> dict[str, list[dict]]:
+    return merge_feedback(sp, work / FEEDBACK, FEEDBACK_GUARD)
+
+
 def plan_split(work: Path, rows: Sequence[Mapping], domains: Sequence[str],
                keep: bool) -> tuple[dict[str, list[dict]], list[str]]:
     """The split to use, without saving it, made with a fixed seed. Once a version is deployed (`keep`) it is kept: guard and test
@@ -185,7 +190,7 @@ def check_data(s: Setup, data: str | Path) -> tuple[dict | None, list[str], list
     keep = s.registry.active() is not None and (s.work / "split.json").exists()
     sp, more = plan_split(s.work, rows, domains, keep)
     notes += more
-    train = Counter(r["domain"] for r in merge_feedback(sp, s.work / FEEDBACK)["train"])
+    train = Counter(r["domain"] for r in with_feedback(sp, s.work)["train"])
     for d in domains:
         if train[d] < MIN_TRAIN:
             add = max(1, -(-(MIN_TRAIN - train[d]) * 5 // 3))  # about 60% of new examples become training examples
@@ -291,6 +296,7 @@ def train_router(s: Setup, sp: Mapping, deps: Deps) -> dict[str, Any]:
         "split": {k: len(v) for k, v in sp.items()},
         "train_by_domain": {d: sum(r["domain"] == d for r in sp["train"]) for d in domains_of(s)},
         "guard_by_domain": {d: sum(r["domain"] == d for r in sp["guard"]) for d in domains_of(s)},
+        "guard_from_feedback": sum(bool(r.get("feedback")) for r in sp["guard"]),
         "allowed_wrong": int(guard.max_misroute * (general or len(items)) + 1e-9),
         "router_notes": notes, "accepted": ok, "why": why, "against": live_name,
         "guard_new": {**score(s, candidate, sp["guard"]), "misroute": after["misroute"]},
@@ -333,7 +339,8 @@ def render(report: Mapping) -> str:
         model = report["models"].get(d, "")
         lines.append(f"    {d}: {model} ({n}, {report['guard_by_domain'][d]})")
     new, live = report["guard_new"], report["guard_live"]
-    lines += [f"  guard check on {sp['guard']} items ({report['guard_by_domain'][GENERAL]} general; at most "
+    fed = report.get("guard_from_feedback", 0)
+    lines += [f"  guard check on {sp['guard']} items ({f'{fed} from feedback; ' if fed else ''}{report['guard_by_domain'][GENERAL]} general; at most "
               f"{report['allowed_wrong']} wrong pick(s) of a specialist allowed):",
               f"    new router: {new['right']} of {new['n']} to the right model, {new['wrong_specialist']} wrong pick(s) of a "
               f"specialist ({new['misroute']:.1%} of the number of general items; limit 2%)",
@@ -393,7 +400,7 @@ def run_routing(config: str | Path, data: str | Path | None, deps: Deps | None =
     (s.work / "split.json").write_text(json.dumps(sp))
     deps.out("2. split (fixed seed): " + ", ".join(f"{k} {len(v)}" for k, v in sp.items()))
     deps.out(f"3. training one TF-IDF topic model per specialist ({', '.join(s.specialists)}), then the guard check")
-    return s, train_router(s, merge_feedback(sp, s.work / FEEDBACK), deps)
+    return s, train_router(s, with_feedback(sp, s.work), deps)
 
 
 def retrain(config: str | Path, deps: Deps) -> tuple[Setup, dict[str, Any]]:
@@ -401,6 +408,6 @@ def retrain(config: str | Path, deps: Deps) -> tuple[Setup, dict[str, Any]]:
     s = prepare_routing(config, deps)
     sp = json.loads((s.work / "split.json").read_text())
     sp = {k: [r for r in v if r["domain"] in domains_of(s)] for k, v in sp.items()}
-    sp = merge_feedback(sp, s.work / FEEDBACK)
+    sp = with_feedback(sp, s.work)
     sp["train"] = [r for r in sp["train"] if r["domain"] in domains_of(s)]
     return s, train_router(s, sp, deps)

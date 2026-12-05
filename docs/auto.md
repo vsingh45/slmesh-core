@@ -79,16 +79,19 @@ curl -s localhost:8700/v1/feedback -d '{"request_id": "<slmesh.request_id of the
 ```
 
 `domain` is where the request belonged. Rows are kept in `.slmesh/feedback.jsonl`; after every 50 new ones (`auto.min_new`) the router
-is retrained in the background, with the same guard, and the server switches only if the new one is accepted. Feedback never enters the
-guard or test sets. Request ids are only known to the server process that answered them. After a rollback, the next batch is trained from
+is retrained in the background, with the same guard, and the server switches only if the new one is accepted. About 30% of the feedback
+texts are kept for the guard set and never train a router; the rest train. Which side a text falls on depends on the text alone.
+Feedback never enters the test set. Request ids are only known to the server process that answered them. After a rollback, the next batch is trained from
 all collected feedback again; remove bad rows from the file first.
 
 ### Limits
 
 - **You need domain labels.** Nothing is labelled for you.
 - **It checks routing only**, not whether a specialist answers better than the general model. Measure that yourself.
-- **The guard set is fixed.** A new router must beat the live one *on it*. If the live router already gets every guard request right, or
-  feedback is about kinds of request the guard set does not contain, retrained routers are rejected, however useful the feedback is.
+- **A new router must beat the live one on the guard set**, which is your held-out examples plus the part of the feedback kept for it.
+  A few feedback rows may put none, or too few, there to show a gain; it is judged again at the next batch.
+- Feedback is mostly corrections, so the guard rows from it lean towards what the live router got wrong. The held-out examples stay in
+  the guard set, and the 2% limit on wrong picks still applies.
 - A small guard set gives a rough verdict; the report says how big it is.
 - TF-IDF sees words, not meaning: wording unlike the examples tends to stay on the general model, and mistakes are possible.
 - **Put everyday requests in the `general` examples.** The router only knows the kinds of `general` text it has seen. In block L18

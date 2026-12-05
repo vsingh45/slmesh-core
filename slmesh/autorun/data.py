@@ -230,16 +230,33 @@ def split(rows: Sequence[Mapping[str, Any]], seed: int = 0, min_guard: int = MIN
     return out
 
 
-def merge_feedback(sp: Mapping[str, list[dict]], path: str | Path) -> dict[str, list[dict]]:
-    """A copy of the split with the feedback rows in `path` added to train (never to guard or test, and nothing near-duplicate to them)."""
+def for_guard(rid: str, share: float) -> bool:
+    """Whether a feedback row is kept for the guard set. Decided by the text alone, so a text never moves between guard and training."""
+    return int(rid, 16) % 1000 < share * 1000
+
+
+def merge_feedback(sp: Mapping[str, list[dict]], path: str | Path, guard_share: float = 0.0) -> dict[str, list[dict]]:
+    """A copy of the split with the feedback rows in `path` added. None is added if it is near-duplicate to a guard or test row of the
+    split. `guard_share` of the texts go to guard (marked `feedback`), so a router that has learnt from feedback can show it; the rest go
+    to train. Train and dev lose anything near-duplicate to a row added to guard."""
     sp = dict(sp)
-    held = HeldOut([r["text"] for r in sp["guard"] + sp["test"]], [r["text"] for part in sp.values() for r in part])
-    train = {r["id"]: r for r in sp["train"]}
+    corpus = [r["text"] for part in sp.values() for r in part]
+    held = HeldOut([r["text"] for r in sp["guard"] + sp["test"]], corpus)
+    latest: dict[str, dict] = {}
     for line in Path(path).read_text().split("\n") if Path(path).exists() else []:
         if not line.strip():
             continue
         r = json.loads(line)
         if not held(r["text"]):
-            train[r["id"]] = r  # the latest answer for a text wins
+            latest[r["id"]] = r  # the latest answer for a text wins
+    judged = [{**r, "feedback": True} for r in latest.values() if for_guard(r["id"], guard_share)]
+    kept_back = {r["id"] for r in judged}
+    train = {r["id"]: r for r in sp["train"]}
+    train.update((i, r) for i, r in latest.items() if i not in kept_back)
     sp["train"] = list(train.values())
+    if judged:
+        near = HeldOut([r["text"] for r in judged], corpus + [r["text"] for r in latest.values()])
+        sp["guard"] = list(sp["guard"]) + judged
+        for k in ("train", "dev"):
+            sp[k] = [r for r in sp[k] if r["id"] not in kept_back and not near(r["text"])]
     return sp

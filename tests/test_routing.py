@@ -14,7 +14,7 @@ import yaml
 pytest.importorskip("sklearn")
 
 from slmesh import cli
-from slmesh.autorun.data import read_route_examples, split
+from slmesh.autorun.data import merge_feedback, read_route_examples, route_row, split
 from slmesh.autorun.loop import RoutingLoop
 from slmesh.autorun.pipeline import Deps, load_deployment
 from slmesh.autorun.routing import mesh_text, parse_model, parse_specialists, run_routing, write_mesh
@@ -341,3 +341,42 @@ def test_feedback_with_a_domain_retrains_in_batches_and_is_guarded(tmp_path, mod
     assert loop.used == 30 and not loop.notify()
     loop.retrain()
     assert loop.last["accepted"] is False and s.registry.load()["active"] == 2 and "REJECTED" in log[-1]
+
+
+def test_part_of_the_feedback_judges_routers_and_never_trains_them(tmp_path):
+    base = split([route_row(r["text"], r["domain"]) for r in rows_for({"general": 200, "finance": 100})], 0, min_guard=30, stratify="domain")
+    path = tmp_path / "feedback.jsonl"
+    rows = [route_row(r["text"], "finance") for r in rows_for({"legal": 100}, seed=3, tag="fb")]
+    path.write_text("".join(json.dumps(r) + "\n" for r in rows[:50]))
+    first = merge_feedback(base, path, 0.3)
+    judged = {r["id"] for r in first["guard"] if r.get("feedback")}
+    assert 5 <= len(judged) <= 25
+    assert not judged & {r["id"] for r in first["train"] + first["dev"] + first["test"]}
+    assert [r for r in first["guard"] if not r.get("feedback")] == base["guard"] and first["test"] == base["test"]
+    path.write_text("".join(json.dumps(r) + "\n" for r in rows + rows[:10]))  # more feedback, some of it repeated
+    later = merge_feedback(base, path, 0.3)
+    now = [r["id"] for r in later["guard"] if r.get("feedback")]
+    assert judged <= set(now) and len(now) == len(set(now))
+    assert not set(now) & {r["id"] for r in later["train"] + later["dev"]}
+    assert merge_feedback(base, path)["guard"] == base["guard"]  # without a share (advanced mode) all of it trains
+    # a training example that feedback repeats and keeps for the guard leaves training
+    again = [r for r in base["train"] if int(r["id"], 16) % 1000 < 300][:1]
+    path.write_text(json.dumps(route_row(again[0]["text"], again[0]["domain"])) + "\n")
+    moved = merge_feedback(base, path, 0.3)
+    assert again[0]["id"] not in {r["id"] for r in moved["train"]} and moved["guard"][-1]["id"] == again[0]["id"]
+
+
+def test_feedback_about_a_new_kind_of_request_can_beat_a_router_that_was_perfect_on_its_guard(tmp_path, models):
+    data = examples(tmp_path)
+    log = []
+    assert command([data, *MODELS, "--no-serve"], deps(log)) == 0
+    first = json.loads((tmp_path / ".slmesh" / "run1" / "report.json").read_text())
+    assert first["guard_new"]["right"] == first["guard_new"]["n"] and first["guard_from_feedback"] == 0
+    new = [route_row(r["text"], "finance") for r in rows_for({"legal": 120}, seed=7, tag="kind")]
+    (tmp_path / ".slmesh" / "feedback.jsonl").write_text("".join(json.dumps(r) + "\n" for r in new))
+    s, mesh = load_deployment(tmp_path / "mesh.yaml", deps(log))
+    loop = RoutingLoop(s, mesh, deps(log))
+    loop.retrain()
+    assert loop.error is None and loop.last["accepted"] and loop.last["version"] == 2
+    assert loop.last["guard_from_feedback"] > 0 and loop.last["guard_new"]["right"] > loop.last["guard_live"]["right"]
+
