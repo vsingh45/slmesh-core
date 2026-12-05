@@ -1,0 +1,44 @@
+{
+ "REAL_DATA": true,
+ "block": "L17",
+ "accuracy": {
+  "cisco": 0.5175,
+  "qwen": 0.39,
+  "routed_mesh": 0.5175
+ },
+ "A": {
+  "mean": 0.1275,
+  "ci95": [
+   0.1045,
+   0.1515
+  ],
+  "n": 2000,
+  "discordant_share": 0.2985,
+  "power_at_observed_share": 0.691232484310883,
+  "passed": true,
+  "label": "pass"
+ },
+ "by_form": {
+  "rcm": {
+   "mean": 0.117,
+   "ci95": [
+    0.084,
+    0.15
+   ]
+  },
+  "plain": {
+   "mean": 0.138,
+   "ci95": [
+    0.105,
+    0.171
+   ]
+  }
+ },
+ "R1": true,
+ "R2": true,
+ "truncated_share": {
+  "cisco": 0.0,
+  "qwen": 0.0005
+ },
+ "verdict": "shown: route CWE mapping to the specialist"
+}

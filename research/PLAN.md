@@ -2102,6 +2102,18 @@ requests routed. R2: 0.0036 of 5,000 test negatives (banking77 0.008, cti_mcq 0.
 Reading: the very low threshold and near-perfect recall say that CVE descriptions are easy to tell from these negatives; the negatives hold
 no other request about a CVE, so this is not evidence that the router tells weakness mapping apart from other CVE questions.
 
+#### L17 result (REAL data; model runs once, 2026-12-04 23:40 to 12-05 05:34; `results/block_l17_models.json`)
+**Verdict: shown. Route CVE-to-CWE mapping to the specialist.** A, R1 and R2 all hold.
+| accuracy on 2,000 new 2026 CVEs | Foundation-sec 1.1 8B | Qwen2.5-7B |
+|---|---|---|
+| both forms | 0.5175 | 0.3900 |
+A: Cisco minus Qwen +0.1275, 95% interval [+0.1045, +0.1515] (needed: above 0 and at least 0.02). By form (reported): CTI-RCM +0.117
+[+0.084, +0.150]; plain question +0.138 [+0.105, +0.171]. The two models disagreed on 0.299 of items. Routed mesh on these items:
+0.5175 (every one went to Cisco). Cut-off replies: Cisco 0.000, Qwen 0.0005. R1 and R2: see the routing result above.
+Read with care: L17 is a follow-up suggested by L16's results and it reopened a line L16's rule had stopped; L16's "not shown" stands.
+The claim is CVE-to-CWE mapping only. Absolute accuracy is low (about half the answers are wrong). The negatives hold no other
+question about a CVE. Nothing here is about finding bugs in code.
+
 ## Block L18: `slmesh auto` end to end, trained router against baselines (REGISTERED 2026-12-05, before any L18 data or number)
 Asked for by the user as "L17"; that number is taken by the Cisco CWE block (running), so this is L18. Script `research/l18.py`.
 
