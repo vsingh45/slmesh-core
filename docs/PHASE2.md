@@ -37,3 +37,17 @@ A proper open-source tool for small language models: tell a user which local mod
 - Risks to handle: a query sent online reveals what is being investigated; fetched text is untrusted and must be treated as data, never
   as instructions.
 - Evaluation must not use lookup on test items whose official label is already published, or the answer leaks.
+
+## Planned, not built: when to train the security model on newer NVD data
+
+1. Check: once a week, fetch new NVD CVEs that have an official CWE.
+2. Refresh cheaply, every time: the past-example bank and the TF-IDF classifier (kept only if no worse on the held-back set).
+3. Measure: the live model on a slice of the newest CVEs that is never trained on.
+4. Train the model (LoRA) only on a trigger: accuracy on that slice has fallen by a set margin, or enough new labelled CVEs have
+   piled up (first guess 2,000). Both values need testing before they are defaults.
+5. Accept only if better: the new version must beat the live one on the held-back slice by a stated margin; otherwise the live one
+   stays. Rollback must be possible.
+
+Open points: fine-tuning the Foundation-sec 8B model has not been tried (it may fit a 32 GB Mac; the training-format download is
+likely over 2 GB, so ask first); NVD labels can arrive or change after publication; the held-back slice must move forward with time
+without ever having been trained on.
