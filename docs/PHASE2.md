@@ -26,3 +26,14 @@ A proper open-source tool for small language models: tell a user which local mod
 3. Register the pass mark in research/PLAN.md.
 4. One final test on unused items.
 5. Add to the tool only what passes.
+
+## Planned, not built: NVD lookup and fresh labels
+
+- Optional and off by default; trusted sources only (the National Vulnerability Database to begin with).
+- A CVE that already has an official CWE: show that label instead of asking a model.
+- A new, unlabelled one: fetch similar labelled CVEs and show them to the model as past examples.
+- Newly labelled CVEs can refresh the example bank and the TF-IDF classifier; accept an update only if it does at least as well on a
+  held-back set. Models are not trained on their own answers.
+- Risks to handle: a query sent online reveals what is being investigated; fetched text is untrusted and must be treated as data, never
+  as instructions.
+- Evaluation must not use lookup on test items whose official label is already published, or the answer leaks.
