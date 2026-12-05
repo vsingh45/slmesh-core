@@ -297,7 +297,23 @@ class TfidfClassifier:
         return {"label": label, "confidence": clamp01(obj.get("confidence"))}
 
 
+class PlainAnswer:
+    """Any chat model asked the request as it is; the reply is the answer (used by `slmesh auto` for tasks that are not verdicts)."""
+    kind = "generalist"
+    stop = None
+
+    def format(self, step: Step, ctx: Context) -> list[Message]:
+        return [{"role": "user", "content": ctx.user_text}]
+
+    def parse(self, raw: str) -> dict[str, Any]:
+        text = strip_think(raw)
+        if not text:
+            raise ValueError("empty answer")
+        return {"label": text, "answer": text, "confidence": 0.0}
+
+
 ADAPTERS = {
+    "answer": PlainAnswer,
     "classifier": QwenClassifier,
     "tfidf_lr": TfidfClassifier,
     "security": FoundationSecAnalyzer,

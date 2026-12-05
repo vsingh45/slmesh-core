@@ -129,8 +129,8 @@ class AglRlTrainer:
         self.gpu_util = float(opts.get("gpu_memory_utilization", 0.6))
         self.lora_rank = opts.get("lora_rank")
         self.mode = opts.get("reward_mode", "table")
-        if self.mode not in ("table", "ips"):
-            raise ValueError("reward_mode must be 'table' or 'ips'")
+        if self.mode not in ("table", "ips", "nodes"):
+            raise ValueError("reward_mode must be 'table', 'ips' or 'nodes'")
         self.port = int(opts.get("port", 8181))
         self.key = str(opts.get("key", "slmesh-dev-key"))
         self.root = str(opts.get("slmesh_root", Path(__file__).resolve().parents[3]))

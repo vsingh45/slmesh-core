@@ -11,7 +11,7 @@ from typing import Any
 from .bus import Context
 from .learn.rewards import implicit_reward
 from .nodes.base import Node
-from .planner.base import EXTRA_ROUTES, GATED_ROUTE, ROUTES, Planner
+from .planner.base import EXTRA_ROUTES, GATED_ROUTE, NODE_ROUTE, ROUTES, Planner
 from .planner.post import POST_ROUTE
 from .types import Step, StepResult, Trace
 
@@ -36,6 +36,7 @@ class Mesh:
     online: Any = None  # OnlineTfidf: guarded online learner for a tfidf-lr node (optional)
     events: Any = None  # FeedbackLog: every feedback event and its reward, keyed by request id (optional)
     auto: Any = None    # AutoRetrainer: opt-in background retraining from labels (learn.tune.auto)
+    autoloop: Any = None  # AutoLoop: continued learning of a mesh deployed by `slmesh auto`
     lock: Any = field(default_factory=threading.RLock, repr=False)  # serialises requests and model swaps (re-entrant: feedback -> notify)
 
     # ------------------------------------------------------------------ #
@@ -125,11 +126,29 @@ class Mesh:
             return e
         return s
 
+    def _judge_node(self, name: str, ctx: Context, trace: Trace) -> StepResult | None:
+        """A router that names one node. A first-pass result the planner already computed is reused, not recomputed; if the named
+        node fails, the planner's fallback node (ctx.meta["fallback_node"]) and then the first-pass result are used."""
+        if name not in self.nodes:
+            raise ValueError(f"unknown node route {name}")
+        first = ctx.meta.get("first")
+        if first is not None:
+            trace.steps.append(first)
+            ctx.put(first)
+            if first.node == name and first.ok:
+                return first
+        r = self._call(name, ctx, trace)
+        if r is None and ctx.meta.get("fallback_node") not in (None, name):
+            r = self._call(ctx.meta["fallback_node"], ctx, trace)
+        return r if r is not None else (first if first is not None and first.ok else None)
+
     def _judge(self, route: str, ctx: Context, trace: Trace) -> StepResult | None:
         if route == POST_ROUTE:
             return self._judge_post(ctx, trace)
         if route == GATED_ROUTE:
             return self._judge_gated(ctx, trace)
+        if route.startswith(NODE_ROUTE):
+            return self._judge_node(route[len(NODE_ROUTE):], ctx, trace)
         if route not in ROUTES and route not in EXTRA_ROUTES:
             raise ValueError(f"unknown route {route}")
         if route == "small":

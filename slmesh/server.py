@@ -3,6 +3,7 @@
 POST /v1/chat/completions   — runs the mesh on the last user message
 GET  /v1/models             — lists the mesh as one model
 POST /v1/feedback           — {"request_id": ..., "reward": float, "label": "scam"|"benign"} (either) for learning
+                              (`slmesh auto` meshes also take {"answer": the right answer, "domain": ..., "metric": ...})
 """
 from __future__ import annotations
 
@@ -66,6 +67,8 @@ def make_handler(mesh: Mesh, model_name: str = "mesh"):
             if path == "/v1/feedback":
                 rid, reward, label = body.get("request_id"), body.get("reward"), body.get("label")
                 event = body.get("event")
+                if mesh.autoloop is not None:
+                    return self._auto_feedback(rid, reward, body.get("answer", label), body)
                 if (reward is None and label is None and event is None) or (
                         reward is not None and not isinstance(reward, (int, float))) or (
                         label is not None and label not in ("scam", "benign")) or (
@@ -80,6 +83,20 @@ def make_handler(mesh: Mesh, model_name: str = "mesh"):
                 return self._send(200, {"ok": True})
             self._send(404, {"error": "not found"})
 
+    def _auto_feedback(self, rid, reward, answer, body):
+        if (reward is None and answer is None) or (reward is not None and not isinstance(reward, (int, float))) or (
+                answer is not None and not isinstance(answer, str)) or body.get("metric") not in (None, "label", "letter", "cwe", "exact"):
+            return self._send(400, {"error": "send a numeric reward and/or the right answer as a string"})
+        with lock:
+            got = pending.pop(rid, None)
+            if got is not None:
+                given = mesh.autoloop.feedback(got[0], got[1], answer, None if reward is None else float(reward),
+                                               body.get("domain"), body.get("metric"))
+        if got is None:
+            return self._send(400, {"error": "unknown request_id"})
+        return self._send(200, {"ok": True, "reward": given})
+
+    Handler._auto_feedback = _auto_feedback
     return Handler
 
 

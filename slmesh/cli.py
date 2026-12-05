@@ -1,5 +1,8 @@
 """slmesh command line.
 
+  slmesh auto mesh.yaml --data ex.jsonl   do everything: check, bake off, train nodes and router, guard, deploy, serve, keep learning
+                 [--no-serve] [--router-model M] [--trainer mlx-lora|peft-lora|agl-rl|apo|none]
+  slmesh rollback mesh.yaml N            go back to deployed version N of `slmesh auto`
   slmesh up mesh.yaml [--port 8700]      serve an OpenAI-compatible endpoint
   slmesh run mesh.yaml "message text"    run once and print the trace
   slmesh engines                         this machine's hardware, which inference engines suit it, and how to start each
@@ -28,6 +31,17 @@ from .config import list_cards, load_mesh, make_lock
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(prog="slmesh")
     sub = ap.add_subparsers(dest="cmd", required=True)
+
+    au = sub.add_parser("auto", help="train, guard, deploy, serve and keep learning, in one command")
+    au.add_argument("config")
+    au.add_argument("--data", help="examples.jsonl (needed the first time)")
+    au.add_argument("--no-serve", action="store_true")
+    au.add_argument("--router-model", help="override router.model")
+    au.add_argument("--trainer", choices=["mlx-lora", "peft-lora", "agl-rl", "apo", "none"], help="override the hardware choice")
+
+    rb = sub.add_parser("rollback", help="activate an earlier version deployed by slmesh auto")
+    rb.add_argument("config")
+    rb.add_argument("version", type=int)
 
     up = sub.add_parser("up", help="serve a mesh")
     up.add_argument("config")
@@ -79,7 +93,11 @@ def main(argv: list[str] | None = None) -> int:
     tn.add_argument("--force", action="store_true", help="run even if not enough new labels")
 
     a = ap.parse_args(argv)
-    if a.cmd == "up":
+    if a.cmd == "auto":
+        return _auto(a)
+    elif a.cmd == "rollback":
+        return _rollback(a)
+    elif a.cmd == "up":
         from .server import serve
         _preflight_note(a.config)
         serve(load_mesh(a.config), a.host, a.port)
@@ -102,6 +120,45 @@ def main(argv: list[str] | None = None) -> int:
         print(f"wrote {out}")
     elif a.cmd == "tune":
         return _tune(a)
+    return 0
+
+
+def _auto(a, deps=None, serve_fn=None) -> int:
+    from .autorun.loop import AutoLoop
+    from .autorun.pipeline import Deps, deployed_mesh, run_auto, summary
+    deps = deps or Deps()
+    try:
+        s, report = run_auto(a.config, a.data, deps, a.router_model, a.trainer)
+        s.opts["_trainer"] = a.trainer
+        mesh = None if a.no_serve else deployed_mesh(s, deps)
+    except (ValueError, RuntimeError, OSError) as e:
+        print(f"error: {e}")
+        return 1
+    host, port = "127.0.0.1", 8700
+    url = None if a.no_serve else f"http://{host}:{port}/v1"
+    if report is not None:
+        deps.out(summary(report, url))
+    if a.no_serve:
+        return 0
+    from .server import serve
+    loop = AutoLoop(s, mesh, deps)
+    deps.out(f"9. serving and learning: feedback to {url}/feedback; a batch round after every {loop.min_new} new answers")
+    (serve_fn or serve)(mesh, host, port)
+    return 0
+
+
+def _rollback(a) -> int:
+    from pathlib import Path
+    import yaml
+    from .autorun.deploy import WORK, Registry
+    cfg = yaml.safe_load(Path(a.config).read_text())
+    reg = Registry(Path(a.config).parent / (cfg.get("auto") or {}).get("work", WORK))
+    try:
+        reg.rollback(a.version, a.config)
+    except ValueError as e:
+        print(f"error: {e}")
+        return 2
+    print(f"active version is now {a.version}; restart the server to use it")
     return 0
 
 

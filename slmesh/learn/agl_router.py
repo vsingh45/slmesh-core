@@ -27,6 +27,9 @@ ROUTES = ("small", "big")
 # environment variable -> "input.<field>" of the rollout input, which is the whole (flat) task row; used for agentlightning.local.env_map.
 # One map per reward mode: the controller refuses to start the agent if ANY mapped field is missing from the row.
 ENV_MAPS = {"table": {"TEXT": "input.text", "ROUTE_REWARDS": "input.route_rewards"},
+            # slmesh auto: the router answers with a node name; its system prompt and the node names travel with each task
+            "nodes": {"TEXT": "input.text", "ROUTE_REWARDS": "input.route_rewards", "ROUTER_SYSTEM": "input.router_system",
+                      "ROUTES": "input.routes"},
             "ips": {"TEXT": "input.text", "LOGGED_ROUTE": "input.logged_route", "LOGGED_REWARD": "input.logged_reward",
                     "PROPENSITY": "input.propensity"}}
 PROMPT = ("You decide how a bank's customer message is handled. 'small' sends it to a fast, cheap model. 'big' sends it to a slower, "
@@ -46,6 +49,11 @@ def parse_route(reply: str | None, routes: tuple[str, ...] = ROUTES) -> str | No
     text = re.sub(r"<think>.*", " ", text, flags=re.S | re.I)                  # a thinking block that never closed
     found = re.findall(r"\b(" + "|".join(map(re.escape, routes)) + r")\b", text.lower())
     return found[-1] if found else None
+
+
+def parse_node(reply: str | None, routes: tuple[str, ...]) -> str | None:
+    t = re.sub(r"<think>.*?</think>", " ", reply or "", flags=re.S | re.I).strip().strip("\"'`*. \n")
+    return t if t in routes else None
 
 
 def reward_for(route: str | None, *, mode: str, route_rewards: Mapping[str, float] | None = None, logged_route: str | None = None,
@@ -87,6 +95,7 @@ def chat(base_url: str, key: str, messages: list[dict], max_tokens: int = 256, p
 
 def read_task(env: Mapping[str, str]) -> dict:
     mode = env.get("REWARD_MODE") or ("table" if env.get("ROUTE_REWARDS") else "ips")
+    mode = "table" if mode == "nodes" else mode
     num = lambda k: float(env[k]) if env.get(k) not in (None, "") else None  # noqa: E731
     return {"text": env["TEXT"], "mode": mode, "route_rewards": json.loads(env["ROUTE_REWARDS"]) if env.get("ROUTE_REWARDS") else None,
             "logged_route": env.get("LOGGED_ROUTE"), "logged_reward": num("LOGGED_REWARD"), "propensity": num("PROPENSITY"),
@@ -100,8 +109,11 @@ class RouterAgent:
 
     def _run(self) -> None:
         t, e = read_task(self.env), self.env
-        reply = self.chat_fn(e["AGL_OPENAI_BASE_URL"], e["AGL_KEY"], build_messages(t["text"]), t["max_tokens"], thinking=t["thinking"])
-        route = parse_route(reply, t["routes"])
+        system = e.get("ROUTER_SYSTEM")
+        messages = [{"role": "system", "content": system}, {"role": "user", "content": t["text"]}] if system else build_messages(t["text"])
+        reply = self.chat_fn(e["AGL_OPENAI_BASE_URL"], e["AGL_KEY"], messages, t["max_tokens"], thinking=t["thinking"])
+        # a node router is served with strict parsing, so it is rewarded the same way
+        route = parse_node(reply, t["routes"]) if system else parse_route(reply, t["routes"])
         r = reward_for(route, mode=t["mode"], route_rewards=t["route_rewards"], logged_route=t["logged_route"],
                        logged_reward=t["logged_reward"], propensity=t["propensity"], invalid=t["invalid"])
         self.post_fn(e["AGL_EVENT_URL"], e["AGL_KEY"], r)           # exactly once, after everything that can fail has succeeded

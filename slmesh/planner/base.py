@@ -22,6 +22,7 @@ ROUTES = {
 
 # Routes that fixed planners and the mesh understand but the learned pre-router does not pick
 # from (adding them to ROUTES would change its action set and invalidate earlier results).
+NODE_ROUTE = "node:"  # "node:<name>": a router that names one node (slmesh auto)
 GATED_ROUTE = "small>sec?esc"
 EXTRA_ROUTES = {
     GATED_ROUTE: "first stage, then security; escalate only if security is unsure, "

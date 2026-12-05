@@ -37,7 +37,17 @@ SLMesh connects small models (Google's FunctionGemma, Cisco's security models, Q
             (scaffold only, not working) Agent Lightning proxy
 ```
 
-## Quickstart
+## Quickstart: one command
+
+```bash
+pip install -e ".[train]"
+slmesh auto mesh.yaml --data examples.jsonl      # check, bake off, train nodes and router, guard, deploy, serve, keep learning
+curl -s localhost:8700/v1/chat/completions -d '{"messages":[{"role":"user","content":"my card was stolen"}]}'
+```
+
+Details, data format and what has and has not been run: [`docs/auto.md`](docs/auto.md).
+
+## Other ways in
 
 Fastest start, no models to download: [`examples/banking-security/`](examples/banking-security/) is a pre-trained
 TF-IDF mesh that runs with numpy only (`slmesh run examples/banking-security/mesh.yaml "my card was stolen"`).

@@ -137,3 +137,57 @@ def collect_outcomes(mesh, labelled: Sequence[tuple[str, str]], routes: Sequence
             outcomes[r] = {"verdict": trace.verdict, "cost": round(trace.cost, 4)}
         rows.append({"text": text, "label": label, "routes": outcomes})
     return rows
+
+
+class RouteChoiceGuard:
+    """The guard for a router that names one node (slmesh auto). Items: {"id", "text", "domain", "routes": {node: {"correct", "cost"}}}.
+    `specialists` maps a node to the domain it is for. A candidate replaces the live router only if its mean reward on the guard is
+    higher, it sends at most `max_misroute` of the off-domain items to a specialist, and its 95th-percentile decision time is within
+    `latency_ms`. Reward = correct - cost_weight * cost / cost_ref (learn/rewards.py)."""
+
+    def __init__(self, items: Sequence[Mapping[str, Any]], specialists: Mapping[str, str], cfg: RewardConfig = RewardConfig(),
+                 max_misroute: float = 0.02, latency_ms: float = 1500.0, min_size: int = MIN_SIZE):
+        self.items, self.specialists = tuple(items), dict(specialists)
+        if len(self.items) < min_size:
+            raise ValueError(f"router guard has {len(self.items)} items; at least {min_size} are required")
+        self.cfg, self.max_misroute, self.latency_ms = cfg, float(max_misroute), float(latency_ms)
+
+    def metrics(self, choices: Sequence[str], latencies: Sequence[float] | None = None) -> dict[str, float]:
+        if len(choices) != len(self.items):
+            raise ValueError("need one node per guard item")
+        reward = correct = cost = 0.0
+        off = wrong = on = hit = 0
+        for item, node in zip(self.items, choices):
+            if node not in item["routes"]:
+                raise ValueError(f"node {node!r} has no recorded outcome")
+            o = item["routes"][node]
+            correct += bool(o["correct"])
+            cost += o["cost"]
+            reward += (self.cfg.correct if o["correct"] else 0.0) - self.cfg.cost_weight * o["cost"] / self.cfg.cost_ref
+            domains = set(self.specialists.values())
+            if node in self.specialists and item["domain"] != self.specialists[node]:
+                wrong += 1
+            off += item["domain"] not in domains
+            if item["domain"] in domains:
+                on += 1
+                hit += self.specialists.get(node) == item["domain"]
+        n = len(self.items)
+        # misroute: of all items a specialist is not for, how many went to a specialist that is not for them
+        outside = off if off else n
+        lat = sorted(latencies or [0.0])
+        return {"reward": reward / n, "accuracy": correct / n, "cost": cost / n, "misroute": wrong / outside,
+                "specialist_share": hit / on if on else 0.0, "latency_p95_ms": lat[min(len(lat) - 1, int(0.95 * len(lat)))]}
+
+    def problems(self, m: Mapping[str, float]) -> list[str]:
+        out = []
+        if m["misroute"] > self.max_misroute + _EPS:
+            out.append(f"sends {m['misroute']:.1%} of off-task items to a specialist (limit {self.max_misroute:.0%})")
+        if m["latency_p95_ms"] > self.latency_ms:
+            out.append(f"decision time p95 {m['latency_p95_ms']:.0f} ms is over the {self.latency_ms:.0f} ms budget")
+        return out
+
+    def accepts(self, old: Mapping[str, float], new: Mapping[str, float]) -> tuple[bool, str]:
+        why = self.problems(new)
+        if new["reward"] <= old["reward"] + _EPS:
+            why.append(f"reward {new['reward']:.4f} does not beat the live router's {old['reward']:.4f}")
+        return (not why, "; ".join(why) or f"reward {old['reward']:.4f} -> {new['reward']:.4f}")
