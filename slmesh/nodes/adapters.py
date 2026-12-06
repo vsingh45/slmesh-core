@@ -302,11 +302,14 @@ class PlainAnswer:
     kind = "generalist"
     stop = None
 
-    def __init__(self, skill: str | None = None):
-        self.skill = skill
+    def __init__(self, skill: str | None = None, lookup=None):
+        self.skill, self.lookup = skill, lookup  # lookup: an object with hint(text) -> str | None (slmesh.lookup.NvdLookup)
 
     def format(self, step: Step, ctx: Context) -> list[Message]:
         system = [{"role": "system", "content": self.skill}] if self.skill else []
+        hint = self.lookup.hint(ctx.user_text) if self.lookup else None
+        if hint:
+            system.append({"role": "system", "content": hint})
         return [*system, {"role": "user", "content": ctx.user_text}]
 
     def parse(self, raw: str) -> dict[str, Any]:

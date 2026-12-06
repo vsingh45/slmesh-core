@@ -97,6 +97,13 @@ def build_mesh(cfg: dict[str, Any], base_dir: str | Path = ".", seed: int = 0,
             if n["adapter"] != "answer":
                 raise ValueError(f"node '{name}': a skill file needs `adapter: answer`; '{n['adapter']}' has its own instructions")
             extra["skill"] = read_skill(base_dir / n["skill"])  # relative to the mesh file
+        if n.get("lookup"):
+            if n["adapter"] != "answer" or n["lookup"] != "nvd":
+                raise ValueError(f"node '{name}': `lookup: nvd` works only with `adapter: answer`")
+            from .lookup import NvdLookup
+            spec = (cfg.get("lookup") or {}).get("nvd") or {}
+            extra["lookup"] = NvdLookup(base_dir / spec.get("cache", ".slmesh/nvd"), online=bool(spec.get("online", False)),
+                                        ttl_days=float(spec.get("ttl_days", 7)))
         nodes[name] = Node(name=name, model=n["model"], adapter=make_adapter(n["adapter"], **extra),
                            backend=backends[n["backend"]], card=card,
                            temperature=n.get("temperature", 0.0), max_tokens=n.get("max_tokens", 256),

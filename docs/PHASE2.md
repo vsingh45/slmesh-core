@@ -29,7 +29,10 @@ A proper open-source tool for small language models: tell a user which local mod
 6. Build NVD lookup, optional and off by default (see "NVD lookup and fresh labels" below). Retraining on newer NVD data comes
    after it.
 
-## Planned, not built: NVD lookup and fresh labels
+## NVD lookup and fresh labels
+
+Built 2026-12-06: lookup of the official CWE for a CVE id in the request (`slmesh/lookup.py`, docs/auto.md), off by default,
+offline unless the mesh file says so; its effect on answer quality is not measured. Not built: similar-CVE examples and refreshing the bank.
 
 - Optional and off by default; trusted sources only (the National Vulnerability Database to begin with).
 - A CVE that already has an official CWE: show that label instead of asking a model.

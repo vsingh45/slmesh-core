@@ -176,3 +176,21 @@ specialist, and its p95 decision time is within the budget.
 | CPU only | skipped | Agent Lightning APO on the router prompt + bandit | APO needs `agentlightning[apo]==0.3.0` in `auto.python` (Agent Lightning 1.0 has no APO); ran once against a fake OpenAI server on a Mac (2026-12-05, SIMULATED), never on real models |
 
 If the router cannot meet the misroute limit with Qwen3-0.6B, the next model to try is Qwen3-1.7B (same family).
+
+### NVD lookup (optional)
+
+For requests that name a CVE, a node can be given the official CWE from the National Vulnerability Database as a short note before
+the model answers. It is off unless the node says so, and offline unless the mesh file says so:
+
+```yaml
+lookup:
+  nvd: { online: true, cache: .slmesh/nvd, ttl_days: 7 }   # without online: true only the local cache is read
+nodes:
+  sec: { model: ..., backend: ..., adapter: answer, lookup: nvd }
+```
+
+- Only the CVE id leaves the machine, sent to `services.nvd.nist.gov`. A failed or slow lookup is skipped.
+- Only CWE ids (`CWE-<number>`) from the reply are shown to the model, inside fixed wording that calls them data, not instructions.
+- It helps only when the request contains the CVE id. A description without an id is not looked up. Whether the note raises answer
+  quality has not been measured (Phase 2); published labels for test items would leak the answer, so never use it on test items.
+- Without an NVD API key, calls are spaced 6.5 seconds apart.
