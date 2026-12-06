@@ -2206,3 +2206,17 @@ After the fact, exploratory, not a verdict (~/slmesh-work/l18_threshold.py, the 
 it takes 600/600 security, 5/300 ham, 0/300 Dolly, 0/300 MMLU, 0/300 Banking77 (0.4% of non-security). Any claim for that setting needs a
 new registered test on unused items.
 
+
+## Block P2-CWE: do official CWE definitions in the request help Cisco Foundation-sec? (REGISTERED 2026-12-06, before any final item was asked)
+Development so far (200 L17 dev CVEs, seed 5, `research/cwe_shortlist/dev.py`, not a result): plain 101, candidate IDs 107, past examples 117, definitions 123;
+TF-IDF classifier alone 104. Other models' definitions arm (`research/phase2/changes.py`, llama3.1:8b, qwen2.5-7b, gemma4:e4b) is development only and
+gets no final test.
+**Final test (one run, no re-runs).** 400 CVEs drawn (seed 11) from the NVD weekly files in `~/slmesh-work/l16-data/nvd/fresh_cves`, excluding every id in
+L16 fresh, L16 LoRA train, L17 dev and test and L18 files, any description equal (lower-cased, whitespace-normalised) to a used one or to another
+drawn one, and any row without a `CWE-<n>` label. Script `research/phase2/final.py`. Cisco Foundation-sec 1.1 8B Q4_K_M, temperature 0, 400 new tokens, each
+item asked twice: the plain prompt of L17 (CTI-RCM form for the first half, plain question for the second) and the definitions prompt of `dev.py`
+(shortlist of 10 from the TF-IDF classifier trained on 2022-2024 CVEs with near-duplicates of the final items removed).
+**Metric:** exact match of the last `CWE-<n>` in the answer with the official ID. **Pass:** definitions beat plain by >= 0.03 accuracy AND the 95% interval
+of a paired bootstrap (10,000 resamples, seed 0) of the difference lies above 0. Anything else is reported as not shown.
+Also reported, not part of the pass: the classifier alone, the classifier's top-10 hit rate, accuracy by form.
+**If it passes**, the tool gets a CWE-definitions request step for security CVE-to-CWE requests (Cisco node only). If it fails, nothing is added.
