@@ -2220,3 +2220,9 @@ item asked twice: the plain prompt of L17 (CTI-RCM form for the first half, plai
 of a paired bootstrap (10,000 resamples, seed 0) of the difference lies above 0. Anything else is reported as not shown.
 Also reported, not part of the pass: the classifier alone, the classifier's top-10 hit rate, accuracy by form.
 **If it passes**, the tool gets a CWE-definitions request step for security CVE-to-CWE requests (Cisco node only). If it fails, nothing is added.
+
+### P2-CWE result (REAL data, REAL model, run once 2026-12-06; `~/slmesh-work/phase2/final/result.json`): PASSED
+400 unused 2026 CVEs, Cisco Foundation-sec 1.1 8B. Plain 48.3%, with official definitions 62.8%; gain +14.5 points, paired bootstrap 95% [+10.0, +19.0].
+By form: CTI-RCM prompt 46.0 -> 59.0, plain question 50.5 -> 66.5. For reference, the TF-IDF classifier alone 55.5%; its top 10 holds the official ID in 83.0%.
+Limits: one model, one task, CWE labels are NVD's own (noisy); the shortlist comes from a classifier trained on 2022-2024 CVEs; development only for other models
+(definitions arm on 200 dev CVEs: llama3.1:8b 132, qwen2.5-7b 120, gemma4:e4b 120, against plain 78, 76, 76; no test).
