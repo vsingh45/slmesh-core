@@ -1,4 +1,5 @@
-# Medical abstract topics template: a cheap TF-IDF node first; if unsure, a model chooses among the labels the shortlist ranks highest.
+# Software asset management template: which category is this software licence text (ScanCode LicenseDB, CC BY 4.0)?
+# A cheap TF-IDF node first; if unsure, a model chooses among the labels the shortlist ranks highest.
 # Prepare data/ once:  PYTHONPATH=. python research/phase3/build_templates.py     (needs scikit-learn)
 # Try it:              slmesh run examples/<this folder>/mesh.yaml "your text"
 # The threshold is a starting value, not a measured one: choose it on development items.
@@ -16,5 +17,5 @@ nodes:
     shortlist: { examples: data/examples.jsonl, k: 5 }
 planner: { type: cascade, nodes: [cheap, strong], threshold: 0.7 }
 post: []
-# `slmesh auto examples/health/mesh.yaml --data examples/health/data/examples.jsonl` trains the cheap node, chooses the threshold, deploys and serves.
+# `slmesh auto examples/sam/mesh.yaml --data examples/sam/data/examples.jsonl` trains the cheap node, chooses the threshold, deploys and serves.
 auto: { mode: task, cheap: cheap, strong: strong, dev: 100, guard: 100 }

@@ -220,4 +220,4 @@ nodes:
 `slmesh auto mesh.yaml --data examples.jsonl` with rows `{"text": ..., "label": ...}`. It holds out a guard and a dev set, trains the cheap `tfidf-multi` node on the rest,
 asks both nodes about dev and guard, chooses the cascade threshold on dev (reward = correct - cost_weight * cost share), and deploys a numbered version unless its guard reward is
 below the live one. `up`, `run`, `rollback` and the lock check work on it. Needs scikit-learn. Not yet in this mode: learning from served feedback. Templates:
-`examples/finance`, `examples/health`, `examples/security` (build their data first with `research/phase3/build_templates.py`).
+`examples/finance`, `examples/sam`, `examples/security` (build their data first with `research/phase3/build_templates.py`).

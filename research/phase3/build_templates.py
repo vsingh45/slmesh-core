@@ -1,8 +1,10 @@
-"""Prepare the data of the three domain templates (examples/{finance,security,health}). Training rows only: no test split is read.
+"""Prepare the data of the three domain templates (examples/{finance,security,sam}). Training rows only: no test split is read.
 Writes examples/<domain>/data/{examples.jsonl, cheap.json[, definitions.json]} (not committed; licences in docs/PHASE3_DATA.md).
 Run from the repository root; needs scikit-learn and the raw files under ~/slmesh-work."""
-import csv
+import hashlib
 import json
+import re
+import zipfile
 from pathlib import Path
 
 from slmesh.backends.tfidf_multi import train
@@ -15,11 +17,37 @@ def finance():
     return [{"text": r["text"], "label": r["label"]} for r in read(ROOT / "research/data/banking77_v1/multiclass_train.jsonl")], None
 
 
-def health():
-    raw = WORK / "phase3/raw/medical"
-    names = {r["condition_label"]: r["condition_name"] for r in csv.DictReader(open(raw / "medical_tc_labels.csv"))}
-    return [{"text": r["medical_abstract"], "label": names[r["condition_label"]]}
-            for r in csv.DictReader(open(raw / "medical_tc_train.csv"))], None
+WORDS = 300  # licence texts are long (median 421 words): the first 300 are used, for training and testing alike
+
+
+def licence_rows():
+    """ScanCode LicenseDB (CC BY 4.0) -> {key, text, label}. Each .LICENSE file starts with a YAML header that STATES THE CATEGORY: it is cut
+    off. Deprecated, generic and unknown entries are left out; identical texts count once."""
+    z = zipfile.ZipFile(WORK / "phase3/raw/scancode/licensedb.zip")
+    names, rows, seen = set(z.namelist()), [], set()
+    for n in sorted(names):
+        if not (n.startswith("scancode-licensedb-main/docs/") and n.endswith(".json") and n.count("/") == 2):
+            continue
+        d = json.loads(z.read(n))
+        if not isinstance(d, dict) or "category" not in d or any(d.get(k) for k in ("is_deprecated", "is_generic", "is_unknown")):
+            continue
+        raw = z.read(n[:-5] + ".LICENSE").decode("utf-8", "replace")
+        body = re.sub(r"\A---\r?\n.*?\r?\n---\r?\n", "", raw, count=1, flags=re.S)
+        text = " ".join(body.split()[:WORDS])
+        if text and text.lower() not in seen:
+            seen.add(text.lower())
+            rows.append({"key": d["key"], "text": text, "label": d["category"]})
+    return rows
+
+
+def is_test(key: str) -> bool:
+    """Fixed split by licence family (the key without its version), so versions of one licence never sit on both sides."""
+    family = re.sub(r"[-_]v?\d.*$", "", key)
+    return int(hashlib.sha256(family.encode()).hexdigest(), 16) % 10 < 3
+
+
+def sam():
+    return [{"text": r["text"], "label": r["label"]} for r in licence_rows() if not is_test(r["key"])], None
 
 
 def security():
@@ -28,7 +56,7 @@ def security():
 
 
 if __name__ == "__main__":
-    for name, load in (("finance", finance), ("health", health), ("security", security)):
+    for name, load in (("finance", finance), ("sam", sam), ("security", security)):
         rows, definitions = load()
         out = ROOT / "examples" / name / "data"
         out.mkdir(parents=True, exist_ok=True)

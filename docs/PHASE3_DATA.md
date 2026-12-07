@@ -22,3 +22,8 @@ Not verified: the CFPB API filter parameters (the documentation page did not ren
 - Templates `examples/{finance,health,security}`: built by `research/phase3/build_templates.py` from training rows only. They run with `slmesh run`; `slmesh auto` task mode (added 2026-12-07)
   trains them.
 - **Finance (decided by the user 2026-12-07):** CFPB is dropped; finance is Banking77 and the SMS set, with fixed unused test splits.
+- **Third domain (decided by the user 2026-12-07): software asset management, replacing the medical abstracts.** ScanCode LicenseDB, data CC BY 4.0 (its NOTICE: some licence
+  texts are subject to their own terms; texts are therefore not committed here). Downloaded as the repository zip (36 MB) from github.com/aboutcode-org/scancode-licensedb, 2026-12-07.
+  Task: licence text -> category (12). The .LICENSE header states the category and is removed; first 300 words; split by licence family. No dates. No public software
+  inventory or entitlement data with such labels was found, so the claim is licence classification only.
+  Checked: no header field survives (11 texts start with decorative dashes); 199 of 2,574 usable texts contain their category words as ordinary licence wording.
