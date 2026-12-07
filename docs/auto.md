@@ -184,9 +184,9 @@ official labels; never rows you will test on) and the request becomes: the CVE t
 and an instruction to choose the most specific one. The shortlist is plain numpy (`slmesh/cwe.py`); without labelled CVEs it is weak, so examples are required.
 
 Measured (block P2-CWE in `research/PLAN.md`, registered before the run): Cisco Foundation-sec 1.1 8B on 400 unused 2026 CVEs, 48.3% plain, 62.8% with
-definitions, gain +14.5 points (95% interval +10.0 to +19.0). That test used a scikit-learn logistic-regression shortlist (right ID in its top 10 for
-83.0%). The numpy shortlist shipped here is a different, weaker ranker (154 of 200 development CVEs against 173), and the shipped prompt with it
-has not had its own final test, so the +14.5 points is measured for the first ranker only.
+definitions, gain +14.5 points (95% interval +10.0 to +19.0). That test used a scikit-learn logistic-regression shortlist. The numpy shortlist shipped here was then
+tested on 400 further new CVEs (block P2-CWE2): Cisco 48.3% plain, 58.8% with the shipped prompt, gain +10.5 points (+6.0 to +15.0). With the same prompt Qwen2.5-7B
+got 54.5%; the difference to Cisco (+4.3 points, 0.0 to +8.8) is too uncertain to say the specialist is better.
 
 ### NVD lookup (optional)
 

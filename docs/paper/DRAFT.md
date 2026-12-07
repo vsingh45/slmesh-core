@@ -602,11 +602,22 @@ definition. Pass: gain of at least 0.03 and a paired bootstrap 95% interval (10,
 | Gain [95% interval] | +0.145 [0.100, 0.190] | |
 | Classifier alone (reference) | 0.555 | |
 
-**Verdict: shown, for this model and task.** The classifier's top ten held the official ID for 0.830, so part of the gain is the
-shortlist itself; the classifier alone is 0.555, below the specialist with definitions. The tool ships a numpy ranker that is weaker
-than the one tested (right ID in the top ten for 154 of 200 development CVEs against 173) and has had no final test of its own. Other
-models (llama3.1:8b, qwen2.5-7B, gemma4:e4b) rose on the 200 development CVEs (78 to 132, 76 to 120, 76 to 120); this is
-development data and no claim. Labels are NVD's own and noisy. [WRITER: decide whether this belongs in the paper or only in the tool documentation.]
+**Verdict: shown, for this model and task.** In mesh terms, a cheap node narrows the options and the specialist makes the call; together they beat each
+alone. Putting retrieved definitions into a request is a form of retrieval-augmented prompting [CITATION NEEDED: retrieval-augmented generation, e.g. Lewis et al., 2020]
+and we do not claim the technique as new. The classifier's top ten held the official ID for 0.830.
+
+**The shipped version and a general model (registered, P2-CWE2).** The tool ranks candidates with a numpy ranker, not the classifier above. On 400 further new CVEs:
+
+| Setup | Accuracy |
+|---|---|
+| Foundation-sec, plain | 0.483 |
+| Foundation-sec, shipped shortlist and definitions | 0.588 |
+| Qwen2.5-7B, the identical prompt | 0.545 |
+| Shipped shortlist alone | 0.355 |
+
+The shipped version passed: +0.105 [0.060, 0.150] over the plain request. Whether the specialist matters was **not shown**: Foundation-sec was ahead of Qwen2.5-7B
+by 0.043 [0.000, 0.088], an interval that neither excludes zero nor lies within 0.03 of it. Labels are NVD's own and noisy; the two blocks use different CVEs, so their
+accuracies for the two rankers are not a paired comparison.
 
 ## VI. Discussion
 

@@ -2237,3 +2237,7 @@ Reference: the shipped shortlist alone (top 1; top-10 hit rate). Metric: exact m
 **Q1 passes** if A - C >= 0.03 and the paired bootstrap 95% interval (10,000 resamples, seed 0) is above 0. **Q2** is reported either way: "Cisco better than Qwen with the
 same shortlist" is shown only if A - B has an interval above 0; "no different" is claimed only if the interval lies within +-0.03; otherwise not shown.
 One run, no re-runs. Nothing from this block changes the tool except a failed Q1, which would be stated in docs/auto.md.
+
+### P2-CWE2 result (REAL data, REAL models, run once 2026-12-06/07; `~/slmesh-work/phase2/final2/result.json`)
+400 new CVEs. Cisco plain 48.3%; Cisco + shipped numpy shortlist 58.8%; Qwen2.5-7B + the identical prompt 54.5%; shipped shortlist alone 35.5% (top 10: 75.3%).
+**Q1 PASSED:** gain +10.5 points, 95% [+6.0, +15.0]. **Q2 NOT SHOWN:** Cisco minus Qwen +4.3 points, 95% [0.0, +8.8]; the lower end is not above 0 and the interval is not within +-3.
