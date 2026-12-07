@@ -13,6 +13,7 @@ from .learn.rewards import implicit_reward
 from .masking import mask
 from .nodes.base import Node
 from .planner.base import EXTRA_ROUTES, GATED_ROUTE, NODE_ROUTE, ROUTES, Planner
+from .planner.cascade import CHAIN_ROUTE
 from .planner.post import POST_ROUTE
 from .types import Step, StepResult, Trace
 
@@ -97,7 +98,7 @@ class Mesh:
         """How the request was served: route (one node picked), cascade (escalate when unsure) or cooperate (a shortlist, then a model)."""
         if any(getattr(self.nodes[s.node].adapter, "shortlist", None) is not None for s in trace.steps if s.node in self.nodes):
             return "cooperate"
-        return "cascade" if route in ("cascade", "small>sec", GATED_ROUTE, POST_ROUTE) else "route"
+        return "cascade" if route.startswith(CHAIN_ROUTE) or route in ("cascade", "small>sec", GATED_ROUTE, POST_ROUTE) else "route"
 
     def _first_ok(self, chain: list[str], ctx: Context, trace: Trace) -> StepResult | None:
         """Run nodes in order until one succeeds (failure fallback)."""
@@ -153,7 +154,23 @@ class Mesh:
             r = self._call(ctx.meta["fallback_node"], ctx, trace)
         return r if r is not None else (first if first is not None and first.ok else None)
 
+    def _judge_chain(self, names: list[str], ctx: Context, trace: Trace) -> StepResult | None:
+        unknown = [n for n in names if n not in self.nodes]
+        if unknown:
+            raise ValueError(f"cascade names unknown nodes {unknown}")
+        best = None
+        for i, name in enumerate(names):
+            r = self._call(name, ctx, trace)
+            if r is None:  # failed: try the next; if all later ones fail, the earlier answer stands
+                continue
+            best = r
+            if i == len(names) - 1 or r.output.get("confidence", 0.0) >= ctx.meta["threshold"]:
+                break
+        return best
+
     def _judge(self, route: str, ctx: Context, trace: Trace) -> StepResult | None:
+        if route.startswith(CHAIN_ROUTE):
+            return self._judge_chain(route[len(CHAIN_ROUTE):].split(">"), ctx, trace)
         if route == POST_ROUTE:
             return self._judge_post(ctx, trace)
         if route == GATED_ROUTE:

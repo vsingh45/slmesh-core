@@ -1,3 +1,4 @@
+from .cascade import ChainPlanner
 from .base import ROUTES, FixedPlanner, Planner
 from .learned import LinUCBPlanner
 from .post import POST_ROUTE, PostClassPlanner
@@ -10,6 +11,8 @@ def make_planner(spec: str | dict, seed: int = 0) -> Planner:
     if isinstance(spec, str):
         spec = {"type": spec}
     t = spec.get("type", "rules")
+    if t == "cascade":
+        return ChainPlanner(spec.get("nodes") or [], spec.get("threshold", 0.7))
     if t == "rules":
         return RulesPlanner()
     if t.startswith("fixed:"):

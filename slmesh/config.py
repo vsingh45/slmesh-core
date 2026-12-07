@@ -47,6 +47,9 @@ def _make_backend(spec: dict[str, Any], base_dir: Path, seed: int, learn_mode: s
         if learn_mode == "agent-lightning" and spec.get("trainable") and os.environ.get(AGL_ENV):
             url = os.environ[AGL_ENV]  # route trainable calls through the AGL proxy
         return OpenAICompatBackend(url, spec.get("api_key"), spec.get("api_key_env"))
+    if t == "tfidf-multi":
+        from .backends.tfidf_multi import TfidfMultiBackend
+        return TfidfMultiBackend(base_dir / spec["path"])
     if t == "tfidf-lr":
         return TfidfLRBackend(base_dir / spec["path"])
     if t == "simulated":

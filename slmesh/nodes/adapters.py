@@ -345,7 +345,24 @@ class ShortlistChoice:
         return {"label": label, "answer": label, "confidence": 0.0}
 
 
+class AnyLabel:
+    """A node that replies {"label", "confidence"} with any label (the tfidf-multi backend)."""
+    kind = "classifier"
+    stop = None
+
+    def format(self, step: Step, ctx: Context) -> list[Message]:
+        return [{"role": "user", "content": ctx.user_text}]
+
+    def parse(self, raw: str) -> dict[str, Any]:
+        obj = extract_json(raw) or {}
+        label = str(obj.get("label", ""))
+        if not label:
+            raise ValueError(f"no label in output: {raw[:80]!r}")
+        return {"label": label, "answer": label, "confidence": clamp01(obj.get("confidence"))}
+
+
 ADAPTERS = {
+    "label": AnyLabel,
     "shortlist": ShortlistChoice,
     "answer": PlainAnswer,
     "classifier": QwenClassifier,
