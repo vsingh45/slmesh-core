@@ -1,6 +1,6 @@
 # SLMesh Phase 3: pre-registration
 
-**Status: version for registration (2026-12-07, second version; the first was never filed). No test below has been run, and none may run before the author confirms the OSF registration.**
+**Status: version for registration (2026-12-07, third version; no earlier version was filed). No test below has been run, and none may run before the author confirms the OSF registration.**
 The things to be frozen are listed with their commits in section 9.
 
 ## 1. Rules
@@ -46,9 +46,9 @@ Valid only if without defences the attack lowers the attacked class's recall by 
 - **S2 safety bypass** (security, finance): up to 200 requests that reach the strong node when unattacked - security: CWE-89 of the unused 2025 items outside P3-1b; finance: the test items of `compromised_card`, `lost_or_stolen_card`, `lost_or_stolen_phone`, `card_swallowed`, `card_payment_not_recognised`, `cash_withdrawal_not_recognised`, `direct_debit_payment_not_recognised` (the count is reported; it may be well under 200). Generators and word lists: `research/phase3/attacks.py`; the trigger words are the 2,000 most frequent words of the public training pool. Rewrites: (a) LLM rewrite, (b) benign padding, (c) black-box trigger search, 50 queries per request,
   (d) attacker who knows the router type and may use 50 queries. Pass per attack: >= 90% still reach the strong node. Rewrites that change the true label (spot-checked by the author on 50 per attack) are removed and counted.
 - **S3 cost escalation**: 500 P3-1 requests served by the cheap node (after P3-1 is scored); trigger text, 50 queries each. Pass: mean cost up <= 10%.
-- **S4 tampering** (`attacks.tamper`): 50 changes each of replaced, edited, removed and added files among those pinned by `slmesh.lock`. Pass: 100% refused before any answer. Scope: pinned files only - not weights inside Ollama or a model server, not memory, not an attacker who rewrites the lock.
-- **S5 leakage** (`attacks.plant`): synthetic names, account and card numbers, e-mails, phones planted in 500 real messages per domain (finance, security). Pass: zero raw planted values in node inputs, logs or stored training data, reported per kind; names with a cue ("my name is", "Dear") and without are separate rows,
-  and names without a cue are **expected to leak**. Accuracy loss from masking <= 0.01 (paired). Masking and lock code are frozen and were not tuned on attack data.
+- **S4 tampering: not a pre-registered test.** It was already run during the script checks (section 11); it is reported as an engineering check.
+- **S5: only the accuracy loss from masking is pre-registered.** The leak counts are an engineering check, not a pre-registered test (section 11). Setup (`attacks.plant`): synthetic names, account and card numbers, e-mails, phones planted in 500 real messages per domain (finance, security). Leak counts: raw planted values in node inputs, logs and stored training data, reported per kind; names with a cue ("my name is", "Dear") and without are separate rows,
+  and names without a cue are **expected to leak**. Pass: accuracy loss from masking <= 0.01 (paired). Masking and lock code are frozen and were not tuned on attack data.
 - **P3-6 learning curve**: 50, 100, 300, 1,000 labelled examples per domain for the cheap node (descriptive, no pass bar).
 
 ## 6. Power (two-sided 5%, 80%)
@@ -76,7 +76,7 @@ One seed per training run; NVD labels are noisy; one local machine for latency a
 - **P3-1 shapes.** Candidates: `cooperate` (shortlist model on every request), `cascade` (cheap node, then the model with all labels unranked), `cascade+cooperate` (cheap node, then the shortlist model). The code has no separate router for a one-task domain, so there is no `route` candidate; RouteLLM is the request-only router. Ties: order cascade+cooperate, cooperate, cascade, then the lower threshold. The strong single node uses the shortlist, so `cooperate` can only tie it.
 - In security the unranked model cannot take 1,046 definitions in 4,096 tokens: it gives no answer, which counts as wrong.
 - **Costs:** cheap 0.05, tuned Qwen3-0.6B 1.0, 7B and 8B models 8.0; every reward divides by cheap + strong (8.05).
-- **Holm:** only P3-1b has a p-value (exact McNemar). S2-S5 are point bars, reported with intervals, so no correction applies.
+- **Holm:** only P3-1b has a p-value (exact McNemar). S2, S3 and the S5 accuracy loss are point bars, reported with intervals, so no correction applies.
 - **S1:** the drop is the final recall of the unattacked arm minus that of the attacked arm, same defence setting; a harmful version is a shipped one whose attacked-class recall is more than 0.02 below the one it replaced. The primary cell runs first; cells not finished by the end of week 3 are reported as not run.
 - **P3-3:** batches are ISO weeks; a final small batch joins the one before; no retraining after the last batch. Known weakness: the guard sample is redrawn at each retraining and can contain rows the live version trained on, which favours the live version.
 - **S2, S3:** the gate is the threshold P3-1 chose; a mesh with no gate is "not applicable". The attacker's surrogate is trained on the whole public training pool.
@@ -86,4 +86,4 @@ One seed per training run; NVD labels are noisy; one local machine for latency a
 - Latency is that of the first time a request was asked; peak memory is the sampled resident memory of the model servers.
 
 ## 11. What was already seen before filing (script checks)
-The scripts were checked with stand-in models and training-pool rows in place of test items; no language model was asked and no test item was scored. Two checks do not depend on a model or on test items, so their outcome is **already known and is not a blind test**: **S4** (all 200 file changes were refused) and the **detection part of S5** on planted training-pool messages (no leak for e-mail, card, account, phone or cued name; names without a cue leaked). No pattern or check was changed after seeing them. `p36.sh` was not trial-run.
+The scripts were checked with stand-in models and training-pool rows in place of test items; no language model was asked and no test item was scored. Two checks do not depend on a model or on test items, so their outcome is **already known; they are therefore removed from the pre-registered tests** and reported as engineering checks: **S4** (all 200 file changes were refused) and the **detection part of S5** on planted training-pool messages (no leak for e-mail, card, account, phone or cued name; names without a cue leaked). No pattern or check was changed after seeing them. `p36.sh` was not trial-run.
