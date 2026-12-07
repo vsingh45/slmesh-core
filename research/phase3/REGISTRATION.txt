@@ -1,0 +1,4 @@
+Registered on OSF: submission confirmed by the author, recorded 2026-12-07 17:26 CST.
+Plan file: research/PHASE3_PREREG.md at 5dd42e0.
+OSF link: to be added by the author.
+Answers of the stopped 17:23 run are kept aside (~/slmesh-work/phase3/run-before-registration) and are not used; all analysed answers are produced from this start on.
