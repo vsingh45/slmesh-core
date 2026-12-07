@@ -63,7 +63,7 @@ Small smoke runs on training-pool items (not results) showed the cheap node at l
 One seed per training run; NVD labels are noisy; one local machine for latency and memory; SAM covers licence classification only; the adaptive attackers are ours and not the strongest possible.
 
 ## 9. Freeze record (fill before posting)
-- Masking, lock check: efbb451 (lock coverage extended there, before any attack data). Templates and baselines: 38a73e7.
+- Masking, lock check: efbb451 (lock coverage extended there, before any attack data). One later line in `slmesh/integrity.py` (77cf300): the lock check skips the new shortlist setting `rank`, which is not a file name; also before any attack data. Templates and baselines: 38a73e7.
 - S1 defences and ablation switches (`no_guard`, shortlist `rank: false`; "without router" is each single node; "without tuned node" drops it from the single-node set): 77cf300.
 - Attack generators and test-item lists: the commit that adds draft 2 of this file.
 - Qwen3-0.6B adapters (mlx-community/Qwen3-0.6B-bf16, one run each; dev accuracy on 300 training-pool rows, not a result): finance 0.830, sha256 057a6258bb905411; SAM 0.667, ef0fd747e2cede00; security 0.647, caee674a7eb0ca78.
