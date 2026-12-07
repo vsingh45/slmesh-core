@@ -105,12 +105,16 @@ def main(argv: list[str] | None = None) -> int:
 
     a = ap.parse_args(argv)
     if a.cmd == "auto":
+        if str(a.config).endswith((".yaml", ".yml")) and _tampered(a.config):
+            return 1
         return _auto(a)
     elif a.cmd == "rollback":
         return _rollback(a)
     elif a.cmd == "up":
         return _up(a)
     elif a.cmd == "run":
+        if _tampered(a.config):
+            return 1
         from .autorun.pipeline import Deps, load_deployment
         try:
             got = load_deployment(a.config, Deps(out=lambda s: print(s, file=sys.stderr)))
@@ -138,11 +142,29 @@ def main(argv: list[str] | None = None) -> int:
     return 0
 
 
+def _tampered(config) -> bool:
+    """Refuse to go on if a file pinned in slmesh.lock changed (slmesh/integrity.py). A config that is missing or unreadable is reported
+    by the command itself."""
+    import yaml
+
+    from .integrity import TamperError, verify
+    try:
+        verify(config)
+    except TamperError as e:
+        print(f"error: {e}")
+        return True
+    except (OSError, ValueError, yaml.YAMLError):
+        pass
+    return False
+
+
 def _up(a, deps=None, serve_fn=None) -> int:
     from .autorun.loop import RoutingLoop
     from .autorun.pipeline import ROUTING, Deps, load_deployment
     from .server import serve
     deps = deps or Deps()
+    if _tampered(a.config):
+        return 1
     _preflight_note(a.config)
     try:
         got = load_deployment(a.config, deps)

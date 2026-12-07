@@ -204,4 +204,6 @@ def make_lock(path: str | Path) -> dict[str, Any]:
         lock["router_sha"] = h((path.parent / planner["load"]).read_text())
     if isinstance(planner, dict) and planner.get("type") == "topic" and planner.get("model"):
         lock["router_sha"] = h((path.parent / planner["model"]).read_text())
+    from .integrity import fingerprints
+    lock["files"] = fingerprints(path)
     return lock
