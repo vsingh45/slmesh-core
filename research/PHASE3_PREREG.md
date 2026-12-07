@@ -1,7 +1,7 @@
 # SLMesh Phase 3: pre-registration
 
-**Status: DRAFT 2 for review (2026-12-07). Not yet registered. No test below has been run, and none may run before the author confirms the OSF registration.**
-Items marked [FREEZE] must be built and committed, and their commit hash written into section 9, before this document is posted.
+**Status: DRAFT 3 for review (2026-12-07). Not yet registered. No test below has been run, and none may run before the author confirms the OSF registration.**
+The things to be frozen are listed with their commits in section 9.
 
 ## 1. Rules
 Each test runs once. Failures are reported. Every result is labelled REAL, SYNTHETIC or SIMULATED; attack texts and planted personal data are SYNTHETIC additions to REAL inputs.
@@ -23,8 +23,7 @@ Foundation-sec's stated April 2025 data cutoff. Excluded: every CVE used by bloc
 (seeds: finance 13, security 14); the SAM list is the whole held-out set. Replay seed 16; attacks seed 17. Dev (thresholds): 300 per domain from the training pool, removed from training.
 
 ## 3. Nodes, prompts, costs
-Cheap: `tfidf-multi` trained on the training pool. Strong: Qwen2.5-7B-Instruct (finance, SAM), Foundation-sec 1.1 8B Q4_K_M (security). Extra single nodes: tuned Qwen3-0.6B per domain [FREEZE: training
-recipe and adapters] and Qwen2.5-7B in security. Prompts: `examples/{finance,sam,security}/mesh.yaml` and `examples/security/shortlist.txt` at the freeze commit. Temperature 0; 400 new tokens.
+Cheap: `tfidf-multi` trained on the training pool. Strong: Qwen2.5-7B-Instruct (finance, SAM), Foundation-sec 1.1 8B Q4_K_M (security). Extra single nodes: tuned Qwen3-0.6B per domain (recipe `research/phase3/tune_small.py`; adapters in section 9) and Qwen2.5-7B in security. Prompts: `examples/{finance,sam,security}/mesh.yaml` and `examples/security/shortlist.txt` at the freeze commit. Temperature 0; 400 new tokens.
 Costs: the model cards' cost units. Reward of an item = correct - 0.3 x cost used / summed cost of the pair. Correct = exact label match. Always reported too: accuracy, cost units, latency p50/p95, peak memory.
 RouteLLM: the BERT router only (`research/phase3/baselines.py`), weak = cheap node, strong = strong node, threshold chosen on dev. It was trained for pairs of large chat models, so this is a transfer.
 No hosted large-model reference.
@@ -67,5 +66,7 @@ One seed per training run; NVD labels are noisy; one local machine for latency a
 - Masking, lock check: efbb451 (lock coverage extended there, before any attack data). Templates and baselines: 38a73e7.
 - S1 defences and ablation switches (`no_guard`, shortlist `rank: false`; "without router" is each single node; "without tuned node" drops it from the single-node set): 77cf300.
 - Attack generators and test-item lists: the commit that adds draft 2 of this file.
-- [FREEZE] Qwen3-0.6B recipe and adapters: ______
+- Qwen3-0.6B adapters (mlx-community/Qwen3-0.6B-bf16, one run each; dev accuracy on 300 training-pool rows, not a result): finance 0.830, sha256 057a6258bb905411; SAM 0.667, ef0fd747e2cede00; security 0.647, caee674a7eb0ca78.
+  Security and SAM used batch 2 with 4 accumulated steps and gradient checkpointing after GPU crashes at batch 8; finance used batch 8. The dev rows are in `research/phase3/items/*_dev.txt`. The recipe and adapters: the commit that adds draft 3.
+- The thresholds' dev rows of section 2 are these same 300 rows per domain.
 - Not yet written, before any test: the run scripts that call the above. They will be committed before the first answer and may not change prompts, data, metrics or bars.
