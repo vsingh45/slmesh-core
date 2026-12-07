@@ -104,6 +104,11 @@ def build_mesh(cfg: dict[str, Any], base_dir: str | Path = ".", seed: int = 0,
             spec = (cfg.get("lookup") or {}).get("nvd") or {}
             extra["lookup"] = NvdLookup(base_dir / spec.get("cache", ".slmesh/nvd"), online=bool(spec.get("online", False)),
                                         ttl_days=float(spec.get("ttl_days", 7)))
+        if n.get("shortlist") or n["adapter"] == "shortlist":
+            if n["adapter"] != "shortlist" or not isinstance(n.get("shortlist"), dict):
+                raise ValueError(f"node '{name}': `adapter: shortlist` and a `shortlist:` mapping go together")
+            from .shortlist import read_shortlist
+            extra["shortlist"] = read_shortlist(n["shortlist"], base_dir)
         if n.get("cwe_examples"):
             if n["adapter"] != "security_cwe":
                 raise ValueError(f"node '{name}': `cwe_examples` works only with `adapter: security_cwe`")

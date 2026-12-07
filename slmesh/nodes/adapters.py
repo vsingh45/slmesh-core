@@ -327,7 +327,26 @@ class PlainAnswer:
         return {"label": text, "answer": text, "confidence": 0.0}
 
 
+class ShortlistChoice:
+    """COOPERATE: the request is rewritten with the shortlist's candidate labels (slmesh.shortlist); the answer is the label the model names."""
+    kind = "generalist"
+    stop = None
+
+    def __init__(self, shortlist):
+        self.shortlist = shortlist
+
+    def format(self, step: Step, ctx: Context) -> list[Message]:
+        return [{"role": "user", "content": self.shortlist.prompt(ctx.user_text)}]
+
+    def parse(self, raw: str) -> dict[str, Any]:
+        label = self.shortlist.pick(strip_think(raw))
+        if label is None:
+            raise ValueError(f"no known label in output: {raw[-80:]!r}")
+        return {"label": label, "answer": label, "confidence": 0.0}
+
+
 ADAPTERS = {
+    "shortlist": ShortlistChoice,
     "answer": PlainAnswer,
     "classifier": QwenClassifier,
     "tfidf_lr": TfidfClassifier,
