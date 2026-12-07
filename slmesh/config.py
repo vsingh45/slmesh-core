@@ -142,7 +142,7 @@ def build_mesh(cfg: dict[str, Any], base_dir: str | Path = ".", seed: int = 0,
         events = FeedbackLog(base_dir / learn["events"])
     mesh = Mesh(nodes=nodes, planner=planner,
                 cascade=casc, post=cfg.get("post", ["act", "explain"]),
-                log_path=(base_dir / log) if log else None, online=online, labels=labels, events=events)
+                log_path=(base_dir / log) if log else None, online=online, labels=labels, events=events, mask=bool(cfg.get("mask", False)))
     tune = learn.get("tune")
     if isinstance(tune, dict) and (tune.get("auto") or (tune.get("trainer") or {}).get("type") == "tfidf-lr"):
         _serve_tuned(cfg, base_dir, mesh, tune, arm=auto)

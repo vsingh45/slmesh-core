@@ -205,3 +205,12 @@ nodes:
 - It helps only when the request contains the CVE id. A description without an id is not looked up. Whether the note raises answer
   quality has not been measured (Phase 2); published labels for test items would leak the answer, so never use it on test items.
 - Without an NVD API key, calls are spaced 6.5 seconds apart.
+
+## Safety settings in a mesh file
+
+- `mask: true` replaces e-mail addresses, card, account, IBAN, social security and phone numbers, and names that follow a cue, with placeholders before any node,
+  log or label file sees a request. It is pattern based (`slmesh/masking.py`) and **not anonymisation**: names without a cue, addresses and details written in words pass through.
+  It does not touch the example files you supply.
+- `slmesh lock mesh.yaml` pins file hashes; `up`, `run` and `auto mesh.yaml` then refuse to start if a pinned file changed, vanished or a new one appeared. List model files under
+  a node's `weights:`. Not covered: weights inside Ollama or another server, weights already in memory, or someone who can rewrite `slmesh.lock`. `require_lock: true` refuses to start without one.
+- Every logged request has a `shape`: `route`, `cascade` or `cooperate`.

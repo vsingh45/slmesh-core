@@ -57,6 +57,7 @@ class Trace:
     confidence: float | None = None
     answer: str = ""
     actions: list[dict[str, Any]] = field(default_factory=list)
+    shape: str = ""  # route, cascade or cooperate
     propensity: float | None = None  # probability the planner had of picking this route (set when exploring)
 
     @property
@@ -72,6 +73,7 @@ class Trace:
             "request_id": self.request_id,
             "input": self.input,
             "route": self.route,
+            "shape": self.shape,
             "verdict": self.verdict,
             "confidence": self.confidence,
             "answer": self.answer,

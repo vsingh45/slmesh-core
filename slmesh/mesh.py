@@ -10,6 +10,7 @@ from typing import Any
 
 from .bus import Context
 from .learn.rewards import implicit_reward
+from .masking import mask
 from .nodes.base import Node
 from .planner.base import EXTRA_ROUTES, GATED_ROUTE, NODE_ROUTE, ROUTES, Planner
 from .planner.post import POST_ROUTE
@@ -37,10 +38,13 @@ class Mesh:
     events: Any = None  # FeedbackLog: every feedback event and its reward, keyed by request id (optional)
     auto: Any = None    # AutoRetrainer: opt-in background retraining from labels (learn.tune.auto)
     autoloop: Any = None  # AutoLoop: continued learning of a mesh deployed by `slmesh auto`
+    mask: bool = False  # replace personal details before any node, log or label file sees the request (slmesh/masking.py)
     lock: Any = field(default_factory=threading.RLock, repr=False)  # serialises requests and model swaps (re-entrant: feedback -> notify)
 
     # ------------------------------------------------------------------ #
     def run(self, text: str, request_id: str | None = None) -> tuple[Trace, Context]:
+        if self.mask:
+            text = mask(text)  # from here on only the masked text exists: nodes, trace, log, feedback labels
         ctx = Context(user_text=text)
         trace = Trace(request_id=request_id or uuid.uuid4().hex[:12], input=text)
         route = self.planner.choose(ctx)
@@ -53,6 +57,7 @@ class Mesh:
             trace.answer = verdict.output["answer"]
         else:
             self._post(ctx, trace)
+        trace.shape = self._shape(route, trace)
         if self.log_path:
             with open(self.log_path, "a") as f:
                 f.write(json.dumps(trace.to_dict()) + "\n")
@@ -87,6 +92,12 @@ class Mesh:
         trace.steps.append(res)
         ctx.put(res)
         return res if res.ok else None
+
+    def _shape(self, route: str, trace: Trace) -> str:
+        """How the request was served: route (one node picked), cascade (escalate when unsure) or cooperate (a shortlist, then a model)."""
+        if any(getattr(self.nodes[s.node].adapter, "shortlist", None) is not None for s in trace.steps if s.node in self.nodes):
+            return "cooperate"
+        return "cascade" if route in ("cascade", "small>sec", GATED_ROUTE, POST_ROUTE) else "route"
 
     def _first_ok(self, chain: list[str], ctx: Context, trace: Trace) -> StepResult | None:
         """Run nodes in order until one succeeds (failure fallback)."""
