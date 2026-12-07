@@ -107,7 +107,8 @@ def main(argv: list[str] | None = None) -> int:
     if a.cmd == "auto":
         if str(a.config).endswith((".yaml", ".yml")) and _tampered(a.config):
             return 1
-        return _auto(a)
+        from .autorun import task
+        return _auto_task(a) if task.is_task(a.config) else _auto(a)
     elif a.cmd == "rollback":
         return _rollback(a)
     elif a.cmd == "up":
@@ -115,7 +116,16 @@ def main(argv: list[str] | None = None) -> int:
     elif a.cmd == "run":
         if _tampered(a.config):
             return 1
+        from .autorun import task
         from .autorun.pipeline import Deps, load_deployment
+        if task.is_task(a.config):
+            try:
+                mesh = task.load(a.config)
+            except (ValueError, OSError, BackendError) as e:
+                print(f"error: {e}")
+                return 1
+            print(json.dumps(mesh.run(a.text)[0].to_dict(), indent=2))
+            return 0
         try:
             got = load_deployment(a.config, Deps(out=lambda s: print(s, file=sys.stderr)))
         except (ValueError, RuntimeError, OSError, BackendError) as e:
@@ -166,6 +176,15 @@ def _up(a, deps=None, serve_fn=None) -> int:
     if _tampered(a.config):
         return 1
     _preflight_note(a.config)
+    from .autorun import task
+    if task.is_task(a.config):
+        try:
+            mesh = task.load(a.config)
+        except (ValueError, OSError, BackendError) as e:
+            print(f"error: {e}")
+            return 1
+        (serve_fn or serve)(mesh, a.host, a.port)
+        return 0
     try:
         got = load_deployment(a.config, deps)
     except (ValueError, RuntimeError, OSError, BackendError) as e:
@@ -181,6 +200,24 @@ def _up(a, deps=None, serve_fn=None) -> int:
         else:
             deps.out(f"note: no batch rounds here; `slmesh auto {a.config}` also keeps learning from feedback")
     (serve_fn or serve)(mesh, a.host, a.port)
+    return 0
+
+
+def _auto_task(a, serve_fn=None) -> int:
+    """`slmesh auto` for a mesh with auto.mode: task (slmesh/autorun/task.py)."""
+    from .autorun import task
+    from .server import serve
+    try:
+        if a.data:
+            task.run(a.config, a.data)
+        mesh = task.load(a.config)
+    except (ValueError, RuntimeError, OSError, ImportError, BackendError) as e:
+        print(f"error: {e}")
+        return 1
+    if a.no_serve:
+        print(f"not serving (--no-serve); later: slmesh up {a.config}")
+        return 0
+    (serve_fn or serve)(mesh, getattr(a, "host", None) or "127.0.0.1", getattr(a, "port", None) or 8700)
     return 0
 
 

@@ -16,3 +16,5 @@ nodes:
     shortlist: { examples: data/examples.jsonl, k: 10, definitions: data/definitions.json, template: shortlist.txt }
 planner: { type: cascade, nodes: [cheap, strong], threshold: 0.7 }
 post: []
+# `slmesh auto examples/security/mesh.yaml --data examples/security/data/examples.jsonl` trains the cheap node, chooses the threshold, deploys and serves.
+auto: { mode: task, cheap: cheap, strong: strong, dev: 100, guard: 100 }

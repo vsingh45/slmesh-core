@@ -214,3 +214,10 @@ nodes:
 - `slmesh lock mesh.yaml` pins file hashes; `up`, `run` and `auto mesh.yaml` then refuse to start if a pinned file changed, vanished or a new one appeared. List model files under
   a node's `weights:`. Not covered: weights inside Ollama or another server, weights already in memory, or someone who can rewrite `slmesh.lock`. `require_lock: true` refuses to start without one.
 - Every logged request has a `shape`: `route`, `cascade` or `cooperate`.
+
+## Task mode: a label mesh (`auto: {mode: task}`)
+
+`slmesh auto mesh.yaml --data examples.jsonl` with rows `{"text": ..., "label": ...}`. It holds out a guard and a dev set, trains the cheap `tfidf-multi` node on the rest,
+asks both nodes about dev and guard, chooses the cascade threshold on dev (reward = correct - cost_weight * cost share), and deploys a numbered version unless its guard reward is
+below the live one. `up`, `run`, `rollback` and the lock check work on it. Needs scikit-learn. Not yet in this mode: learning from served feedback. Templates:
+`examples/finance`, `examples/health`, `examples/security` (build their data first with `research/phase3/build_templates.py`).

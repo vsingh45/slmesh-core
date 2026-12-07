@@ -19,5 +19,6 @@ Not verified: the CFPB API filter parameters (the documentation page did not ren
   complaint data visualizations have been removed from the database." Our API probes returned no narrative field, also for 2024-2026 dates. CFPB therefore cannot give
   finance texts from this source; the decision on a replacement is the user's. Only probe responses were downloaded (not used).
 - Medical Abstracts TC downloaded (train 14.3 MB, test 3.6 MB, labels) to `~/slmesh-work/phase3/raw/medical`; the test file has not been read.
-- Templates `examples/{finance,health,security}`: built by `research/phase3/build_templates.py` from training rows only. They run with `slmesh run`; **`slmesh auto` does not
-  yet train or tune this kind of mesh.**
+- Templates `examples/{finance,health,security}`: built by `research/phase3/build_templates.py` from training rows only. They run with `slmesh run`; `slmesh auto` task mode (added 2026-12-07)
+  trains them.
+- **Finance (decided by the user 2026-12-07):** CFPB is dropped; finance is Banking77 and the SMS set, with fixed unused test splits.
