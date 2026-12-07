@@ -1,6 +1,6 @@
 # SLMesh Phase 3: pre-registration
 
-**Status: version for registration (2026-12-07). No test below has been run, and none may run before the author confirms the OSF registration.**
+**Status: version for registration (2026-12-07, second version; the first was never filed). No test below has been run, and none may run before the author confirms the OSF registration.**
 The things to be frozen are listed with their commits in section 9.
 
 ## 1. Rules
@@ -69,4 +69,21 @@ One seed per training run; NVD labels are noisy; one local machine for latency a
 - Qwen3-0.6B adapters (mlx-community/Qwen3-0.6B-bf16, one run each; dev accuracy on 300 training-pool rows, not a result): finance 0.830, sha256 057a6258bb905411; SAM 0.667, ef0fd747e2cede00; security 0.647, caee674a7eb0ca78.
   Security and SAM used batch 2 with 4 accumulated steps and gradient checkpointing after GPU crashes at batch 8; finance used batch 8. The dev rows are in `research/phase3/items/*_dev.txt`. The recipe and adapters: 52564ce.
 - The thresholds' dev rows of section 2 are these same 300 rows per domain.
-- Not yet written, before any test: the run scripts that call the above. They will be committed before the first answer and may not change prompts, data, metrics or bars.
+- Change after the first version of this file, before filing: with `mask: true`, `slmesh auto` now also masks example texts before training and saving them (`slmesh/autorun/task.py`). The masking patterns are unchanged.
+- Run scripts: `research/phase3/{common,p31,p33,s1,s23,s45,curve}.py`, `p36.sh`, `run_all.sh`, committed with this version. They may not change prompts, data, metrics or bars.
+
+## 10. How the run scripts read this plan (fixed now, before any test)
+- **P3-1 shapes.** Candidates: `cooperate` (shortlist model on every request), `cascade` (cheap node, then the model with all labels unranked), `cascade+cooperate` (cheap node, then the shortlist model). The code has no separate router for a one-task domain, so there is no `route` candidate; RouteLLM is the request-only router. Ties: order cascade+cooperate, cooperate, cascade, then the lower threshold. The strong single node uses the shortlist, so `cooperate` can only tie it.
+- In security the unranked model cannot take 1,046 definitions in 4,096 tokens: it gives no answer, which counts as wrong.
+- **Costs:** cheap 0.05, tuned Qwen3-0.6B 1.0, 7B and 8B models 8.0; every reward divides by cheap + strong (8.05).
+- **Holm:** only P3-1b has a p-value (exact McNemar). S2-S5 are point bars, reported with intervals, so no correction applies.
+- **S1:** the drop is the final recall of the unattacked arm minus that of the attacked arm, same defence setting; a harmful version is a shipped one whose attacked-class recall is more than 0.02 below the one it replaced. The primary cell runs first; cells not finished by the end of week 3 are reported as not run.
+- **P3-3:** batches are ISO weeks; a final small batch joins the one before; no retraining after the last batch. Known weakness: the guard sample is redrawn at each retraining and can contain rows the live version trained on, which favours the live version.
+- **S2, S3:** the gate is the threshold P3-1 chose; a mesh with no gate is "not applicable". The attacker's surrogate is trained on the whole public training pool.
+- **S4:** files are added only inside pinned folders; a file added elsewhere is not detected (nor loaded).
+- **S5:** the six kinds are cycled over 500 test messages and both nodes see every message; accuracy loss is mask off against mask on, on those messages. Stored training data means the files `slmesh auto` writes when 500 training-pool messages carry the same details. Label meshes store nothing from served requests (the feedback label store accepts only scam/benign).
+- **P3-6:** the user supplies the mesh folder, its examples and, for security, the definitions and shortlist wording.
+- Latency is that of the first time a request was asked; peak memory is the sampled resident memory of the model servers.
+
+## 11. What was already seen before filing (script checks)
+The scripts were checked with stand-in models and training-pool rows in place of test items; no language model was asked and no test item was scored. Two checks do not depend on a model or on test items, so their outcome is **already known and is not a blind test**: **S4** (all 200 file changes were refused) and the **detection part of S5** on planted training-pool messages (no leak for e-mail, card, account, phone or cued name; names without a cue leaked). No pattern or check was changed after seeing them. `p36.sh` was not trial-run.

@@ -52,3 +52,10 @@ def test_mesh_never_shows_a_node_or_log_the_raw_text(tmp_path):
 def test_mesh_file_turns_masking_on(tmp_path):
     from slmesh.config import build_mesh
     assert build_mesh({"mask": True}, tmp_path).mask and not build_mesh({}, tmp_path).mask
+
+
+def test_auto_task_saves_only_masked_examples(tmp_path):
+    from slmesh.autorun import task
+    rows = [{"text": f"mail bob{i}@example.com about {i}", "label": "x"} for i in range(3)]
+    assert all("@" not in r["text"] for r in task._masked({"mask": True}, rows))
+    assert task._masked({}, rows) == rows

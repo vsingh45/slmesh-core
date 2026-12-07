@@ -11,7 +11,10 @@ Defences against bad feedback labels (all off unless set), for retraining from l
 - trusted: [source, ...]: rows whose `source` is listed are used as they are; other rows are dropped, unless
 - check_labels: true: an untrusted row is kept if the strong node, asked itself, gives the same label.
 `slmesh rollback` goes back to an earlier version. no_guard: true deploys every version (for ablations only).
-These do not help if the guard file or the `source` field can be written by the attacker."""
+These do not help if the guard file or the `source` field can be written by the attacker.
+
+With `mask: true` in the mesh, example texts are masked (slmesh/masking.py) before anything is trained on or saved. The data file you pass in is yours
+and is not changed."""
 from __future__ import annotations
 
 import copy
@@ -24,6 +27,7 @@ import yaml
 
 from ..backends.tfidf_multi import train
 from ..config import build_mesh
+from ..masking import mask
 from ..types import Step
 from ..bus import Context
 from .deploy import WORK, Registry
@@ -69,6 +73,10 @@ def read_rows(path: str | Path, trusted: list | None = None) -> list[dict]:
             continue
         out[_key(text)] = (text, label, r.get("source"))
     return [{"text": t, "label": lab, **({"source": src} if src is not None else {})} for t, lab, src in out.values()]
+
+
+def _masked(cfg: dict, rows: list[dict]) -> list[dict]:
+    return [{**r, "text": mask(r["text"])} for r in rows] if cfg.get("mask") else rows
 
 
 def _key(text: str) -> str:
@@ -139,11 +147,11 @@ def run(config: str | Path, data: str | Path, out: Callable[[str], None] = print
     """Train and, if the guard allows, deploy. True if the new version went live."""
     config = Path(config).resolve()
     cfg, opts = _settings(config)
-    rows = read_rows(data, opts.get("trusted"))
+    rows = _masked(cfg, read_rows(data, opts.get("trusted")))
     random.Random(opts["seed"]).shuffle(rows)
     n_guard, n_dev = int(opts["guard"]), int(opts["dev"])
     if opts.get("guard_file"):
-        guard = read_rows(config.parent / opts["guard_file"])
+        guard = _masked(cfg, read_rows(config.parent / opts["guard_file"]))
         held = {_key(r["text"]) for r in guard}
         rows = [r for r in rows if _key(r["text"]) not in held]
         n_guard = 0
