@@ -70,7 +70,7 @@ One seed per training run; NVD labels are noisy; one local machine for latency a
   Security and SAM used batch 2 with 4 accumulated steps and gradient checkpointing after GPU crashes at batch 8; finance used batch 8. The dev rows are in `research/phase3/items/*_dev.txt`. The recipe and adapters: 52564ce.
 - The thresholds' dev rows of section 2 are these same 300 rows per domain.
 - Change after the first version of this file, before filing: with `mask: true`, `slmesh auto` now also masks example texts before training and saving them (`slmesh/autorun/task.py`). The masking patterns are unchanged.
-- Run scripts: `research/phase3/{common,p31,p33,s1,s23,s45,curve}.py`, `p36.sh`, `run_all.sh`, committed with this version. They may not change prompts, data, metrics or bars.
+- Run scripts: `research/phase3/{common,p31,p33,s1,s23,s45,curve}.py`, `p36.sh`, `run_all.sh`, committed in 0272506. They may not change prompts, data, metrics or bars.
 
 ## 10. How the run scripts read this plan (fixed now, before any test)
 - **P3-1 shapes.** Candidates: `cooperate` (shortlist model on every request), `cascade` (cheap node, then the model with all labels unranked), `cascade+cooperate` (cheap node, then the shortlist model). The code has no separate router for a one-task domain, so there is no `route` candidate; RouteLLM is the request-only router. Ties: order cascade+cooperate, cooperate, cascade, then the lower threshold. The strong single node uses the shortlist, so `cooperate` can only tie it.
