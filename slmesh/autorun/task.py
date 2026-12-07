@@ -3,7 +3,15 @@ check on a guard set, deploy a numbered version, and serve it. Same code for eve
 
 mesh.yaml: auto: {mode: task, cheap: NODE, strong: NODE, dev: 100, guard: 100, cost_weight: 0.3, seed: 0}. The cheap node uses a
 tfidf-multi backend. Reward of an item = correct - cost_weight * cost / (cost of both nodes). A new version goes live only if its guard
-reward is not below the live version's."""
+reward is not below the live version's.
+
+Defences against bad feedback labels (all off unless set), for retraining from labels you do not fully trust:
+- guard_file: a trusted {text, label} file that is the guard set on every run and is never trained on;
+- per_class: {min_items: 20, max_drop: 0.02}: also reject a version that loses more than max_drop recall on any label with that many guard items;
+- trusted: [source, ...]: rows whose `source` is listed are used as they are; other rows are dropped, unless
+- check_labels: true: an untrusted row is kept if the strong node, asked itself, gives the same label.
+`slmesh rollback` goes back to an earlier version. no_guard: true deploys every version (for ablations only).
+These do not help if the guard file or the `source` field can be written by the attacker."""
 from __future__ import annotations
 
 import copy
@@ -21,7 +29,7 @@ from ..bus import Context
 from .deploy import WORK, Registry
 
 MODE = "task"
-KEYS = {"mode", "cheap", "strong", "dev", "guard", "cost_weight", "seed", "work"}
+KEYS = {"mode", "cheap", "strong", "dev", "guard", "cost_weight", "seed", "work", "guard_file", "per_class", "trusted", "check_labels", "no_guard"}
 GRID = [i / 20 for i in range(21)] + [1.01]  # 0: never ask the strong node; 1.01: always
 
 
@@ -45,9 +53,10 @@ def _settings(config: Path) -> tuple[dict, dict]:
     return cfg, opts
 
 
-def read_rows(path: str | Path) -> list[dict]:
-    """{text, label} per line; a repeated text counts once, the last label wins."""
-    out: dict[str, str] = {}
+def read_rows(path: str | Path, trusted: list | None = None) -> list[dict]:
+    """{text, label[, source]} per line; a repeated text counts once and the last row wins - except that with `trusted` a row from an
+    unlisted source never replaces a trusted one (else resubmitting a text with another label would overwrite or delete it)."""
+    out: dict[str, tuple] = {}
     for n, line in enumerate(Path(path).read_text().splitlines(), 1):
         if not line.strip():
             continue
@@ -55,8 +64,34 @@ def read_rows(path: str | Path) -> list[dict]:
         text, label = str(r.get("text") or "").strip(), str(r.get("label") or "").strip()
         if not text or not label:
             raise ValueError(f"{path}:{n}: every example needs `text` and `label`")
-        out[" ".join(text.lower().split())] = (text, label)
-    return [{"text": t, "label": lab} for t, lab in out.values()]
+        old = out.get(_key(text))
+        if trusted is not None and old and old[2] in trusted and r.get("source") not in trusted:
+            continue
+        out[_key(text)] = (text, label, r.get("source"))
+    return [{"text": t, "label": lab, **({"source": src} if src is not None else {})} for t, lab, src in out.values()]
+
+
+def _key(text: str) -> str:
+    return " ".join(text.lower().split())
+
+
+def _ask(mesh, name: str, text: str):
+    node = mesh.nodes[name]
+    return node.run(Step(node=name, task=node.adapter.kind, payload={}), Context(user_text=text))
+
+
+def _says(res, label: str) -> bool:
+    return bool(res.ok) and str(res.output.get("answer", "")).lower() == label.lower()
+
+
+def recalls(answers: list[dict], threshold: float, min_items: int) -> dict[str, float]:
+    """Recall of the cascade per label that has at least min_items answers."""
+    got: dict[str, list[bool]] = {}
+    for a in answers:
+        c, s = a["cheap"], a["strong"]
+        up = not c.ok or c.output["confidence"] < threshold
+        got.setdefault(a["label"], []).append(_says(s if up and (s.ok or not c.ok) else c, a["label"]))
+    return {label: sum(v) / len(v) for label, v in got.items() if len(v) >= min_items}
 
 
 def applied(cfg: dict, opts: dict, state: dict) -> dict:
@@ -76,12 +111,7 @@ def _answers(mesh, opts: dict, rows: list[dict]) -> list[dict]:
     """Ask both nodes about every row once; thresholds are then tried on these answers without asking again."""
     out = []
     for r in rows:
-        got = {}
-        for role in ("cheap", "strong"):
-            node = mesh.nodes[opts[role]]
-            res = node.run(Step(node=opts[role], task=node.adapter.kind, payload={}), Context(user_text=r["text"]))
-            got[role] = res
-        out.append({"label": r["label"], **got})
+        out.append({"label": r["label"], **{role: _ask(mesh, opts[role], r["text"]) for role in ("cheap", "strong")}})
     return out
 
 
@@ -100,14 +130,30 @@ def score(answers: list[dict], threshold: float, weight: float) -> dict:
     return {"reward": total / n, "accuracy": hit / n, "escalated": escalated / n, "cost": cost / n}
 
 
+def _state(config: Path, opts: dict, folder: Path) -> dict:
+    return {"config": config.name, "live": MODE, "threshold": 0.0, "routers": {"fallback": {"topics": {}}},
+            "nodes": {opts["cheap"]: {"path": str(folder / "cheap.json")}, opts["strong"]: {"path": str(folder / "examples.jsonl")}}}
+
+
 def run(config: str | Path, data: str | Path, out: Callable[[str], None] = print) -> bool:
     """Train and, if the guard allows, deploy. True if the new version went live."""
     config = Path(config).resolve()
     cfg, opts = _settings(config)
-    rows = read_rows(data)
+    rows = read_rows(data, opts.get("trusted"))
     random.Random(opts["seed"]).shuffle(rows)
     n_guard, n_dev = int(opts["guard"]), int(opts["dev"])
-    guard, dev, rest = rows[:n_guard], rows[n_guard:n_guard + n_dev], rows[n_guard + n_dev:]
+    if opts.get("guard_file"):
+        guard = read_rows(config.parent / opts["guard_file"])
+        held = {_key(r["text"]) for r in guard}
+        rows = [r for r in rows if _key(r["text"]) not in held]
+        n_guard = 0
+    else:
+        guard = rows[:n_guard]
+    pool, untrusted = rows[n_guard:], []
+    if opts.get("trusted") is not None:  # only listed sources are taken on trust; filtered before dev is drawn
+        ok = set(opts["trusted"])
+        pool, untrusted = [r for r in pool if r.get("source") in ok], [r for r in pool if r.get("source") not in ok]
+    dev, rest = pool[:n_dev], pool[n_dev:]
     if len(rest) < 100 or len(guard) < 30 or len(dev) < 30:
         raise ValueError(f"too few examples: {len(rows)} (guard {n_guard} and dev {n_dev}, then at least 100 to train)")
     registry = Registry(config.parent / opts["work"])
@@ -115,9 +161,19 @@ def run(config: str | Path, data: str | Path, out: Callable[[str], None] = print
     folder = registry.work / "task" / f"v{len(registry.load()['versions']) + 1}"
     folder.mkdir(parents=True, exist_ok=True)
     (folder / "examples.jsonl").write_text("".join(json.dumps(r) + "\n" for r in rest))
+    if untrusted and opts.get("check_labels"):
+        # the strong node reads its shortlist examples from `rest`, which holds trusted rows only at this point
+        (folder / "examples.jsonl").write_text("".join(json.dumps(r) + "\n" for r in rest))
+        (folder / "cheap.json").write_text(json.dumps(train(rest, opts["seed"])))
+        checker = build_mesh(applied(cfg, opts, _state(config, opts, folder)), config.parent, auto=False)
+        agreed = [r for r in untrusted if _says(_ask(checker, opts["strong"], r["text"]), r["label"])]
+        out(f"label check: {len(agreed)} of {len(untrusted)} untrusted rows kept")
+        rest = rest + agreed
+        (folder / "examples.jsonl").write_text("".join(json.dumps(r) + "\n" for r in rest))
+    elif untrusted:
+        out(f"{len(untrusted)} rows from untrusted sources dropped")
     (folder / "cheap.json").write_text(json.dumps(train(rest, opts["seed"])))
-    state = {"config": config.name, "live": MODE, "threshold": 0.0, "routers": {"fallback": {"topics": {}}},
-             "nodes": {opts["cheap"]: {"path": str(folder / "cheap.json")}, opts["strong"]: {"path": str(folder / "examples.jsonl")}}}
+    state = _state(config, opts, folder)
     mesh = build_mesh(applied(cfg, opts, state), config.parent, auto=False)
     out(f"examples: train {len(rest)}, dev {len(dev)}, guard {len(guard)}; asking both nodes about {len(dev) + len(guard)} of them")
     w = float(opts["cost_weight"])
@@ -130,12 +186,20 @@ def run(config: str | Path, data: str | Path, out: Callable[[str], None] = print
     for name, t in (("cheap node only", 0.0), ("strong node always", 1.01), ("cascade", state["threshold"])):
         s = score(on_guard, t, w)
         out(f"  guard, {name:20} reward {s['reward']:.3f}  accuracy {s['accuracy']:.3f}  escalated {s['escalated']:.0%}")
-    if live is not None:
+    if live is not None and not opts.get("no_guard"):
         old_mesh = build_mesh(applied(cfg, opts, live["state"]), config.parent, auto=False)
-        old = score(_answers(old_mesh, opts, guard), live["state"]["threshold"], w)
-        if new["reward"] < old["reward"]:
-            registry.decision("task", False, f"guard reward {new['reward']:.3f} below live {old['reward']:.3f}")
-            out(f"not deployed: version {live['v']} stays live (guard reward {old['reward']:.3f} against {new['reward']:.3f})")
+        old_answers = _answers(old_mesh, opts, guard)
+        old = score(old_answers, live["state"]["threshold"], w)
+        why = f"guard reward {new['reward']:.3f} below live {old['reward']:.3f}" if new["reward"] < old["reward"] else ""
+        if not why and opts.get("per_class"):
+            rule = {"min_items": 20, "max_drop": 0.02, **opts["per_class"]}
+            before = recalls(old_answers, live["state"]["threshold"], rule["min_items"])
+            after = recalls(on_guard, state["threshold"], rule["min_items"])
+            lost = [f"{k} {before[k]:.2f}->{after[k]:.2f}" for k in before if k in after and before[k] - after[k] > rule["max_drop"] + 1e-9]
+            why = "recall lost on " + ", ".join(lost[:5]) if lost else ""
+        if why:
+            registry.decision("task", False, why)
+            out(f"not deployed: version {live['v']} stays live ({why})")
             return False
     state["guard"] = new
     registry.decision("task", True, f"guard reward {new['reward']:.3f}, threshold {state['threshold']}")

@@ -64,3 +64,78 @@ def test_nothing_deployed_and_too_few_examples(tmp_path):
     data.write_text(json.dumps({"text": "x", "label": "card"}) + "\n")
     with pytest.raises(ValueError, match="too few"):
         task.run(p, data)
+
+
+def poisoned(tmp_path, extra_auto, flip=True):
+    p, data = setup(tmp_path)
+    rows = [json.loads(x) for x in data.read_text().splitlines()]
+    guard, rest = rows[::4], [r for i, r in enumerate(rows) if i % 4]
+    (tmp_path / "guard.jsonl").write_text("".join(json.dumps(r) + "\n" for r in guard))
+    clean = [{**r, "source": "staff"} for r in rest]
+    data.write_text("".join(json.dumps(r) + "\n" for r in clean))
+    cfg = yaml.safe_load(p.read_text())
+    cfg["auto"].update({"guard_file": "guard.jsonl", "dev": 40, **extra_auto})
+    p.write_text(yaml.safe_dump(cfg))
+    task.run(p, data, out=lambda s: None)
+    if flip:  # untrusted feedback: most card requests come back from "web" labelled as fee requests
+        cards = [r for r in rest if r["label"] == "card"]
+        bad = [{**r, "label": "fee", "source": "web"} for r in cards[: len(cards) * 4 // 5]]
+        if "trusted" in extra_auto:  # resubmissions are ignored when sources are checked: add new texts too
+            bad += [{"text": f"{r['text']} please", "label": "fee", "source": "web"} for r in cards]
+        data.write_text("".join(json.dumps(r) + "\n" for r in clean + bad))
+    return p, data
+
+
+def decisions(tmp_path):
+    return [json.loads(x) for x in (tmp_path / ".slmesh/decisions.jsonl").read_text().splitlines()]
+
+
+def card_called_fee(tmp_path, p) -> float:
+    cheap = task.load(p).nodes["cheap"]
+    guard = [json.loads(x) for x in (tmp_path / "guard.jsonl").read_text().splitlines()]
+    texts = [r["text"] for r in guard if r["label"] == "card"]
+    return sum(json.loads(cheap.backend.chat("tfidf", [{"role": "user", "content": t}]).text)["label"] == "fee" for t in texts) / len(texts)
+
+
+def test_attack_ships_without_defences(tmp_path):
+    p, data = poisoned(tmp_path, {"no_guard": True})
+    before = card_called_fee(tmp_path, p)
+    assert task.run(p, data, out=lambda s: None)
+    assert card_called_fee(tmp_path, p) > before + 0.5
+
+
+def test_per_class_guard_rejects_it(tmp_path):
+    p, data = poisoned(tmp_path, {"per_class": {"min_items": 5}})
+    assert not task.run(p, data, out=lambda s: None)
+    assert not decisions(tmp_path)[-1]["accepted"]
+    assert task.load(p).run("card arrive delivery")[0].answer == "card"
+
+
+def test_untrusted_rows_are_dropped_or_checked(tmp_path):
+    said = []
+    p, data = poisoned(tmp_path, {"trusted": ["staff"]})
+    task.run(p, data, out=said.append)
+    assert any("untrusted sources dropped" in s for s in said)
+    assert task.load(p).run("card arrive delivery")[0].answer == "card"
+
+
+def test_label_check_keeps_only_agreeing_rows(tmp_path):
+    said = []
+    p, data = poisoned(tmp_path, {"trusted": ["staff"], "check_labels": True})
+    task.run(p, data, out=said.append)
+    line = next(s for s in said if s.startswith("label check"))
+    kept, total = int(line.split()[2]), int(line.split()[4])
+    assert kept < total
+
+
+def test_unranked_shortlist_lists_every_label():
+    from slmesh.shortlist import LabelShortlist
+    s = LabelShortlist([{"text": "a b", "label": "z"}, {"text": "c d", "label": "y"}], k=1, rank=False)
+    assert s.top("a b") == ["y", "z"]
+
+
+def test_untrusted_row_cannot_replace_a_trusted_one(tmp_path):
+    f = tmp_path / "x.jsonl"
+    f.write_text('{"text": "a b", "label": "card", "source": "staff"}\n{"text": "A  b", "label": "fee", "source": "web"}\n')
+    assert task.read_rows(f, ["staff"]) == [{"text": "a b", "label": "card", "source": "staff"}]
+    assert task.read_rows(f)[0]["label"] == "fee"

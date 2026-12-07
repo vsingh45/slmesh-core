@@ -24,9 +24,9 @@ def _tokens(text: str) -> list[str]:
 
 class LabelShortlist:
     def __init__(self, examples: list[dict] | None = None, definitions: dict | None = None, template: str = TEMPLATE,
-                 k: int = 10, max_desc: int = 250):
+                 k: int = 10, max_desc: int = 250, rank: bool = True):
         """examples: rows {text, label}. definitions: {label: {name, desc}}; labels seen only in examples have no definition."""
-        self.defs, self.template, self.k, self.max_desc = definitions or {}, template, k, max_desc
+        self.defs, self.template, self.k, self.max_desc, self.rank = definitions or {}, template, k, max_desc, rank
         docs: dict[str, list[str]] = {c: [d.get("name", ""), d.get("desc", "")] for c, d in self.defs.items()}
         for r in examples or []:
             docs.setdefault(r["label"], []).append(r["text"])
@@ -61,6 +61,8 @@ class LabelShortlist:
         return out
 
     def top(self, text: str, k: int | None = None) -> list[str]:
+        if not self.rank:  # no cooperation (ablation): every label, in alphabetical order
+            return list(self.ids)
         q = self._vector(Counter(_tokens(text)))
         score = dict(zip(self.ids, 0.5 * (self.matrix @ q)))
         if self.labels:
@@ -92,7 +94,7 @@ class LabelShortlist:
 
 def read_shortlist(spec: dict, base_dir: Path) -> LabelShortlist:
     """A node's `shortlist:` entry: {examples: x.jsonl, definitions: d.json, template: t.txt, k: 10}; paths relative to the mesh file."""
-    unknown = set(spec) - {"examples", "definitions", "template", "k"}
+    unknown = set(spec) - {"examples", "definitions", "template", "k", "rank"}
     if unknown:
         raise ValueError(f"shortlist: unknown keys {sorted(unknown)}")
     rows = defs = None
@@ -103,4 +105,4 @@ def read_shortlist(spec: dict, base_dir: Path) -> LabelShortlist:
     template = (base_dir / spec["template"]).read_text().rstrip("\n") if spec.get("template") else TEMPLATE
     if "{text}" not in template or "{candidates}" not in template:
         raise ValueError("shortlist: the template needs {text} and {candidates}")
-    return LabelShortlist(rows, defs, template, k=int(spec.get("k", 10)))
+    return LabelShortlist(rows, defs, template, k=int(spec.get("k", 10)), rank=bool(spec.get("rank", True)))

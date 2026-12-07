@@ -33,7 +33,7 @@ def referenced(config: str | Path) -> list[str]:
         w = n.get("weights") or []
         out += [w] if isinstance(w, str) else list(w)
         out += [n[k] for k in ("skill", "cwe_examples") if n.get(k)]
-        out += [v for k, v in (n.get("shortlist") or {}).items() if k != "k" and v]
+        out += [v for k, v in (n.get("shortlist") or {}).items() if k not in ("k", "rank") and v]
     out += [b["path"] for b in (cfg.get("backends") or {}).values() if b.get("path")]
     planner = cfg.get("planner")
     if isinstance(planner, dict):
