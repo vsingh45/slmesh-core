@@ -56,3 +56,10 @@ offline unless the mesh file says so; its effect on answer quality is not measur
 Open points: fine-tuning the Foundation-sec 8B model has not been tried (it may fit a 32 GB Mac; the training-format download is
 likely over 2 GB, so ask first); NVD labels can arrive or change after publication; the held-back slice must move forward with time
 without ever having been trained on.
+
+## Result (2026-12-06)
+
+Baseline of 9 models on 5 tasks (development items) and the registered final test P2-CWE both ran; see `research/PLAN.md`. CWE definitions in the request:
+Cisco 48.3% -> 62.8% on 400 unused CVEs (+14.5, interval +10.0 to +19.0), passed. Built into the tool as `cwe_examples` on `security_cwe` nodes
+(numpy shortlist, weaker than the one tested; not separately tested). Development only, no claim: the same prompt raised llama3.1:8b 78 -> 132,
+qwen2.5-7B 76 -> 120, gemma4:e4b 76 -> 120 of 200. Not done: final tests of other models and tasks, similar-CVE examples, bank refresh from new NVD labels, LoRA on newer NVD data.

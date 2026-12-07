@@ -104,6 +104,12 @@ def build_mesh(cfg: dict[str, Any], base_dir: str | Path = ".", seed: int = 0,
             spec = (cfg.get("lookup") or {}).get("nvd") or {}
             extra["lookup"] = NvdLookup(base_dir / spec.get("cache", ".slmesh/nvd"), online=bool(spec.get("online", False)),
                                         ttl_days=float(spec.get("ttl_days", 7)))
+        if n.get("cwe_examples"):
+            if n["adapter"] != "security_cwe":
+                raise ValueError(f"node '{name}': `cwe_examples` works only with `adapter: security_cwe`")
+            from .cwe import CweShortlist
+            rows = [json.loads(line) for line in open(base_dir / n["cwe_examples"]) if line.strip()]
+            extra["shortlist"] = CweShortlist(rows)  # rows: {"description": ..., "cwe": "CWE-79"}
         nodes[name] = Node(name=name, model=n["model"], adapter=make_adapter(n["adapter"], **extra),
                            backend=backends[n["backend"]], card=card,
                            temperature=n.get("temperature", 0.0), max_tokens=n.get("max_tokens", 256),

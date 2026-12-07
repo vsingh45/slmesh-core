@@ -177,6 +177,17 @@ specialist, and its p95 decision time is within the budget.
 
 If the router cannot meet the misroute limit with Qwen3-0.6B, the next model to try is Qwen3-1.7B (same family).
 
+### CWE definitions for CVE-to-CWE requests (optional)
+
+A node with `adapter: security_cwe` normally gets the request as it is. Give it `cwe_examples: <file.jsonl>` (rows `{"description": ..., "cwe": "CWE-79"}`,
+official labels; never rows you will test on) and the request becomes: the CVE text, the ten most likely CWEs each with its official MITRE definition,
+and an instruction to choose the most specific one. The shortlist is plain numpy (`slmesh/cwe.py`); without labelled CVEs it is weak, so examples are required.
+
+Measured (block P2-CWE in `research/PLAN.md`, registered before the run): Cisco Foundation-sec 1.1 8B on 400 unused 2026 CVEs, 48.3% plain, 62.8% with
+definitions, gain +14.5 points (95% interval +10.0 to +19.0). That test used a scikit-learn logistic-regression shortlist (right ID in its top 10 for
+83.0%). The numpy shortlist shipped here is a different, weaker ranker (154 of 200 development CVEs against 173), and the shipped prompt with it
+has not had its own final test, so the +14.5 points is measured for the first ranker only.
+
 ### NVD lookup (optional)
 
 For requests that name a CVE, a node can be given the official CWE from the National Vulnerability Database as a short note before

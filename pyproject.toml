@@ -25,7 +25,7 @@ slmesh = "slmesh.cli:main"
 include = ["slmesh*"]
 
 [tool.setuptools.package-data]
-slmesh = ["cards/*.yaml"]
+slmesh = ["cards/*.yaml", "data/*.json"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

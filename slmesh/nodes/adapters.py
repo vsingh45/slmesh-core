@@ -170,6 +170,14 @@ class SecurityWeakness(_SecurityAnswer):
     what = "CWE id"
     extract = staticmethod(_answer_cwe)
 
+    def __init__(self, shortlist=None):
+        self.shortlist = shortlist  # slmesh.cwe.CweShortlist: ask with candidate CWEs and their official definitions
+
+    def format(self, step: Step, ctx: Context) -> list[Message]:
+        if self.shortlist is None:
+            return super().format(step, ctx)
+        return [{"role": "user", "content": self.shortlist.prompt(ctx.user_text)}]
+
 
 class SecuritySeverity(_SecurityAnswer):
     what = "CVSS vector"
