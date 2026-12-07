@@ -27,3 +27,7 @@ Not verified: the CFPB API filter parameters (the documentation page did not ren
   Task: licence text -> category (12). The .LICENSE header states the category and is removed; first 300 words; split by licence family. No dates. No public software
   inventory or entitlement data with such labels was found, so the claim is licence classification only.
   Checked: no header field survives (11 texts start with decorative dashes); 199 of 2,574 usable texts contain their category words as ordinary licence wording.
+
+## Baseline models
+- RouteLLM BERT router: huggingface.co/routellm/bert_gpt4_augmented, 1.1 GB (weights and tokenizer only), downloaded 2026-12-07 to `~/slmesh-models/routellm-bert`.
+  The code repository is Apache-2.0; the model card states **no licence**. `mf` and `sw_ranking` need OpenAI embeddings (paid, requests leave the machine); `causal_llm` is 16 GB.
