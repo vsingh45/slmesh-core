@@ -2226,3 +2226,14 @@ Also reported, not part of the pass: the classifier alone, the classifier's top-
 By form: CTI-RCM prompt 46.0 -> 59.0, plain question 50.5 -> 66.5. For reference, the TF-IDF classifier alone 55.5%; its top 10 holds the official ID in 83.0%.
 Limits: one model, one task, CWE labels are NVD's own (noisy); the shortlist comes from a classifier trained on 2022-2024 CVEs; development only for other models
 (definitions arm on 200 dev CVEs: llama3.1:8b 132, qwen2.5-7b 120, gemma4:e4b 120, against plain 78, 76, 76; no test).
+
+## Block P2-CWE2: the shipped numpy shortlist, and does the specialist matter? (REGISTERED 2026-12-06, before any item was asked)
+Asked for after P2-CWE (Cisco 48.3% plain -> 62.8% with definitions on 400 CVEs, scikit-learn shortlist). Two open questions: (Q1) does the prompt as the tool ships it
+(`slmesh.cwe.CweShortlist`, numpy, examples = L16 LoRA-train CVEs minus near-duplicates of the test items) still help Cisco; (Q2) with the same shortlist, is Cisco
+better than a general model, Qwen2.5-7B-Instruct (Ollama, think off)?
+**Items:** 400 new CVEs (seed 12) from the same pool and exclusions as P2-CWE, additionally excluding every P2-CWE final item. Script `research/phase2/final2.py`.
+**Arms (each item, temperature 0, 400 new tokens):** C = Cisco plain (L17 prompt forms); A = Cisco + shipped shortlist definitions; B = Qwen2.5-7B + the identical prompt as A.
+Reference: the shipped shortlist alone (top 1; top-10 hit rate). Metric: exact match of the last `CWE-<n>`.
+**Q1 passes** if A - C >= 0.03 and the paired bootstrap 95% interval (10,000 resamples, seed 0) is above 0. **Q2** is reported either way: "Cisco better than Qwen with the
+same shortlist" is shown only if A - B has an interval above 0; "no different" is claimed only if the interval lies within +-0.03; otherwise not shown.
+One run, no re-runs. Nothing from this block changes the tool except a failed Q1, which would be stated in docs/auto.md.
