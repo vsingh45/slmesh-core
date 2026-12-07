@@ -1,0 +1,18 @@
+# CVE to CWE template: a cheap TF-IDF node first; if unsure, a model chooses among the labels the shortlist ranks highest.
+# Prepare data/ once:  PYTHONPATH=. python research/phase3/build_templates.py     (needs scikit-learn)
+# Try it:              slmesh run examples/<this folder>/mesh.yaml "your text"
+# The threshold is a starting value, not a measured one: choose it on development items.
+backends:
+  cheap: { type: tfidf-multi, path: data/cheap.json }
+  llm: { type: llama-cpp, base_url: "http://127.0.0.1:8081/v1" }
+nodes:
+  cheap: { backend: cheap, model: tfidf, adapter: label, card: tfidf-lr }
+  strong:
+    backend: llm
+    model: foundation-sec-1.1-8b-instruct
+    card: foundation-sec-8b-instruct
+    adapter: shortlist
+    max_tokens: 400
+    shortlist: { examples: data/examples.jsonl, k: 10, definitions: data/definitions.json, template: shortlist.txt }
+planner: { type: cascade, nodes: [cheap, strong], threshold: 0.7 }
+post: []

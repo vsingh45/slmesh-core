@@ -1,0 +1,18 @@
+# Medical abstract topics template: a cheap TF-IDF node first; if unsure, a model chooses among the labels the shortlist ranks highest.
+# Prepare data/ once:  PYTHONPATH=. python research/phase3/build_templates.py     (needs scikit-learn)
+# Try it:              slmesh run examples/<this folder>/mesh.yaml "your text"
+# The threshold is a starting value, not a measured one: choose it on development items.
+backends:
+  cheap: { type: tfidf-multi, path: data/cheap.json }
+  llm: { type: ollama, base_url: "http://localhost:11434", think: false, num_ctx: 4096 }
+nodes:
+  cheap: { backend: cheap, model: tfidf, adapter: label, card: tfidf-lr }
+  strong:
+    backend: llm
+    model: qwen2.5:7b-instruct
+    card: qwen2.5-7b-instruct
+    adapter: shortlist
+    max_tokens: 400
+    shortlist: { examples: data/examples.jsonl, k: 5 }
+planner: { type: cascade, nodes: [cheap, strong], threshold: 0.7 }
+post: []

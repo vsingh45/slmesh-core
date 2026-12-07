@@ -12,3 +12,4 @@ examples/*/tune/
 *.safetensors
 research/synth/*.log
 .slmesh/
+examples/*/data/

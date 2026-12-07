@@ -40,25 +40,33 @@ class LabelShortlist:
         for t, i in self.vocab.items():
             self.idf[i] = np.log((1 + len(self.ids)) / (1 + df[t])) + 1
         self.matrix = np.stack([self._vector(c) for c in counts])
-        self.rows = np.stack([self._vector(Counter(_tokens(r["text"]))) for r in examples]) if examples else None
+        # the example vectors, sparse (row, column, value): a dense table would need rows x vocabulary floats
+        parts = [self._sparse(Counter(_tokens(r["text"]))) for r in examples or []]
         self.labels = [r["label"] for r in examples or []]
+        self.row = np.repeat(np.arange(len(parts)), [len(i) for i, _ in parts])
+        self.col = np.concatenate([i for i, _ in parts]) if parts else np.empty(0, int)
+        self.val = np.concatenate([v for _, v in parts]) if parts else np.empty(0)
+
+    def _sparse(self, counts: Counter) -> tuple[np.ndarray, np.ndarray]:
+        pairs = sorted((self.vocab[t], n) for t, n in counts.items() if t in self.vocab)
+        idx = np.array([i for i, _ in pairs], dtype=int)
+        v = (1 + np.log(np.array([n for _, n in pairs], dtype=float))) * self.idf[idx]
+        norm = np.linalg.norm(v)
+        return idx, v / norm if norm else v
 
     def _vector(self, counts: Counter) -> np.ndarray:
-        v = np.zeros(len(self.vocab))
-        for t, n in counts.items():
-            i = self.vocab.get(t)
-            if i is not None:
-                v[i] = 1 + np.log(n)
-        v *= self.idf
-        norm = np.linalg.norm(v)
-        return v / norm if norm else v
+        idx, v = self._sparse(counts)
+        out = np.zeros(len(self.vocab))
+        out[idx] = v
+        return out
 
     def top(self, text: str, k: int | None = None) -> list[str]:
         q = self._vector(Counter(_tokens(text)))
         score = dict(zip(self.ids, 0.5 * (self.matrix @ q)))
-        if self.rows is not None:
+        if self.labels:
+            sims = np.bincount(self.row, weights=self.val * q[self.col], minlength=len(self.labels))
             best: dict[str, float] = {}
-            for sim, c in zip(self.rows @ q, self.labels):
+            for sim, c in zip(sims, self.labels):
                 best[c] = max(best.get(c, 0.0), float(sim))
             for c, sim in best.items():
                 score[c] += 0.5 * sim

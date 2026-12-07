@@ -1,0 +1,7 @@
+Map this CVE description to one CWE.
+
+CVE description: {text}
+
+Candidate CWEs with their official definitions, most likely first:
+{candidates}
+Choose the most specific candidate that fits the description; if none fits, give a better CWE. Ensure the last line of your response contains only the CWE ID.
