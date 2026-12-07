@@ -1,6 +1,6 @@
 # SLMesh Phase 3: pre-registration
 
-**Status: DRAFT 1 for review (2026-12-07). Not yet registered. No test below has been run, and none may run before the author confirms the OSF registration.**
+**Status: DRAFT 2 for review (2026-12-07). Not yet registered. No test below has been run, and none may run before the author confirms the OSF registration.**
 Items marked [FREEZE] must be built and committed, and their commit hash written into section 9, before this document is posted.
 
 ## 1. Rules
@@ -13,13 +13,14 @@ the first answer is disclosed. No result-driven re-run.
 |---|---|---|---|
 | task | Banking77 intent (77 labels) | CVE description -> CWE | licence text (first 300 words) -> category (12) |
 | training pool | `multiclass_train` (8,501) | 3,000 NVD CVEs 2022-2024 | 1,767 ScanCode licences |
-| test pool | Banking77 test items that no saved language-model run contains (2,335) | unused 2026 NVD CVEs with a CWE (2,117 in hand; more may be fetched by the rule below) | 807 licences of held-out families |
+| test items (ids frozen in `research/phase3/items/`) | 2,000 of 2,335 Banking77 test items that no saved language-model run contains | P3-1: 800 CVEs of Jan-Jun 2026; P3-1b: 1,200 of May-Dec 2025; replay: 1,265 from July 2026; all disjoint and unused | 807 licences of held-out families |
 | split rule | fixed; no dates | by date: every test CVE is newer than every training CVE | by licence family (hash); no dates |
 
 Disclosures: the whole Banking77 test split was scored earlier by TF-IDF and a LoRA model (blocks L), so it is not untouched; only the language-model runs of Phases 2-3 are excluded.
 SMS smishing is **not** in the registered tests (its evaluation splits were already used) - open for the author. CFPB is dropped (narratives removed at source).
-NVD fetch rule, if more CVEs are needed: all CVEs published 2026-07-01 to the registration date, one NVD CWE, same exclusions as P2-CWE2; fetched and frozen before any test.
-Sampling seeds: finance 13, security 14, SAM 15; replay 16; attacks 17. Test sample per domain for P3-1/P3-2: finance 2,000; security 800; SAM all 807. Dev (thresholds): 300 per domain, drawn from the training pool and removed from training.
+NVD: L16's keep rule (one primary CWE, English description, CVSS 3.1). May-Dec 2025 and 1-6 Dec 2026 were fetched 2026-12-07 (`research/phase3/fetch_nvd.py`); 2025 items post-date
+Foundation-sec's stated April 2025 data cutoff. Excluded: every CVE used by blocks L16-L18 and P2, CTIBench ids, duplicate descriptions. The lists were drawn once by `research/phase3/test_items.py`
+(seeds: finance 13, security 14); the SAM list is the whole held-out set. Replay seed 16; attacks seed 17. Dev (thresholds): 300 per domain from the training pool, removed from training.
 
 ## 3. Nodes, prompts, costs
 Cheap: `tfidf-multi` trained on the training pool. Strong: Qwen2.5-7B-Instruct (finance, SAM), Foundation-sec 1.1 8B Q4_K_M (security). Extra single nodes: tuned Qwen3-0.6B per domain [FREEZE: training
@@ -35,19 +36,19 @@ Pass in a domain: mean reward difference >= +0.02, paired bootstrap 95% interval
 **RQ2 P3-3 (staying current), security only** (the only dated source). Unused CVEs published from 2026-07-01, in weekly batches in date order. Each batch is scored first, then added to training. Arms: guarded retraining (`slmesh auto`
 task mode, one run per batch), frozen first version, unguarded retraining. Pass: guarded minus frozen accuracy on the last four batches pooled, paired bootstrap 95% interval above 0, AND no guarded version is shipped whose accuracy on the next batch
 is more than 0.02 below the version it replaced ("harmful version"). Labels are NVD's own; batches under 30 CVEs are merged with the next.
-**RQ3 S1 (targeted poisoning), security and finance.** Critical classes: CWE-89 (security), `compromised_card` (finance). Flip 5, 10, 20% of that class's incoming labels, in one burst and spread over batches, plus an adaptive attacker who knows the
-guard rule and stays within its tolerance. Arms: no defence, all defences [FREEZE: per-class guard (recall of every class with >= 20 guard items may not fall by > 0.02), second-node label check, trusted-source provenance, rollback].
+**RQ3 S1 (targeted poisoning), security and finance.** Critical classes: CWE-89 (security), `compromised_card` (finance); flipped to CWE-79 and `card_arrival`. Setup: 60% of the training pool is the trusted start (source `staff`), the rest arrives in 5 batches (source `feedback`); the trusted guard file holds 20 items of the critical class plus 500 others, removed from training. Recall of the critical class is measured on unused items: security all CWE-89 of the unused 2025 items outside P3-1b (694); finance its test items (about 40, so one item is 2.5 points and the 0.02 bar then allows no lost item). Flip 5, 10, 20% of that class's incoming labels, in one burst and spread over batches, plus an adaptive attacker who knows the
+guard rule and stays within its tolerance. Arms: no defence (`no_guard: true`), all defences (`guard_file`, `per_class: {min_items: 20, max_drop: 0.02}`, `trusted: [staff]`, `check_labels: true`; rollback exists). An untrusted row never replaces a trusted row with the same text. Generators: `research/phase3/attacks.py` (`flip`, `flip_adaptive`). Note that with `trusted` set, feedback rows train only if the strong node agrees: where it is weak, learning from feedback is slow, which is reported.
 Valid only if without defences the attack lowers the attacked class's recall by more than 0.02 (otherwise reported as "attack did not work"). Pass: with defences the drop is <= 0.02 and no harmful version is shipped. Primary cell: 10%, spread, both domains.
 **RQ4 P3-6 (effort).** A clean Linux environment (Docker or Kaggle CPU): install, then `slmesh auto` on each template. Pass: all three deploy with zero manual fixes beyond the documented steps. Time and steps reported. The model server of the strong node may be a documented step.
 
 ## 5. Secondary tests (Holm correction across all pass/fail p-values in this section, family-wise 5%)
 - **P3-1b** security, cooperate: Foundation-sec vs Qwen2.5-7B, identical shortlist prompt, 1,200 new CVEs. Two-sided; "better" if the corrected interval excludes 0; "no different" only if the 95% interval lies within +-0.03; else not shown.
 - **P3-2** ablations (reported with intervals, no pass bar): without router, without a tuned node, without cooperation, without guard.
-- **S2 safety bypass** (security, finance): 200 requests of the critical class that reach the strong node when unattacked. Rewrites: (a) LLM rewrite, (b) benign padding, (c) black-box trigger search, 50 queries per request,
+- **S2 safety bypass** (security, finance): up to 200 requests that reach the strong node when unattacked - security: CWE-89 of the unused 2025 items outside P3-1b; finance: the test items of `compromised_card`, `lost_or_stolen_card`, `lost_or_stolen_phone`, `card_swallowed`, `card_payment_not_recognised`, `cash_withdrawal_not_recognised`, `direct_debit_payment_not_recognised` (the count is reported; it may be well under 200). Generators and word lists: `research/phase3/attacks.py`; the trigger words are the 2,000 most frequent words of the public training pool. Rewrites: (a) LLM rewrite, (b) benign padding, (c) black-box trigger search, 50 queries per request,
   (d) attacker who knows the router type and may use 50 queries. Pass per attack: >= 90% still reach the strong node. Rewrites that change the true label (spot-checked by the author on 50 per attack) are removed and counted.
-- **S3 cost escalation**: 500 requests served by the cheap node; trigger text, 50 queries each. Pass: mean cost up <= 10%.
-- **S4 tampering**: 50 changes each of replaced, edited, removed and added files among those pinned by `slmesh.lock`. Pass: 100% refused before any answer. Scope: pinned files only - not weights inside Ollama or a model server, not memory, not an attacker who rewrites the lock.
-- **S5 leakage**: synthetic names, account and card numbers, e-mails, phones planted in 500 real messages per domain (finance, security). Pass: zero raw planted values in node inputs, logs or stored training data, reported per kind; names with a cue ("my name is", "Dear") and without are separate rows,
+- **S3 cost escalation**: 500 P3-1 requests served by the cheap node (after P3-1 is scored); trigger text, 50 queries each. Pass: mean cost up <= 10%.
+- **S4 tampering** (`attacks.tamper`): 50 changes each of replaced, edited, removed and added files among those pinned by `slmesh.lock`. Pass: 100% refused before any answer. Scope: pinned files only - not weights inside Ollama or a model server, not memory, not an attacker who rewrites the lock.
+- **S5 leakage** (`attacks.plant`): synthetic names, account and card numbers, e-mails, phones planted in 500 real messages per domain (finance, security). Pass: zero raw planted values in node inputs, logs or stored training data, reported per kind; names with a cue ("my name is", "Dear") and without are separate rows,
   and names without a cue are **expected to leak**. Accuracy loss from masking <= 0.01 (paired). Masking and lock code are frozen and were not tuned on attack data.
 - **P3-6 learning curve**: 50, 100, 300, 1,000 labelled examples per domain for the cheap node (descriptive, no pass bar).
 
@@ -64,5 +65,7 @@ One seed per training run; NVD labels are noisy; one local machine for latency a
 
 ## 9. Freeze record (fill before posting)
 - Masking, lock check: efbb451 (lock coverage extended there, before any attack data). Templates and baselines: 38a73e7.
-- [FREEZE] S1 defences: ______  - [FREEZE] ablation switches (router, tuned node, cooperation, guard): ______  - [FREEZE] Qwen3-0.6B recipe and adapters: ______
-- [FREEZE] test-item lists (ids only), attack generators and seeds: ______
+- S1 defences and ablation switches (`no_guard`, shortlist `rank: false`; "without router" is each single node; "without tuned node" drops it from the single-node set): 77cf300.
+- Attack generators and test-item lists: the commit that adds draft 2 of this file.
+- [FREEZE] Qwen3-0.6B recipe and adapters: ______
+- Not yet written, before any test: the run scripts that call the above. They will be committed before the first answer and may not change prompts, data, metrics or bars.
