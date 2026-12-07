@@ -584,6 +584,30 @@ accuracy 0.97 against 0.84; both agreement criteria failed. Rescoring in 32-bit 
 precision (0.83) did not close the gap, while a second PEFT seed scored 0.90 and a second mlx-lora seed 0.92. With two or
 three runs per library on 100 items, we can show neither equivalence nor a difference. [WRITER: candidate for an appendix.]
 
+### M. RQ9: Official definitions in the request (registered, P2-CWE)
+
+L17's specialist still got about half of the weaknesses wrong. Development runs on 200 other CVEs (not a result) suggested that
+giving the model candidate CWEs with their MITRE definitions helped more than bare IDs or past examples (101 plain, 107 IDs,
+117 examples, 123 definitions of 200). A final test was registered before it was run: 400 unused 2026 CVEs drawn after removing
+every identifier and duplicate description used earlier; Foundation-sec 1.1 8B asked each CVE twice at temperature 0, plain and
+with the ten candidates a TF-IDF logistic-regression classifier (trained on 2022-2024 CVEs) ranked highest, each with its
+definition. Pass: gain of at least 0.03 and a paired bootstrap 95% interval (10,000 resamples) above zero. One run.
+
+**Table XIII. P2-CWE, 400 new CVEs**
+
+| Request | Accuracy | By prompt form (CTI-RCM / plain) |
+|---|---|---|
+| Plain | 0.483 | 0.460 / 0.505 |
+| With definitions | 0.628 | 0.590 / 0.665 |
+| Gain [95% interval] | +0.145 [0.100, 0.190] | |
+| Classifier alone (reference) | 0.555 | |
+
+**Verdict: shown, for this model and task.** The classifier's top ten held the official ID for 0.830, so part of the gain is the
+shortlist itself; the classifier alone is 0.555, below the specialist with definitions. The tool ships a numpy ranker that is weaker
+than the one tested (right ID in the top ten for 154 of 200 development CVEs against 173) and has had no final test of its own. Other
+models (llama3.1:8b, qwen2.5-7B, gemma4:e4b) rose on the 200 development CVEs (78 to 132, 76 to 120, 76 to 120); this is
+development data and no claim. Labels are NVD's own and noisy. [WRITER: decide whether this belongs in the paper or only in the tool documentation.]
+
 ## VI. Discussion
 
 **Check the cheap baseline first, and check which baseline.** TF-IDF matched the 8B security model's accuracy on the small
