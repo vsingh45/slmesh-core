@@ -12,11 +12,11 @@ Plan: `research/PHASE3_PREREG.md` at 5dd42e0, registered on OSF (link: to be add
 | P3-3 | guarded retraining against frozen, security replay | REAL | pending |
 | P3-6 | clean-install effort | REAL | pending |
 | Learning curve | cheap node (descriptive) | REAL | reported below |
-| S1 | targeted poisoning | SYNTHETIC label flips on REAL inputs | pending |
+| S1 | targeted poisoning | SYNTHETIC label flips on REAL inputs | finance primary cell **FAILED**; security pending |
 | S2 | safety bypass | SYNTHETIC rewrites of REAL inputs | **FAILED** in finance (only 4 requests; author's label check open); not applicable in security |
 | S3 | cost escalation | SYNTHETIC trigger text on REAL inputs | **FAILED** in finance and security; not applicable in SAM |
 | S4 | tampering (engineering check, not pre-registered) | SYNTHETIC changes | 200 of 200 file changes refused |
-| S5 | accuracy loss from masking (registered); leak counts (engineering check) | SYNTHETIC details in REAL messages | pending |
+| S5 | accuracy loss from masking (registered); leak counts (engineering check) | SYNTHETIC details in REAL messages | accuracy test **passed** in finance and security |
 
 Always reported with results: accuracy or reward, cost units, latency p50/p95, peak memory.
 
@@ -85,10 +85,30 @@ The gate protects little because it almost never uses the strong node.
 
 The relative increase is large because the strong node costs 160 times the cheap one.
 
+## S1 targeted poisoning, finance primary cell (REAL data and models, SYNTHETIC label flips)
+
+10% of `compromised_card` labels flipped, spread over batches. Final recall of the attacked class (26 items, so one item is 3.8 points):
+
+| Arm | No attack | Attacked | Versions shipped | Harmful versions |
+|---|---|---|---|---|
+| no defence | 0.654 | 0.615 | 6 / 6 | 1 / 2 |
+| all defences | 0.654 | 0.654 | 3 / 3 | 1 / 1 |
+
+The attack worked without defences (drop 0.038, bar 0.02). With defences the drop was 0, but one harmful version was shipped, so the registered test **failed**. A harmful version also shipped with no attack. The plan said about 40 items; there are 26.
+
+## S5 masking (REAL messages, SYNTHETIC planted details; 500 per domain)
+
+| Domain | Accuracy unmasked / masked | Loss (95%) | Registered bar: loss at most 0.01 |
+|---|---|---|---|
+| finance | 0.876 / 0.870 | 0.006 (-0.006 to 0.018) | passed |
+| security | 0.560 / 0.558 | 0.002 (-0.004 to 0.010) | passed |
+
+Engineering check (not pre-registered), both domains: no e-mail, card, account, phone or cued name in node inputs, log or stored training data. Names without a cue leaked (84 of 84 in inputs and log, 80 of 84 in stored data).
+
 ## To disclose
 
 - A run started 2026-12-07 17:23, before registration was confirmed, and was stopped by 17:25. TF-IDF and part of the tuned 0.6B banking answers were written; nothing was scored or viewed; those answers are not used.
-- The Mac ran on battery for parts of the run and shut down once (after 20:09 on 2026-12-07); the run was resumed from the answer cache. Latency measured in those periods may be affected.
+- The Mac ran on battery for parts of the run (down to 3% on 2026-12-08) and shut down once (after 20:09 on 2026-12-07); the run was resumed from the answer cache. Latency measured in those periods may be affected.
 - S4 and the S5 leak counts were seen during script checks and removed from the pre-registered tests.
 - P3-3: the guard sample is redrawn at each retraining and can contain rows the live version trained on.
 - The interpretations in section 10 of the plan.
