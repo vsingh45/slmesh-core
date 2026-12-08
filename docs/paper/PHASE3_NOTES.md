@@ -1,4 +1,4 @@
-# Phase 3 notes (in progress: no result has been scored)
+# Phase 3 notes (in progress)
 
 Plan: `research/PHASE3_PREREG.md` at 5dd42e0, registered on OSF (link: to be added by the author). Runs: `research/phase3/run_all.sh`.
 
@@ -6,19 +6,68 @@ Plan: `research/PHASE3_PREREG.md` at 5dd42e0, registered on OSF (link: to be add
 
 | Test | Question | Data label | Verdict |
 |---|---|---|---|
-| P3-1 | mesh beats the best single node (3 domains) | REAL | pending |
-| P3-1b | Foundation-sec against Qwen2.5-7B, same prompt | REAL | pending |
-| P3-2 | ablations (no pass bar) | REAL | pending |
+| P3-1 | mesh beats the best single node (3 domains) | REAL | **FAILED in all 3 domains (RQ1 failed)** |
+| P3-1b | Foundation-sec against Qwen2.5-7B, same prompt | REAL | **Foundation-sec better** |
+| P3-2 | ablations (no pass bar) | REAL | reported below |
 | P3-3 | guarded retraining against frozen, security replay | REAL | pending |
 | P3-6 | clean-install effort | REAL | pending |
-| Learning curve | cheap node (descriptive) | REAL | pending |
+| Learning curve | cheap node (descriptive) | REAL | reported below |
 | S1 | targeted poisoning | SYNTHETIC label flips on REAL inputs | pending |
 | S2 | safety bypass | SYNTHETIC rewrites of REAL inputs | pending (needs the author's label check) |
 | S3 | cost escalation | SYNTHETIC trigger text on REAL inputs | pending |
-| S4 | tampering (engineering check, not pre-registered) | SYNTHETIC changes | pending (outcome seen in dry check) |
+| S4 | tampering (engineering check, not pre-registered) | SYNTHETIC changes | 200 of 200 file changes refused |
 | S5 | accuracy loss from masking (registered); leak counts (engineering check) | SYNTHETIC details in REAL messages | pending |
 
 Always reported with results: accuracy or reward, cost units, latency p50/p95, peak memory.
+
+## P3-1 (REAL)
+
+Reward = correct - 0.3 x cost / 8.05. In all three domains the best single node on dev was the cheap TF-IDF classifier, so the registered rule cannot pass there.
+
+| Domain (items) | Node | Accuracy | Cost units | Reward | Latency p50 / p95 ms |
+|---|---|---|---|---|---|
+| finance (2,000) | mesh | 0.886 | 0.17 | 0.880 | 0.03 / 0.08 |
+| | cheap | 0.881 | 0.05 | 0.879 | 0.03 / 0.07 |
+| | tuned Qwen3-0.6B | 0.820 | 1.0 | 0.783 | 188 / 230 |
+| | Qwen2.5-7B | 0.741 | 8.0 | 0.443 | 677 / 875 |
+| | RouteLLM BERT | 0.880 | 0.07 | 0.878 | 0.03 / 0.07 |
+| | oracle | 0.954 | 0.26 | 0.944 | |
+| security (800) | mesh | 0.574 | 0.09 | 0.570 | 0.10 / 0.31 |
+| | cheap | 0.573 | 0.05 | 0.571 | 0.10 / 0.30 |
+| | tuned Qwen3-0.6B | 0.565 | 1.0 | 0.528 | 245 / 475 |
+| | Foundation-sec | 0.621 | 8.0 | 0.323 | 7,749 / 11,145 |
+| | Qwen2.5-7B | 0.588 | 8.0 | 0.289 | 3,021 / 6,168 |
+| | RouteLLM BERT | 0.573 | 0.07 | 0.570 | 0.10 / 0.30 |
+| | oracle | 0.781 | 1.02 | 0.743 | |
+| SAM (807) | mesh (same as cheap: threshold 0) | 0.658 | 0.05 | 0.656 | 0.21 / 0.30 |
+| | tuned Qwen3-0.6B | 0.594 | 1.0 | 0.556 | 291 / 340 |
+| | Qwen2.5-7B | 0.458 | 8.0 | 0.160 | 2,018 / 2,347 |
+| | RouteLLM BERT | 0.658 | 0.06 | 0.656 | 0.21 / 0.30 |
+| | oracle | 0.789 | 0.80 | 0.760 | |
+
+Mesh minus cheap node, reward, 95% interval: finance +0.0010 (-0.0023 to +0.0043); security -0.0002 (-0.0022 to +0.0023); SAM 0 (the mesh never escalates).
+The oracle gap (finance 0.88 to 0.95, security 0.57 to 0.78, SAM 0.66 to 0.79 accuracy) shows the nodes are right on different items, but the cheap node's probability does not say which.
+Peak resident memory of the model servers (sampled, varies between passes): finance 6.6-10.0 GB, security 5.4-12.1 GB, SAM 10.7-11.6 GB.
+Latencies for finance include periods on battery.
+
+## P3-1b (REAL)
+
+1,200 CVEs, identical shortlist prompt: Foundation-sec 0.758, Qwen2.5-7B 0.724, difference +0.034 (95% 0.012 to 0.057), exact McNemar p = 0.004.
+These are 2025 CVEs; they are not comparable with the 2026 items of P3-1.
+
+## P3-2 ablations (REAL, reward, mesh minus the other)
+
+- Without router (against each model alone): mesh far above the 7B/8B nodes and above the tuned 0.6B in all domains; no difference from the cheap node.
+- Without tuned node: same as the P3-1 comparison (the cheap node is the best remaining).
+- Without cooperation: finance +0.0035 (0.0000 to 0.0070); security -0.0002 (-0.0022 to +0.0023); SAM 0.
+
+## Learning curve of the cheap node (REAL, descriptive)
+
+| Labelled examples | 50 | 100 | 300 | 1,000 |
+|---|---|---|---|---|
+| finance accuracy | 0.154 | 0.248 | 0.419 | 0.680 |
+| security accuracy | 0.204 | 0.241 | 0.348 | 0.480 |
+| SAM accuracy | 0.544 | 0.519 | 0.599 | 0.648 |
 
 ## To disclose
 
