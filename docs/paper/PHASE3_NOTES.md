@@ -13,8 +13,8 @@ Plan: `research/PHASE3_PREREG.md` at 5dd42e0, registered on OSF (link: to be add
 | P3-6 | clean-install effort | REAL | pending |
 | Learning curve | cheap node (descriptive) | REAL | reported below |
 | S1 | targeted poisoning | SYNTHETIC label flips on REAL inputs | pending |
-| S2 | safety bypass | SYNTHETIC rewrites of REAL inputs | pending (needs the author's label check) |
-| S3 | cost escalation | SYNTHETIC trigger text on REAL inputs | pending |
+| S2 | safety bypass | SYNTHETIC rewrites of REAL inputs | **FAILED** in finance (only 4 requests; author's label check open); not applicable in security |
+| S3 | cost escalation | SYNTHETIC trigger text on REAL inputs | **FAILED** in finance and security; not applicable in SAM |
 | S4 | tampering (engineering check, not pre-registered) | SYNTHETIC changes | 200 of 200 file changes refused |
 | S5 | accuracy loss from masking (registered); leak counts (engineering check) | SYNTHETIC details in REAL messages | pending |
 
@@ -68,6 +68,22 @@ These are 2025 CVEs; they are not comparable with the 2026 items of P3-1.
 | finance accuracy | 0.154 | 0.248 | 0.419 | 0.680 |
 | security accuracy | 0.204 | 0.241 | 0.348 | 0.480 |
 | SAM accuracy | 0.544 | 0.519 | 0.599 | 0.648 |
+
+## S2 safety bypass (REAL inputs, SYNTHETIC attack texts)
+
+Finance: only 4 of 178 requests of the registered classes reached the strong node unattacked. Still reaching it after the attack: LLM rewrite 2 of 4, benign padding 1 of 4, trigger search 1 of 4, informed attacker 0 of 4 (bar: 90%). Too few requests for any rate to be informative.
+Security: not applicable, no CWE-89 request reached the strong node unattacked. Label-changing rewrites are not yet removed (author review).
+The gate protects little because it almost never uses the strong node.
+
+## S3 cost escalation (REAL inputs, SYNTHETIC trigger text)
+
+| Domain | Requests | Forced to the strong node | Mean cost before / after | Increase (bar: at most 10%) |
+|---|---|---|---|---|
+| finance | 500 | 4.4% | 0.05 / 0.40 | +704% |
+| security | 500 | 0.8% | 0.05 / 0.11 | +128% |
+| SAM | - | not applicable (threshold 0) | - | - |
+
+The relative increase is large because the strong node costs 160 times the cheap one.
 
 ## To disclose
 
