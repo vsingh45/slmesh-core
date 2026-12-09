@@ -9,7 +9,7 @@ Plan: `research/PHASE3_PREREG.md` at 5dd42e0, registered on OSF (link: to be add
 | P3-1 | mesh beats the best single node (3 domains) | REAL | **FAILED in all 3 domains (RQ1 failed)** |
 | P3-1b | Foundation-sec against Qwen2.5-7B, same prompt | REAL | **Foundation-sec better** |
 | P3-2 | ablations (no pass bar) | REAL | reported below |
-| P3-3 | guarded retraining against frozen, security replay | REAL | pending |
+| P3-3 | guarded retraining against frozen, security replay | REAL | FAILED: guarded = frozen (diff 0.000), no gain; guard worked (0 harmful versions vs 2 unguarded) |
 | P3-6 | clean-install effort | REAL | pending |
 | Learning curve | cheap node (descriptive) | REAL | reported below |
 | S1 | targeted poisoning | SYNTHETIC label flips on REAL inputs | finance primary cell **FAILED**; security primary cell: **attack did not work** (no test possible) |
@@ -128,3 +128,17 @@ From `PHASE3_LIT.md`. MSDA and VADER were read as abstracts only: "not in abstra
 | Adversarial evaluation | S1-S3 (results pending) | not in abstract | not in abstract | not reported in our notes | rerouting attacks and defence |
 | Access control | none | declarative policies | not in abstract | none | none |
 | Evaluation data | Banking77, NVD CVEs, ScanCode licences | enterprise prompts, sizes not in abstract | 30 small models, DSL tasks | Chatbot Arena; MMLU, MT Bench, GSM8K | MMLU, GSM8K, MT-Bench, jailbreak prompts |
+
+
+## P3-3 time-ordered replay (security CVEs from 2026-07-01, 10 weekly batches, 1,265 CVEs) — REAL data, REAL models
+
+| Arm | Accuracy (all batches) | Cost | Harmful versions |
+|---|---|---|---|
+| Guarded retraining | 0.422 | 0.05 | 0 |
+| Frozen | 0.422 | 0.05 | not applicable |
+| Unguarded retraining | 0.489 | 1.24 | 2 |
+
+- Guarded minus frozen: 0.000 (CI 0.000..0.000). The guard accepted no update that changed predictions, so the guarded arm equals the frozen arm. Pre-registered pass bar not met: FAILED.
+- Guarded minus unguarded: −0.080 (CI −0.107..−0.052). Unguarded is more accurate here but sends many requests to the strong node (cost 1.24 vs 0.05; p95 latency 8.8 s vs 0.2 ms).
+- The guard did stop both harmful versions that unguarded retraining deployed. Last four batches: guarded 0.404, frozen 0.404, unguarded 0.483 (cost 1.80).
+- Run once, no re-run. Latency p95 for the unguarded arm includes the periods of battery drain/hibernation noted in "To disclose".
