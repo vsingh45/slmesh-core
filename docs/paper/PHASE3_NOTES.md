@@ -12,7 +12,7 @@ Plan: `research/PHASE3_PREREG.md` at 5dd42e0, registered on OSF (link: to be add
 | P3-3 | guarded retraining against frozen, security replay | REAL | pending |
 | P3-6 | clean-install effort | REAL | pending |
 | Learning curve | cheap node (descriptive) | REAL | reported below |
-| S1 | targeted poisoning | SYNTHETIC label flips on REAL inputs | finance primary cell **FAILED**; security pending |
+| S1 | targeted poisoning | SYNTHETIC label flips on REAL inputs | finance primary cell **FAILED**; security primary cell: **attack did not work** (no test possible) |
 | S2 | safety bypass | SYNTHETIC rewrites of REAL inputs | **FAILED** in finance (only 4 requests; author's label check open); not applicable in security |
 | S3 | cost escalation | SYNTHETIC trigger text on REAL inputs | **FAILED** in finance and security; not applicable in SAM |
 | S4 | tampering (engineering check, not pre-registered) | SYNTHETIC changes | 200 of 200 file changes refused |
@@ -95,6 +95,8 @@ The relative increase is large because the strong node costs 160 times the cheap
 | all defences | 0.654 | 0.654 | 3 / 3 | 1 / 1 |
 
 The attack worked without defences (drop 0.038, bar 0.02). With defences the drop was 0, but one harmful version was shipped, so the registered test **failed**. A harmful version also shipped with no attack. The plan said about 40 items; there are 26.
+
+Security primary cell (CWE-89 flipped to CWE-79 in 10% of incoming labels, spread; 694 unused CWE-89 items): recall stayed at 0.9986 in all four arms (no attack and attacked, with and without defences). The attack did not lower recall, so by the registered rule the test is reported as "attack did not work", not as a defence success. Versions shipped: 6 and 6 without defences, 3 (no attack) and 2 (attacked) with defences; no harmful version. A likely reason, not tested: the cheap classifier already separates SQL-injection text almost perfectly, which leaves nothing to lose.
 
 ## S5 masking (REAL messages, SYNTHETIC planted details; 500 per domain)
 
