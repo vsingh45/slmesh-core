@@ -10,7 +10,7 @@ Plan: `research/PHASE3_PREREG.md` at 5dd42e0, registered on OSF (link: to be add
 | P3-1b | Foundation-sec against Qwen2.5-7B, same prompt | REAL | **Foundation-sec better** |
 | P3-2 | ablations (no pass bar) | REAL | reported below |
 | P3-3 | guarded retraining against frozen, security replay | REAL | FAILED: guarded = frozen (diff 0.000), no gain; guard worked (0 harmful versions vs 2 unguarded) |
-| P3-6 | clean-install effort | REAL | pending |
+| P3-6 | clean-install effort | REAL | PASSED: all 3 deployed, 0 manual fixes (install 10 s; finance 168 s, SAM 374 s, security 1,648 s) |
 | Learning curve | cheap node (descriptive) | REAL | reported below |
 | S1 | targeted poisoning | SYNTHETIC label flips on REAL inputs | finance primary cell **FAILED**; security primary cell: **attack did not work** (no test possible) |
 | S2 | safety bypass | SYNTHETIC rewrites of REAL inputs | **FAILED** in finance (only 4 requests; author's label check open); not applicable in security |
@@ -142,3 +142,8 @@ From `PHASE3_LIT.md`. MSDA and VADER were read as abstracts only: "not in abstra
 - Guarded minus unguarded: −0.080 (CI −0.107..−0.052). Unguarded is more accurate here but sends many requests to the strong node (cost 1.24 vs 0.05; p95 latency 8.8 s vs 0.2 ms).
 - The guard did stop both harmful versions that unguarded retraining deployed. Last four batches: guarded 0.404, frozen 0.404, unguarded 0.483 (cost 1.80).
 - Run once, no re-run. Latency p95 for the unguarded arm includes the periods of battery drain/hibernation noted in "To disclose".
+
+
+## P3-6 clean install (Docker python:3.11-slim, Linux, host-network model servers) — REAL
+
+`pip install -e ".[train]"` took 10 s (the pip download cache may have been warm; not checked). `slmesh auto` then deployed each template with exit 0 and no manual fixes: finance 168 s (version 1, threshold 0.0), security 1,648 s (version 1, threshold 0.0), SAM 374 s (version 1, threshold 0.25). The strong-node server ran on the host, which the plan allows as a documented step. Container ran on the Mac under Docker (CPU-emulated or native arm64 Linux), so times are not representative of a typical Linux machine. Pre-registered pass bar met.
