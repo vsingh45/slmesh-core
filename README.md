@@ -68,6 +68,171 @@ or health data. Details: [`docs/auto.md`](docs/auto.md).
 An **experimental advanced mode** (`slmesh auto advanced.yaml --data examples.jsonl`: bake-off, LoRA and an LLM router) is described
 in the same document.
 
+## Step-by-step guide
+
+Pick what you need:
+
+| You want to | Use | Needs |
+|---|---|---|
+| Send each request to the right model | the [quickstart](#quickstart-one-command) above | CPU for the router, plus your model servers |
+| Give each text a label (intent, category, ...) | A. Label mesh | CPU and one local LLM |
+| Fine-tune a small model with LoRA (scam / benign) | B. LoRA fine-tuning | Apple silicon, or any machine with PyTorch |
+
+### Install
+
+You need Python 3.10 or newer, [Ollama](https://ollama.com) (or another OpenAI-compatible model server) and git.
+
+```bash
+git clone <this repo> slmesh && cd slmesh
+python3 -m venv .venv && source .venv/bin/activate
+pip install -e ".[train]"
+```
+
+Check that everything works without downloading any model:
+
+```bash
+slmesh run examples/banking-security/mesh.yaml "my card was stolen"
+```
+
+### A. Label mesh: your own labels, no GPU
+
+A fast TF-IDF model answers when it is sure; otherwise a local LLM is asked.
+
+**1. Prepare your examples.** One JSON object per line, in `mymesh/data/examples.jsonl`:
+
+```json
+{"text": "my card was charged twice", "label": "double_charge"}
+{"text": "how do I change my PIN?", "label": "change_pin"}
+```
+
+200 of them are held out for checking (100 to choose the threshold, 100 as the guard), so give a good deal more than that,
+with many per label. Accuracy is poor with only a few examples per label.
+
+**2. Copy the template** and get the model it uses (about 4.7 GB):
+
+```bash
+mkdir -p mymesh/data
+cp examples/finance/mesh.yaml mymesh/mesh.yaml
+ollama pull qwen2.5:7b-instruct
+```
+
+To use another model, change `model:` under `nodes.strong` in `mymesh/mesh.yaml`.
+
+**3. Train and deploy.** This trains the TF-IDF model, asks both models about the held-out examples, chooses when to ask the LLM,
+and deploys version 1:
+
+```bash
+slmesh auto mymesh/mesh.yaml --data mymesh/data/examples.jsonl --no-serve
+```
+
+**4. Try it, then serve it** (OpenAI-compatible, on port 8700):
+
+```bash
+slmesh run mymesh/mesh.yaml "I was billed two times"
+```
+
+```bash
+slmesh up mymesh/mesh.yaml
+```
+
+**5. Retrain** by adding rows to `examples.jsonl` and running step 3 again. The new version goes live only if it does at least as
+well on the guard. To go back: `slmesh rollback mymesh/mesh.yaml 1`.
+
+This mode does not yet learn from feedback sent to the running server. Settings, including defences against bad labels:
+[`docs/auto.md`](docs/auto.md).
+
+### B. LoRA fine-tuning (scam / benign)
+
+This trains LoRA adapters for a small model (Qwen3-0.6B) on your machine. You do not need anyone else's adapter files.
+`slmesh tune` currently handles two classes only, `scam` and `benign` (you can map your own names onto them).
+
+**1. Make a separate environment for training**, so the large ML libraries stay out of the tool's own.
+
+Apple silicon:
+
+```bash
+python3 -m venv ~/slmesh-train && ~/slmesh-train/bin/pip install mlx-lm
+```
+
+Linux, Windows or NVIDIA (see [`docs/peft-lora.md`](docs/peft-lora.md); not tested on NVIDIA, AMD or Windows):
+
+```bash
+python3 -m venv ~/slmesh-train && ~/slmesh-train/bin/pip install -e ".[peft]"
+```
+
+**2. Write `mylora/mesh.yaml`:**
+
+```yaml
+name: my-judge
+backends:
+  ollama: { type: ollama, base_url: "http://localhost:11434" }
+nodes:
+  classify: { model: "qwen3:0.6b", backend: ollama, adapter: classifier, card: qwen3-0.6b }
+planner: rules
+learn:
+  labels: labels.jsonl          # imported labels are kept here
+  tune:
+    node: classify
+    dir: tune                   # trained versions are saved here
+    guard: guard.jsonl          # at least 100 trusted examples of both classes, never trained on
+    trainer:
+      type: mlx-lora                       # on Linux / Windows: peft-lora
+      model: mlx-community/Qwen3-0.6B-bf16 # on Linux / Windows: Qwen/Qwen3-0.6B
+      python: /Users/you/slmesh-train/bin/python   # full path to the training environment's python
+```
+
+**3. Write `mylora/guard.jsonl`**, with lines like these:
+
+```json
+{"text": "You won a prize, click here to claim it", "label": "scam"}
+{"text": "Are we still on for lunch?", "label": "benign"}
+```
+
+**4. Download the base model** (about 1.2 GB; it shows the size and asks first):
+
+```bash
+slmesh models pull hf:mlx-community/Qwen3-0.6B-bf16 --python ~/slmesh-train/bin/python
+```
+
+(On Linux or Windows use `hf:Qwen/Qwen3-0.6B`.)
+
+**5. Import your training data** (CSV or JSONL):
+
+```bash
+slmesh tune mylora/mesh.yaml import my_labels.csv --text-field text --label-field label
+```
+
+If your labels have other names, add for example `--map spam=scam,ham=benign`.
+
+**6. Train.** The new adapter is accepted only if it passes the guard:
+
+```bash
+slmesh tune mylora/mesh.yaml run
+```
+
+By default this waits for 50 new labels; add `--force` to train with fewer.
+
+**7. Check, serve or go back:**
+
+```bash
+slmesh tune mylora/mesh.yaml status
+```
+
+```bash
+slmesh tune mylora/mesh.yaml serve
+```
+
+`serve` merges the adapter into the base model and imports it into Ollama. Put the model name it prints into `model:` of the
+`classify` node, then run `slmesh up mylora/mesh.yaml`. To return to an earlier version: `slmesh tune mylora/mesh.yaml rollback 1`.
+
+### If something fails
+
+```bash
+slmesh doctor mymesh/mesh.yaml
+```
+
+It checks that each model server answers and has its model, that the training base model is present, and that there is disk space.
+
 ## Other ways in
 
 Fastest start, no models to download: [`examples/banking-security/`](examples/banking-security/) is a pre-trained
