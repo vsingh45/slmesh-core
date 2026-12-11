@@ -1,0 +1,282 @@
+{
+ "label": "REAL data and models; EXPLORATORY, development rows only",
+ "finance": {
+  "rows": 300,
+  "accuracy": {
+   "cheap": 0.8833333333333333,
+   "strong": 0.7166666666666667,
+   "tuned": 0.83
+  },
+  "cheap then strong": {
+   "confidence threshold (current)": {
+    "asked": 0.013333333333333334,
+    "accuracy": 0.8833333333333333,
+    "reward_gain_over_cheap": -0.003975155279503105,
+    "ci95": [
+     -0.00795031055900621,
+     -0.0009937888198757762
+    ]
+   },
+   "learned gate, linear": {
+    "asked": 0.0,
+    "accuracy": 0.8833333333333333,
+    "reward_gain_over_cheap": 0.0,
+    "ci95": [
+     0.0,
+     0.0
+    ]
+   },
+   "learned gate, forest": {
+    "asked": 0.0,
+    "accuracy": 0.8833333333333333,
+    "reward_gain_over_cheap": 0.0,
+    "ci95": [
+     0.0,
+     0.0
+    ]
+   },
+   "agreement with tuned 0.6B": {
+    "asked": 0.0,
+    "accuracy": 0.8833333333333333,
+    "reward_gain_over_cheap": -0.026832298136645952,
+    "ci95": [
+     -0.026832298136645952,
+     -0.026832298136645952
+    ]
+   },
+   "perfect gate (upper limit)": {
+    "asked": 0.043333333333333335,
+    "accuracy": 0.9266666666666666,
+    "reward_gain_over_cheap": 0.030414078674948244,
+    "ci95": [
+     0.0163768115942029,
+     0.04679089026915115
+    ]
+   }
+  },
+  "cheap then tuned": {
+   "confidence threshold (current)": {
+    "asked": 0.19,
+    "accuracy": 0.9066666666666666,
+    "reward_gain_over_cheap": 0.01625258799171843,
+    "ci95": [
+     -0.00991718426501035,
+     0.0429192546583851
+    ]
+   },
+   "learned gate, linear": {
+    "asked": 0.17333333333333334,
+    "accuracy": 0.8833333333333333,
+    "reward_gain_over_cheap": -0.006459627329192547,
+    "ci95": [
+     -0.02979296066252588,
+     0.016128364389233953
+    ]
+   },
+   "learned gate, forest": {
+    "asked": 0.16333333333333333,
+    "accuracy": 0.8966666666666666,
+    "reward_gain_over_cheap": 0.007246376811594202,
+    "ci95": [
+     -0.016211180124223602,
+     0.03157349896480331
+    ]
+   },
+   "perfect gate (upper limit)": {
+    "asked": 0.05333333333333334,
+    "accuracy": 0.9366666666666666,
+    "reward_gain_over_cheap": 0.05134575569358178,
+    "ci95": [
+     0.028881987577639753,
+     0.07701863354037267
+    ]
+   }
+  }
+ },
+ "security": {
+  "rows": 300,
+  "accuracy": {
+   "cheap": 0.6566666666666666,
+   "strong": 0.6766666666666666,
+   "tuned": 0.6466666666666666
+  },
+  "cheap then strong": {
+   "confidence threshold (current)": {
+    "asked": 0.0033333333333333335,
+    "accuracy": 0.6566666666666666,
+    "reward_gain_over_cheap": -0.0009937888198757762,
+    "ci95": [
+     -0.002981366459627329,
+     0.0
+    ]
+   },
+   "learned gate, linear": {
+    "asked": 0.006666666666666667,
+    "accuracy": 0.6533333333333333,
+    "reward_gain_over_cheap": -0.005320910973084885,
+    "ci95": [
+     -0.014968944099378883,
+     0.0
+    ]
+   },
+   "learned gate, forest": {
+    "asked": 0.006666666666666667,
+    "accuracy": 0.6533333333333333,
+    "reward_gain_over_cheap": -0.005320910973084885,
+    "ci95": [
+     -0.014968944099378883,
+     0.0
+    ]
+   },
+   "agreement with tuned 0.6B": {
+    "asked": 0.016666666666666666,
+    "accuracy": 0.65,
+    "reward_gain_over_cheap": -0.03995859213250516,
+    "ci95": [
+     -0.05393374741200828,
+     -0.029316770186335397
+    ]
+   },
+   "perfect gate (upper limit)": {
+    "asked": 0.09666666666666666,
+    "accuracy": 0.7533333333333333,
+    "reward_gain_over_cheap": 0.06784679089026917,
+    "ci95": [
+     0.04445134575569359,
+     0.09124223602484474
+    ]
+   }
+  },
+  "cheap then tuned": {
+   "confidence threshold (current)": {
+    "asked": 0.26,
+    "accuracy": 0.6533333333333333,
+    "reward_gain_over_cheap": -0.013022774327122157,
+    "ci95": [
+     -0.043271221532091106,
+     0.016977225672877846
+    ]
+   },
+   "learned gate, linear": {
+    "asked": 0.3333333333333333,
+    "accuracy": 0.6733333333333333,
+    "reward_gain_over_cheap": 0.004244306418219466,
+    "ci95": [
+     -0.026252587991718427,
+     0.03573498964803313
+    ]
+   },
+   "learned gate, forest": {
+    "asked": 0.27666666666666667,
+    "accuracy": 0.68,
+    "reward_gain_over_cheap": 0.013022774327122153,
+    "ci95": [
+     -0.013146997929606627,
+     0.039937888198757765
+    ]
+   },
+   "perfect gate (upper limit)": {
+    "asked": 0.08,
+    "accuracy": 0.7366666666666667,
+    "reward_gain_over_cheap": 0.07701863354037267,
+    "ci95": [
+     0.04813664596273293,
+     0.10910973084886127
+    ]
+   }
+  }
+ },
+ "sam": {
+  "rows": 300,
+  "accuracy": {
+   "cheap": 0.7466666666666667,
+   "strong": 0.52,
+   "tuned": 0.6666666666666666
+  },
+  "cheap then strong": {
+   "confidence threshold (current)": {
+    "asked": 0.0,
+    "accuracy": 0.7466666666666667,
+    "reward_gain_over_cheap": 0.0,
+    "ci95": [
+     0.0,
+     0.0
+    ]
+   },
+   "learned gate, linear": {
+    "asked": 0.006666666666666667,
+    "accuracy": 0.7466666666666667,
+    "reward_gain_over_cheap": -0.001987577639751552,
+    "ci95": [
+     -0.012981366459627329,
+     0.007018633540372671
+    ]
+   },
+   "learned gate, forest": {
+    "asked": 0.0,
+    "accuracy": 0.7466666666666667,
+    "reward_gain_over_cheap": 0.0,
+    "ci95": [
+     0.0,
+     0.0
+    ]
+   },
+   "agreement with tuned 0.6B": {
+    "asked": 0.01,
+    "accuracy": 0.7466666666666667,
+    "reward_gain_over_cheap": -0.02993788819875776,
+    "ci95": [
+     -0.04093167701863353,
+     -0.021925465838509305
+    ]
+   },
+   "perfect gate (upper limit)": {
+    "asked": 0.08,
+    "accuracy": 0.8266666666666667,
+    "reward_gain_over_cheap": 0.05614906832298137,
+    "ci95": [
+     0.035093167701863354,
+     0.07954451345755695
+    ]
+   }
+  },
+  "cheap then tuned": {
+   "confidence threshold (current)": {
+    "asked": 0.15,
+    "accuracy": 0.75,
+    "reward_gain_over_cheap": -0.002256728778467909,
+    "ci95": [
+     -0.03424689440993789,
+     0.030207039337474116
+    ]
+   },
+   "learned gate, linear": {
+    "asked": 0.06333333333333334,
+    "accuracy": 0.7366666666666667,
+    "reward_gain_over_cheap": -0.01236024844720497,
+    "ci95": [
+     -0.029275362318840578,
+     0.0014699792960662528
+    ]
+   },
+   "learned gate, forest": {
+    "asked": 0.11333333333333333,
+    "accuracy": 0.7466666666666667,
+    "reward_gain_over_cheap": -0.00422360248447205,
+    "ci95": [
+     -0.03101449275362319,
+     0.022318840579710144
+    ]
+   },
+   "perfect gate (upper limit)": {
+    "asked": 0.06,
+    "accuracy": 0.8066666666666666,
+    "reward_gain_over_cheap": 0.05776397515527951,
+    "ci95": [
+     0.032091097308488616,
+     0.08343685300207039
+    ]
+   }
+  }
+ }
+}
