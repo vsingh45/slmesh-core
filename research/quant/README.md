@@ -1,0 +1,11 @@
+# 4-bit vs 8-bit (written 2026-12-11, before any run)
+
+Question: does the 8-bit copy of a model answer better than the 4-bit copy of the same model, enough to justify twice the memory?
+
+- Both copies are made by the same tool (`mlx_lm convert`, group size 64) from the same full-precision weights, then run by the same
+  engine (mlx-lm) with the same prompt, temperature 0. The full-precision model itself is not run.
+- Test: the first 400 items of `research/phase3/items/security_p31.txt` (CVE description -> CWE id, exact match), same for every model.
+- Reported: accuracy of each, the items where they differ (4-bit right / 8-bit right), memory and time per answer.
+- Decision rule: 8-bit becomes the default only if it is right on at least 3 points more items out of 100 than 4-bit (12 of 400); otherwise
+  4-bit stays the default. One run, no changes to items or prompt after seeing results.
+- Note: this is MLX 4-bit, not the GGUF Q4_K_M that Ollama and llama-server use today, so the numbers do not transfer exactly.
