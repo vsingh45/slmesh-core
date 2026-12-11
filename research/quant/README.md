@@ -9,3 +9,13 @@ Question: does the 8-bit copy of a model answer better than the 4-bit copy of th
 - Decision rule: 8-bit becomes the default only if it is right on at least 3 points more items out of 100 than 4-bit (12 of 400); otherwise
   4-bit stays the default. One run, no changes to items or prompt after seeing results.
 - Note: this is MLX 4-bit, not the GGUF Q4_K_M that Ollama and llama-server use today, so the numbers do not transfer exactly.
+
+## Wider test (plan written 2026-12-11, before the Cisco runs and before any finance or software-asset run)
+
+Models: Qwen2.5-7B-Instruct and Foundation-Sec-1.1-8B-Instruct, each as MLX 4-bit and 8-bit made from the full weights (group size 64).
+Domains: security (CVE description -> CWE id, first 400 of security_p31), finance (Banking77 intent, first 300 of finance_p31) and
+software assets (licence rows, first 300 of sam_p31), each with the prompt and label list the mesh uses for that domain (security
+above used a plain prompt, so its absolute scores are lower than the mesh's).
+Rule, per model: 8-bit becomes that model's default if it is right on at least 3 points more items than 4-bit in the domain that model is
+mainly used for (Cisco: security; Qwen: finance and software assets, averaged); the other domains are reported, not decided on.
+One run per cell; no change to items, prompts or rule after seeing results. Battery must be charging for the whole run.
