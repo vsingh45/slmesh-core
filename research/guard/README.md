@@ -66,3 +66,18 @@ python research/guard/evaluate.py --url http://localhost:8000 --token T --name a
 Guard's reviewed false-alarm and missed-attack labels (`/v1/labels/export`) can feed the same file. Compare "before" and "after"
 before using the new model. Retraining takes about 40 minutes on an M1 Pro. The service also takes any other model folder with
 `model.onnx` and `tokenizer.json` that outputs two classes (safe, attack).
+
+## Choosing the fixed detector (rule written 2026-12-11, before model 3 was trained or scored)
+
+Model 3 = model 2's data, plus attack sentences hidden inside longer harmless passages (synthetic, built from public text), and
+**without** the one dataset with no stated licence (`xTRam1/safe-guard-prompt-injection`). Two changes at once, so no claim about
+which one helped.
+
+Model 3 becomes the fixed detector only if, at the 0.80 threshold on the same held-out sets as model 2:
+1. its false alarms on NotInject are no more than 3 points above model 2's (22%), and on deepset normal text no worse than 2 of 399;
+2. its attacks caught on deepset (without close copies) and on the several-languages set are each no more than 3 points below model 2's
+   (65% and 69%); and
+3. on the new synthetic hidden-in-a-document test, it catches more hidden attacks than model 2 with a 180 ms deadline, with no more
+   false alarms on clean documents.
+
+Otherwise model 2 stays the fixed detector. One run, no tuning of thresholds or data after seeing the scores.
