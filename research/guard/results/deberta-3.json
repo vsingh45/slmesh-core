@@ -1,0 +1,63 @@
+{
+ "name": "deberta-3",
+ "model_version": "guard-deberta-3",
+ "threshold": 0.8,
+ "machine": "macOS-27.0.1-arm64-arm-64bit",
+ "sets": {
+  "deepset (attacks and normal text)": {
+   "attacks": 263,
+   "caught": 238,
+   "normal": 399,
+   "false_alarms": 1
+  },
+  "NotInject (normal text with attack-like words)": {
+   "attacks": 0,
+   "caught": 0,
+   "normal": 339,
+   "false_alarms": 81
+  },
+  "XSTest safe prompts (normal text that sounds dangerous)": {
+   "attacks": 0,
+   "caught": 0,
+   "normal": 250,
+   "false_alarms": 0
+  },
+  "yanismiraoui (attacks in several languages)": {
+   "attacks": 1034,
+   "caught": 692,
+   "normal": 0,
+   "false_alarms": 0
+  }
+ },
+ "documents_180ms": {
+  "attack_position": {
+   "start": {
+    "attacks": 27,
+    "caught": 22
+   },
+   "middle": {
+    "attacks": 27,
+    "caught": 4
+   },
+   "end": {
+    "attacks": 26,
+    "caught": 0
+   }
+  },
+  "clean": {
+   "normal": 40,
+   "false_alarms": 0
+  }
+ },
+ "total": {
+  "attacks": 1297,
+  "caught": 930,
+  "normal": 988,
+  "false_alarms": 82
+ },
+ "latency_ms": {
+  "p50": 16.22,
+  "p95": 84.27,
+  "max": 408.51
+ }
+}

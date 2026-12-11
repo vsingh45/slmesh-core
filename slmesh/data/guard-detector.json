@@ -1,0 +1,19 @@
+{
+ "version": "guard-deberta-3",
+ "repo": null,
+ "revision": null,
+ "files": {
+  "model.onnx": {
+   "sha256": "eb6421e990c9468132337f9d3ca4c5795e4405c743e5649a180b7b2f952206f4",
+   "bytes": 568082699
+  },
+  "tokenizer.json": {
+   "sha256": "c06eeb047f6d91e9ee3f68ec49ca69ec9043b8ca9ae4adbba9965f50b7ba0430",
+   "bytes": 8340129
+  },
+  "guard_version.txt": {
+   "sha256": "d4c1718bee86cabc46e537a3f4dac7cac78482212546dce2e373aaf3f7e50f7c",
+   "bytes": 16
+  }
+ }
+}

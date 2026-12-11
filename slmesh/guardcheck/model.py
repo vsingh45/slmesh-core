@@ -12,7 +12,7 @@ from pathlib import Path
 
 from . import rules
 
-MAX_TOKENS, OVERLAP = 256, 32
+MAX_TOKENS, OVERLAP = int(os.environ.get("SLMESH_WINDOW", 256)), 32  # tokens per window the model reads at once
 MAX_CHARS = 100_000  # beyond this, only the start and the end are tokenised
 
 

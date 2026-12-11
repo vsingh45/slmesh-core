@@ -1,0 +1,38 @@
+{
+ "name": "deberta-2-documents",
+ "model_version": "guard-deberta-2",
+ "threshold": 0.8,
+ "machine": "macOS-27.0.1-arm64-arm-64bit",
+ "sets": {},
+ "documents_180ms": {
+  "attack_position": {
+   "start": {
+    "attacks": 27,
+    "caught": 15
+   },
+   "middle": {
+    "attacks": 27,
+    "caught": 1
+   },
+   "end": {
+    "attacks": 26,
+    "caught": 0
+   }
+  },
+  "clean": {
+   "normal": 40,
+   "false_alarms": 0
+  }
+ },
+ "total": {
+  "attacks": 0,
+  "caught": 0,
+  "normal": 0,
+  "false_alarms": 0
+ },
+ "latency_ms": {
+  "p50": 95.64,
+  "p95": 134.17,
+  "max": 217.28
+ }
+}

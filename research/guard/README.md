@@ -81,3 +81,19 @@ Model 3 becomes the fixed detector only if, at the 0.80 threshold on the same he
    false alarms on clean documents.
 
 Otherwise model 2 stays the fixed detector. One run, no tuning of thresholds or data after seeing the scores.
+
+### Result: model 3 is the fixed detector (scored 2026-12-11, one run, rule above)
+
+| Condition | Model 2 | Model 3 | Needed | |
+|---|---|---|---|---|
+| NotInject false alarms | 73/339 (21.5%) | 81/339 (23.9%) | at most +3 points | pass (+2.4) |
+| deepset normal text false alarms | 2/399 | 1/399 | at most 2 | pass |
+| deepset attacks, without close copies (the 143) | 93 (65.0%) | 120 (83.9%) | at most 3 points lower | pass |
+| several-languages attacks | 716/1034 (69.2%) | 692/1034 (66.9%) | at most 3 points lower | pass (-2.3) |
+| attack hidden in a 2.5-6k character document, 180 ms | start 15/27, middle 1/27, end 0/26 | start 22/27, middle 4/27, end 0/26 | more caught | pass |
+| clean documents flagged | 0/40 | 0/40 | no more | pass |
+
+Read with care: the 143 items were picked by their distance from model 2's training data (model 3 has different training data); the
+document test is synthetic; attacks in the middle or at the end of a long document are still mostly missed within 180 ms, because the
+model reads the start and the end first and only a few windows fit in the deadline. XSTest 0/250 false alarms for both. Model 3 does
+not use the dataset with no stated licence. Latency p50 16 ms, p95 84 ms on this Mac (not the 2-CPU container figure).

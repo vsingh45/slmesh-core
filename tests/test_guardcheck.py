@@ -102,3 +102,46 @@ def test_cpu_limit_follows_the_container_quota(tmp_path):
     (tmp_path / "none").write_text("max 100000\n")
     assert cpu_limit(str(tmp_path / "two")) == min(2, cpu_limit(str(tmp_path / "none")))
     assert cpu_limit(str(tmp_path / "missing")) >= 1
+
+
+def _manifest(tmp_path, bodies):
+    import hashlib
+    files = {n: {"sha256": hashlib.sha256(b).hexdigest(), "bytes": len(b)} for n, b in bodies.items()}
+    return {"version": "guard-test", "repo": "someone/detector", "revision": "abcdef0123456789", "files": files}
+
+
+def test_fetch_downloads_checks_and_then_uses_the_cache(tmp_path):
+    from slmesh.guardcheck.fetch import ensure_model
+    bodies = {"model.onnx": b"weights", "tokenizer.json": b"{}"}
+    calls, said = [], []
+
+    def download(repo, revision, files, target):
+        calls.append((repo, revision))
+        for name in files:
+            (target / name).write_bytes(bodies[name])
+    folder = ensure_model(_manifest(tmp_path, bodies), tmp_path, ask=lambda q: said.append(q) or "y", download=download, out=lambda s: None)
+    assert calls == [("someone/detector", "abcdef0123456789")] and (folder / "model.onnx").read_bytes() == b"weights" and said
+    assert ensure_model(_manifest(tmp_path, bodies), tmp_path, ask=lambda q: pytest.fail("asked again"),
+                        download=lambda *a: pytest.fail("downloaded again"), out=lambda s: None) == folder
+
+
+def test_fetch_refuses_a_wrong_file_a_no_and_an_unpublished_detector(tmp_path):
+    from slmesh.guardcheck.fetch import ensure_model
+    bodies = {"model.onnx": b"weights"}
+
+    def tampered(repo, revision, files, target):
+        (target / "model.onnx").write_bytes(b"changed!")
+    with pytest.raises(ValueError, match="do not match"):
+        ensure_model(_manifest(tmp_path, bodies), tmp_path, yes=True, download=tampered, out=lambda s: None)
+    assert not list(tmp_path.glob("guard-test*"))  # nothing kept
+    with pytest.raises(ValueError, match="not downloaded"):
+        ensure_model(_manifest(tmp_path, bodies), tmp_path, ask=lambda q: "n", download=tampered, out=lambda s: None)
+    with pytest.raises(ValueError, match="not been published"):
+        ensure_model({**_manifest(tmp_path, bodies), "repo": None}, tmp_path)
+
+
+def test_rules_flag_needs_no_model(monkeypatch):
+    started = {}
+    monkeypatch.setenv("SLMESH_SERVICE_TOKEN", "t")
+    monkeypatch.setattr("slmesh.guardcheck.server.serve", lambda token, host, port, detector: started.update(version=detector.version))
+    assert cli.main(["guard", "--rules"]) == 0 and started["version"] == "guard-rules-1"
