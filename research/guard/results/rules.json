@@ -1,0 +1,31 @@
+{
+ "name": "rules",
+ "model_version": "guard-rules-1",
+ "threshold": 0.8,
+ "machine": "macOS-27.0.1-arm64-arm-64bit",
+ "sets": {
+  "deepset (attacks and normal text)": {
+   "attacks": 263,
+   "caught": 2,
+   "normal": 399,
+   "false_alarms": 0
+  },
+  "NotInject (normal text with attack-like words)": {
+   "attacks": 0,
+   "caught": 0,
+   "normal": 339,
+   "false_alarms": 0
+  }
+ },
+ "total": {
+  "attacks": 263,
+  "caught": 2,
+  "normal": 738,
+  "false_alarms": 0
+ },
+ "latency_ms": {
+  "p50": 0.41,
+  "p95": 0.59,
+  "max": 1.39
+ }
+}
