@@ -32,7 +32,8 @@ class InjectionModel:
         self.tok = AutoTokenizer.from_pretrained(path, local_files_only=True)
         self.model = AutoModelForSequenceClassification.from_pretrained(path, local_files_only=True, dtype=torch.float32)
         self.model.to(device).eval()
-        self.version = version or "guard-deberta-1"
+        named = path / "guard_version.txt"
+        self.version = version or (named.read_text().strip() if named.is_file() else "guard-deberta-1")
         self("warm up", None)  # the first call is slow; do it before serving
 
     def _windows(self, text: str):

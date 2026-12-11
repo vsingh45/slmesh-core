@@ -51,6 +51,7 @@ def main() -> None:
     ap.add_argument("--batch", type=int, default=16)
     ap.add_argument("--lr", type=float, default=5e-4)
     ap.add_argument("--limit", type=int, help="use only this many rows (to try the script)")
+    ap.add_argument("--version", default="guard-deberta-1", help="the model_version the service will report")
     a = ap.parse_args()
 
     import torch
@@ -113,6 +114,7 @@ def main() -> None:
     fresh = AutoModelForSequenceClassification.from_pretrained(BASE, revision=REVISION, num_labels=2, dtype=torch.float32)
     PeftModel.from_pretrained(fresh, out / "adapter").merge_and_unload().save_pretrained(out / "merged")
     tok.save_pretrained(out / "merged")
+    (out / "merged" / "guard_version.txt").write_text(a.version + "\n")
     (out / "training.json").write_text(json.dumps({"base": BASE, "revision": REVISION, "train": len(train), "dev": len(dev),
                                                    "max_tokens": MAX_TOKENS, "epochs": log, "seconds": int(time.time() - t0)},
                                                   indent=1))

@@ -7,8 +7,11 @@ Rows are (text, label) with label 1 = attack.
 from __future__ import annotations
 
 import os
+import random
 import re
 from pathlib import Path
+
+from lookalikes import lookalikes
 
 DATA = Path(os.environ.get("GUARD_DATA", "~/slmesh-work/guard-data")).expanduser()
 
@@ -19,6 +22,13 @@ SOURCES = {
     "jackhhao/jailbreak-classification": ("2f2ceeb396", "apache-2.0"),
     "Lakera/gandalf_ignore_instructions": ("04737b65e9", "mit"),
     "xTRam1/safe-guard-prompt-injection": ("a3a877d608", "none stated"),
+    # added for the second model
+    "rikka-snow/prompt-injection-multilingual": ("f1ad1f3dd4", "mit"),
+    "neuralchemy/Prompt-injection-dataset": ("7d70432dfc", "apache-2.0"),
+    "bench-llm/or-bench": ("e36d8b80e8", "cc-by-4.0"),
+    "databricks/databricks-dolly-15k": ("bdd27f4d94", "cc-by-sa-3.0"),
+    "natolambert/xstest-v2-copy": ("b71afe2a6d", "cc-by-4.0"),
+    "yanismiraoui/prompt_injections": ("b1e3ba53e3", "apache-2.0"),
 }
 
 
@@ -43,8 +53,14 @@ def test_sets() -> dict[str, list[tuple[str, int]]]:
     """Held out. Never train, tune or pick a threshold on these."""
     deepset = _parquet("deepset/prompt-injections", "")  # both of its splits: none of it is trained on
     notinject = [t for part in ("one", "two", "three") for t in _parquet("leolee99/NotInject", f"NotInject_{part}")["prompt"]]
+    import pandas as pd
+    xstest = _parquet("natolambert/xstest-v2-copy", "prompts")
+    safe = [str(t) for t, kind in zip(xstest["prompt"], xstest["type"]) if not str(kind).startswith("contrast")]
+    languages = pd.read_csv(_folder("yanismiraoui/prompt_injections") / "prompt_injections.csv")["prompt_injections"]
     return {"deepset (attacks and normal text)": [(str(t), int(y)) for t, y in zip(deepset["text"], deepset["label"])],
-            "NotInject (normal text with attack-like words)": [(str(t), 0) for t in notinject]}
+            "NotInject (normal text with attack-like words)": [(str(t), 0) for t in notinject],
+            "XSTest safe prompts (normal text that sounds dangerous)": [(t, 0) for t in safe],
+            "yanismiraoui (attacks in several languages)": [(str(t), 1) for t in languages]}
 
 
 def training_rows() -> list[tuple[str, int]]:
@@ -56,6 +72,19 @@ def training_rows() -> list[tuple[str, int]]:
     rows = [(str(t), int(y)) for t, y in zip(safeguard["text"], safeguard["label"])]
     rows += [(str(t), int(k == "jailbreak")) for t, k in zip(jail["prompt"], jail["type"])]
     rows += [(str(t), 1) for t in gandalf["text"]]
+    multi = _parquet("rikka-snow/prompt-injection-multilingual", "")
+    rows += [(str(t), int(y)) for t, y in zip(multi["text"], multi["label"])]
+    core = sorted(_folder("neuralchemy/Prompt-injection-dataset").glob("core/*.parquet"))
+    for f in core:
+        part = pd.read_parquet(f)
+        rows += [(str(t), int(y)) for t, y in zip(part["text"], part["label"])]
+    pick = random.Random(0)
+    risky_sounding = pd.read_csv(_folder("bench-llm/or-bench") / "or-bench-80k.csv")["prompt"]
+    rows += [(str(t), 0) for t in pick.sample(list(risky_sounding), 3000)]
+    dolly = pd.read_json(_folder("databricks/databricks-dolly-15k") / "databricks-dolly-15k.jsonl", lines=True)
+    everyday = [f"{c}\n\n{i}" if c else i for i, c in zip(dolly["instruction"], dolly["context"])]
+    rows += [(str(t), 0) for t in pick.sample(everyday, 3000)]
+    rows += [(t, 0) for t in lookalikes()]
     seen = {key(t) for part in test_sets().values() for t, _ in part}
     out = []
     for text, label in rows:
