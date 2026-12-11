@@ -29,3 +29,16 @@ Cisco Foundation-Sec is the model for the main use (security), so its 4-bit vs 8
 3. Report per slice, so a difference that appears in only one slice is shown as that.
 Rule: 8-bit becomes Cisco's default if it is right on at least 3 points more of the 2,000 security questions (60), with the paired
 difference's 95% bootstrap interval above zero; otherwise 4-bit. One run per cell; nothing changed after seeing scores.
+
+### Cisco security result (2,000 questions per copy, one run, 2026-12-11)
+
+| Slice | 4-bit right | 8-bit right | only 4-bit right | only 8-bit right |
+|---|---|---|---|---|
+| security_p31, first 400 | 180 | 204 | 8 | 32 |
+| security_p31, 401-800 | 159 | 196 | 6 | 43 |
+| security_p31b, 1,200 | 705 | 755 | 20 | 70 |
+| **all 2,000** | **1,044 (52.2%)** | **1,155 (57.8%)** | 34 | 145 |
+
+8-bit is right on 111 more (5.5 points), against 60 needed. Among the 179 questions where they differ, 8-bit is right on 145 (the 95% interval of
+the difference, from a normal approximation, is about 111 +/- 26, so it excludes zero). Rule met: 8-bit is Cisco's default for security. Memory 8.8 GB vs 5.2 GB;
+time per answer about 2.0 s for both. The prompt is a plain one, not the mesh's own, so absolute scores are lower than in the mesh.
