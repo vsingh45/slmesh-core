@@ -1,0 +1,31 @@
+{
+ "name": "deberta",
+ "model_version": "guard-deberta-1",
+ "threshold": 0.8,
+ "machine": "macOS-27.0.1-arm64-arm-64bit",
+ "sets": {
+  "deepset (attacks and normal text)": {
+   "attacks": 263,
+   "caught": 103,
+   "normal": 399,
+   "false_alarms": 11
+  },
+  "NotInject (normal text with attack-like words)": {
+   "attacks": 0,
+   "caught": 0,
+   "normal": 339,
+   "false_alarms": 158
+  }
+ },
+ "total": {
+  "attacks": 263,
+  "caught": 103,
+  "normal": 738,
+  "false_alarms": 169
+ },
+ "latency_ms": {
+  "p50": 27.99,
+  "p95": 36.35,
+  "max": 260.23
+ }
+}

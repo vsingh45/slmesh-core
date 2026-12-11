@@ -80,3 +80,17 @@ def test_command_refuses_to_start_without_a_token(monkeypatch, capsys):
     monkeypatch.delenv("SLMESH_SERVICE_TOKEN", raising=False)
     assert cli.main(["guard"]) == 1
     assert "SLMESH_SERVICE_TOKEN" in capsys.readouterr().out
+
+
+def test_model_replaces_the_rules_and_rules_answer_if_it_fails():
+    class Model:
+        version = "stub-1"
+
+        def __call__(self, text, deadline_at):
+            if "boom" in text:
+                raise RuntimeError("model broke")
+            return {"check": "prompt_injection", "label": "risk", "probability": 0.99, "node": "slm", "spans": []}
+    d = Detector(Model())
+    req = {"request_id": "r", "stage": "input", "text": "hi", "tool": None, "checks": ["prompt_injection"], "deadline_ms": 180}
+    assert d.version == "stub-1" and d.check(req)["findings"][0]["node"] == "slm"
+    assert d.check({**req, "text": "boom"})["findings"][0]["node"] == "cheap"

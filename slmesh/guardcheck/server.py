@@ -54,17 +54,26 @@ def parse_request(raw: bytes) -> dict[str, Any]:
 
 
 class Detector:
-    """Runs the requested checks. `injection` can be replaced by a model: text -> one finding."""
+    """Runs the requested checks. `model` (guardcheck.model.InjectionModel) replaces the keyword rules for prompt injection."""
 
-    def __init__(self, injection: Callable[[str], dict] = rules.prompt_injection, version: str = rules.VERSION):
-        self.injection, self.version = injection, version
+    def __init__(self, model: Callable[[str, float], dict] | None = None):
+        self.model, self.version = model, model.version if model else rules.VERSION
+
+    def injection(self, text: str, deadline_at: float) -> dict:
+        if self.model is not None:
+            try:
+                return self.model(text, deadline_at)
+            except Exception:  # the rules still answer, labelled as the node that did
+                pass
+        return rules.prompt_injection(text)
 
     def check(self, req: dict) -> dict[str, Any]:
         t0 = time.perf_counter()
         text, stage, tool, findings = req["text"], req["stage"], req["tool"], []
         for check in req["checks"]:
             if check == "prompt_injection":
-                findings.append(self.injection(text))
+                # leave a fifth of the budget for the other checks and the way back
+                findings.append(self.injection(text, t0 + req["deadline_ms"] * 0.8 / 1000))
             elif check == "secrets_pii":
                 findings.append(rules.secrets_pii(text))
             elif check == "exfiltration":

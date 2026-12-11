@@ -9,7 +9,7 @@
   slmesh rollback mesh.yaml N            go back to deployed version N of `slmesh auto`
   slmesh up mesh.yaml [--port 8700]      serve an OpenAI-compatible endpoint (what `slmesh auto` deployed, if it did)
   slmesh run mesh.yaml "message text"    run once and print the trace
-  slmesh guard [--port 8000]             the detection service SLMesh Guard calls (needs SLMESH_SERVICE_TOKEN)
+  slmesh guard [--port 8000] [--model DIR]  the detection service SLMesh Guard calls (needs SLMESH_SERVICE_TOKEN)
   slmesh engines                         this machine's hardware, which inference engines suit it, and how to start each
   slmesh engines start ENGINE --model M  start an engine (refuses unsuitable hardware or a model that is not here; --print shows the command)
   slmesh engines verify --url U --model M  check a running OpenAI-compatible server: log-probs, structured output, prefix reuse, concurrency
@@ -64,6 +64,7 @@ def main(argv: list[str] | None = None) -> int:
     gd = sub.add_parser("guard", help="serve the detection check SLMesh Guard calls")
     gd.add_argument("--host", default="127.0.0.1")
     gd.add_argument("--port", type=int, default=8000)
+    gd.add_argument("--model", help="folder of a trained prompt-injection model (default: keyword rules)")
 
     run = sub.add_parser("run", help="run one message")
     run.add_argument("config")
@@ -124,8 +125,16 @@ def main(argv: list[str] | None = None) -> int:
         if not token:
             print("error: set SLMESH_SERVICE_TOKEN to the secret SLMesh Guard sends")
             return 1
-        from .guardcheck.server import serve as serve_guard
-        serve_guard(token, a.host, a.port)
+        from .guardcheck.server import Detector, serve as serve_guard
+        model = None
+        if a.model:
+            try:
+                from .guardcheck.model import InjectionModel
+                model = InjectionModel(a.model)
+            except (ImportError, ValueError, OSError) as e:
+                print(f"error: cannot load the model: {e}")
+                return 1
+        serve_guard(token, a.host, a.port, Detector(model))
         return 0
     elif a.cmd == "run":
         if _tampered(a.config):
