@@ -11,11 +11,11 @@ OUT = Path.home() / "slmesh-work" / "quant"
 ASK = "Which CWE weakness class best describes this vulnerability? Reply with only the id, like CWE-79.\n\n"
 
 
-def run(model, name, n):
+def run(model, name, n, items="security_p31"):
     import common as C
     import mlx.core as mx
     from mlx_lm import generate, load
-    rows = C.items("security_p31")[:n]
+    rows = C.items(items)[:n]
     m, tok = load(model)
     path = OUT / f"{name}.jsonl"
     OUT.mkdir(exist_ok=True)
@@ -55,6 +55,7 @@ if __name__ == "__main__":
         subprocess.run([sys.executable, "-m", "mlx_lm", "convert", "--hf-path", sys.argv[2], "-q", "--q-bits", sys.argv[3],
                         "--q-group-size", "64", "--mlx-path", sys.argv[4]], check=True)
     elif cmd == "run":
-        run(sys.argv[2], sys.argv[3], int(sys.argv[sys.argv.index("--n") + 1]) if "--n" in sys.argv else 400)
+        run(sys.argv[2], sys.argv[3], int(sys.argv[sys.argv.index("--n") + 1]) if "--n" in sys.argv else 400,
+            sys.argv[sys.argv.index("--items") + 1] if "--items" in sys.argv else "security_p31")
     else:
         report(sys.argv[2], sys.argv[3])

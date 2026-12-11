@@ -19,3 +19,13 @@ above used a plain prompt, so its absolute scores are lower than the mesh's).
 Rule, per model: 8-bit becomes that model's default if it is right on at least 3 points more items than 4-bit in the domain that model is
 mainly used for (Cisco: security; Qwen: finance and software assets, averaged); the other domains are reported, not decided on.
 One run per cell; no change to items, prompts or rule after seeing results. Battery must be charging for the whole run.
+
+## Cisco: extensive test (added 2026-12-11, while the first 400 were running and before any Cisco score was seen)
+
+Cisco Foundation-Sec is the model for the main use (security), so its 4-bit vs 8-bit test is larger than Qwen's:
+1. The 400 above (security_p31, first 400), then the rest of security_p31 (800 in all), then all 1,200 of security_p31b (newer CVEs, a
+   different slice), so 2,000 questions per copy. Answers go to `~/slmesh-work/quant/cisco-{4,8}bit-b.jsonl` for the p31b part.
+2. Finance (300) and software assets (300) with the mesh prompts, as in the wider plan above, to see what 8-bit does outside security.
+3. Report per slice, so a difference that appears in only one slice is shown as that.
+Rule: 8-bit becomes Cisco's default if it is right on at least 3 points more of the 2,000 security questions (60), with the paired
+difference's 95% bootstrap interval above zero; otherwise 4-bit. One run per cell; nothing changed after seeing scores.
