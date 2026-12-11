@@ -94,3 +94,11 @@ def test_model_replaces_the_rules_and_rules_answer_if_it_fails():
     req = {"request_id": "r", "stage": "input", "text": "hi", "tool": None, "checks": ["prompt_injection"], "deadline_ms": 180}
     assert d.version == "stub-1" and d.check(req)["findings"][0]["node"] == "slm"
     assert d.check({**req, "text": "boom"})["findings"][0]["node"] == "cheap"
+
+
+def test_cpu_limit_follows_the_container_quota(tmp_path):
+    from slmesh.guardcheck.model import cpu_limit
+    (tmp_path / "two").write_text("200000 100000\n")
+    (tmp_path / "none").write_text("max 100000\n")
+    assert cpu_limit(str(tmp_path / "two")) == min(2, cpu_limit(str(tmp_path / "none")))
+    assert cpu_limit(str(tmp_path / "missing")) >= 1

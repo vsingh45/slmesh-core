@@ -1,0 +1,4 @@
+# only the package goes into the image
+*
+!slmesh
+**/__pycache__

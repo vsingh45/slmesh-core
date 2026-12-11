@@ -1,4 +1,4 @@
-"""The small-model prompt-injection check: a fine-tuned sequence classifier (research/guard/train.py). Needs torch and transformers.
+"""The small-model prompt-injection check: a fine-tuned sequence classifier (research/guard/train.py), run with onnxruntime or torch.
 
 The probability is the classifier's own softmax probability of "attack". Long text is cut into overlapping windows; the highest
 window counts, and its character range is the span. Windows are read from both ends inwards until the request's deadline is near,
@@ -6,6 +6,7 @@ so in a very long text the middle may go unread. If the model cannot run at all,
 """
 from __future__ import annotations
 
+import os
 import time
 from pathlib import Path
 
@@ -21,36 +22,86 @@ def both_ends(n: int) -> list[int]:
     return list(dict.fromkeys(order))
 
 
+def cpu_limit(quota_file: str = "/sys/fs/cgroup/cpu.max") -> int:
+    """CPUs this process may use. In a container limited to 2 CPUs on an 8-CPU machine, starting 8 threads is several times slower."""
+    cpus = len(os.sched_getaffinity(0)) if hasattr(os, "sched_getaffinity") else os.cpu_count() or 1
+    try:
+        quota, period = Path(quota_file).read_text().split()
+        if quota != "max":
+            cpus = min(cpus, max(1, int(quota) // int(period)))
+    except (OSError, ValueError):
+        pass
+    return cpus
+
+
 class InjectionModel:
-    def __init__(self, path: str | Path, device: str = "cpu", version: str | None = None):
-        import torch
-        from transformers import AutoModelForSequenceClassification, AutoTokenizer
+    """`path` holds either model.onnx (needs onnxruntime and tokenizers: what the Docker image uses) or a Hugging Face model
+    (needs torch and transformers)."""
+
+    def __init__(self, path: str | Path, version: str | None = None):
         path = Path(path).expanduser()
-        if not (path / "config.json").is_file():
-            raise ValueError(f"{path} does not hold a model (no config.json)")
-        self.torch, self.device = torch, device
-        self.tok = AutoTokenizer.from_pretrained(path, local_files_only=True)
-        self.model = AutoModelForSequenceClassification.from_pretrained(path, local_files_only=True, dtype=torch.float32)
-        self.model.to(device).eval()
+        if (path / "model.onnx").is_file():
+            self._load_onnx(path)
+        elif (path / "config.json").is_file():
+            self._load_torch(path)
+        else:
+            raise ValueError(f"{path} does not hold a model (no model.onnx or config.json)")
         named = path / "guard_version.txt"
         self.version = version or (named.read_text().strip() if named.is_file() else "guard-deberta-1")
         self("warm up", None)  # the first call is slow; do it before serving
+
+    def _load_onnx(self, path: Path) -> None:
+        import numpy as np
+        import onnxruntime as ort
+        from tokenizers import Tokenizer
+        tok = Tokenizer.from_file(str(path / "tokenizer.json"))
+        tok.enable_truncation(max_length=MAX_TOKENS, stride=OVERLAP)
+        tok.no_padding()
+        usable = [p for p in ("CUDAExecutionProvider", "CPUExecutionProvider") if p in ort.get_available_providers()]
+        options = ort.SessionOptions()
+        options.intra_op_num_threads = int(os.environ.get("SLMESH_THREADS") or cpu_limit())
+        session = ort.InferenceSession(str(path / "model.onnx"), options, providers=usable)
+
+        def encode(text: str):
+            first = tok.encode(text)
+            return [(e.ids, e.offsets) for e in (first, *first.overflowing)]
+
+        def probability(ids: list[int]) -> float:
+            x = np.array([ids], dtype=np.int64)
+            logits = session.run(["logits"], {"input_ids": x, "attention_mask": np.ones_like(x)})[0][0]
+            e = np.exp(logits - logits.max())
+            return float(e[1] / e.sum())
+        self.encode, self.probability = encode, probability
+
+    def _load_torch(self, path: Path) -> None:
+        import torch
+        from transformers import AutoModelForSequenceClassification, AutoTokenizer
+        tok = AutoTokenizer.from_pretrained(path, local_files_only=True)
+        model = AutoModelForSequenceClassification.from_pretrained(path, local_files_only=True, dtype=torch.float32).eval()
+
+        def encode(text: str):
+            enc = tok(text, truncation=True, max_length=MAX_TOKENS, stride=OVERLAP, return_overflowing_tokens=True,
+                      return_offsets_mapping=True)
+            return list(zip(enc["input_ids"], enc["offset_mapping"]))
+
+        def probability(ids: list[int]) -> float:
+            x = torch.tensor([ids])
+            with torch.inference_mode():
+                return float(model(input_ids=x, attention_mask=torch.ones_like(x)).logits.softmax(-1)[0, 1])
+        self.encode, self.probability = encode, probability
 
     def _windows(self, text: str):
         cut = len(text) > MAX_CHARS
         shift = len(text) - MAX_CHARS // 2 if cut else 0
         pieces = [(text[:MAX_CHARS // 2], 0), (text[-MAX_CHARS // 2:], shift)] if cut else [(text, 0)]
         for piece, offset in pieces:
-            enc = self.tok(piece, truncation=True, max_length=MAX_TOKENS, stride=OVERLAP, return_overflowing_tokens=True,
-                           return_offsets_mapping=True)
-            for ids, offsets in zip(enc["input_ids"], enc["offset_mapping"]):
+            for ids, offsets in self.encode(piece):
                 real = [(s, e) for s, e in offsets if e > s]
                 span = (offset + real[0][0], offset + real[-1][1]) if real else None
                 yield ids, span
 
     def __call__(self, text: str, deadline_at: float | None) -> dict:
         """`deadline_at`: time.perf_counter() value to be done by (None: read everything)."""
-        torch = self.torch
         windows = list(self._windows(text))
         best, spans, slowest = 0.0, [], 0.0
         for n, i in enumerate(both_ends(len(windows))):
@@ -58,9 +109,7 @@ class InjectionModel:
             if n and deadline_at is not None and start + slowest > deadline_at:
                 break
             ids, span = windows[i]
-            x = torch.tensor([ids], device=self.device)
-            with torch.inference_mode():
-                p = float(self.model(input_ids=x, attention_mask=torch.ones_like(x)).logits.softmax(-1)[0, 1])
+            p = self.probability(ids)
             slowest = max(slowest, time.perf_counter() - start)
             best = max(best, p)
             if p >= 0.5 and span:
