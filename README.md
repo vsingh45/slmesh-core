@@ -1,12 +1,14 @@
-# SLMesh
+# SLMesh core
 
 **Connect specialist small language models from any vendor into one network. Run it locally, and let it learn from use.**
 
 > Status: pre-alpha (v0.1.0.dev0). The runtime, adapters, rule and bandit routers, server, simulator and experiment harness work and are tested. Real-model runs are not yet verified end-to-end, and the Agent Lightning integration is written but has never been run against Agent Lightning (see Learning below).
 
-SLMesh connects small models (Google's FunctionGemma, Cisco's security models, Qwen, Phi, Gemma and others) so they work as **one system** behind a single OpenAI-compatible endpoint. A planner splits each task, routes every step to the right specialist, and escalates to a large model only when it has to.
+SLMesh core connects small models (Google's FunctionGemma, Cisco's security models, Qwen, Phi, Gemma and others) so they work as **one system** behind a single OpenAI-compatible endpoint. A planner splits each task, routes every step to the right specialist, and escalates to a large model only when it has to.
 
 *MCP connects models to tools. SLMesh connects models to each other.*
+
+The Python package and the command are both called `slmesh`. [SLMesh Guard](https://github.com/vsingh45/slmesh-guard), a security gateway for AI agents, is a separate project designed to run on top of this one.
 
 ---
 
@@ -61,6 +63,21 @@ curl -s localhost:8700/v1/chat/completions -d '{"messages":[{"role":"user","cont
 prints a report per domain and serves. Afterwards: `slmesh up mesh.yaml`, `slmesh rollback mesh.yaml N`, and feedback
 (`POST /v1/feedback` with `request_id` and the right `domain`) that retrains the router in guarded batches.
 
+**Optional second check.** The TF-IDF router is fast but goes by words it has seen. To have a model look again at every request it
+would leave on the general model, add this under `auto:` in `mesh.yaml`:
+
+```yaml
+  second_check:
+    node: general                  # which model is asked
+    about:
+      security: "cybersecurity: attacks, scams, phishing, malware, vulnerabilities, hacked accounts, passwords"
+      general: "ordinary banking, cooking, coding or travel questions"   # optional
+```
+
+A request TF-IDF gives to a specialist goes there directly. Any other is shown to that model, which may still send it to a
+specialist; this adds one short model call (about 0.2 s with a 7B model on an Apple silicon laptop). The guard check judges the
+TF-IDF router only.
+
 Limits: it needs domain labels; it checks routing only, not whether a specialist answers better than the general model; it has only
 been tested on Apple silicon with stub models and synthetic rows, not against real model servers in this mode and not on real finance
 or health data. Details: [`docs/auto.md`](docs/auto.md).
@@ -83,7 +100,7 @@ Pick what you need:
 You need Python 3.10 or newer, [Ollama](https://ollama.com) (or another OpenAI-compatible model server) and git.
 
 ```bash
-git clone <this repo> slmesh && cd slmesh
+git clone https://github.com/vsingh45/slmesh-core && cd slmesh-core
 python3 -m venv .venv && source .venv/bin/activate
 pip install -e ".[train]"
 ```
@@ -239,7 +256,7 @@ Fastest start, no models to download: [`examples/banking-security/`](examples/ba
 TF-IDF mesh that runs with numpy only (`slmesh run examples/banking-security/mesh.yaml "my card was stolen"`).
 
 ```bash
-git clone <this repo> && cd slmesh
+git clone https://github.com/vsingh45/slmesh-core && cd slmesh-core
 pip install -e ".[dev,plots]"
 pytest -q                                                  # 37 tests
 

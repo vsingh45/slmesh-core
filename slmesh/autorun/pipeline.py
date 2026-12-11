@@ -27,7 +27,7 @@ from .bakeoff import (answering_nodes, reward, run_bakeoff, skill_table, stronge
 from .data import HeldOut, read_examples, split
 from .deploy import WORK, Registry
 from .hardware import ROUTER_BASE, Plan, interpreter, plan as make_plan
-from .router import (T_GRID, AutoPlanner, FallbackRouter, LearnedRouter, SkillTableRouter, describe_nodes, first_pass, keep_threshold,
+from .router import (T_GRID, AutoPlanner, FallbackRouter, LearnedRouter, SecondCheckRouter, SkillTableRouter, describe_nodes, first_pass, keep_threshold,
                      system_prompt, timed)
 
 SPLIT_SEED = 0
@@ -473,6 +473,22 @@ def routing_router(s: Setup, state: Mapping, out: Callable = print) -> FallbackR
     return FallbackRouter(topics, f["thresholds"], default)
 
 
+def with_second_check(s: Setup, mesh, router: FallbackRouter):
+    """`auto.second_check` in the mesh file: ask a node about every request the topic models would leave on the general model."""
+    opt = s.opts.get("second_check")
+    if not opt:
+        return router
+    where = f"{s.config.name}: auto.second_check"
+    if not isinstance(opt, Mapping) or opt.get("node") not in mesh.nodes or not isinstance(opt.get("about"), Mapping):
+        raise ValueError(f"{where} needs `node:` (a node of this mesh) and `about:` (specialist: what it is for)")
+    about = {str(k): str(v) for k, v in opt["about"].items() if k != router.default}
+    unknown = sorted(set(about) - set(router.models))
+    if unknown or not about:
+        raise ValueError(f"{where}.about names {', '.join(unknown) or 'no specialist'}; use: {', '.join(router.models)}")
+    node = mesh.nodes[opt["node"]]
+    return SecondCheckRouter(router, node.backend, node.model, about, str(opt["about"].get(router.default, "")))
+
+
 def deployed_mesh(s: Setup, deps: Deps):
     """The mesh as the active version describes it, with the auto planner."""
     e = s.registry.active()
@@ -484,7 +500,7 @@ def deployed_mesh(s: Setup, deps: Deps):
     mesh = build_mesh({**s.cfg, "planner": "rules"}, s.config.parent, auto=False)
     if state.get("mode") == ROUTING:
         router = routing_router(s, state, deps.out)
-        mesh.planner = AutoPlanner(mesh, router, None, router.default)
+        mesh.planner = AutoPlanner(mesh, with_second_check(s, mesh, router), None, router.default)
         mesh.post = []
         return mesh
     apply_nodes(mesh, state["nodes"], deps)

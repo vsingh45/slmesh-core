@@ -18,7 +18,8 @@ from slmesh.autorun.data import merge_feedback, read_route_examples, route_row, 
 from slmesh.autorun.loop import RoutingLoop
 from slmesh.autorun.pipeline import Deps, load_deployment
 from slmesh.autorun.routing import mesh_text, parse_model, parse_specialists, run_routing, write_mesh
-from slmesh.backends.base import Completion
+from slmesh.backends.base import BackendError, Completion
+from slmesh.bus import Context
 from slmesh.backends.http import OllamaBackend, OpenAICompatBackend
 from slmesh.engines import Hardware
 from slmesh.server import make_handler
@@ -410,3 +411,40 @@ def test_a_skill_file_is_sent_to_its_model_only_on_any_server(tmp_path, monkeypa
     out = capsys.readouterr().out
     assert "no model for `legal`" in out and "no such file" in out
 
+
+
+def test_second_check_asks_only_about_requests_the_topic_models_leave(tmp_path, monkeypatch):
+    asked = []
+
+    def chat(self, model, messages, **kw):
+        if messages[0]["content"].startswith("You sort messages"):
+            asked.append(messages[-1]["content"])
+            text = messages[-1]["content"]
+            if "broken" in text:
+                raise BackendError("server is down")
+            return Completion("Finance." if "salary" in text else "I am not sure", 1.0)
+        return Completion(f"from {model}", 1.0)
+    monkeypatch.setattr(OllamaBackend, "chat", chat)
+    monkeypatch.setattr(OpenAICompatBackend, "chat", chat)
+    config = tmp_path / "mesh.yaml"
+    write_mesh(config, mesh_text("gen-model:7b", parse_specialists(MODELS[3::2])))
+    run_routing(config, examples(tmp_path), deps())
+    cfg = yaml.safe_load(config.read_text())
+    cfg["auto"]["second_check"] = {"node": "general", "about": {"finance": "money", "general": "hobbies"}}
+    config.write_text(yaml.safe_dump(cfg, sort_keys=False))
+    _, mesh = load_deployment(config, deps())
+
+    def route(text):
+        return mesh.planner.choose(Context(user_text=text)).split(":", 1)[1]
+
+    assert route("loan mortgage interest account payment") == "finance" and not asked   # sure already: not asked
+    assert route("my salary") == "finance" and len(asked) == 1                          # asked, and it named a specialist
+    assert route("holiday recipe movie garden") == "general"                            # any other reply: general
+    assert route("broken") == "general"                                                 # server error: general
+    assert "finance = about money." in mesh.planner.live.system
+    assert "general = anything else, including hobbies." in mesh.planner.live.system
+
+    cfg["auto"]["second_check"]["about"] = {"astrology": "stars"}
+    config.write_text(yaml.safe_dump(cfg, sort_keys=False))
+    with pytest.raises(ValueError, match="astrology"):
+        load_deployment(config, deps())

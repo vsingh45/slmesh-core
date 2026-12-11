@@ -1,4 +1,4 @@
-# SLMesh tool plan
+# SLMesh core tool plan
 
 End-to-end overview: [`docs/PROJECT_OVERVIEW.md`](PROJECT_OVERVIEW.md).
 

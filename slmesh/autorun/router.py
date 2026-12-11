@@ -150,6 +150,33 @@ def keep_threshold(confs: Sequence[float | None], correct: Sequence[bool], targe
     return None
 
 
+class SecondCheckRouter:
+    """The topic models first. A request they give to a specialist goes there at once; every other one is shown to a small LLM,
+    which may still name a specialist. A server error or any other reply keeps it on `default`."""
+    kind = "second-check"
+
+    def __init__(self, first: FallbackRouter, backend: Backend, model: str, about: Mapping[str, str], default_also: str = ""):
+        self.first_router, self.backend, self.model = first, backend, model
+        self.default, self.names = first.default, [*about, first.default]
+        rest = f"anything else, including {default_also}" if default_also else "anything else"
+        self.system = "\n".join(["You sort messages for a help desk. Reply with exactly one word.",
+                                 *(f"{n} = about {a.strip().rstrip('.')}." for n, a in about.items()),
+                                 f"{self.default} = {rest.rstrip('.')}."])
+
+    def pick(self, text: str, first_conf: float | None) -> str:
+        hit = self.first_router.topic_hit(text)
+        if hit:
+            return hit
+        if len(text) > 2000:
+            text = text[:1500] + " ... " + text[-500:]
+        messages = [{"role": "system", "content": self.system}, {"role": "user", "content": f"Message: {text}\nOne word:"}]
+        try:
+            reply = self.backend.chat(self.model, messages, temperature=0.0, max_tokens=5).text
+        except BackendError:
+            return self.default
+        return parse_node(reply.lower(), self.names) or self.default
+
+
 def first_pass(mesh, name: str | None, text: str):
     if name is None:
         return None

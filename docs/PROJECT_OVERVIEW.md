@@ -1,4 +1,4 @@
-# SLMesh: project overview (end to end)
+# SLMesh core: project overview (end to end)
 
 What SLMesh is, what has been built and tested, what we learned, and what comes next. Last updated 2026-11-22.
 Details live in three other files: the full experiment log [`research/PLAN.md`](../research/PLAN.md), the short research plan
