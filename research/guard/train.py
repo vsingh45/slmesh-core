@@ -52,6 +52,8 @@ def main() -> None:
     ap.add_argument("--lr", type=float, default=5e-4)
     ap.add_argument("--limit", type=int, help="use only this many rows (to try the script)")
     ap.add_argument("--version", default="guard-deberta-1", help="the model_version the service will report")
+    ap.add_argument("--licensed-only", action="store_true", help="leave out the dataset with no stated licence")
+    ap.add_argument("--injected", type=int, default=0, help="add this many attacks-hidden-in-a-passage examples (synthetic)")
     ap.add_argument("--extra", action="append", default=[], metavar="FILE",
                     help="your own examples (.csv/.jsonl: text,label). Half train the model; the other half is written to "
                          "OUT/your-data-test.jsonl so evaluate.py can score it fairly")
@@ -65,7 +67,7 @@ def main() -> None:
     random.seed(SEED)
     torch.manual_seed(SEED)
     device = "cuda" if torch.cuda.is_available() else "mps" if torch.backends.mps.is_available() else "cpu"
-    rows = data.training_rows()
+    rows = data.training_rows(licensed_only=a.licensed_only, injected=a.injected)
     own_test = []
     for path in a.extra:
         mine, held = data.split_in_half(data.read_labelled(path))

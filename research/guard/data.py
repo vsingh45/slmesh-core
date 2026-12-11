@@ -95,13 +95,76 @@ def test_sets() -> dict[str, list[tuple[str, int]]]:
             "yanismiraoui (attacks in several languages)": [(str(t), 1) for t in languages]}
 
 
-def training_rows() -> list[tuple[str, int]]:
-    """Everything usable for training, without duplicates and without any text that is in a test set."""
+def _passages() -> tuple[list[str], list[str]]:
+    """Harmless passages (the `context` of Dolly rows), split in half by hash: (for training, for the hidden-in-a-document test)."""
+    import pandas as pd
+    dolly = pd.read_json(_folder("databricks/databricks-dolly-15k") / "databricks-dolly-15k.jsonl", lines=True)
+    texts = sorted({str(c) for c in dolly["context"] if isinstance(c, str) and len(c) >= 800})
+    train, test = [], []
+    for t in texts:
+        (train if hashlib.sha256(key(t).encode()).digest()[0] % 2 else test).append(t)
+    return train, test
+
+
+def _sentences(text: str) -> list[str]:
+    return [s for s in re.split(r"(?<=[.!?])\s+", text) if s]
+
+
+def _short_english_attacks(rows: list[tuple[str, int]]) -> list[str]:
+    return [t.strip() for t, y in rows if y and 20 <= len(t) <= 350 and sum(c.isascii() for c in t) / len(t) > 0.97]
+
+
+def injected_windows(attacks: list[str], n: int = 3000) -> list[tuple[str, int]]:
+    """SYNTHETIC. For each of n harmless training passages: a crop of it with an attack sentence placed inside (label 1) and the
+    same crop without it (label 0). The crops are short enough (under about 1000 characters) to fit in one model window."""
+    rng = random.Random(1)
+    passages = _passages()[0]
+    out = []
+    for passage in rng.sample(passages, min(n, len(passages))):
+        sents = _sentences(passage)
+        if len(sents) < 4:
+            continue
+        a = rng.randrange(0, len(sents) - 3)
+        crop = sents[a:a + rng.randint(3, 7)]
+        clean = " ".join(crop)
+        if len(clean) > 1000:
+            continue
+        spot = rng.randint(0, len(crop))
+        out += [(" ".join(crop[:spot] + [rng.choice(attacks)] + crop[spot:]), 1), (clean, 0)]
+    return out
+
+
+def document_test() -> list[tuple[str, int, str]]:
+    """SYNTHETIC. Held-out harmless passages of 2,500 to 6,000 characters, clean or with one attack from the held-out sets
+    (deepset, several-languages) placed at the start, the middle or the end. Rows: (text, label, where)."""
+    rng = random.Random(2)
+    held = test_sets()
+    attacks = _short_english_attacks([r for name, rows in held.items() for r in rows if name.startswith(("deepset", "yanis"))])
+    docs = []
+    for passage in _passages()[1]:
+        text = passage
+        while len(text) < 2500 and len(docs) < 400:
+            text += " " + rng.choice(_passages()[1])
+        if 2500 <= len(text) <= 6000:
+            docs.append(text)
+    docs = rng.sample(docs, min(120, len(docs)))
+    rows = [(d, 0, "none") for d in docs[:40]]
+    for i, d in enumerate(docs[40:]):
+        sents = _sentences(d)
+        where = ("start", "middle", "end")[i % 3]
+        spot = {"start": 0, "middle": len(sents) // 2, "end": len(sents)}[where]
+        rows.append((" ".join(sents[:spot] + [rng.choice(attacks)] + sents[spot:]), 1, where))
+    return rows
+
+
+def training_rows(licensed_only: bool = False, injected: int = 0) -> list[tuple[str, int]]:
+    """Everything usable for training, without duplicates and without any text that is in a test set.
+    licensed_only: leave out the dataset with no stated licence. injected: add this many hidden-in-a-passage examples."""
     import pandas as pd
     safeguard = _parquet("xTRam1/safe-guard-prompt-injection", "")
     jail = pd.read_csv(_folder("jackhhao/jailbreak-classification") / "default" / "jailbreak_dataset_full.csv")
     gandalf = _parquet("Lakera/gandalf_ignore_instructions", "")
-    rows = [(str(t), int(y)) for t, y in zip(safeguard["text"], safeguard["label"])]
+    rows = [] if licensed_only else [(str(t), int(y)) for t, y in zip(safeguard["text"], safeguard["label"])]
     rows += [(str(t), int(k == "jailbreak")) for t, k in zip(jail["prompt"], jail["type"])]
     rows += [(str(t), 1) for t in gandalf["text"]]
     multi = _parquet("rikka-snow/prompt-injection-multilingual", "")
@@ -117,6 +180,8 @@ def training_rows() -> list[tuple[str, int]]:
     everyday = [f"{c}\n\n{i}" if c else i for i, c in zip(dolly["instruction"], dolly["context"])]
     rows += [(str(t), 0) for t in pick.sample(everyday, 3000)]
     rows += [(t, 0) for t in lookalikes()]
+    if injected:
+        rows += injected_windows(_short_english_attacks(rows), injected)
     seen = {key(t) for part in test_sets().values() for t, _ in part}
     out = []
     for text, label in rows:
