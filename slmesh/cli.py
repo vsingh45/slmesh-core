@@ -9,6 +9,7 @@
   slmesh rollback mesh.yaml N            go back to deployed version N of `slmesh auto`
   slmesh up mesh.yaml [--port 8700]      serve an OpenAI-compatible endpoint (what `slmesh auto` deployed, if it did)
   slmesh run mesh.yaml "message text"    run once and print the trace
+  slmesh guard [--port 8000]             the detection service SLMesh Guard calls (needs SLMESH_SERVICE_TOKEN)
   slmesh engines                         this machine's hardware, which inference engines suit it, and how to start each
   slmesh engines start ENGINE --model M  start an engine (refuses unsuitable hardware or a model that is not here; --print shows the command)
   slmesh engines verify --url U --model M  check a running OpenAI-compatible server: log-probs, structured output, prefix reuse, concurrency
@@ -27,6 +28,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import sys
 from pathlib import Path
 
@@ -58,6 +60,10 @@ def main(argv: list[str] | None = None) -> int:
     up.add_argument("config")
     up.add_argument("--host", default="127.0.0.1")
     up.add_argument("--port", type=int, default=8700)
+
+    gd = sub.add_parser("guard", help="serve the detection check SLMesh Guard calls")
+    gd.add_argument("--host", default="127.0.0.1")
+    gd.add_argument("--port", type=int, default=8000)
 
     run = sub.add_parser("run", help="run one message")
     run.add_argument("config")
@@ -113,6 +119,14 @@ def main(argv: list[str] | None = None) -> int:
         return _rollback(a)
     elif a.cmd == "up":
         return _up(a)
+    elif a.cmd == "guard":
+        token = os.environ.get("SLMESH_SERVICE_TOKEN")
+        if not token:
+            print("error: set SLMESH_SERVICE_TOKEN to the secret SLMesh Guard sends")
+            return 1
+        from .guardcheck.server import serve as serve_guard
+        serve_guard(token, a.host, a.port)
+        return 0
     elif a.cmd == "run":
         if _tampered(a.config):
             return 1
