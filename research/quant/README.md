@@ -42,3 +42,10 @@ difference's 95% bootstrap interval above zero; otherwise 4-bit. One run per cel
 8-bit is right on 111 more (5.5 points), against 60 needed. Among the 179 questions where they differ, 8-bit is right on 145 (the 95% interval of
 the difference, from a normal approximation, is about 111 +/- 26, so it excludes zero). Rule met: 8-bit is Cisco's default for security. Memory 8.8 GB vs 5.2 GB;
 time per answer about 2.0 s for both. The prompt is a plain one, not the mesh's own, so absolute scores are lower than in the mesh.
+
+### Amendment before the finance and software-asset runs (2026-12-11)
+
+The mesh's own prompts use a shortlist step that this script does not have, so finance (77 Banking77 intents) and software assets
+(12 licence classes) use one plain prompt that lists every label, the same for all four copies (Qwen and Cisco, 4-bit and 8-bit). The first
+300 items of finance_p31 and sam_p31 are used. An answer counts as right if the label it names (longest label found in the reply) equals
+the true one. Rule as stated above, per model; Cisco's default is decided on security, so these two domains are reported, not decided on.

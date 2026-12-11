@@ -16,6 +16,8 @@ def run(model, name, n, items="security_p31"):
     import mlx.core as mx
     from mlx_lm import generate, load
     rows = C.items(items)[:n]
+    domain = items.split("_")[0]
+    labels = sorted({r["label"] for r in C.pools(domain)[0]}) if domain in ("finance", "sam") else None
     m, tok = load(model)
     path = OUT / f"{name}.jsonl"
     OUT.mkdir(exist_ok=True)
@@ -24,11 +26,18 @@ def run(model, name, n, items="security_p31"):
         for i, r in enumerate(rows):
             if r["id"] in done:
                 continue
-            prompt = tok.apply_chat_template([{"role": "user", "content": ASK + r["text"]}], add_generation_prompt=True, tokenize=False)
+            ask = ASK if labels is None else (f"Choose the one label that fits this text best. Labels: {', '.join(labels)}.\n"
+                                              "Reply with only the label, exactly as written.\n\n")
+            prompt = tok.apply_chat_template([{"role": "user", "content": ask + r["text"]}], add_generation_prompt=True, tokenize=False)
             t = time.perf_counter()
             text = generate(m, tok, prompt=prompt, max_tokens=24, verbose=False)
-            hit = re.search(r"CWE-\d+", text)
-            f.write(json.dumps({"id": r["id"], "label": r["label"], "answer": hit.group(0) if hit else text.strip()[:30],
+            hit = re.search(r"CWE-\d+", text) if labels is None else None
+            if labels is not None:
+                found = [l for l in sorted(labels, key=len, reverse=True) if l.lower() in text.lower()]
+                answer = found[0] if found else text.strip()[:30]
+            else:
+                answer = hit.group(0) if hit else text.strip()[:30]
+            f.write(json.dumps({"id": r["id"], "label": r["label"], "answer": answer,
                                 "ms": (time.perf_counter() - t) * 1000}) + "\n")
             f.flush()
             if i % 50 == 0:
