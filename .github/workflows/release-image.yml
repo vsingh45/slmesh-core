@@ -1,0 +1,79 @@
+# When you push a tag like v0.1.0: run the tests, fetch the detector weights from a private Hugging Face repo, check they are the
+# files that were scored, build the CPU image and push it to ghcr.io/vsingh45/slmesh-core.
+#
+# One-time setup (Settings > Secrets and variables > Actions):
+#   secret   HF_TOKEN            a Hugging Face token with read access to the weights repo
+#   variable HF_WEIGHTS_REPO     for example your-name/slmesh-guard-injection (private)
+#   variable HF_WEIGHTS_REVISION the commit printed by `python research/guard/weights.py upload`
+name: release-image
+
+on:
+  push:
+    tags: ["v*"]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install -e ".[dev,train]"
+      - run: pytest -q
+
+  image:
+    needs: test
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    env:
+      IMAGE: ghcr.io/vsingh45/slmesh-core
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Fetch the weights and check them
+        env:
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+          HF_WEIGHTS_REPO: ${{ vars.HF_WEIGHTS_REPO }}
+          HF_WEIGHTS_REVISION: ${{ vars.HF_WEIGHTS_REVISION }}
+        run: |
+          test -n "$HF_WEIGHTS_REPO" && test -n "$HF_WEIGHTS_REVISION" || { echo "set the HF_WEIGHTS_REPO and HF_WEIGHTS_REVISION variables"; exit 1; }
+          pip install huggingface_hub
+          python research/guard/weights.py download "$HF_WEIGHTS_REPO" "$RUNNER_TEMP/model" --revision "$HF_WEIGHTS_REVISION"
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - id: meta
+        uses: docker/metadata-action@v5
+        with:
+          images: ${{ env.IMAGE }}
+          tags: |
+            type=semver,pattern={{version}}
+            type=semver,pattern={{major}}.{{minor}}
+            type=raw,value=latest
+      - uses: docker/build-push-action@v6
+        with:
+          context: .
+          build-contexts: model=${{ runner.temp }}/model
+          platforms: linux/amd64
+          push: true
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+      - name: Smoke test the pushed image offline
+        run: |
+          docker run -d --name core --network none -e SLMESH_SERVICE_TOKEN=ci "${IMAGE}:latest"
+          for i in $(seq 1 60); do
+            [ "$(docker inspect -f '{{.State.Health.Status}}' core)" = healthy ] && exit 0
+            sleep 2
+          done
+          docker logs core
+          exit 1
