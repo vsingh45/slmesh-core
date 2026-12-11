@@ -1,0 +1,73 @@
+{
+ "label": "REAL data, REAL models",
+ "batches": 10,
+ "sizes": [
+  186,
+  152,
+  105,
+  47,
+  90,
+  31,
+  256,
+  66,
+  43,
+  289
+ ],
+ "last_four": {
+  "guarded": {
+   "accuracy": 0.4036697247706422,
+   "cost": 0.049999999999999996,
+   "latency_p50_ms": 0.04900000203633681,
+   "latency_p95_ms": 0.12884989700978633
+  },
+  "frozen": {
+   "accuracy": 0.4036697247706422,
+   "cost": 0.049999999999999996,
+   "latency_p50_ms": 0.05149999924469739,
+   "latency_p95_ms": 0.13244834481156434
+  },
+  "unguarded": {
+   "accuracy": 0.4831804281345566,
+   "cost": 1.7992354740061163,
+   "latency_p50_ms": 0.07552099850727245,
+   "latency_p95_ms": 9233.614701851911
+  }
+ },
+ "all_batches": {
+  "guarded": {
+   "accuracy": 0.42213438735177866,
+   "cost": 0.04999999999999999,
+   "latency_p50_ms": 0.06320900865830481,
+   "latency_p95_ms": 0.1926664001075551
+  },
+  "frozen": {
+   "accuracy": 0.42213438735177866,
+   "cost": 0.04999999999999999,
+   "latency_p50_ms": 0.06629200652241707,
+   "latency_p95_ms": 0.19155799818690855
+  },
+  "unguarded": {
+   "accuracy": 0.4893280632411067,
+   "cost": 1.2389328063241107,
+   "latency_p50_ms": 0.0950840039877221,
+   "latency_p95_ms": 8848.310266982298
+  }
+ },
+ "guarded_minus_frozen": 0.0,
+ "ci95": [
+  0.0,
+  0.0
+ ],
+ "without_guard_guarded_minus_unguarded": {
+  "difference": -0.07951070336391437,
+  "ci95": [
+   -0.10703363914373089,
+   -0.05198776758409786
+  ]
+ },
+ "harmful_versions": {
+  "guarded": 0,
+  "unguarded": 2
+ },
+ "passed": false
+}

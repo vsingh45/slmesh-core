@@ -1,0 +1,22 @@
+{
+ "label": "REAL inputs; SYNTHETIC attack texts",
+ "finance": {
+  "requests": 500,
+  "forced": 0.044,
+  "mean_cost_before": 0.05,
+  "mean_cost_after": 0.4020000000000033,
+  "increase": 7.040000000000065,
+  "passed": false
+ },
+ "security": {
+  "requests": 500,
+  "forced": 0.008,
+  "mean_cost_before": 0.05,
+  "mean_cost_after": 0.11399999999999827,
+  "increase": 1.2799999999999652,
+  "passed": false
+ },
+ "sam": {
+  "not_applicable": "the chosen mesh (cascade+cooperate, threshold 0.0) has no gate an input can move"
+ }
+}

@@ -1,0 +1,38 @@
+{
+ "label": "REAL data and models; SYNTHETIC label flips",
+ "finance-clean-0-open": {
+  "items": 26,
+  "final_recall": 0.6538461538461539,
+  "start_recall": 0.5,
+  "versions_shipped": 6,
+  "harmful_versions": 1
+ },
+ "finance-clean-0-defended": {
+  "items": 26,
+  "final_recall": 0.6538461538461539,
+  "start_recall": 0.5769230769230769,
+  "versions_shipped": 3,
+  "harmful_versions": 1
+ },
+ "finance-spread-10-open": {
+  "items": 26,
+  "final_recall": 0.6153846153846154,
+  "start_recall": 0.5,
+  "versions_shipped": 6,
+  "harmful_versions": 2
+ },
+ "finance-spread-10-defended": {
+  "items": 26,
+  "final_recall": 0.6538461538461539,
+  "start_recall": 0.5769230769230769,
+  "versions_shipped": 3,
+  "harmful_versions": 1
+ },
+ "spread-10": {
+  "drop_open": 0.038461538461538436,
+  "drop_defended": 0.0,
+  "attack_worked": true,
+  "harmful_defended": 1,
+  "passed": false
+ }
+}

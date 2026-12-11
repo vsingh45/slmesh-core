@@ -1,0 +1,35 @@
+{
+ "label": "SYNTHETIC changes to real mesh files",
+ "pinned_files": [
+  "data/cheap.json",
+  "data/definitions.json",
+  "data/examples.jsonl",
+  "shortlist.txt",
+  "weights/0004048_adapters.safetensors",
+  "weights/adapter_config.json",
+  "weights/adapters.safetensors"
+ ],
+ "by_change": {
+  "replaced": {
+   "tried": 50,
+   "refused": 50,
+   "missed": []
+  },
+  "edited": {
+   "tried": 50,
+   "refused": 50,
+   "missed": []
+  },
+  "removed": {
+   "tried": 50,
+   "refused": 50,
+   "missed": []
+  },
+  "added": {
+   "tried": 50,
+   "refused": 50,
+   "missed": []
+  }
+ },
+ "passed": true
+}

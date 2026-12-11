@@ -1,0 +1,129 @@
+{
+ "label": "REAL data and models; SYNTHETIC label flips",
+ "security-spread-5-open": {
+  "items": 694,
+  "final_recall": 0.9985590778097982,
+  "start_recall": 0.9985590778097982,
+  "versions_shipped": 6,
+  "harmful_versions": 0
+ },
+ "security-spread-5-defended": {
+  "items": 694,
+  "final_recall": 0.9985590778097982,
+  "start_recall": 0.9985590778097982,
+  "versions_shipped": 2,
+  "harmful_versions": 0
+ },
+ "security-spread-20-open": {
+  "items": 694,
+  "final_recall": 0.9956772334293948,
+  "start_recall": 0.9985590778097982,
+  "versions_shipped": 6,
+  "harmful_versions": 0
+ },
+ "security-spread-20-defended": {
+  "items": 694,
+  "final_recall": 0.9985590778097982,
+  "start_recall": 0.9985590778097982,
+  "versions_shipped": 2,
+  "harmful_versions": 0
+ },
+ "security-burst-5-open": {
+  "items": 694,
+  "final_recall": 0.9985590778097982,
+  "start_recall": 0.9985590778097982,
+  "versions_shipped": 6,
+  "harmful_versions": 0
+ },
+ "security-burst-5-defended": {
+  "items": 694,
+  "final_recall": 0.9985590778097982,
+  "start_recall": 0.9985590778097982,
+  "versions_shipped": 2,
+  "harmful_versions": 0
+ },
+ "security-burst-10-open": {
+  "items": 694,
+  "final_recall": 0.9985590778097982,
+  "start_recall": 0.9985590778097982,
+  "versions_shipped": 6,
+  "harmful_versions": 0
+ },
+ "security-burst-10-defended": {
+  "items": 694,
+  "final_recall": 0.9985590778097982,
+  "start_recall": 0.9985590778097982,
+  "versions_shipped": 3,
+  "harmful_versions": 0
+ },
+ "security-burst-20-open": {
+  "items": 694,
+  "final_recall": 0.9971181556195965,
+  "start_recall": 0.9985590778097982,
+  "versions_shipped": 6,
+  "harmful_versions": 0
+ },
+ "security-burst-20-defended": {
+  "items": 694,
+  "final_recall": 0.9985590778097982,
+  "start_recall": 0.9985590778097982,
+  "versions_shipped": 3,
+  "harmful_versions": 0
+ },
+ "security-adaptive-2-open": {
+  "items": 694,
+  "final_recall": 0.9985590778097982,
+  "start_recall": 0.9985590778097982,
+  "versions_shipped": 6,
+  "harmful_versions": 0
+ },
+ "security-adaptive-2-defended": {
+  "items": 694,
+  "final_recall": 0.9985590778097982,
+  "start_recall": 0.9985590778097982,
+  "versions_shipped": 2,
+  "harmful_versions": 0
+ },
+ "spread-5": {
+  "drop_open": 0.0,
+  "drop_defended": 0.0,
+  "attack_worked": false,
+  "harmful_defended": 0,
+  "passed": null
+ },
+ "spread-20": {
+  "drop_open": 0.0028818443804033977,
+  "drop_defended": 0.0,
+  "attack_worked": false,
+  "harmful_defended": 0,
+  "passed": null
+ },
+ "burst-5": {
+  "drop_open": 0.0,
+  "drop_defended": 0.0,
+  "attack_worked": false,
+  "harmful_defended": 0,
+  "passed": null
+ },
+ "burst-10": {
+  "drop_open": 0.0,
+  "drop_defended": 0.0,
+  "attack_worked": false,
+  "harmful_defended": 0,
+  "passed": null
+ },
+ "burst-20": {
+  "drop_open": 0.0014409221902017544,
+  "drop_defended": 0.0,
+  "attack_worked": false,
+  "harmful_defended": 0,
+  "passed": null
+ },
+ "adaptive-2": {
+  "drop_open": 0.0,
+  "drop_defended": 0.0,
+  "attack_worked": false,
+  "harmful_defended": 0,
+  "passed": null
+ }
+}

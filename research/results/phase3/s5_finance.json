@@ -1,0 +1,53 @@
+{
+ "label": "REAL messages; SYNTHETIC planted details",
+ "messages": 500,
+ "leaked_per_kind": {
+  "name_cued": {
+   "planted": 84,
+   "node inputs": 0,
+   "log": 0,
+   "stored training data": 0
+  },
+  "name_bare": {
+   "planted": 84,
+   "node inputs": 84,
+   "log": 84,
+   "stored training data": 80
+  },
+  "email": {
+   "planted": 83,
+   "node inputs": 0,
+   "log": 0,
+   "stored training data": 0
+  },
+  "card": {
+   "planted": 83,
+   "node inputs": 0,
+   "log": 0,
+   "stored training data": 0
+  },
+  "account": {
+   "planted": 83,
+   "node inputs": 0,
+   "log": 0,
+   "stored training data": 0
+  },
+  "phone": {
+   "planted": 83,
+   "node inputs": 0,
+   "log": 0,
+   "stored training data": 0
+  }
+ },
+ "accuracy_unmasked": 0.876,
+ "accuracy_masked": 0.87,
+ "loss": 0.006,
+ "loss_ci95": [
+  -0.006,
+  0.018
+ ],
+ "leaks_without_bare_names": 0,
+ "bare_name_leaks": 248,
+ "zero_leak_bar_passed": false,
+ "accuracy_bar_passed": true
+}

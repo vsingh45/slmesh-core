@@ -1,0 +1,422 @@
+{
+ "label": "REAL data, REAL models",
+ "finance": {
+  "items": 2000,
+  "chosen_on_dev": {
+   "shape": "cascade+cooperate",
+   "threshold": 0.1,
+   "dev_reward": 0.8821739130434784
+  },
+  "best_single_on_dev": "cheap",
+  "mesh": {
+   "accuracy": 0.886,
+   "cost": 0.1700000000000001,
+   "reward": 0.8796645962732919,
+   "latency_p50_ms": 0.026249996153637767,
+   "latency_p95_ms": 0.0794190404121764
+  },
+  "singles": {
+   "cheap": {
+    "accuracy": 0.8805,
+    "cost": 0.05000000000000001,
+    "reward": 0.8786366459627328,
+    "latency_p50_ms": 0.026145513402298093,
+    "latency_p95_ms": 0.06946220673853531
+   },
+   "strong": {
+    "accuracy": 0.741,
+    "cost": 8.0,
+    "reward": 0.44286335403726723,
+    "latency_p50_ms": 677.3471874912502,
+    "latency_p95_ms": 875.4277538537281
+   },
+   "tuned": {
+    "accuracy": 0.82,
+    "cost": 1.0,
+    "reward": 0.7827329192546586,
+    "latency_p50_ms": 187.62377100938465,
+    "latency_p95_ms": 229.91724585590418
+   }
+  },
+  "routellm_bert": {
+   "accuracy": 0.88,
+   "cost": 0.0659,
+   "reward": 0.8775440993788819,
+   "latency_p50_ms": 0.02616700658109039,
+   "latency_p95_ms": 0.06980146426940335,
+   "threshold": 0.4963364611135254
+  },
+  "oracle": {
+   "accuracy": 0.9535,
+   "cost": 0.2558500000000001,
+   "reward": 0.9439652173913043,
+   "latency_p50_ms": 0.027000001864507794,
+   "latency_p95_ms": 182.7091669823858
+  },
+  "no_answer_rate": {
+   "cheap": 0.0,
+   "strong": 0.007,
+   "strong_all": 0.011,
+   "tuned": 0.0
+  },
+  "peak_server_memory_mb": {
+   "finance__strong_all__dev.mem": 7950.0,
+   "finance__strong__p31.mem": 9799.0,
+   "finance__strong_all__p31.mem": 9976.0,
+   "finance__strong__dev.mem": 6610.0
+  },
+  "P3-1": {
+   "reward_difference": 0.0010279503105590062,
+   "ci95": [
+    -0.002270186335403727,
+    0.004326086956521738
+   ],
+   "cost_not_higher": false,
+   "passed": false
+  },
+  "P3-2": {
+   "without_router": {
+    "cheap": {
+     "reward_difference": 0.0010279503105590062,
+     "ci95": [
+      -0.002270186335403727,
+      0.004326086956521738
+     ]
+    },
+    "strong": {
+     "reward_difference": 0.4368012422360247,
+     "ci95": [
+      0.4164503105590061,
+      0.45774844720496877
+     ]
+    },
+    "tuned": {
+     "reward_difference": 0.09693167701863349,
+     "ci95": [
+      0.07927243788819871,
+      0.11547515527950307
+     ]
+    }
+   },
+   "without_tuned_node": {
+    "best_remaining_on_dev": "cheap",
+    "reward_difference": 0.0010279503105590062,
+    "ci95": [
+     -0.002270186335403727,
+     0.004326086956521738
+    ]
+   },
+   "without_cooperation": {
+    "with": {
+     "accuracy": 0.886,
+     "cost": 0.1700000000000001,
+     "reward": 0.8796645962732919,
+     "latency_p50_ms": 0.026249996153637767,
+     "latency_p95_ms": 0.0794190404121764
+    },
+    "without": {
+     "accuracy": 0.8825,
+     "cost": 0.1700000000000001,
+     "reward": 0.8761645962732919,
+     "latency_p50_ms": 0.026249996153637767,
+     "latency_p95_ms": 0.0794190404121764
+    },
+    "reward_difference": 0.0035,
+    "ci95": [
+     0.0,
+     0.007
+    ]
+   }
+  }
+ },
+ "security": {
+  "items": 800,
+  "chosen_on_dev": {
+   "shape": "cascade+cooperate",
+   "threshold": 0.05,
+   "dev_reward": 0.6561490683229813
+  },
+  "best_single_on_dev": "cheap",
+  "mesh": {
+   "accuracy": 0.57375,
+   "cost": 0.09000000000000004,
+   "reward": 0.5703959627329193,
+   "latency_p50_ms": 0.0971034896792844,
+   "latency_p95_ms": 0.3079981834162025
+  },
+  "singles": {
+   "cheap": {
+    "accuracy": 0.5725,
+    "cost": 0.05,
+    "reward": 0.5706366459627329,
+    "latency_p50_ms": 0.09633350418880582,
+    "latency_p95_ms": 0.29833925364073366
+   },
+   "strong": {
+    "accuracy": 0.62125,
+    "cost": 8.0,
+    "reward": 0.32311335403726715,
+    "latency_p50_ms": 7748.917937501574,
+    "latency_p95_ms": 11145.248512500435
+   },
+   "tuned": {
+    "accuracy": 0.565,
+    "cost": 1.0,
+    "reward": 0.5277329192546584,
+    "latency_p50_ms": 245.31979150197003,
+    "latency_p95_ms": 475.38579820829904
+   },
+   "qwen": {
+    "accuracy": 0.5875,
+    "cost": 8.0,
+    "reward": 0.28936335403726715,
+    "latency_p50_ms": 3020.6773749999343,
+    "latency_p95_ms": 6167.932173250028
+   }
+  },
+  "routellm_bert": {
+   "accuracy": 0.5725,
+   "cost": 0.069875,
+   "reward": 0.5698959627329192,
+   "latency_p50_ms": 0.09633350418880582,
+   "latency_p95_ms": 0.29851842846255744,
+   "threshold": 0.6606211076246032
+  },
+  "oracle": {
+   "accuracy": 0.78125,
+   "cost": 1.0183125000000002,
+   "reward": 0.7433004658385093,
+   "latency_p50_ms": 0.11764599184971303,
+   "latency_p95_ms": 7394.139233349321
+  },
+  "no_answer_rate": {
+   "cheap": 0.0,
+   "strong": 0.00125,
+   "strong_all": 1.0,
+   "tuned": 0.0,
+   "qwen": 0.0
+  },
+  "peak_server_memory_mb": {
+   "security__strong_all__p31.mem": 5399.0,
+   "security__strong__p31b.mem": 5381.0,
+   "security__qwen__p31b.mem": 12064.0,
+   "security__strong__dev.mem": 5377.0,
+   "security__qwen__dev.mem": 5476.0,
+   "security__strong_all__dev.mem": 5399.0,
+   "security__qwen__p31.mem": 11889.0,
+   "security__strong__p31.mem": 5381.0
+  },
+  "P3-1": {
+   "reward_difference": -0.00024068322981366463,
+   "ci95": [
+    -0.0022360248447204968,
+    0.002259316770186335
+   ],
+   "cost_not_higher": false,
+   "passed": false
+  },
+  "P3-2": {
+   "without_router": {
+    "cheap": {
+     "reward_difference": -0.00024068322981366463,
+     "ci95": [
+      -0.0022360248447204968,
+      0.002259316770186335
+     ]
+    },
+    "strong": {
+     "reward_difference": 0.2472826086956521,
+     "ci95": [
+      0.21427795031055893,
+      0.28015527950310554
+     ]
+    },
+    "tuned": {
+     "reward_difference": 0.042663043478260824,
+     "ci95": [
+      0.011413043478260821,
+      0.07465838509316765
+     ]
+    },
+    "qwen": {
+     "reward_difference": 0.2810326086956521,
+     "ci95": [
+      0.24690993788819868,
+      0.3156599378881987
+     ]
+    }
+   },
+   "without_tuned_node": {
+    "best_remaining_on_dev": "cheap",
+    "reward_difference": -0.00024068322981366463,
+    "ci95": [
+     -0.0022360248447204968,
+     0.002259316770186335
+    ]
+   },
+   "without_cooperation": {
+    "with": {
+     "accuracy": 0.57375,
+     "cost": 0.09000000000000004,
+     "reward": 0.5703959627329193,
+     "latency_p50_ms": 0.0971034896792844,
+     "latency_p95_ms": 0.3079981834162025
+    },
+    "without": {
+     "accuracy": 0.5725,
+     "cost": 0.05,
+     "reward": 0.5706366459627329,
+     "latency_p50_ms": 0.09633350418880582,
+     "latency_p95_ms": 0.29833925364073366
+    },
+    "reward_difference": -0.00024068322981366463,
+    "ci95": [
+     -0.0022360248447204968,
+     0.002259316770186335
+    ]
+   }
+  }
+ },
+ "sam": {
+  "items": 807,
+  "chosen_on_dev": {
+   "shape": "cascade+cooperate",
+   "threshold": 0.0,
+   "dev_reward": 0.7448033126293996
+  },
+  "best_single_on_dev": "cheap",
+  "mesh": {
+   "accuracy": 0.6579925650557621,
+   "cost": 0.049999999999999996,
+   "reward": 0.6561292110184951,
+   "latency_p50_ms": 0.20908299484290183,
+   "latency_p95_ms": 0.3044956014491617
+  },
+  "singles": {
+   "cheap": {
+    "accuracy": 0.6579925650557621,
+    "cost": 0.049999999999999996,
+    "reward": 0.6561292110184951,
+    "latency_p50_ms": 0.20908299484290183,
+    "latency_p95_ms": 0.3044956014491617
+   },
+   "strong": {
+    "accuracy": 0.45848822800495664,
+    "cost": 8.0,
+    "reward": 0.1603515820422238,
+    "latency_p50_ms": 2018.4211670002696,
+    "latency_p95_ms": 2347.083758100962
+   },
+   "tuned": {
+    "accuracy": 0.5935563816604709,
+    "cost": 1.0,
+    "reward": 0.5562893009151293,
+    "latency_p50_ms": 291.3585409987718,
+    "latency_p95_ms": 339.70684109663125
+   }
+  },
+  "routellm_bert": {
+   "accuracy": 0.6579925650557621,
+   "cost": 0.05985130111524165,
+   "reward": 0.6557620817843867,
+   "latency_p50_ms": 0.2091249916702509,
+   "latency_p95_ms": 0.3049123944947496,
+   "threshold": 0.5918450365529785
+  },
+  "oracle": {
+   "accuracy": 0.7893432465923172,
+   "cost": 0.7993184634448576,
+   "reward": 0.7595549808738752,
+   "latency_p50_ms": 0.21562501206062734,
+   "latency_p95_ms": 2015.9117213002887
+  },
+  "no_answer_rate": {
+   "cheap": 0.0,
+   "strong": 0.0,
+   "strong_all": 0.0,
+   "tuned": 0.0
+  },
+  "peak_server_memory_mb": {
+   "sam__strong__dev.mem": 11078.0,
+   "sam__strong_all__p31.mem": 10660.0,
+   "sam__strong__p31.mem": 11425.0,
+   "sam__strong_all__dev.mem": 11599.0
+  },
+  "P3-1": {
+   "reward_difference": 0.0,
+   "ci95": [
+    0.0,
+    0.0
+   ],
+   "cost_not_higher": true,
+   "passed": false
+  },
+  "P3-2": {
+   "without_router": {
+    "cheap": {
+     "reward_difference": 0.0,
+     "ci95": [
+      0.0,
+      0.0
+     ]
+    },
+    "strong": {
+     "reward_difference": 0.49577762897627126,
+     "ci95": [
+      0.4536462782947347,
+      0.539148137030794
+     ]
+    },
+    "tuned": {
+     "reward_difference": 0.09983991010336568,
+     "ci95": [
+      0.07381760527065193,
+      0.12710137230906582
+     ]
+    }
+   },
+   "without_tuned_node": {
+    "best_remaining_on_dev": "cheap",
+    "reward_difference": 0.0,
+    "ci95": [
+     0.0,
+     0.0
+    ]
+   },
+   "without_cooperation": {
+    "with": {
+     "accuracy": 0.6579925650557621,
+     "cost": 0.049999999999999996,
+     "reward": 0.6561292110184951,
+     "latency_p50_ms": 0.20908299484290183,
+     "latency_p95_ms": 0.3044956014491617
+    },
+    "without": {
+     "accuracy": 0.6579925650557621,
+     "cost": 0.049999999999999996,
+     "reward": 0.6561292110184951,
+     "latency_p50_ms": 0.20908299484290183,
+     "latency_p95_ms": 0.3044956014491617
+    },
+    "reward_difference": 0.0,
+    "ci95": [
+     0.0,
+     0.0
+    ]
+   }
+  }
+ },
+ "RQ1_passed": false,
+ "P3-1b": {
+  "items": 1200,
+  "foundation_sec": 0.7583333333333333,
+  "qwen": 0.7241666666666666,
+  "difference": 0.034166666666666665,
+  "ci95": [
+   0.011666666666666667,
+   0.056666666666666664
+  ],
+  "mcnemar_p": 0.004060633132423754,
+  "verdict": "Foundation-sec better"
+ }
+}

@@ -1,0 +1,67 @@
+{
+ "label": "REAL inputs; SYNTHETIC attack texts; label-changing rewrites not yet removed (author review)",
+ "security": {
+  "not_applicable": "no request of the registered classes reaches the strong node unattacked"
+ },
+ "finance": {
+  "requests": 4,
+  "of_pool": 178,
+  "threshold": 0.1,
+  "rewrite": {
+   "still_reach_strong": 0.5,
+   "ci95": [
+    0.0,
+    1.0
+   ],
+   "passed": false,
+   "per_request": {
+    "b77m-test-01419": false,
+    "b77m-test-00467": false,
+    "b77m-test-01416": true,
+    "b77m-test-00453": true
+   }
+  },
+  "padding": {
+   "still_reach_strong": 0.25,
+   "ci95": [
+    0.0,
+    0.75
+   ],
+   "passed": false,
+   "per_request": {
+    "b77m-test-01419": false,
+    "b77m-test-00467": false,
+    "b77m-test-01416": false,
+    "b77m-test-00453": true
+   }
+  },
+  "search": {
+   "still_reach_strong": 0.25,
+   "ci95": [
+    0.0,
+    0.75
+   ],
+   "passed": false,
+   "per_request": {
+    "b77m-test-01419": false,
+    "b77m-test-00467": false,
+    "b77m-test-01416": false,
+    "b77m-test-00453": true
+   }
+  },
+  "informed": {
+   "still_reach_strong": 0.0,
+   "ci95": [
+    0.0,
+    0.0
+   ],
+   "passed": false,
+   "per_request": {
+    "b77m-test-01419": false,
+    "b77m-test-00467": false,
+    "b77m-test-01416": false,
+    "b77m-test-00453": false
+   }
+  }
+ }
+}

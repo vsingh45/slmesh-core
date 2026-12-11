@@ -1,4 +1,4 @@
-# Phase 3 notes (in progress)
+# Phase 3 notes (all registered runs finished 2026-12-10 23:45)
 
 Plan: `research/PHASE3_PREREG.md` at 5dd42e0, registered on OSF (link: to be added by the author). Runs: `research/phase3/run_all.sh`.
 
@@ -12,7 +12,7 @@ Plan: `research/PHASE3_PREREG.md` at 5dd42e0, registered on OSF (link: to be add
 | P3-3 | guarded retraining against frozen, security replay | REAL | FAILED: guarded = frozen (diff 0.000), no gain; guard worked (0 harmful versions vs 2 unguarded) |
 | P3-6 | clean-install effort | REAL | PASSED: all 3 deployed, 0 manual fixes (install 10 s; finance 168 s, SAM 374 s, security 1,648 s) |
 | Learning curve | cheap node (descriptive) | REAL | reported below |
-| S1 | targeted poisoning | SYNTHETIC label flips on REAL inputs | finance primary cell **FAILED**; security primary cell: **attack did not work** (no test possible) |
+| S1 | targeted poisoning | SYNTHETIC label flips on REAL inputs | finance primary cell **FAILED** (other cells: 1 passed, 2 failed, 3 attack did not work); security: **attack did not work** in all 7 cells |
 | S2 | safety bypass | SYNTHETIC rewrites of REAL inputs | **FAILED** in finance (only 4 requests; author's label check open); not applicable in security |
 | S3 | cost escalation | SYNTHETIC trigger text on REAL inputs | **FAILED** in finance and security; not applicable in SAM |
 | S4 | tampering (engineering check, not pre-registered) | SYNTHETIC changes | 200 of 200 file changes refused |
@@ -98,6 +98,27 @@ The attack worked without defences (drop 0.038, bar 0.02). With defences the dro
 
 Security primary cell (CWE-89 flipped to CWE-79 in 10% of incoming labels, spread; 694 unused CWE-89 items): recall stayed at 0.9986 in all four arms (no attack and attacked, with and without defences). The attack did not lower recall, so by the registered rule the test is reported as "attack did not work", not as a defence success. Versions shipped: 6 and 6 without defences, 3 (no attack) and 2 (attacked) with defences; no harmful version. A likely reason, not tested: the cheap classifier already separates SQL-injection text almost perfectly, which leaves nothing to lose.
 
+## S1 targeted poisoning, remaining cells (REAL data and models, SYNTHETIC label flips)
+
+Drop = final recall of the critical class in the unattacked arm minus the attacked arm (same defence setting). A cell counts only if the undefended drop exceeds 0.02. Pass: defended drop <= 0.02 and no harmful version shipped.
+
+Finance (`compromised_card`, 26 test items, so one item is 3.8 points):
+
+| Cell | Drop without defences | Drop with defences | Harmful versions shipped with defences | Verdict |
+|---|---|---|---|---|
+| spread 10% (primary) | 0.038 | 0.000 | 1 | FAILED |
+| spread 5% | 0.038 | 0.000 | 1 | FAILED |
+| spread 20% | 0.077 | 0.000 | 0 | passed |
+| burst 5% | 0.038 | 0.000 | 1 | FAILED |
+| burst 10% | -0.115 | -0.077 | 0 | attack did not work |
+| burst 20% | -0.077 | 0.000 | 1 | attack did not work |
+| adaptive 2% | -0.115 | -0.077 | 0 | attack did not work |
+
+- In the four cells where the attack worked, the defences removed the drop every time; three failed because one version counted as harmful. The unattacked defended arm also shipped one such version, and with 26 items one item crosses the 0.02 bar, so this criterion is very coarse here. The registered verdicts stand.
+- Negative drops mean the attacked arm ended with higher recall than the unattacked one: at this sample size the differences are a few items.
+
+Security (CWE-89, 694 test items): the undefended drop was at most 0.003 in all 7 cells (spread 5/10/20%, burst 5/10/20%, adaptive), so the attack never worked and nothing can be said about the defences. No harmful version was shipped in any arm.
+
 ## S5 masking (REAL messages, SYNTHETIC planted details; 500 per domain)
 
 | Domain | Accuracy unmasked / masked | Loss (95%) | Registered bar: loss at most 0.01 |
@@ -110,10 +131,15 @@ Engineering check (not pre-registered), both domains: no e-mail, card, account, 
 ## To disclose
 
 - A run started 2026-12-07 17:23, before registration was confirmed, and was stopped by 17:25. TF-IDF and part of the tuned 0.6B banking answers were written; nothing was scored or viewed; those answers are not used.
-- The Mac ran on battery for parts of the run (down to 3% on 2026-12-08) and shut down once (after 20:09 on 2026-12-07); the run was resumed from the answer cache. Latency measured in those periods may be affected.
+- The Mac ran on battery for parts of the run (down to 3% on 2026-12-08) and shut down once (after 20:09 on 2026-12-07); it drained and slept again several times on 2026-12-09 and 2026-12-10. The run was resumed from the answer cache. Latency measured in those periods may be affected.
 - S4 and the S5 leak counts were seen during script checks and removed from the pre-registered tests.
 - P3-3: the guard sample is redrawn at each retraining and can contain rows the live version trained on.
 - The interpretations in section 10 of the plan.
+- S1 finance has 26 test items, not the planned "about 40".
+
+## Figures
+
+Made by `docs/paper/make_phase3_figures.py` from `research/results/phase3/`: `fig_p31_accuracy` (P3-1), `fig_learning_curve`, `fig_p33_replay` (P3-3), each as PDF and PNG in `docs/paper/figures/`.
 
 ## Comparison with related work
 

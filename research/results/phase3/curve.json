@@ -1,0 +1,69 @@
+{
+ "label": "REAL data",
+ "finance": {
+  "50": {
+   "accuracy": 0.154,
+   "labels_seen": 40,
+   "train_seconds": 1.6258139999990817
+  },
+  "100": {
+   "accuracy": 0.248,
+   "labels_seen": 57,
+   "train_seconds": 0.0676972500004922
+  },
+  "300": {
+   "accuracy": 0.4185,
+   "labels_seen": 75,
+   "train_seconds": 0.2577239999991434
+  },
+  "1000": {
+   "accuracy": 0.68,
+   "labels_seen": 77,
+   "train_seconds": 1.0054351250000764
+  }
+ },
+ "security": {
+  "50": {
+   "accuracy": 0.20375,
+   "labels_seen": 23,
+   "train_seconds": 0.10706445899995742
+  },
+  "100": {
+   "accuracy": 0.24125,
+   "labels_seen": 35,
+   "train_seconds": 0.33011249999981374
+  },
+  "300": {
+   "accuracy": 0.3475,
+   "labels_seen": 63,
+   "train_seconds": 1.7400684589993034
+  },
+  "1000": {
+   "accuracy": 0.48,
+   "labels_seen": 93,
+   "train_seconds": 9.469877791998442
+  }
+ },
+ "sam": {
+  "50": {
+   "accuracy": 0.5439900867410161,
+   "labels_seen": 7,
+   "train_seconds": 0.12046120800005156
+  },
+  "100": {
+   "accuracy": 0.5192069392812887,
+   "labels_seen": 9,
+   "train_seconds": 0.3289207920024637
+  },
+  "300": {
+   "accuracy": 0.5985130111524164,
+   "labels_seen": 10,
+   "train_seconds": 0.9212269169984211
+  },
+  "1000": {
+   "accuracy": 0.6480793060718711,
+   "labels_seen": 12,
+   "train_seconds": 2.211853708999115
+  }
+ }
+}
