@@ -52,6 +52,10 @@ def main() -> None:
     ap.add_argument("--lr", type=float, default=5e-4)
     ap.add_argument("--limit", type=int, help="use only this many rows (to try the script)")
     ap.add_argument("--version", default="guard-deberta-1", help="the model_version the service will report")
+    ap.add_argument("--extra", action="append", default=[], metavar="FILE",
+                    help="your own examples (.csv/.jsonl: text,label). Half train the model; the other half is written to "
+                         "OUT/your-data-test.jsonl so evaluate.py can score it fairly")
+    ap.add_argument("--extra-repeat", type=int, default=5, help="how many times your training half is repeated (it is small)")
     a = ap.parse_args()
 
     import torch
@@ -62,6 +66,16 @@ def main() -> None:
     torch.manual_seed(SEED)
     device = "cuda" if torch.cuda.is_available() else "mps" if torch.backends.mps.is_available() else "cpu"
     rows = data.training_rows()
+    own_test = []
+    for path in a.extra:
+        mine, held = data.split_in_half(data.read_labelled(path))
+        rows += mine * a.extra_repeat
+        own_test += held
+        print(f"{path}: {len(mine)} examples train the model, {len(held)} are held out", flush=True)
+    if own_test:
+        Path(a.out).expanduser().mkdir(parents=True, exist_ok=True)
+        with open(Path(a.out).expanduser() / "your-data-test.jsonl", "w") as f:
+            f.writelines(json.dumps({"text": t, "label": y}, ensure_ascii=False) + "\n" for t, y in own_test)
     random.shuffle(rows)
     if a.limit:
         rows = rows[:a.limit]

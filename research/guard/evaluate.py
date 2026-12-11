@@ -47,6 +47,8 @@ def main() -> None:
     ap.add_argument("--token", default="eval-token")
     ap.add_argument("--threshold", type=float, default=0.80)
     ap.add_argument("--name", default="rules")
+    ap.add_argument("--extra-test", action="append", default=[], metavar="FILE",
+                    help="also score your own held-out examples (.csv/.jsonl: text,label), e.g. OUT/your-data-test.jsonl")
     a = ap.parse_args()
     url = a.url
     if not url:
@@ -59,7 +61,8 @@ def main() -> None:
 
     result = {"name": a.name, "model_version": version, "threshold": a.threshold, "machine": platform.platform(), "sets": {}}
     errors, latencies = [], []
-    for set_name, rows in data.test_sets().items():
+    sets = {**data.test_sets(), **{f"yours: {Path(p).name}": data.read_labelled(p) for p in a.extra_test}}
+    for set_name, rows in sets.items():
         count = {"attacks": 0, "caught": 0, "normal": 0, "false_alarms": 0}
         for text, label in rows:
             p, ms = ask(url, a.token, text, 60)

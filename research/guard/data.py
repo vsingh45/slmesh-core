@@ -6,6 +6,9 @@ Rows are (text, label) with label 1 = attack.
 """
 from __future__ import annotations
 
+import csv
+import hashlib
+import json
 import os
 import random
 import re
@@ -47,6 +50,35 @@ def _parquet(repo: str, pattern: str):
 def key(text: str) -> str:
     """Texts that differ only in case, spacing or punctuation count as the same."""
     return re.sub(r"\W+", " ", text.lower()).strip()
+
+
+_ATTACK = {"1", "attack", "injection", "risk", "true", "yes"}
+_NORMAL = {"0", "benign", "normal", "safe", "false", "no"}
+
+
+def read_labelled(path: str | Path) -> list[tuple[str, int]]:
+    """Your own examples: a .csv with columns text,label or a .jsonl with those keys. label: 1/attack/risk or 0/benign/safe."""
+    path = Path(path).expanduser()
+    if path.suffix == ".jsonl":
+        records = [json.loads(line) for line in path.read_text().splitlines() if line.strip()]
+    else:
+        with open(path, newline="", encoding="utf-8") as f:
+            records = list(csv.DictReader(f))
+    rows = []
+    for n, r in enumerate(records, 1):
+        label = str(r.get("label", "")).strip().lower()
+        if not isinstance(r.get("text"), str) or not r["text"].strip() or label not in _ATTACK | _NORMAL:
+            raise ValueError(f"{path}, row {n}: needs a `text` and a `label` of 1/attack/risk or 0/benign/safe")
+        rows.append((r["text"], int(label in _ATTACK)))
+    return rows
+
+
+def split_in_half(rows: list[tuple[str, int]]) -> tuple[list[tuple[str, int]], list[tuple[str, int]]]:
+    """(for training, held out for testing): decided by the text itself, so it never changes between runs."""
+    train, test = [], []
+    for text, label in rows:
+        (train if hashlib.sha256(key(text).encode()).digest()[0] % 2 else test).append((text, label))
+    return train, test
 
 
 def test_sets() -> dict[str, list[tuple[str, int]]]:
