@@ -1,5 +1,10 @@
 # SLMesh core
 
+> **Where things live.** The mesh study (Phases 1 to 3: routing, cascades, guarded retraining; blocks L1 to L18, M1, M2, P2, P3, S1 to S5) is a
+> frozen record in the repository `slmesh-mesh-study`, at tag `mesh-phase3-final`. This repository continues as the detection service for
+> SLMesh Guard (`POST /v1/guard/check`, the DeBERTa detector, `slmesh adapt`). Mesh code stays here for now; the guard service itself uses
+> only `slmesh/guardcheck/` (self-contained), and `slmesh adapt` imports one mesh module (`slmesh.learn.tune.NearDup`).
+
 **Connect specialist small language models from any vendor into one network. Run it locally, and let it learn from use.**
 
 > Status: pre-alpha (v0.1.0.dev0). The runtime, adapters, rule and bandit routers, server, simulator and experiment harness work and are tested. Real-model runs are not yet verified end-to-end, and the Agent Lightning integration is written but has never been run against Agent Lightning (see Learning below).
