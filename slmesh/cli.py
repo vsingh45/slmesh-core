@@ -14,6 +14,7 @@
   slmesh engines                         this machine's hardware, which inference engines suit it, and how to start each
   slmesh engines start ENGINE --model M  start an engine (refuses unsuitable hardware or a model that is not here; --print shows the command)
   slmesh engines verify --url U --model M  check a running OpenAI-compatible server: log-probs, structured output, prefix reuse, concurrency
+  slmesh adapt mesh.yaml NODE run --data FILE|accept N|rollback|status|serve-command   teach one model your question -> answer examples
   slmesh doctor mesh.yaml [--deep]       check every node's server and model, the trainer's base model and free disk
   slmesh models pull hf:ID|ollama:NAME   download one model: shows the size, checks the disk, asks first (--yes to skip)
   slmesh cards                           list known model cards
@@ -89,6 +90,16 @@ def main(argv: list[str] | None = None) -> int:
     en.add_argument("-c", type=int, default=4, help="verify: concurrent requests")
     en.add_argument("--json", help="verify: also write the results to this file")
 
+    ad = sub.add_parser("adapt", help="teach one model your own question -> answer examples (LoRA); you approve before it is used")
+    ad.add_argument("config")
+    ad.add_argument("node")
+    ad.add_argument("action", choices=["run", "accept", "rollback", "status", "serve-command"])
+    ad.add_argument("version", nargs="?", type=int, help="accept / rollback: the version number (rollback without one uses the untuned model)")
+    ad.add_argument("--data", help="run: your examples, .csv or .jsonl with question and answer columns")
+    ad.add_argument("--dir", help="where versions are kept (default: adapters/ next to the mesh file)")
+    ad.add_argument("--epochs", type=int, default=3)
+    ad.add_argument("--force", action="store_true", help="accept: use a version that scored below the untuned model")
+
     dr = sub.add_parser("doctor", help="check that everything a mesh needs is here (read-only)")
     dr.add_argument("config")
     dr.add_argument("--deep", action="store_true", help="also import the trainer's libraries (slower)")
@@ -162,6 +173,8 @@ def main(argv: list[str] | None = None) -> int:
         print(json.dumps(trace.to_dict(), indent=2))
     elif a.cmd == "engines":
         return _engines_start(a) if a.action == "start" else _engines_verify(a) if a.action == "verify" else _engines()
+    elif a.cmd == "adapt":
+        return _adapt(a)
     elif a.cmd == "doctor":
         return _doctor(a)
     elif a.cmd == "models":
@@ -362,6 +375,36 @@ def _preflight_note(config: str) -> None:
             print("pre-flight found problems (serving anyway; `slmesh doctor` shows everything):\n" + text + "\n")
     except Exception as e:  # a failing check must never stop the server
         print(f"pre-flight check skipped: {e}")
+
+
+def _adapt(a) -> int:
+    from pathlib import Path
+    from . import adapt
+    try:
+        store = adapt.Adapters(a.dir or Path(a.config).resolve().parent / "adapters", a.node)
+        if a.action == "run":
+            if not a.data:
+                print("error: run needs --data FILE (.csv or .jsonl with question and answer columns)")
+                return 2
+            adapt.train_version(adapt.settings_for(a.config, a.node), adapt.read_pairs(a.data), store, epochs=a.epochs)
+        elif a.action == "accept":
+            if a.version is None:
+                print("error: say which version: accept N")
+                return 2
+            print(store.accept(a.version, a.force))
+        elif a.action == "rollback":
+            print(store.rollback(a.version))
+        elif a.action == "serve-command":
+            print(" ".join(adapt.serve_command(adapt.settings_for(a.config, a.node), store.adapter_path())))
+        else:
+            print(f"{a.node}: active version {store.active()}; versions {store.versions()}")
+            for n in store.versions():
+                r = store.report(n)
+                print(f"  v{n}: similarity {r['f1_before']:.3f} -> {r['f1_after']:.3f} on {r['held_out']} held-out ({r['train']} trained)")
+    except (ValueError, RuntimeError, OSError) as e:
+        print(f"error: {e}")
+        return 1
+    return 0
 
 
 def _engines() -> int:

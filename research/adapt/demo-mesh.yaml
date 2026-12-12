@@ -1,0 +1,6 @@
+name: adapt-demo
+adapt:
+  security: {model: /Users/vivekkumarsingh/slmesh-work/quant/cisco-8bit, python: /Users/vivekkumarsingh/slmesh-work/venv-peft/bin/python,
+             system: "You are a security analyst. Answer with the CWE id only.", max_tokens: 16}
+  general:  {model: /Users/vivekkumarsingh/slmesh-work/quant/qwen-8bit, python: /Users/vivekkumarsingh/slmesh-work/venv-peft/bin/python,
+             system: "Name the banking intent of the customer message. Answer with the intent label only.", max_tokens: 16}
