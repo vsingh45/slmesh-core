@@ -1,0 +1,607 @@
+{
+ "summary": {
+  "held_out": 74,
+  "id_correct_untuned": 50,
+  "id_correct_tuned": 41,
+  "exact_untuned": 32,
+  "exact_tuned": 41,
+  "extra_text_untuned": 34,
+  "extra_text_tuned": 1,
+  "right_to_wrong": 18,
+  "wrong_to_right": 9
+ },
+ "rows": [
+  {
+   "question": "there is a possible out of bounds read due to a missing bounds check. This could lead to local information disclosure with no additional execution privileges needed. User interaction is not needed for exploitation.",
+   "reference": "CWE-125",
+   "untuned": "CWE-125: Out-of-bounds Read",
+   "tuned": "CWE-125",
+   "untuned_id": "CWE-125",
+   "tuned_id": "CWE-125"
+  },
+  {
+   "question": "An issue was discovered jmarsden/jsonij thru 0.5.2 allows attackers to cause a denial of service or other unspecified impacts via crafted object that uses cyclic dependencies.",
+   "reference": "CWE-787",
+   "untuned": "CWE-415: Double Free",
+   "tuned": "CWE-362",
+   "untuned_id": "CWE-415",
+   "tuned_id": "CWE-362"
+  },
+  {
+   "question": "A remote authenticated server-side request forgery (ssrf) vulnerability was discovered in Aruba ClearPass Policy Manager version(s): 6.10.4 and below, 6.9.9 and below, 6.8.9-HF2 and below, 6.7.x and below. Aruba has released updates to ClearPass Policy Manage that address this security vulnerability.",
+   "reference": "CWE-918",
+   "untuned": "CWE-918: Server-Side Request Forgery (SSRF)",
+   "tuned": "CWE-611",
+   "untuned_id": "CWE-918",
+   "tuned_id": "CWE-611"
+  },
+  {
+   "question": "D-Link DIR-823G A1V1.0.2B05 was discovered to contain a buffer overflow via the Mac parameter in the SetParentsControlInfo function. This vulnerability allows attackers to cause a Denial of Service (DoS) via a crafted input.",
+   "reference": "CWE-120",
+   "untuned": "CWE-120",
+   "tuned": "CWE-787",
+   "untuned_id": "CWE-120",
+   "tuned_id": "CWE-787"
+  },
+  {
+   "question": "Open Redirect in GitHub repository go-gitea/gitea prior to 1.19.4.",
+   "reference": "CWE-601",
+   "untuned": "CWE-601: URL Redirection to Untrusted Site ('Open Redirect')",
+   "tuned": "CWE-287",
+   "untuned_id": "CWE-601",
+   "tuned_id": "CWE-287"
+  },
+  {
+   "question": "An issue was discovered in yasm version 1.3.0. There is a use-after-free in pp_getline() in modules/preprocs/nasm/nasm-pp.c.",
+   "reference": "CWE-416",
+   "untuned": "CWE-416: Use After Free",
+   "tuned": "CWE-401",
+   "untuned_id": "CWE-416",
+   "tuned_id": "CWE-401"
+  },
+  {
+   "question": "In Tenda G3 US_G3V3.0br_V15.11.0.6(7663)_EN_TDE, in httpd binary, the addDhcpRule function has a buffer overflow caused by sscanf.",
+   "reference": "CWE-120",
+   "untuned": "CWE-120",
+   "tuned": "CWE-787",
+   "untuned_id": "CWE-120",
+   "tuned_id": "CWE-787"
+  },
+  {
+   "question": "TOTOLINK X2000R Gh v1.0.0-B20230221.0948.web was discovered to contain a stack overflow via the function formIPv6Addr.",
+   "reference": "CWE-787",
+   "untuned": "CWE-121",
+   "tuned": "CWE-787",
+   "untuned_id": "CWE-121",
+   "tuned_id": "CWE-787"
+  },
+  {
+   "question": "In NanoMQ v0.15.0-0, Heap overflow occurs in read_byte function of mqtt_code.c.",
+   "reference": "CWE-787",
+   "untuned": "CWE-122: Heap-based Buffer Overflow",
+   "tuned": "CWE-787",
+   "untuned_id": "CWE-122",
+   "tuned_id": "CWE-787"
+  },
+  {
+   "question": "Pexip Infinity Connect before 1.8.0 mishandles TLS certificate validation. The allow list is not properly checked.",
+   "reference": "CWE-295",
+   "untuned": "CWE-295: Improper Certificate Validation",
+   "tuned": "CWE-287",
+   "untuned_id": "CWE-295",
+   "tuned_id": "CWE-287"
+  },
+  {
+   "question": "ThingsBoard 3.4.1 could allow a remote attacker to gain elevated privileges because hard-coded service credentials (usable for privilege escalation) are stored in an insecure format. (To read this stored data, the attacker needs access to the application server or its source code.)",
+   "reference": "CWE-798",
+   "untuned": "CWE-798: Use of Hard-coded Credentials",
+   "tuned": "CWE-287",
+   "untuned_id": "CWE-798",
+   "tuned_id": "CWE-287"
+  },
+  {
+   "question": "LDAP Account Manager (LAM) is a webfrontend for managing entries (e.g. users, groups, DHCP settings) stored in an LDAP directory. In versions prior to 8.0 the tmp directory, which is accessible by /lam/tmp/, allows interpretation of .php (and .php5/.php4/.phpt/etc) files. An attacker capable of writing files under www-data privileges can write a web-shell into this directory, and gain a Code Execution on the host. This issue has been fixed in version 8.0. Users unable to upgrade should disallow executing PHP scripts in (/var/lib/ldap-account-manager/)tmp directory.",
+   "reference": "CWE-863",
+   "untuned": "CWE-434: Unrestricted Upload of File with Dangerous Type",
+   "tuned": "CWE-77",
+   "untuned_id": "CWE-434",
+   "tuned_id": "CWE-77"
+  },
+  {
+   "question": "Relative Path Traversal vulnerability in ABB Zenon 8.20 allows the user to access files on the Zenon system and user also can add own log messages and e.g., flood the log entries. An attacker who successfully exploit the vulnerability could access the Zenon runtime activities such as the start and stop of various activity and the last error code etc.",
+   "reference": "CWE-22",
+   "untuned": "CWE-23",
+   "tuned": "CWE-22",
+   "untuned_id": "CWE-23",
+   "tuned_id": "CWE-22"
+  },
+  {
+   "question": "Out-of-bounds read in some Intel(R) RealSense(TM) ID software for Intel(R) RealSense(TM) 450 FA in version 0.25.0 may allow an authenticated user to potentially enable information disclosure via local access.",
+   "reference": "CWE-125",
+   "untuned": "CWE-125",
+   "tuned": "CWE-125",
+   "untuned_id": "CWE-125",
+   "tuned_id": "CWE-125"
+  },
+  {
+   "question": "An Improper Neutralization of Special Elements vulnerability in Juniper Networks Junos OS Evolved commands allows a local, authenticated attacker with low privileges to escalate their privileges to 'root' leading to a full compromise of the system. The Junos OS Evolved CLI doesn't properly handle command options in some cases, allowing users which execute specific CLI commands with a crafted set of parameters to escalate their privileges to root on shell level. This issue affects Junos OS Evolved: * All version before 20.4R3-S6-EVO, * 21.2-EVO versions before 21.2R3-S4-EVO, * 21.4-EVO versions before 21.4R3-S6-EVO, * 22.2-EVO versions before 22.2R2-S1-EVO, 22.2R3-EVO, * 22.3-EVO versions before 22.3R2-EVO.",
+   "reference": "CWE-78",
+   "untuned": "CWE-78",
+   "tuned": "CWE-78",
+   "untuned_id": "CWE-78",
+   "tuned_id": "CWE-78"
+  },
+  {
+   "question": "Stored cross-site scripting vulnerability in Quiz And Survey Master versions prior to 7.3.7 allows a remote authenticated attacker to inject an arbitrary script via an website that uses Quiz And Survey Master.",
+   "reference": "CWE-79",
+   "untuned": "CWE-79",
+   "tuned": "CWE-79",
+   "untuned_id": "CWE-79",
+   "tuned_id": "CWE-79"
+  },
+  {
+   "question": "Cloudflow contains a unauthenticated file upload vulnerability, which makes it possible for an attacker to upload malicious files to the CLOUDFLOW PROOFSCOPE built-in storage.",
+   "reference": "CWE-434",
+   "untuned": "CWE-434: Unrestricted Upload of File with Dangerous Type",
+   "tuned": "CWE-362",
+   "untuned_id": "CWE-434",
+   "tuned_id": "CWE-362"
+  },
+  {
+   "question": "Type confusion in V8 in Google Chrome prior to 108.0.5359.94 allowed a remote attacker to potentially exploit heap corruption via a crafted HTML page. (Chromium security severity: High)",
+   "reference": "CWE-843",
+   "untuned": "CWE-843: Access of Resource Using Incompatible Type ('Type Confusion",
+   "tuned": "CWE-362",
+   "untuned_id": "CWE-843",
+   "tuned_id": "CWE-362"
+  },
+  {
+   "question": "A vulnerability has been reported in Voovi Social Networking Script that affects version 1.0 and consists of a SQL injection via update.php in the id parameter. Exploitation of this vulnerability could allow a remote attacker to send a specially crafted SQL query to the server and retrieve all the information stored in the application.",
+   "reference": "CWE-89",
+   "untuned": "CWE-89",
+   "tuned": "CWE-89",
+   "untuned_id": "CWE-89",
+   "tuned_id": "CWE-89"
+  },
+  {
+   "question": "An SQL Injection vulnerability exists in Webtareas 2.4p3 and earlier via the $uq HTTP POST parameter in editapprovalstage.php.",
+   "reference": "CWE-89",
+   "untuned": "CWE-89",
+   "tuned": "CWE-89",
+   "untuned_id": "CWE-89",
+   "tuned_id": "CWE-89"
+  },
+  {
+   "question": "Sensitive information exposure vulnerability in EventType in SecTelephonyProvider prior to SMR Jul-2022 Release 1 allows local attackers with log access permission to get IMSI through device log.",
+   "reference": "CWE-532",
+   "untuned": "CWE-200: Information Exposure",
+   "tuned": "CWE-908",
+   "untuned_id": "CWE-200",
+   "tuned_id": "CWE-908"
+  },
+  {
+   "question": "D-Link DIR-2150 SetSysEmailSettings AccountName Command Injection Remote Code Execution Vulnerability. This vulnerability allows network-adjacent attackers to execute arbitrary code on affected installations of D-Link DIR-2150 routers. Although authentication is required to exploit this vulnerability, the existing authentication mechanism can be bypassed. The specific flaw exists within the SOAP API interface, which listens on TCP port 80 by default. The issue results from the lack of proper validation of a user-supplied string before using it to execute a system call. An attacker can leverage this vulnerability to execute code in the context of root. Was ZDI-CAN-20555.",
+   "reference": "CWE-78",
+   "untuned": "CWE-78",
+   "tuned": "CWE-78",
+   "untuned_id": "CWE-78",
+   "tuned_id": "CWE-78"
+  },
+  {
+   "question": "SEMCMS SHOP v 1.1 is vulnerable to SQL Injection via Ant_Zekou.php.",
+   "reference": "CWE-89",
+   "untuned": "CWE-89",
+   "tuned": "CWE-89",
+   "untuned_id": "CWE-89",
+   "tuned_id": "CWE-89"
+  },
+  {
+   "question": "In the Linux kernel, the following vulnerability has been resolved: drm/msm/dsi: invalid parameter check in msm_dsi_phy_enable The function performs a check on the \"phy\" input parameter, however, it is used before the check. Initialize the \"dev\" variable after the sanity check to avoid a possible NULL pointer dereference. Addresses-Coverity-ID: 1493860 (\"Null pointer dereference\")",
+   "reference": "CWE-476",
+   "untuned": "CWE-476: NULL Pointer Dereference",
+   "tuned": "CWE-401",
+   "untuned_id": "CWE-476",
+   "tuned_id": "CWE-401"
+  },
+  {
+   "question": "In the Linux kernel, the following vulnerability has been resolved: Bluetooth: ISO: Fix UAF on iso_sock_timeout conn->sk maybe have been unlinked/freed while waiting for iso_conn_lock so this checks if the conn->sk is still valid by checking if it part of iso_sk_list.",
+   "reference": "CWE-416",
+   "untuned": "CWE-416: Use After Free",
+   "tuned": "CWE-401",
+   "untuned_id": "CWE-416",
+   "tuned_id": "CWE-401"
+  },
+  {
+   "question": "If a web application sends a WebSocket message concurrently with the WebSocket connection closing when running on Apache Tomcat 8.5.0 to 8.5.75 or Apache Tomcat 9.0.0.M1 to 9.0.20, it is possible that the application will continue to use the socket after it has been closed. The error handling triggered in this case could cause the a pooled object to be placed in the pool twice. This could result in subsequent connections using the same object concurrently which could result in data being returned to the wrong use and/or other errors.",
+   "reference": "CWE-404",
+   "untuned": "CWE-416: Use After Free",
+   "tuned": "CWE-401",
+   "untuned_id": "CWE-416",
+   "tuned_id": "CWE-401"
+  },
+  {
+   "question": "A vulnerability in the HTTP-based client profiling feature of Cisco IOS XE Software for Wireless LAN Controllers (WLCs) could allow an unauthenticated, adjacent attacker to cause a denial of service (DoS) condition on an affected device. This vulnerability is due to insufficient input validation of received traffic. An attacker could exploit this vulnerability by sending crafted traffic through a wireless access point. A successful exploit could allow the attacker to cause CPU utilization to increase, which could result in a DoS condition on an affected device and could cause new wireless client associations to fail. Once the offending traffic stops, the affected system will return to an operational state and new client associations will succeed.",
+   "reference": "CWE-770",
+   "untuned": "CWE-20: Improper Input Validation",
+   "tuned": "CWE-611",
+   "untuned_id": "CWE-20",
+   "tuned_id": "CWE-611"
+  },
+  {
+   "question": "Insufficient data validation in Browser Switcher in Google Chrome prior to 124.0.6367.60 allowed a remote attacker to inject scripts or HTML into a privileged page via a malicious file. (Chromium security severity: Medium)",
+   "reference": "CWE-79",
+   "untuned": "CWE-79",
+   "tuned": "CWE-79",
+   "untuned_id": "CWE-79",
+   "tuned_id": "CWE-79"
+  },
+  {
+   "question": "ywoa v6.1 is vulnerable to SQL Injection via backend/oa/visual/exportExcel.do interface.",
+   "reference": "CWE-89",
+   "untuned": "CWE-89",
+   "tuned": "CWE-89",
+   "untuned_id": "CWE-89",
+   "tuned_id": "CWE-89"
+  },
+  {
+   "question": "In the Linux kernel, the following vulnerability has been resolved: KVM: nSVM: Ignore nCR3[4:0] when loading PDPTEs from memory Ignore nCR3[4:0] when loading PDPTEs from memory for nested SVM, as bits 4:0 of CR3 are ignored when PAE paging is used, and thus VMRUN doesn't enforce 32-byte alignment of nCR3. In the absolute worst case scenario, failure to ignore bits 4:0 can result in an out-of-bounds read, e.g. if the target page is at the end of a memslot, and the VMM isn't using guard pages. Per the APM: The CR3 register points to the base address of the page-directory-pointer table. The page-directory-pointer table is aligned on a 32-byte boundary, with the low 5 address bits 4:0 assumed to be 0. And the SDM's much more explicit: 4:0 Ignored Note, KVM gets this right when loading PDPTRs, it's only the nSVM flow that is broken.",
+   "reference": "CWE-125",
+   "untuned": "CWE-119: Improper Restriction of Operations within the Bounds of a",
+   "tuned": "CWE-125",
+   "untuned_id": "CWE-119",
+   "tuned_id": "CWE-125"
+  },
+  {
+   "question": "Patlite NH-FB v1.46 and below was discovered to contain insufficient firmware validation during the upgrade firmware file upload process. This vulnerability allows authenticated attackers to create and upload their own custom-built firmware and inject malicious code. NOTE: the vendor's position is that this is a design choice, not a vulnerability",
+   "reference": "CWE-345",
+   "untuned": "CWE-829: Inclusion of Functionality from Untrusted Control Sphere",
+   "tuned": "CWE-611",
+   "untuned_id": "CWE-829",
+   "tuned_id": "CWE-611"
+  },
+  {
+   "question": "Online Project Time Management System v1.0 was discovered to contain a SQL injection vulnerability via the id parameter in the function save_employee at /ptms/classes/Users.php.",
+   "reference": "CWE-89",
+   "untuned": "CWE-89",
+   "tuned": "CWE-89",
+   "untuned_id": "CWE-89",
+   "tuned_id": "CWE-89"
+  },
+  {
+   "question": "A cross-site scripting (XSS) vulnerability in Markdown-Nice v1.8.22 allows attackers to execute arbitrary web scripts or HTML via a crafted payload injected into the Community Posting field.",
+   "reference": "CWE-79",
+   "untuned": "CWE-79",
+   "tuned": "CWE-79",
+   "untuned_id": "CWE-79",
+   "tuned_id": "CWE-79"
+  },
+  {
+   "question": "PJSIP is a free and open source multimedia communication library written in C. A denial-of-service vulnerability affects applications on a 32-bit systems that use PJSIP versions 2.12 and prior to play/read invalid WAV files. The vulnerability occurs when reading WAV file data chunks with length greater than 31-bit integers. The vulnerability does not affect 64-bit apps and should not affect apps that only plays trusted WAV files. A patch is available on the `master` branch of the `pjsip/project` GitHub repository. As a workaround, apps can reject a WAV file received from an unknown source or validate the file first.",
+   "reference": "CWE-835",
+   "untuned": "CWE-190: Integer Overflow or Wraparound",
+   "tuned": "CWE----1",
+   "untuned_id": "CWE-190",
+   "tuned_id": null
+  },
+  {
+   "question": "The APDFL.dll contains a memory corruption vulnerability while parsing specially crafted PDF files. This could allow an attacker to execute code in the context of the current process.",
+   "reference": "CWE-787",
+   "untuned": "CWE-787",
+   "tuned": "CWE-787",
+   "untuned_id": "CWE-787",
+   "tuned_id": "CWE-787"
+  },
+  {
+   "question": "The vulnerability allows an authenticated remote attacker to download arbitrary files in all paths of the system under the context of the application OS user (\u201croot\u201d) via a crafted HTTP request.",
+   "reference": "CWE-22",
+   "untuned": "CWE-22: Improper Limitation of a Pathname to a Restricted",
+   "tuned": "CWE-22",
+   "untuned_id": "CWE-22",
+   "tuned_id": "CWE-22"
+  },
+  {
+   "question": "This vulnerability allows remote attackers to traverse paths via file upload on the affected LG LED Assistant.",
+   "reference": "CWE-22",
+   "untuned": "CWE-22: Improper Limitation of a Pathname to a Restricted",
+   "tuned": "CWE-22",
+   "untuned_id": "CWE-22",
+   "tuned_id": "CWE-22"
+  },
+  {
+   "question": "In Bluetooth, there is a possible out of bounds write due to an incorrect bounds check. This could lead to local escalation of privilege with System execution privileges needed. User interaction is not needed for exploitation.Product: AndroidVersions: Android-13Android ID: A-209062898",
+   "reference": "CWE-787",
+   "untuned": "CWE-787",
+   "tuned": "CWE-787",
+   "untuned_id": "CWE-787",
+   "tuned_id": "CWE-787"
+  },
+  {
+   "question": "Cross Site Scripting vulnerability in CMSmadesimple v.2.2.18 allows a local attacker to execute arbitrary code via a crafted script to the extra parameter in the news menu component.",
+   "reference": "CWE-79",
+   "untuned": "CWE-79",
+   "tuned": "CWE-79",
+   "untuned_id": "CWE-79",
+   "tuned_id": "CWE-79"
+  },
+  {
+   "question": "An issue was discovered in Bento4 1.6.0-639. A memory leak exists in AP4_StdcFileByteStream::Create(AP4_FileByteStream*, char const*, AP4_FileByteStream::Mode, AP4_ByteStream*&) in System/StdC/Ap4StdCFileByteStream.cpp.",
+   "reference": "CWE-401",
+   "untuned": "CWE-772: Missing Release of Resource after Effective Lifetime",
+   "tuned": "CWE-401",
+   "untuned_id": "CWE-772",
+   "tuned_id": "CWE-401"
+  },
+  {
+   "question": "A vulnerability was found in D-Link DIR-605L 2.13B01 BETA and classified as critical. This issue affects the function formEasySetupWizard/formEasySetupWizard2 of the file /goform/formEasySetupWizard. The manipulation of the argument curTime leads to buffer overflow. The attack may be initiated remotely. The exploit has been disclosed to the public and may be used.",
+   "reference": "CWE-120",
+   "untuned": "CWE-119",
+   "tuned": "CWE-787",
+   "untuned_id": "CWE-119",
+   "tuned_id": "CWE-787"
+  },
+  {
+   "question": "Uncontrolled search path in some Intel(R) High Level Synthesis Compiler software before version 23.4 may allow an authenticated user to potentially enable escalation of privilege via local access.",
+   "reference": "CWE-427",
+   "untuned": "CWE-426",
+   "tuned": "CWE-125",
+   "untuned_id": "CWE-426",
+   "tuned_id": "CWE-125"
+  },
+  {
+   "question": "A missing permission check in Jenkins Chef Sinatra Plugin 1.20 and earlier allows attackers with Overall/Read permission to have Jenkins send an HTTP request to an attacker-controlled URL and have it parse an XML response.",
+   "reference": "CWE-862",
+   "untuned": "CWE-862: Missing Authorization",
+   "tuned": "CWE-287",
+   "untuned_id": "CWE-862",
+   "tuned_id": "CWE-287"
+  },
+  {
+   "question": "There is a Cross Site Scripting (XSS) vulnerability in the \"theme\" parameter of preview.php in PHPJabbers Callback Widget v1.0.",
+   "reference": "CWE-79",
+   "untuned": "CWE-79",
+   "tuned": "CWE-79",
+   "untuned_id": "CWE-79",
+   "tuned_id": "CWE-79"
+  },
+  {
+   "question": "In nopCommerce 4.50.1, an open redirect vulnerability can be triggered by luring a user to authenticate to a nopCommerce page by clicking on a crafted link.",
+   "reference": "CWE-601",
+   "untuned": "CWE-601: URL Redirection to Untrusted Site ('Open Redirect')",
+   "tuned": "CWE-611",
+   "untuned_id": "CWE-601",
+   "tuned_id": "CWE-611"
+  },
+  {
+   "question": "nopCommerce 4.50.1 is vulnerable to Cross Site Scripting (XSS) via the \"Text\" parameter (forums) when creating a new post, which allows a remote attacker to execute arbitrary JavaScript code at client browser.",
+   "reference": "CWE-79",
+   "untuned": "CWE-79",
+   "tuned": "CWE-79",
+   "untuned_id": "CWE-79",
+   "tuned_id": "CWE-79"
+  },
+  {
+   "question": "Visual Studio Denial of Service Vulnerability",
+   "reference": "CWE-400",
+   "untuned": "CWE-400: Uncontrolled Resource Consumption",
+   "tuned": "CWE-908",
+   "untuned_id": "CWE-400",
+   "tuned_id": "CWE-908"
+  },
+  {
+   "question": "Microsoft Dynamics 365 (on-premises) Cross-site Scripting Vulnerability",
+   "reference": "CWE-79",
+   "untuned": "CWE-79",
+   "tuned": "CWE-79",
+   "untuned_id": "CWE-79",
+   "tuned_id": "CWE-79"
+  },
+  {
+   "question": "An issue was discovered in GitLab EE affecting all versions starting 17.0 to 17.1.6, 17.2 prior to 17.2.4, and 17.3 prior to 17.3.1 allows an attacker to execute arbitrary command in a victim's pipeline through prompt injection.",
+   "reference": "CWE-77",
+   "untuned": "CWE-77",
+   "tuned": "CWE-78",
+   "untuned_id": "CWE-77",
+   "tuned_id": "CWE-78"
+  },
+  {
+   "question": "Server-Side Request Forgery (SSRF) vulnerability in Johnson Controls Metasys could allow an authenticated attacker to inject malicious code into the MUI PDF export feature. This issue affects: Johnson Controls Metasys All 10 versions versions prior to 10.1.5; All 11 versions versions prior to 11.0.2.",
+   "reference": "CWE-918",
+   "untuned": "CWE-918: Server-Side Request Forgery (SSRF)",
+   "tuned": "CWE-611",
+   "untuned_id": "CWE-918",
+   "tuned_id": "CWE-611"
+  },
+  {
+   "question": "A path traversal vulnerability exists in GoAnywhere MFT prior to 7.4.2 which allows attackers to circumvent endpoint-specific permission checks in the GoAnywhere Admin and Web Clients.",
+   "reference": "CWE-22",
+   "untuned": "CWE-22",
+   "tuned": "CWE-22",
+   "untuned_id": "CWE-22",
+   "tuned_id": "CWE-22"
+  },
+  {
+   "question": "Information disclosure in video due to buffer over-read while parsing avi files in Snapdragon Auto, Snapdragon Compute, Snapdragon Consumer IOT, Snapdragon Industrial IOT, Snapdragon Mobile, Snapdragon Wearables",
+   "reference": "CWE-125",
+   "untuned": "CWE-125: Out-of-bounds Read",
+   "tuned": "CWE-125",
+   "untuned_id": "CWE-125",
+   "tuned_id": "CWE-125"
+  },
+  {
+   "question": "The File Manager Pro plugin for WordPress is vulnerable to Cross-Site Request Forgery in all versions up to, and including, 8.3.9. This is due to missing or incorrect nonce validation on the 'mk_file_folder_manager' ajax action. This makes it possible for unauthenticated attackers to upload arbitrary files via a forged request granted they can trick a site administrator into performing an action such as clicking on a link.",
+   "reference": "CWE-352",
+   "untuned": "CWE-352",
+   "tuned": "CWE-352",
+   "untuned_id": "CWE-352",
+   "tuned_id": "CWE-352"
+  },
+  {
+   "question": "Missing Authorization vulnerability in Forcepoint F|One SmartEdge Agent on Windows (bgAutoinstaller service modules) allows Privilege Escalation, Functionality Bypass.This issue affects F|One SmartEdge Agent: before 1.7.0.230330-554.",
+   "reference": "CWE-862",
+   "untuned": "CWE-285: Improper Authorization",
+   "tuned": "CWE-287",
+   "untuned_id": "CWE-285",
+   "tuned_id": "CWE-287"
+  },
+  {
+   "question": "The rad_packet_recv function in radius/packet.c suffers from a memcpy buffer overflow, resulting in an overly-large recvfrom into a fixed buffer that causes a buffer overflow and overwrites arbitrary memory. If the server connects with a malicious client, crafted client requests can remotely trigger this vulnerability.",
+   "reference": "CWE-120",
+   "untuned": "CWE-119",
+   "tuned": "CWE-787",
+   "untuned_id": "CWE-119",
+   "tuned_id": "CWE-787"
+  },
+  {
+   "question": "Buffer Copy without Checking Size of Input ('Classic Buffer Overflow') vulnerability in RTI Connext Professional (Core Libraries) allows Overflow Variables and Tags.This issue affects Connext Professional: from 7.0.0 before 7.3.0.2, from 6.1.0 before 6.1.2.21, from 6.0.0 before 6.0.1.40, from 5.0.0 before 5.3.1.45.",
+   "reference": "CWE-787",
+   "untuned": "CWE-120",
+   "tuned": "CWE-787",
+   "untuned_id": "CWE-120",
+   "tuned_id": "CWE-787"
+  },
+  {
+   "question": "Improper Neutralization of Input During Web Page Generation ('Cross-site Scripting') vulnerability in Lew Ayotte leenk.me leenkme allows Reflected XSS.This issue affects leenk.me: from n/a through <= 2.16.0.",
+   "reference": "CWE-79",
+   "untuned": "CWE-79",
+   "tuned": "CWE-79",
+   "untuned_id": "CWE-79",
+   "tuned_id": "CWE-79"
+  },
+  {
+   "question": "Certain General Electric Renewable Energy products allow attackers to use a code to trigger a reboot into the factory default configuration. This affects iNET and iNET II before 8.3.0, SD before 6.4.7, TD220X before 2.0.16, and TD220MAX before 1.2.6.",
+   "reference": "CWE-400",
+   "untuned": "CWE-285: Improper Authorization",
+   "tuned": "CWE-611",
+   "untuned_id": "CWE-285",
+   "tuned_id": "CWE-611"
+  },
+  {
+   "question": "Buffer overflow in the Address Book of Mobile Device function of Office / Small Office Multifunction Printers and Laser Printers(*) which may allow an attacker on the network segment to trigger the affected product being unresponsive or to execute arbitrary code. *:Satera LBP660C Series/LBP620C Series/MF740C Series/MF640C Series firmware Ver.11.04 and earlier sold in Japan. Color imageCLASS LBP660C Series/LBP 620C Series/X LBP1127C/MF740C Series/MF640C Series/X MF1127C firmware Ver.11.04 and earlier sold in US. i-SENSYS LBP660C Series/LBP620C Series/MF740C Series/MF640C Series, C1127P, C1127iF, C1127i firmware Ver.11.04 and earlier sold in Europe.",
+   "reference": "CWE-787",
+   "untuned": "CWE-119",
+   "tuned": "CWE-787",
+   "untuned_id": "CWE-119",
+   "tuned_id": "CWE-787"
+  },
+  {
+   "question": "An issue was found on TRENDnet TEW-831DR 1.0 601.130.1.1356 devices. The web interface is vulnerable to CSRF. An attacker can change the pre-shared key of the Wi-Fi router if the interface's IP address is known.",
+   "reference": "CWE-352",
+   "untuned": "CWE-352",
+   "tuned": "CWE-352",
+   "untuned_id": "CWE-352",
+   "tuned_id": "CWE-352"
+  },
+  {
+   "question": "A cross-site request forgery (CSRF) vulnerability in Jenkins AppSpider Plugin 1.0.15 and earlier allows attackers to connect to an attacker-specified URL and send an HTTP POST request with a JSON payload consisting of attacker-specified credentials.",
+   "reference": "CWE-352",
+   "untuned": "CWE-352",
+   "tuned": "CWE-352",
+   "untuned_id": "CWE-352",
+   "tuned_id": "CWE-352"
+  },
+  {
+   "question": "XWiki Platform is a generic wiki platform. Starting in version 3.5-milestone-1 and prior to versions 14.4.8, 14.10.4, and 15.0-rc-1, the mail obfuscation configuration was not fully taken into account. While the mail displayed to the end user was obfuscated, the rest response was also containing the mail unobfuscated and users were able to filter and sort on the unobfuscated, allowing them to infer the mail content. The consequence was the possibility to retrieve the email addresses of all users even when obfuscated. This has been patched in XWiki 14.4.8, 14.10.4, and 15.0-rc-1.",
+   "reference": "CWE-668",
+   "untuned": "CWE-215: Information Exposure Through Debug Information",
+   "tuned": "CWE-287",
+   "untuned_id": "CWE-215",
+   "tuned_id": "CWE-287"
+  },
+  {
+   "question": "Code injection in Remote Desktop Manager 2023.3.9.3 and earlier on macOS allows an attacker to execute code via the DYLIB_INSERT_LIBRARIES environment variable.",
+   "reference": "CWE-94",
+   "untuned": "CWE-94",
+   "tuned": "CWE-434",
+   "untuned_id": "CWE-94",
+   "tuned_id": "CWE-434"
+  },
+  {
+   "question": "Arox School ERP Pro v1.0 was discovered to contain multiple arbitrary file upload vulnerabilities via the Add Photo function at photogalleries.inc.php and the import staff excel function at 1finance_master.inc.php.",
+   "reference": "CWE-434",
+   "untuned": "CWE-434",
+   "tuned": "CWE-434",
+   "untuned_id": "CWE-434",
+   "tuned_id": "CWE-434"
+  },
+  {
+   "question": "In the Linux kernel, the following vulnerability has been resolved: net: thunderbolt: fix memory leak in tbnet_open() When tb_ring_alloc_rx() failed in tbnet_open(), ida that allocated in tb_xdomain_alloc_out_hopid() is not released. Add tb_xdomain_release_out_hopid() to the error path to release ida.",
+   "reference": "CWE-401",
+   "untuned": "CWE-772: Missing Release of Resource after Effective Lifetime",
+   "tuned": "CWE-401",
+   "untuned_id": "CWE-772",
+   "tuned_id": "CWE-401"
+  },
+  {
+   "question": "Cross-site Scripting (XSS) - Stored in GitHub repository unilogies/bumsys prior to v2.0.1.",
+   "reference": "CWE-79",
+   "untuned": "CWE-79",
+   "tuned": "CWE-79",
+   "untuned_id": "CWE-79",
+   "tuned_id": "CWE-79"
+  },
+  {
+   "question": "ZLMediaKit 4.0 is vulnerable to Directory Traversal.",
+   "reference": "CWE-22",
+   "untuned": "CWE-22",
+   "tuned": "CWE-22",
+   "untuned_id": "CWE-22",
+   "tuned_id": "CWE-22"
+  },
+  {
+   "question": "A race condition can cause incorrect HTTP request routing.",
+   "reference": "CWE-362",
+   "untuned": "CWE-362",
+   "tuned": "CWE-362",
+   "untuned_id": "CWE-362",
+   "tuned_id": "CWE-362"
+  },
+  {
+   "question": "The authentication mechanism in PowerShield SNMP Web Pro 1.1 contains a vulnerability that allows unauthenticated users to directly access Common Gateway Interface (CGI) scripts without proper identification or authorization. This vulnerability arises from a lack of proper cookie verification and affects all instances of SNMP Web Pro 1.1 without HTTP Digest authentication enabled, regardless of the password used for the web interface.",
+   "reference": "CWE-287",
+   "untuned": "CWE-287: Improper Authentication",
+   "tuned": "CWE-287",
+   "untuned_id": "CWE-287",
+   "tuned_id": "CWE-287"
+  },
+  {
+   "question": "Anaconda 3 2023.03-1-Linux allows local users to disrupt TLS certificate validation by modifying the cacert.pem file used by the installed pip program. This occurs because many files are installed as world-writable on Linux, ignoring umask, even when these files are installed as root. Miniconda is also affected.",
+   "reference": "CWE-295",
+   "untuned": "CWE-732: Incorrect Permission Assignment for Critical Resource",
+   "tuned": "CWE-362",
+   "untuned_id": "CWE-732",
+   "tuned_id": "CWE-362"
+  },
+  {
+   "question": "Buffer Overflow vulnerability in eza before version 0.18.2, allows local attackers to execute arbitrary code via the .git/HEAD, .git/refs, and .git/objects components.",
+   "reference": "CWE-120",
+   "untuned": "CWE-121: Stack-based Buffer Overflow",
+   "tuned": "CWE-787",
+   "untuned_id": "CWE-121",
+   "tuned_id": "CWE-787"
+  },
+  {
+   "question": "Tenda AC23 v16.03.07.44 is vulnerable to Stack Overflow that will allow for the execution of arbitrary code (remote).",
+   "reference": "CWE-787",
+   "untuned": "CWE-121",
+   "tuned": "CWE-787",
+   "untuned_id": "CWE-121",
+   "tuned_id": "CWE-787"
+  },
+  {
+   "question": "BaiCloud-cms v2.5.7 was discovered to contain multiple SQL injection vulnerabilities via the tongji and baidu_map parameters in /user/ztconfig.php.",
+   "reference": "CWE-89",
+   "untuned": "CWE-89",
+   "tuned": "CWE-89",
+   "untuned_id": "CWE-89",
+   "tuned_id": "CWE-89"
+  },
+  {
+   "question": "Grav is an open-source, flat-file content management system. Prior to version 1.7.45, Grav validates accessible functions through the Utils::isDangerousFunction function, but does not impose restrictions on twig functions like twig_array_map, allowing attackers to bypass the validation and execute arbitrary commands. Twig processing of static pages can be enabled in the front matter by any administrative user allowed to create or edit pages. As the Twig processor runs unsandboxed, this behavior can be used to gain arbitrary code execution and elevate privileges on the instance. Upgrading to patched version 1.7.45 can mitigate this issue.",
+   "reference": "CWE-94",
+   "untuned": "CWE-94",
+   "tuned": "CWE-78",
+   "untuned_id": "CWE-94",
+   "tuned_id": "CWE-78"
+  }
+ ]
+}

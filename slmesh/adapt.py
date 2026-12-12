@@ -185,6 +185,8 @@ def train_version(opts: dict[str, Any], pairs: list[tuple[str, str]], store: Ada
               "exact_before": mean([_norm(p) == _norm(a) for p, (_, a) in zip(before, test)]),
               "exact_after": mean([_norm(p) == _norm(a) for p, (_, a) in zip(after, test)])}
     (vdir / "report.json").write_text(json.dumps(report, indent=1) + "\n")
+    (vdir / "answers.json").write_text(json.dumps([{"question": q, "reference": a, "untuned": b, "tuned": t}
+                                                   for (q, a), b, t in zip(test, before, after)], indent=1) + "\n")
     page = [f"# {opts['model']}, version {n}: untuned against tuned, on {len(test)} examples held out of your file\n",
             f"Similarity to your answers (F1): {report['f1_before']:.3f} -> {report['f1_after']:.3f}. "
             f"Exactly the same as your answer: {report['exact_before']:.1%} -> {report['exact_after']:.1%}.\n",
