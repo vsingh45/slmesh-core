@@ -370,6 +370,10 @@ def _engines() -> int:
     print(f"This machine: {hw.describe()}\n\nSuggested here, best first (not benchmarked against each other):")
     for e, why in recommend(hw):
         print(f"  {e.name:10} {why}")
+    from .precision import choose_bits, memory_gb
+    ram = memory_gb()
+    bits, why = choose_bits(ram, [7.6, 8.0])
+    print(f"\nPrecision for Qwen2.5-7B + Foundation-Sec 8B together: {why}")
     print("\nAll engines (a node uses one through `type: <name>` in `backends:`; the mesh only sends HTTP requests):")
     for e in ENGINES.values():
         print(f"\n  {e.name}  (default port {e.port})\n    hardware: {e.hardware}\n    install:  {e.install}\n    start:    {e.launch}"
