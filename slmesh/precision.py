@@ -9,7 +9,7 @@ from __future__ import annotations
 import os
 
 GB_PER_BILLION = {8: 1.1, 4: 0.65}
-HEADROOM_GB = {8: 8.0, 4: 6.0}
+HEADROOM_GB = {8: 6.0, 4: 6.0}
 
 
 def memory_gb() -> float | None:
