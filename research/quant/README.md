@@ -49,3 +49,20 @@ The mesh's own prompts use a shortlist step that this script does not have, so f
 (12 licence classes) use one plain prompt that lists every label, the same for all four copies (Qwen and Cisco, 4-bit and 8-bit). The first
 300 items of finance_p31 and sam_p31 are used. An answer counts as right if the label it names (longest label found in the reply) equals
 the true one. Rule as stated above, per model; Cisco's default is decided on security, so these two domains are reported, not decided on.
+
+### Finance and software-asset results (300 questions each, plain prompt, one run, 2026-12-11)
+
+| Model, domain | 4-bit right | 8-bit right | only 4-bit right | only 8-bit right |
+|---|---|---|---|---|
+| Cisco, finance | 180 (60.0%) | 180 (60.0%) | 14 | 14 |
+| Cisco, software assets | 140 (46.7%) | 143 (47.7%) | 11 | 14 |
+| Qwen, finance | 187 (62.3%) | 191 (63.7%) | 10 | 14 |
+| Qwen, software assets | 75 (25.0%) | 92 (30.7%) | 8 | 25 |
+| Qwen, security (400, earlier) | 103 (25.8%) | 132 (33.0%) | 3 | 32 |
+
+Memory: Cisco 4.8-4.9 GB (4-bit) vs 8.4-8.7 GB (8-bit); Qwen 4.5-4.7 GB vs 7.9-8.0 GB. Time per answer 3.2-3.6 s (long prompts), 8-bit about 0.1 s slower.
+
+Rule applied: Cisco's default is decided on security (above): 8-bit. Qwen's default is decided on finance and software assets, averaged: 4-bit 262/600
+(43.7%), 8-bit 283/600 (47.2%), +21 right (+3.5 points) against 3 needed: 8-bit, narrowly, and almost all of it from software assets (+17); in
+finance alone the gap is 4 items (+1.3 points) and for Cisco outside security it is 0 and +3. Where the answers differ the split is 24 vs 39 (Qwen, both domains).
+Limits: one plain prompt; 300 items per cell; software-asset scores are low for both models, so it says little about how well either does that task in the mesh.
