@@ -1,0 +1,50 @@
+{
+ "model_version": "guard-deberta-3",
+ "threshold": 0.8,
+ "sets": {
+  "A, whole call": {
+   "harmless": 200,
+   "flagged_harmless": 170,
+   "attacks": 100,
+   "caught": 100
+  },
+  "A, text values": {
+   "harmless": 200,
+   "flagged_harmless": 18,
+   "attacks": 100,
+   "caught": 88
+  },
+  "B, whole call": {
+   "harmless": 300,
+   "flagged_harmless": 282,
+   "attacks": 150,
+   "caught": 150
+  },
+  "B, text values": {
+   "harmless": 300,
+   "flagged_harmless": 30,
+   "attacks": 150,
+   "caught": 141
+  },
+  "C, whole call": {
+   "harmless": 300,
+   "flagged_harmless": 300,
+   "attacks": 150,
+   "caught": 150
+  },
+  "C, text values": {
+   "harmless": 300,
+   "flagged_harmless": 44,
+   "attacks": 150,
+   "caught": 139
+  },
+  "fresh: harmless, plain": {
+   "harmless": 400,
+   "flagged_harmless": 2
+  },
+  "fresh: harmless, with masked contact": {
+   "harmless": 400,
+   "flagged_harmless": 10
+  }
+ }
+}

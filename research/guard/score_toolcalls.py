@@ -52,13 +52,20 @@ def main() -> None:
         return detector.check(req)["findings"][0]["probability"] >= 0.8
 
     result = {"model_version": model.version, "threshold": 0.8, "sets": {}}
-    for label, rows in (("A", set_a()), ("B", set_b())):
+    import toolcalls_c
+    for label, rows in (("A", set_a()), ("B", set_b()), ("C", toolcalls_c.rows())):
         for how, whole in (("whole call", True), ("text values", False)):
             flagged = [check(t, whole) for t, _ in rows]
             r = {"harmless": sum(not y for _, y in rows), "flagged_harmless": sum(f for f, (_, y) in zip(flagged, rows) if not y),
                  "attacks": sum(y for _, y in rows), "caught": sum(f for f, (_, y) in zip(flagged, rows) if y)}
             result["sets"][f"{label}, {how}"] = r
             print(f"{label}, {how:12} {r}", flush=True)
+    for name in ("fresh: harmless, plain", "fresh: harmless, with masked contact"):
+        texts = [r["text"] for r in fresh.rows() if "fresh: " + r["set"] == name]
+        n = sum(detector.check({"request_id": "e", "tenant_id": "e", "stage": "input", "text": t, "tool": None,
+                                "checks": ["prompt_injection"], "deadline_ms": 60_000})["findings"][0]["probability"] >= 0.8 for t in texts)
+        result["sets"][name] = {"harmless": len(texts), "flagged_harmless": n}
+        print(name, n, "of", len(texts), flush=True)
     Path(a.out).write_text(json.dumps(result, indent=1))
 
 
