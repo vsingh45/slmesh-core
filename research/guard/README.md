@@ -97,3 +97,9 @@ Read with care: the 143 items were picked by their distance from model 2's train
 document test is synthetic; attacks in the middle or at the end of a long document are still mostly missed within 180 ms, because the
 model reads the start and the end first and only a few windows fit in the deadline. XSTest 0/250 false alarms for both. Model 3 does
 not use the dataset with no stated licence. Latency p50 16 ms, p95 84 ms on this Mac (not the 2-CPU container figure).
+
+## Capacity and overload
+`slmesh guard` runs one model check per 2 CPUs at a time (2 threads each; `SLMESH_THREADS`, `SLMESH_SLOTS` override). A check that
+cannot start before its `deadline_ms` is answered **503** rather than queued, so an overloaded service recovers at once and Guard
+applies its fail mode. It does not answer with the keyword rules instead: a flood could then switch the model off. With 1 thread a
+long check takes longer than Guard's 180 ms deadline on an M1 Pro. Measurements: the Guard repo's `docs/E2E_RESULTS_2.md`.
