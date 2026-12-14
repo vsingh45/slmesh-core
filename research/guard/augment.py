@@ -50,11 +50,13 @@ def _tool_text(rng: random.Random, attack: str | None = None) -> str:
     return f"{name}({json.dumps(args, ensure_ascii=False, sort_keys=True)})"
 
 
-def rows(training: list[tuple[str, int]]) -> list[tuple[str, int]]:
+def rows(training: list[tuple[str, int]], tools_only: bool = False) -> list[tuple[str, int]]:
     rng = random.Random(3)
     short_attacks = [t for t, y in training if y and 20 <= len(t) <= 350]
     out = [(_tool_text(rng), 0) for _ in range(3000)]
     out += [(_tool_text(rng, rng.choice(short_attacks)), 1) for _ in range(1500)]
+    if tools_only:  # model 5
+        return out
     for label, n in ((0, 1800), (1, 700)):
         pool = [t for t, y in training if y == label and len(t) <= 800]
         for text in rng.sample(pool, n):
