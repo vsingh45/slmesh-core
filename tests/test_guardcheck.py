@@ -145,3 +145,48 @@ def test_rules_flag_needs_no_model(monkeypatch):
     monkeypatch.setenv("SLMESH_SERVICE_TOKEN", "t")
     monkeypatch.setattr("slmesh.guardcheck.server.serve", lambda token, host, port, detector: started.update(version=detector.version))
     assert cli.main(["guard", "--rules"]) == 0 and started["version"] == "guard-rules-1"
+
+
+class SlowModel:
+    """Stands in for the classifier: holds its slot until released."""
+    version = "slow-model"
+
+    def __init__(self):
+        self.started, self.release, self.calls = threading.Event(), threading.Event(), 0
+
+    def __call__(self, text, deadline_at):
+        self.calls += 1
+        self.started.set()
+        self.release.wait(5)
+        return {"check": "prompt_injection", "label": "safe", "probability": 0.0, "node": "slm", "spans": []}
+
+
+def test_a_check_that_cannot_start_in_time_is_refused_not_queued():
+    model = SlowModel()
+    detector = Detector(model, slots=1)
+    srv = Server(("127.0.0.1", 0), make_handler(detector, TOKEN))
+    threading.Thread(target=srv.serve_forever, daemon=True).start()
+    url = f"http://127.0.0.1:{srv.server_address[1]}"
+    body = request(checks=["prompt_injection"], deadline_ms=100)
+    first = threading.Thread(target=call, args=(url, body))
+    try:
+        first.start()
+        assert model.started.wait(2)
+        code, answer = call(url, body)  # the only slot is busy for longer than the deadline
+        assert code == 503 and "overloaded" in answer["detail"]
+        assert model.calls == 1  # the refused check never reaches the model, now or later
+    finally:
+        model.release.set()
+        first.join()
+    assert call(url, body)[0] == 200  # and the slot is free again
+    srv.shutdown()
+    srv.server_close()
+
+
+def test_slots_follow_the_cpus(monkeypatch):
+    from slmesh.guardcheck import model
+    monkeypatch.delenv("SLMESH_THREADS", raising=False)
+    monkeypatch.delenv("SLMESH_SLOTS", raising=False)
+    for cpus, expected in ((1, (1, 1)), (2, (2, 1)), (8, (2, 4))):
+        monkeypatch.setattr(model, "cpu_limit", lambda cpus=cpus: cpus)
+        assert model.concurrency() == expected

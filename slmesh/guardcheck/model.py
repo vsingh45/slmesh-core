@@ -34,6 +34,13 @@ def cpu_limit(quota_file: str = "/sys/fs/cgroup/cpu.max") -> int:
     return cpus
 
 
+def concurrency() -> tuple[int, int]:
+    """(threads per model check, model checks at once). Two threads a check by default; SLMESH_THREADS and SLMESH_SLOTS override."""
+    cpus = cpu_limit()
+    threads = int(os.environ.get("SLMESH_THREADS") or min(2, cpus))
+    return threads, int(os.environ.get("SLMESH_SLOTS") or max(1, cpus // threads))
+
+
 class InjectionModel:
     """`path` holds either model.onnx (needs onnxruntime and tokenizers: what the Docker image uses) or a Hugging Face model
     (needs torch and transformers)."""
@@ -48,7 +55,9 @@ class InjectionModel:
             raise ValueError(f"{path} does not hold a model (no model.onnx or config.json)")
         named = path / "guard_version.txt"
         self.version = version or (named.read_text().strip() if named.is_file() else "guard-deberta-1")
+        self.window_seconds = 0.0  # what reading one window has taken lately (a moving average)
         self("warm up", None)  # the first call is slow; do it before serving
+        self.window_seconds = 0.0
 
     def _load_onnx(self, path: Path) -> None:
         import numpy as np
@@ -59,7 +68,7 @@ class InjectionModel:
         tok.no_padding()
         usable = [p for p in ("CUDAExecutionProvider", "CPUExecutionProvider") if p in ort.get_available_providers()]
         options = ort.SessionOptions()
-        options.intra_op_num_threads = int(os.environ.get("SLMESH_THREADS") or cpu_limit())
+        options.intra_op_num_threads = concurrency()[0]
         session = ort.InferenceSession(str(path / "model.onnx"), options, providers=usable)
 
         def encode(text: str):
@@ -110,7 +119,9 @@ class InjectionModel:
                 break
             ids, span = windows[i]
             p = self.probability(ids)
-            slowest = max(slowest, time.perf_counter() - start)
+            took = time.perf_counter() - start
+            slowest = max(slowest, took)
+            self.window_seconds += (took - self.window_seconds) * 0.2
             best = max(best, p)
             if p >= 0.5 and span:
                 spans.append(span)

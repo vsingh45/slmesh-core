@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import hmac
 import json
+import threading
 import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from typing import Any, Callable
@@ -53,19 +54,35 @@ def parse_request(raw: bytes) -> dict[str, Any]:
     return {**body, "tool": tool, "checks": list(dict.fromkeys(checks)), "allow_escalation": escalate, "deadline_ms": deadline}
 
 
-class Detector:
-    """Runs the requested checks. `model` (guardcheck.model.InjectionModel) replaces the keyword rules for prompt injection."""
+class Overloaded(Exception):
+    """No model slot became free in time. The caller gets 503, so Guard applies its fail mode."""
 
-    def __init__(self, model: Callable[[str, float], dict] | None = None):
+
+class Detector:
+    """Runs the requested checks. `model` (guardcheck.model.InjectionModel) replaces the keyword rules for prompt injection.
+
+    `slots` is how many model checks run at once (None: no limit). A check that cannot start in time for its deadline is refused
+    instead of queued: queued work outlives the caller's timeout, and an overloaded service then never catches up. It is refused,
+    not answered with the keyword rules, so that flooding the service cannot switch the model off."""
+
+    def __init__(self, model: Callable[[str, float], dict] | None = None, slots: int | None = None):
         self.model, self.version = model, model.version if model else rules.VERSION
+        self._slots = threading.BoundedSemaphore(slots) if slots else None
 
     def injection(self, text: str, deadline_at: float) -> dict:
-        if self.model is not None:
-            try:
-                return self.model(text, deadline_at)
-            except Exception:  # the rules still answer, labelled as the node that did
-                pass
-        return rules.prompt_injection(text)
+        if self.model is None:
+            return rules.prompt_injection(text)
+        if self._slots is not None:
+            wait = deadline_at - time.perf_counter() - getattr(self.model, "window_seconds", 0.0)  # room for one window
+            if not (self._slots.acquire(timeout=wait) if wait > 0 else self._slots.acquire(blocking=False)):
+                raise Overloaded
+        try:
+            return self.model(text, deadline_at)
+        except Exception:  # the rules still answer, labelled as the node that did
+            return rules.prompt_injection(text)
+        finally:
+            if self._slots is not None:
+                self._slots.release()
 
     def check(self, req: dict) -> dict[str, Any]:
         t0 = time.perf_counter()
@@ -125,6 +142,8 @@ def make_handler(detector: Detector, token: str):
                 return self._send(422, {"detail": str(e)})
             try:
                 result = detector.check(req)
+            except Overloaded:
+                return self._send(503, {"detail": "overloaded: the check could not start before its deadline"})
             except Exception:  # Guard treats any non-200 as "unavailable" and applies its fail mode
                 return self._send(500, {"detail": "the check failed"})
             self._send(200, result)

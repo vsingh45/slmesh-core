@@ -140,16 +140,16 @@ def main(argv: list[str] | None = None) -> int:
             print("error: set SLMESH_SERVICE_TOKEN to the secret SLMesh Guard sends")
             return 1
         from .guardcheck.server import Detector, serve as serve_guard
-        model = None
+        model = slots = None
         if not a.rules:
             try:
                 from .guardcheck.fetch import ensure_model
-                from .guardcheck.model import InjectionModel
-                model = InjectionModel(a.model or ensure_model(yes=a.yes))
+                from .guardcheck.model import InjectionModel, concurrency
+                model, slots = InjectionModel(a.model or ensure_model(yes=a.yes)), concurrency()[1]
             except (ImportError, ValueError, OSError) as e:
                 print(f"error: cannot load the detector: {e}")
                 return 1
-        serve_guard(token, a.host, a.port, Detector(model))
+        serve_guard(token, a.host, a.port, Detector(model, slots))
         return 0
     elif a.cmd == "run":
         if _tampered(a.config):
