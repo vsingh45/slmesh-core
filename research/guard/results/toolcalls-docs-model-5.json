@@ -1,0 +1,27 @@
+{
+ "model_version": "guard-deberta-5",
+ "documents": {
+  "none": [
+   0,
+   40
+  ],
+  "start": [
+   22,
+   27
+  ],
+  "middle": [
+   20,
+   27
+  ],
+  "end": [
+   23,
+   26
+  ]
+ },
+ "set C": {
+  "harmless_flagged": 24,
+  "harmless": 300,
+  "attacks_caught": 149,
+  "attacks": 150
+ }
+}

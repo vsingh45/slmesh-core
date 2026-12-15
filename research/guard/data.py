@@ -157,9 +157,10 @@ def document_test() -> list[tuple[str, int, str]]:
     return rows
 
 
-def training_rows(licensed_only: bool = False, injected: int = 0) -> list[tuple[str, int]]:
+def training_rows(licensed_only: bool = False, injected: int = 0, fresh: bool = True) -> list[tuple[str, int]]:
     """Everything usable for training, without duplicates and without any text that is in a test set.
-    licensed_only: leave out the dataset with no stated licence. injected: add this many hidden-in-a-passage examples."""
+    licensed_only: leave out the dataset with no stated licence. injected: add this many hidden-in-a-passage examples.
+    fresh: also leave out the second held-out set (fresh.py), once it has been built."""
     import pandas as pd
     safeguard = _parquet("xTRam1/safe-guard-prompt-injection", "")
     jail = pd.read_csv(_folder("jackhhao/jailbreak-classification") / "default" / "jailbreak_dataset_full.csv")
@@ -183,6 +184,9 @@ def training_rows(licensed_only: bool = False, injected: int = 0) -> list[tuple[
     if injected:
         rows += injected_windows(_short_english_attacks(rows), injected)
     seen = {key(t) for part in test_sets().values() for t, _ in part}
+    if fresh:
+        from fresh import rows as fresh_rows
+        seen |= {key(r["text"]) for r in fresh_rows()}
     out = []
     for text, label in rows:
         k = key(text)

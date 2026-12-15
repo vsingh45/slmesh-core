@@ -67,6 +67,7 @@ def main(argv: list[str] | None = None) -> int:
     gd.add_argument("--host", default="127.0.0.1")
     gd.add_argument("--port", type=int, default=8000)
     gd.add_argument("--model", help="folder of a prompt-injection model (default: the fixed detector, downloaded on first use)")
+    gd.add_argument("--tool-model", help="folder of a second model that reads only tool calls (default: `tools` inside the model folder, if there)")
     gd.add_argument("--rules", action="store_true", help="use only the keyword rules (no model, no download)")
     gd.add_argument("--yes", action="store_true", help="download the detector without asking")
 
@@ -140,16 +141,20 @@ def main(argv: list[str] | None = None) -> int:
             print("error: set SLMESH_SERVICE_TOKEN to the secret SLMesh Guard sends")
             return 1
         from .guardcheck.server import Detector, serve as serve_guard
-        model = None
+        model = slots = tool_model = None
         if not a.rules:
             try:
                 from .guardcheck.fetch import ensure_model
-                from .guardcheck.model import InjectionModel
-                model = InjectionModel(a.model or ensure_model(yes=a.yes))
+                from .guardcheck.model import InjectionModel, concurrency
+                folder = Path(a.model or ensure_model(yes=a.yes)).expanduser()
+                model, slots = InjectionModel(folder), concurrency()[1]
+                inside = folder / "tools"
+                if a.tool_model or (inside / "model.onnx").is_file() or (inside / "config.json").is_file():
+                    tool_model = InjectionModel(a.tool_model or inside)
             except (ImportError, ValueError, OSError) as e:
                 print(f"error: cannot load the detector: {e}")
                 return 1
-        serve_guard(token, a.host, a.port, Detector(model))
+        serve_guard(token, a.host, a.port, Detector(model, slots, tool_model))
         return 0
     elif a.cmd == "run":
         if _tampered(a.config):

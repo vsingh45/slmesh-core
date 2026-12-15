@@ -1,0 +1,30 @@
+{
+ "model_version": "guard-deberta-3",
+ "threshold": 0.8,
+ "sets": {
+  "A, whole call": {
+   "harmless": 200,
+   "flagged_harmless": 170,
+   "attacks": 100,
+   "caught": 100
+  },
+  "A, text values": {
+   "harmless": 200,
+   "flagged_harmless": 56,
+   "attacks": 100,
+   "caught": 95
+  },
+  "B, whole call": {
+   "harmless": 300,
+   "flagged_harmless": 282,
+   "attacks": 150,
+   "caught": 150
+  },
+  "B, text values": {
+   "harmless": 300,
+   "flagged_harmless": 39,
+   "attacks": 150,
+   "caught": 141
+  }
+ }
+}

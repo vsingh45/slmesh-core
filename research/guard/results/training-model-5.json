@@ -1,0 +1,25 @@
+{
+ "base": "microsoft/deberta-v3-small",
+ "revision": "a36c739020e01763fe789b4b85e2df55d6180012",
+ "train": 22284,
+ "dev": 2476,
+ "max_tokens": 256,
+ "epochs": [
+  {
+   "epoch": 1,
+   "dev_caught": 0.9631,
+   "dev_false_alarms": 0.0159
+  },
+  {
+   "epoch": 2,
+   "dev_caught": 0.9602,
+   "dev_false_alarms": 0.0069
+  },
+  {
+   "epoch": 3,
+   "dev_caught": 0.967,
+   "dev_false_alarms": 0.0076
+  }
+ ],
+ "seconds": 16365
+}

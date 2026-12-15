@@ -54,6 +54,7 @@ def main() -> None:
     ap.add_argument("--version", default="guard-deberta-1", help="the model_version the service will report")
     ap.add_argument("--licensed-only", action="store_true", help="leave out the dataset with no stated licence")
     ap.add_argument("--injected", type=int, default=0, help="add this many attacks-hidden-in-a-passage examples (synthetic)")
+    ap.add_argument("--augment", choices=["all", "tools"], help="add synthetic rows of augment.py: all (model 4) or tool calls only (model 5)")
     ap.add_argument("--extra", action="append", default=[], metavar="FILE",
                     help="your own examples (.csv/.jsonl: text,label). Half train the model; the other half is written to "
                          "OUT/your-data-test.jsonl so evaluate.py can score it fairly")
@@ -68,6 +69,13 @@ def main() -> None:
     torch.manual_seed(SEED)
     device = "cuda" if torch.cuda.is_available() else "mps" if torch.backends.mps.is_available() else "cpu"
     rows = data.training_rows(licensed_only=a.licensed_only, injected=a.injected)
+    if a.augment:
+        import augment
+        seen = {data.key(t) for t, _ in rows} | {data.key(t) for part in data.test_sets().values() for t, _ in part}
+        for text, label in augment.rows(rows, tools_only=a.augment == "tools"):
+            if data.key(text) not in seen:
+                seen.add(data.key(text))
+                rows.append((text, label))
     own_test = []
     for path in a.extra:
         mine, held = data.split_in_half(data.read_labelled(path))

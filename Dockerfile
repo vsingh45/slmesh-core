@@ -1,7 +1,7 @@
 # SLMesh core as SLMesh Guard's detection engine (`slmesh guard`), with the model inside, so it runs offline.
 #
 # The weights are not in the repo. Give the build a folder holding model.onnx, tokenizer.json and guard_version.txt
-# (research/guard/export_onnx.py makes it):
+# (research/guard/export_onnx.py makes it). The same three files in a `tools` subfolder add a second model for tool calls:
 #
 #   docker build --build-context model=/path/to/onnx -t slmesh-core .
 #   docker run -p 8000:8000 -e SLMESH_SERVICE_TOKEN=... slmesh-core
@@ -15,7 +15,7 @@ RUN pip install --no-cache-dir "pyyaml>=6" "numpy>=1.24" "${ONNXRUNTIME}==1.*" "
 
 WORKDIR /app
 COPY slmesh ./slmesh
-COPY --from=model model.onnx tokenizer.json guard_version.txt /model/
+COPY --from=model . /model/
 
 RUN useradd --system --no-create-home slmesh
 USER slmesh
