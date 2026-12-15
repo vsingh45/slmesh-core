@@ -1,5 +1,6 @@
 """research/guard/weights.py: the release only ships the files that were scored."""
 import hashlib
+import json
 import sys
 from pathlib import Path
 
@@ -22,6 +23,9 @@ def test_verify_accepts_matching_files_and_rejects_the_rest(tmp_path):
     assert weights.verify(folder, sums) == ["model.onnx differs from the version that was scored", "tokenizer.json is missing"]
 
 
-def test_committed_checksums_list_the_three_files():
+def test_committed_checksums_and_manifest_list_both_models():
     names = [line.split()[1] for line in weights.CHECKSUMS.read_text().splitlines()]
     assert sorted(names) == sorted(weights.FILES)
+    manifest = json.loads((Path(__file__).resolve().parents[1] / "slmesh" / "data" / "guard-detector.json").read_text())
+    sums = dict(line.split()[::-1] for line in weights.CHECKSUMS.read_text().splitlines())
+    assert {name: f["sha256"] for name, f in manifest["files"].items()} == sums

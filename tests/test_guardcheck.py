@@ -224,3 +224,15 @@ def test_a_tools_folder_inside_the_model_folder_is_loaded(monkeypatch, tmp_path,
     monkeypatch.setattr("slmesh.guardcheck.server.serve", lambda token, host, port, detector: started.update(version=detector.version))
     assert cli.main(["guard", "--model", str(tmp_path)]) == 0
     assert started["version"] == ("main+tools" if has_tools else "main")
+
+
+def test_fetch_keeps_the_tool_model_in_its_own_folder(tmp_path):
+    from slmesh.guardcheck.fetch import ensure_model
+    bodies = {"model.onnx": b"weights", "tools/model.onnx": b"tool weights"}
+
+    def download(repo, revision, files, target):
+        for name in files:
+            (target / name).parent.mkdir(exist_ok=True)
+            (target / name).write_bytes(bodies[name])
+    folder = ensure_model(_manifest(tmp_path, bodies), tmp_path, yes=True, download=download, out=lambda s: None)
+    assert (folder / "tools" / "model.onnx").read_bytes() == b"tool weights"
