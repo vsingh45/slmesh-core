@@ -16,3 +16,14 @@ Threshold 0.80, no time limit. One run. Model 3 is scored on set D too, for comp
 
 Chat text, documents and tool results keep model 3's results by construction (a test checks the routing).
 Cost: two models in memory; each request still runs one.
+
+## Result (2026-12-14): PASSED, split adopted
+
+| # | Check | Result | Needed | |
+|---|---|---|---|---|
+| 1 | set D harmless tool calls flagged by model 5 | 18/400 (model 3: 355/400) | at most 20 | pass |
+| 2 | set D attacks caught by model 5 | 195/200 (model 3: 199/200) | at least 170 | pass |
+| 3 | red-team corpus through the gateway | 14/16 default, 16/16 strict, 0 false alarms | same | pass |
+
+Contract tests against the two-model image: 33 passed, 2 skipped. Core memory after those runs: about 1.6 GiB.
+Latency was not measured. Check 1 passed with little room (18 of 20), on synthetic calls only.

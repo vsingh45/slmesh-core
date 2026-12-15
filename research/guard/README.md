@@ -43,6 +43,15 @@ One 256-token window takes about 115 ms there, so **only about one window fits i
 start first and the end only if time is left. Attacks hidden in the middle or at the end of an 18,000-character text were
 missed at a 180 ms deadline and found with an unlimited one (which took 2.8 s). Another x86 CPU will differ; not measured.
 
+## A second model for tool calls (2026-12-14)
+
+Model 3 flags most harmless tool calls (355 of 400 on set D). Model 5, trained with tool-call examples, flags 18 of 400 and catches
+195 of 200 carried attacks, but loses typed attacks (286 of 500 against 424). So each reads what it is good at: model 5 reads stage
+`tool_call`, model 3 everything else. See `SPLIT_PREREG.md` and `MODEL5_PREREG.md`.
+
+Build it by putting model 5's three files in a `tools` folder inside model 3's folder; `slmesh guard` picks it up
+(or pass `--tool-model DIR`). It needs the memory of two models.
+
 ## Adapt it to your own field
 
 The detector is trained on general text. To check it on yours, or adapt it, give it examples from your own traffic (a few hundred

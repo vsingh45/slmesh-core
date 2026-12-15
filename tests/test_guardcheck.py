@@ -190,3 +190,37 @@ def test_slots_follow_the_cpus(monkeypatch):
     for cpus, expected in ((1, (1, 1)), (2, (2, 1)), (8, (2, 4))):
         monkeypatch.setattr(model, "cpu_limit", lambda cpus=cpus: cpus)
         assert model.concurrency() == expected
+
+
+class _Named:
+    """A stand-in model that records what it was asked to read."""
+
+    def __init__(self, version):
+        self.version, self.read = version, []
+
+    def __call__(self, text, deadline_at):
+        self.read.append(text)
+        return {"check": "prompt_injection", "label": "safe", "probability": 0.0, "node": "slm", "spans": []}
+
+
+def test_the_tool_model_reads_tool_calls_and_nothing_else():
+    main, tools = _Named("m-3"), _Named("m-5")
+    detector = Detector(main, tool_model=tools)
+    for stage in ("input", "tool_output", "tool_call", "output"):
+        out = detector.check({"request_id": "r", "tenant_id": "t", "stage": stage, "text": stage, "tool": None,
+                              "checks": ["prompt_injection"], "deadline_ms": 1000})
+        assert out["model_version"] == detector.version == "m-3+m-5"
+    assert main.read == ["input", "tool_output", "output"] and tools.read == ["tool_call"]
+
+
+@pytest.mark.parametrize("has_tools", [False, True])
+def test_a_tools_folder_inside_the_model_folder_is_loaded(monkeypatch, tmp_path, has_tools):
+    if has_tools:
+        (tmp_path / "tools").mkdir()
+        (tmp_path / "tools" / "model.onnx").touch()
+    started = {}
+    monkeypatch.setenv("SLMESH_SERVICE_TOKEN", TOKEN)
+    monkeypatch.setattr("slmesh.guardcheck.model.InjectionModel", lambda path: _Named("tools" if str(path).endswith("tools") else "main"))
+    monkeypatch.setattr("slmesh.guardcheck.server.serve", lambda token, host, port, detector: started.update(version=detector.version))
+    assert cli.main(["guard", "--model", str(tmp_path)]) == 0
+    assert started["version"] == ("main+tools" if has_tools else "main")
