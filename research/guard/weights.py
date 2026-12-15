@@ -15,7 +15,8 @@ import sys
 from pathlib import Path
 
 CHECKSUMS = Path(__file__).with_name("model-files.sha256")
-FILES = ("model.onnx", "tokenizer.json", "guard_version.txt")
+MODEL_FILES = ("model.onnx", "tokenizer.json", "guard_version.txt")
+FILES = MODEL_FILES + tuple(f"tools/{name}" for name in MODEL_FILES)  # tools/: the second model, for tool calls
 
 
 def sha256(path: Path) -> str:
