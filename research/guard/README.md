@@ -73,7 +73,7 @@ python research/guard/evaluate.py --url http://localhost:8000 --token T --name a
 ```
 
 Guard's reviewed false-alarm and missed-attack labels (`/v1/labels/export`) can feed the same file. Compare "before" and "after"
-before using the new model. Retraining takes about 40 minutes on an M1 Pro. The service also takes any other model folder with
+before using the new model. Retraining took 28 to 46 minutes on an M1 Pro in the recorded runs of model 3 and the wallet experiment. The service also takes any other model folder with
 `model.onnx` and `tokenizer.json` that outputs two classes (safe, attack).
 
 ### Checked adaptation (2026-12-16)
@@ -98,7 +98,12 @@ alarms rise by at most 3 points. Otherwise it says **KEEP CURRENT** and writes `
 before/after/regression count, the row counts, the seed, the training time, the machine and the SHA-256 of the new `model.onnx`.
 Each step is saved as `OUT/adapt-<step>.json`; `--resume` skips finished steps after a fault is fixed. `--current DIR` names the model
 now in use (default: the fixed model of the stage under `~/slmesh-work`). The fixed sets must be fetched (`fetch.py`, `fresh.py`).
-The first run of it is described in `ADAPT_PREREG.md` and `ADAPT_FACTS.md`.
+
+**Neither method has passed its bars yet.** In the one run of each (2026-12-16, a public, synthetic crypto-wallet dataset as the
+customer's data) both said KEEP CURRENT: attacks caught on the held-out examples rose from 219 to 238 (retrain) and 236 (continue)
+of 240, but on fresh public attacks they fell from 424 to 261 and 347 of 500. Treat a retrained model as unsafe to use unless the
+verdict is ADOPT. `--from-adapter DIR --replay N --epochs E --lr R` continues a LoRA adapter instead of retraining from the base
+model (`ADAPT_CONTINUE_PREREG.md`). Runs, bars and every number: `ADAPT_PREREG.md`, `ADAPT_FACTS.md`.
 
 ## Choosing the fixed detector (rule written 2026-12-11, before model 3 was trained or scored)
 
