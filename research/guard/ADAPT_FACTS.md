@@ -1,7 +1,7 @@
 # Checked adaptation: facts for the paper (run 1, mode "retrain from the base model")
 
-Order: bars committed in `c585831` (before anything was scored); first results committed in the next commit that adds
-`results/adapt-*.json` (see `git log -- research/guard/results/adapt-verdict.json`). One run. No data, threshold, seed or bar changed
+Order: bars committed in `c585831` (before anything was scored); first results committed in `83a4b02`. One run.
+No data, threshold, seed or bar changed
 after a score was seen. All files below are in `research/guard/results/` unless said otherwise. Labels: REAL = measured, or public
 data as published; SYNTHETIC = made or templated by a program or a model; no number here is SIMULATED.
 
