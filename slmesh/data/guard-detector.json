@@ -1,7 +1,7 @@
 {
  "version": "guard-deberta-3+guard-deberta-5",
- "repo": null,
- "revision": null,
+ "repo": "vsingh81/slmesh-guard-weights",
+ "revision": "0bba466b561e429fcdccafb72003ee2e920ac21e",
  "files": {
   "model.onnx": {
    "sha256": "eb6421e990c9468132337f9d3ca4c5795e4405c743e5649a180b7b2f952206f4",
