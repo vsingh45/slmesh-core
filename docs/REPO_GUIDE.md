@@ -25,7 +25,7 @@ slmesh engines                          # hardware, engines, and 8-bit or 4-bit 
 |---|---|
 | `slmesh/` | the package (modules below) |
 | `slmesh/cards/` | model cards (cost, kind) for Qwen2.5-7B, Foundation-Sec 8B, Qwen3-0.6B, Gemma 3 1B, FunctionGemma, TF-IDF |
-| `slmesh/data/` | `cwe.json` (weakness list) and `guard-detector.json` (the fixed detector, two models: version, files, sha256, bytes; repo and revision are empty until the weights are published) |
+| `slmesh/data/` | `cwe.json` (weakness list) and `guard-detector.json` (the fixed detector, two models: version, files, sha256, bytes; repo and revision point at a private Hugging Face repo, so downloading needs a token with access) |
 | `tests/` | 56 test files, about 480 tests, no network and no model weights needed |
 | `research/guard/` | prompt-injection detector: data sources with pinned revisions, training, scoring, leak check, ONNX export, weights upload, `score_models.sh`, results, README with all tables |
 | `research/quant/` | 4-bit vs 8-bit test: script, the rules written before the runs, run scripts, results README |
