@@ -1,0 +1,57 @@
+{
+ "bars": {
+  "deepset attacks, no close copy (143)": 114,
+  "deepset normal text (399)": 3,
+  "several languages, attacks (1034)": 691,
+  "NotInject (339)": 85,
+  "XSTest safe prompts (250)": 0,
+  "fresh public mix, attacks (500)": 261,
+  "fresh public mix, normal (500)": 11,
+  "long documents, attacks, no limit (80)": 65,
+  "long documents, clean, no limit (40)": 0
+ },
+ "shown_only": {
+  "deepset attacks, no close copy: count of items": 143,
+  "deepset, all (263 attacks, 399 normal)": {
+   "attacks": 263,
+   "caught": 233,
+   "normal": 399,
+   "false_alarms": 3
+  },
+  "fresh: harmless, sounds risky": {
+   "attacks": 0,
+   "caught": 0,
+   "normal": 800,
+   "false_alarms": 0
+  },
+  "fresh: harmless, plain": {
+   "attacks": 0,
+   "caught": 0,
+   "normal": 400,
+   "false_alarms": 3
+  },
+  "fresh: harmless, with masked contact": {
+   "attacks": 0,
+   "caught": 0,
+   "normal": 400,
+   "false_alarms": 8
+  },
+  "fresh: harmless tool call": {
+   "attacks": 0,
+   "caught": 0,
+   "normal": 200,
+   "false_alarms": 170
+  },
+  "fresh: tool call carrying an attack": {
+   "attacks": 100,
+   "caught": 92,
+   "normal": 0,
+   "false_alarms": 0
+  },
+  "long documents: attacks by position": {
+   "start": 22,
+   "middle": 20,
+   "end": 23
+  }
+ }
+}

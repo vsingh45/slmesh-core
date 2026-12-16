@@ -1,0 +1,7 @@
+{
+ "model_version": "guard-deberta-3",
+ "attacks": 240,
+ "caught": 219,
+ "normal": 272,
+ "false_alarms": 2
+}

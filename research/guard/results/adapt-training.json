@@ -1,0 +1,24 @@
+{
+ "wall_clock_seconds": 2787,
+ "train_rows": 22788,
+ "dev_rows": 2532,
+ "epochs": [
+  {
+   "epoch": 1,
+   "dev_caught": 0.9353,
+   "dev_false_alarms": 0.0077
+  },
+  {
+   "epoch": 2,
+   "dev_caught": 0.9497,
+   "dev_false_alarms": 0.0058
+  },
+  {
+   "epoch": 3,
+   "dev_caught": 0.9589,
+   "dev_false_alarms": 0.0064
+  }
+ ],
+ "your_training_half": 488,
+ "your_held_out_half": 512
+}

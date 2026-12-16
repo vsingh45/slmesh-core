@@ -1,0 +1,7 @@
+{
+ "texts": 512,
+ "largest_difference": 0.0001,
+ "texts_changing_side": 0,
+ "tolerance": 0.001,
+ "pass": true
+}
