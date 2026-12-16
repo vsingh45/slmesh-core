@@ -76,6 +76,30 @@ Guard's reviewed false-alarm and missed-attack labels (`/v1/labels/export`) can 
 before using the new model. Retraining takes about 40 minutes on an M1 Pro. The service also takes any other model folder with
 `model.onnx` and `tokenizer.json` that outputs two classes (safe, attack).
 
+### Checked adaptation (2026-12-16)
+
+The steps above do not check that the retrained model still works on everything else (models 4 and 5 fell from 424/500 to
+278/500 and 286/500 on fresh typed attacks while fixing tool calls). `adapt.py` does the whole job and refuses a model that got worse:
+
+```bash
+python research/guard/adapt.py --extra mine.csv --out ~/my-model --version my-detector-1 [--stage text|tool_call]
+```
+
+It (1) drops your examples that have a near copy (similarity 0.7 or more, as in `overlap.py`) in a fixed test set and reports how
+many, and splits the rest in half; (2) scores the current model on the held-out half (BEFORE); (3) retrains on the usual data plus
+the other half (`train.py`, same settings); (4) exports to ONNX and checks the ONNX scores match PyTorch (no text may change side of
+0.80, no probability may differ by more than 0.001); (5) scores the new model on the held-out half (AFTER); (6) scores it on the
+fixed sets (text stage: deepset, several languages, NotInject, XSTest, the fresh public mix, long documents without a time limit;
+tool_call stage: tool-call sets C and D) and compares with the current model's committed numbers; (7) runs the stage-routing tests.
+
+`OUT/adapt-verdict.json` says **ADOPT** only if every bar passes (bars: `ADAPT_PREREG.md`): attacks caught on your held-out half do
+not fall, false alarms do not rise and one is strictly better; on each fixed set attacks caught fall by at most 3 points and false
+alarms rise by at most 3 points. Otherwise it says **KEEP CURRENT** and writes `OUT/REJECTED.txt`. The file also holds every
+before/after/regression count, the row counts, the seed, the training time, the machine and the SHA-256 of the new `model.onnx`.
+Each step is saved as `OUT/adapt-<step>.json`; `--resume` skips finished steps after a fault is fixed. `--current DIR` names the model
+now in use (default: the fixed model of the stage under `~/slmesh-work`). The fixed sets must be fetched (`fetch.py`, `fresh.py`).
+The first run of it is described in `ADAPT_PREREG.md` and `ADAPT_FACTS.md`.
+
 ## Choosing the fixed detector (rule written 2026-12-11, before model 3 was trained or scored)
 
 Model 3 = model 2's data, plus attack sentences hidden inside longer harmless passages (synthetic, built from public text), and
