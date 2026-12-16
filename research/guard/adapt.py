@@ -222,6 +222,11 @@ def main() -> None:
     ap.add_argument("--version", required=True, help="the model_version the new model will report")
     ap.add_argument("--stage", choices=sorted(STAGES), default="text")
     ap.add_argument("--current", help="the model folder now in use (default: the fixed model of the stage)")
+    ap.add_argument("--from-adapter", metavar="DIR", help="continue this LoRA adapter instead of retraining from the base model "
+                    "(with --replay, --epochs and --lr; the same bars apply)")
+    ap.add_argument("--replay", type=int, help="with --from-adapter: how many of the usual training rows to mix in")
+    ap.add_argument("--epochs", type=int)
+    ap.add_argument("--lr", type=float)
     ap.add_argument("--smoke", action="store_true", help="try the script only: trains 1 epoch on 200 rows (the verdict means nothing)")
     ap.add_argument("--resume", action="store_true", help="skip steps whose adapt-*.json is already in OUT (after a fault was fixed)")
     a = ap.parse_args()
@@ -250,7 +255,10 @@ def main() -> None:
     def retrain() -> dict:
         t0 = time.time()
         cmd = [sys.executable, str(HERE / "train.py"), "--out", str(out), "--version", a.version, *STAGES[a.stage][1],
-               "--extra", str(filtered), *(["--limit", "200", "--epochs", "1"] if a.smoke else [])]
+               "--extra", str(filtered), *(["--limit", "200", "--epochs", "1"] if a.smoke else []),
+               *(["--init-adapter", str(Path(a.from_adapter).expanduser())] if a.from_adapter else []),
+               *(["--replay", str(a.replay)] if a.replay else []), *(["--epochs", str(a.epochs)] if a.epochs and not a.smoke else []),
+               *(["--lr", str(a.lr)] if a.lr else [])]
         print("[train] " + " ".join(cmd), flush=True)
         subprocess.run(cmd, check=True)
         subprocess.run([sys.executable, str(HERE / "export_onnx.py"), str(out / "merged"), str(out / "onnx")], check=True)
@@ -277,7 +285,10 @@ def main() -> None:
                                 "training_half": len(train_half), "held_out_half": len(held_rows),
                                 "split": "by a hash of the text (data.split_in_half); no random seed", "file": str(a.extra),
                                 "file_sha256": sha256(Path(a.extra).expanduser())},
-              "training_seed": 0, "training": training, "machine": machine(),
+              "training_seed": 0, "mode": "continue from adapter" if a.from_adapter else "retrain from the base model",
+              "from_adapter": str(a.from_adapter) if a.from_adapter else None,
+              "adapter_sha256": sha256(Path(a.from_adapter).expanduser() / "adapter_model.safetensors") if a.from_adapter else None,
+              "training": training, "machine": machine(),
               "before": before, "after": after, "improvement_bar": improvement, "parity": par, "routing": routing,
               "regression_bars": regression, "shown_only": measured["shown_only"], "bars": result["bars"],
               "new_model_sha256": sha256(out / "onnx" / "model.onnx")}

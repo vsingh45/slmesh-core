@@ -58,6 +58,8 @@ def main() -> None:
     ap.add_argument("--extra", action="append", default=[], metavar="FILE",
                     help="your own examples (.csv/.jsonl: text,label). Half train the model; the other half is written to "
                          "OUT/your-data-test.jsonl so evaluate.py can score it fairly")
+    ap.add_argument("--init-adapter", metavar="DIR", help="continue training this LoRA adapter (e.g. a published one) instead of a new one")
+    ap.add_argument("--replay", type=int, help="keep only this many of the usual training rows (a fixed random sample, seed 0), so continuing is quick")
     ap.add_argument("--extra-repeat", type=int, default=5, help="how many times your training half is repeated (it is small)")
     a = ap.parse_args()
 
@@ -76,6 +78,8 @@ def main() -> None:
             if data.key(text) not in seen:
                 seen.add(data.key(text))
                 rows.append((text, label))
+    if a.replay:
+        rows = random.Random(SEED).sample(rows, min(a.replay, len(rows)))
     own_test = []
     for path in a.extra:
         mine, held = data.split_in_half(data.read_labelled(path))
@@ -104,9 +108,13 @@ def main() -> None:
             yield dict(enc)
 
     model = AutoModelForSequenceClassification.from_pretrained(BASE, revision=REVISION, num_labels=2, dtype=torch.float32)
-    model = get_peft_model(model, LoraConfig(task_type=TaskType.SEQ_CLS, r=16, lora_alpha=32, lora_dropout=0.1,
-                                             target_modules=["query_proj", "key_proj", "value_proj"],
-                                             modules_to_save=["classifier", "pooler"]))
+    if a.init_adapter:
+        from peft import PeftModel
+        model = PeftModel.from_pretrained(model, a.init_adapter, is_trainable=True)
+    else:
+        model = get_peft_model(model, LoraConfig(task_type=TaskType.SEQ_CLS, r=16, lora_alpha=32, lora_dropout=0.1,
+                                                 target_modules=["query_proj", "key_proj", "value_proj"],
+                                                 modules_to_save=["classifier", "pooler"]))
     model.to(device)
     params = [p for p in model.parameters() if p.requires_grad]
     print(f"{device}; train {len(train)}, dev {len(dev)}; trainable weights {sum(p.numel() for p in params):,}", flush=True)
