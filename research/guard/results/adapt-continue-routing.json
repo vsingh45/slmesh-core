@@ -1,0 +1,5 @@
+{
+ "command": "pytest -q tests/test_guardcheck.py -k 'tool_model or tools_folder'",
+ "pass": true,
+ "output": "4 passed, 26 deselected in 0.20s"
+}
