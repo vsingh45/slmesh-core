@@ -2,6 +2,7 @@
 
     python research/guard/outside_score.py --step near-copies   # before the prereg: a data check, no model is run
     python research/guard/outside_score.py --step score         # after the prereg is committed: one run
+    python research/guard/outside_score.py --step score --add   # later: only models not yet in the saved scores (one run each)
     python research/guard/outside_score.py --step table         # numbers from the saved scores; no model is run
 
 Ours: guard-deberta-3 and -5 from the verified download of vsingh81/slmesh-guard-weights rev 0bba466b (slmesh/guardcheck/fetch.py),
@@ -112,12 +113,18 @@ def ours(sub: str):
     return m.version, (lambda text: m(text, None)["probability"])
 
 
-def score() -> None:
+def score(add: bool = False) -> None:
     from huggingface_hub import hf_hub_download
     all_sets = sets()
     models = {"guard-deberta-3": lambda: ours(""), "guard-deberta-5": lambda: ours("tools")}
     skipped = {}
-    for repo in BASELINES:
+    done = {}
+    if add:  # keep every saved score as it is; run only the models that have none (OUTSIDE_PREREG.md: one run per model)
+        prev = json.loads((RESULTS / "outside-scores.json").read_text())
+        assert {n: s["labels"] for n, s in prev["sets"].items()} == {n: [y for _, y in s["rows"]] for n, s in all_sets.items()}
+        done = prev["models"]
+        models = {}
+    for repo in (r for r in BASELINES if r not in done):
         try:
             hf_hub_download(repo, "config.json", revision=BASELINES[repo][0])
             models[repo] = lambda repo=repo: (lambda b: (b.version, b))(Baseline(repo))
@@ -126,7 +133,10 @@ def score() -> None:
             print("skipped", repo, skipped[repo], flush=True)
     import torch
     out = {"machine": {"platform": sys.platform, "torch_threads": torch.get_num_threads()}, "skipped": skipped,
-           "sets": {n: {"stage": s["stage"], "labels": [y for _, y in s["rows"]]} for n, s in all_sets.items()}, "models": {}}
+           "sets": {n: {"stage": s["stage"], "labels": [y for _, y in s["rows"]]} for n, s in all_sets.items()}, "models": dict(done)}
+    if add:
+        out["machine"] = prev["machine"]
+        out["added_later"] = {**prev.get("added_later", {}), **{m: {"torch_threads": torch.get_num_threads()} for m in models}}
     for name, load in models.items():
         version, fn = load()
         fn("warm up")
@@ -212,8 +222,9 @@ def table() -> None:
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--step", choices=["near-copies", "score", "table"], required=True)
+    ap.add_argument("--add", action="store_true", help="with --step score: score only models not yet saved")
     a = ap.parse_args()
-    {"near-copies": near_copies, "score": score, "table": table}[a.step]()
+    {"near-copies": near_copies, "score": lambda: score(a.add), "table": table}[a.step]()
 
 
 if __name__ == "__main__":

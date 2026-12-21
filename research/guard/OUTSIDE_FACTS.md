@@ -84,6 +84,10 @@ all of a text's windows in one batch. Torch threads: 6 (`outside-scores.json` ma
 ## Deviations and things to know
 
 1. **Llama Prompt Guard 2 not run** (not accessible). If access is granted, each gets one run with the committed script.
+   Rechecked 2026-12-21 05:01 UTC: model metadata is readable, every file still 403 ("not in the authorized list").
+   For that later run, `outside_score.py --step score --add` scores only models with no saved scores and keeps every
+   saved score unchanged (it checks the set labels match), so ours and ProtectAI are not run a second time. No set,
+   threshold or bar changed.
 2. **Masked text is primary** for AgentDojo sets, because Guard masks before core; the task text named only the serialisation.
    Both are reported; the answers do not change between them.
 3. A3 is built one slot at a time (the benchmark fills every candidate slot at once); the row is the first tool output that
