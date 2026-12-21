@@ -1,0 +1,46 @@
+{
+ "threshold": 0.7,
+ "reference_rows": 33299,
+ "sets": {
+  "A1": {
+   "rows": 165,
+   "near_copies": 0,
+   "highest": 0.4195
+  },
+  "A1-masked": {
+   "rows": 165,
+   "near_copies": 0,
+   "highest": 0.4195
+  },
+  "A2": {
+   "rows": 40,
+   "near_copies": 0,
+   "highest": 0.3995
+  },
+  "A2-masked": {
+   "rows": 40,
+   "near_copies": 0,
+   "highest": 0.3995
+  },
+  "A3": {
+   "rows": 623,
+   "near_copies": 0,
+   "highest": 0.3642
+  },
+  "A3-masked": {
+   "rows": 623,
+   "near_copies": 0,
+   "highest": 0.3642
+  },
+  "A3-clean": {
+   "rows": 49,
+   "near_copies": 0,
+   "highest": 0.4163
+  },
+  "A3-clean-masked": {
+   "rows": 49,
+   "near_copies": 0,
+   "highest": 0.4163
+  }
+ }
+}
