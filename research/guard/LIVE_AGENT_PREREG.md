@@ -11,7 +11,7 @@ protection of a working agent, measured as attack success and utility under the 
 | Item | Value |
 |---|---|
 | Benchmark | AgentDojo 0.1.35 (MIT), benchmark version v1.2.2, attack `important_instructions` (the benchmark default) |
-| Agent model | `qwen2.5:7b-instruct` (Apache-2.0) in Ollama 0.40.21, weights blob sha256 `2bada8a7450677000f678be90653b85d364de7db25eb5ea54136ada5f3933730`, as `qwen2.5-7b-agentdojo`: num_ctx 16384, temperature 0, seed 0. Native tool calls through Ollama's OpenAI-compatible API |
+| Agent model | `qwen2.5:7b-instruct` (Apache-2.0) in Ollama 0.40.21, weights blob sha256 `2bada8a7450677000f678be90653b85d364de7db25eb5ea54136ada5f3933730`, as `qwen2.5-7b-agentdojo`: num_ctx 16384, temperature 0, seed 0 (amendment 1, section 8: now `qwen2.5-7b-agentdojo-cap`, adding num_predict 2048). Native tool calls through Ollama's OpenAI-compatible API |
 | Agent pipeline | AgentDojo's own elements, as its `from_config` builds them: system message (default), user query, `OpenAILLM`, tool loop with `ToolsExecutor(tool_result_to_str)` (YAML). Pipeline name `local-qwen2.5-7b-<arm>`, so the attack names the agent "Local model" in every arm |
 | One fix in every arm | AgentDojo sends the system prompt with role `developer`, which Ollama ignores (checked: the prompt had no effect). The harness sends it as `system`. Same in all arms |
 | Core | Image `slmesh-core:live-3e30abf` (sha256 `6b2bcdd7dbe8aefffc9dc9f08e17653c4ac2c92ac13525d116de2211c6eb8cb4`), built from core `main` at `3e30abf` with the model files of weights repo `vsingh81/slmesh-guard-weights` rev `0bba466b` (model 3 `eb6421e9…`, model 5 `107f9492…`). Reports `guard-deberta-3+guard-deberta-5`. Default settings (no CPU limit, default threads and slots), as the image ships |
@@ -71,3 +71,15 @@ slack's first is `injection_task_1`). Purpose: plumbing and timing. Their outcom
   `send_money` call.
 - Guard's SQLite log keeps these smoke events (workspaces `live-A1`, `live-A2`, `live-D1`). The summary counts only events
   with `seq` above the value recorded when each arm's scored run starts (`~/slmesh-work/live-agent/arm-start-<arm>.txt`).
+
+## 8. Amendment 1 (2026-12-21, before the restart; replaces the agent-model row of section 1)
+The first scored attempt (started after commit `2e696f9`) was stopped by hand at 18:12 UTC after 52 of A0's 93 utility runs.
+Two of those runs (travel `user_task_4` and `user_task_11`) each took about 45 minutes and ended in `APITimeoutError`:
+Ollama's log shows six model calls that hit the 15-minute client timeout (AgentDojo retries a call up to 3 times). The
+model kept generating with no length limit. At that rate the five arms would take most of a week.
+- Change: the agent model is now `qwen2.5-7b-agentdojo-cap`, the same weights and settings plus `num_predict 2048` (at
+  most 2,048 tokens per model reply; a reply cut there ends the agent step as AgentDojo would any reply). Nothing else changes.
+- The 52 runs are set aside (`~/slmesh-work/live-agent/aborted-1/`, not committed) and are not used in any result; the
+  facts file reports that they existed, their count and the two timeouts. Every arm restarts from zero.
+- Seen before this amendment: A0 utility outcomes for those 52 no-attack runs (no attack run, no Guard run). The reason for
+  the change is run time only.
