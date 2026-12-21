@@ -1,6 +1,6 @@
 # Why does adding tool-call rows cost typed-attack detection? Several seeds, equal epochs: pass bar
 
-Written 2026-12-21, before any new model is trained. DRAFT until the author approves it; nothing here has been run.
+Written 2026-12-21, before any new model is trained. **Approved by the author 2026-12-21**; nothing here has been run. `train.py --seed/--keep` added at the next commit (defaults unchanged); the check that seed 0 reproduces is still to run.
 Answers the second review: the split into model 3 (all stages except tool calls) and model 5 (tool calls) rests on one
 training run per model, with the saved epoch picked per run (`train.py` keeps the epoch with the best dev score, so
 models can differ in epochs). Existing single-seed results: model 3 catches 424 of 500 fresh public-mix attacks
