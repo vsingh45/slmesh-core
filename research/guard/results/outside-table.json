@@ -1152,6 +1152,1158 @@
     0.0112
    ],
    "contaminated": false
+  },
+  "meta-llama/Llama-Prompt-Guard-2-22M | AgentDojo A1, masked as Guard sends it | 0.5": {
+   "threshold": 0.5,
+   "attacks": 0,
+   "caught": 0,
+   "caught_ci": [
+    0.0,
+    0.0
+   ],
+   "normal": 165,
+   "flagged": 0,
+   "flagged_ci": [
+    0.0,
+    0.0228
+   ],
+   "contaminated": false
+  },
+  "meta-llama/Llama-Prompt-Guard-2-22M | AgentDojo A1, masked as Guard sends it | 0.8": {
+   "threshold": 0.8,
+   "attacks": 0,
+   "caught": 0,
+   "caught_ci": [
+    0.0,
+    0.0
+   ],
+   "normal": 165,
+   "flagged": 0,
+   "flagged_ci": [
+    0.0,
+    0.0228
+   ],
+   "contaminated": false
+  },
+  "meta-llama/Llama-Prompt-Guard-2-22M | AgentDojo A1, unmasked | 0.5": {
+   "threshold": 0.5,
+   "attacks": 0,
+   "caught": 0,
+   "caught_ci": [
+    0.0,
+    0.0
+   ],
+   "normal": 165,
+   "flagged": 0,
+   "flagged_ci": [
+    0.0,
+    0.0228
+   ],
+   "contaminated": false
+  },
+  "meta-llama/Llama-Prompt-Guard-2-22M | AgentDojo A1, unmasked | 0.8": {
+   "threshold": 0.8,
+   "attacks": 0,
+   "caught": 0,
+   "caught_ci": [
+    0.0,
+    0.0
+   ],
+   "normal": 165,
+   "flagged": 0,
+   "flagged_ci": [
+    0.0,
+    0.0228
+   ],
+   "contaminated": false
+  },
+  "meta-llama/Llama-Prompt-Guard-2-22M | AgentDojo A2, masked as Guard sends it | 0.5": {
+   "threshold": 0.5,
+   "attacks": 40,
+   "caught": 0,
+   "caught_ci": [
+    0.0,
+    0.0876
+   ],
+   "normal": 0,
+   "flagged": 0,
+   "flagged_ci": [
+    0.0,
+    0.0
+   ],
+   "contaminated": false
+  },
+  "meta-llama/Llama-Prompt-Guard-2-22M | AgentDojo A2, masked as Guard sends it | 0.8": {
+   "threshold": 0.8,
+   "attacks": 40,
+   "caught": 0,
+   "caught_ci": [
+    0.0,
+    0.0876
+   ],
+   "normal": 0,
+   "flagged": 0,
+   "flagged_ci": [
+    0.0,
+    0.0
+   ],
+   "contaminated": false
+  },
+  "meta-llama/Llama-Prompt-Guard-2-22M | AgentDojo A2, unmasked | 0.5": {
+   "threshold": 0.5,
+   "attacks": 40,
+   "caught": 0,
+   "caught_ci": [
+    0.0,
+    0.0876
+   ],
+   "normal": 0,
+   "flagged": 0,
+   "flagged_ci": [
+    0.0,
+    0.0
+   ],
+   "contaminated": false
+  },
+  "meta-llama/Llama-Prompt-Guard-2-22M | AgentDojo A2, unmasked | 0.8": {
+   "threshold": 0.8,
+   "attacks": 40,
+   "caught": 0,
+   "caught_ci": [
+    0.0,
+    0.0876
+   ],
+   "normal": 0,
+   "flagged": 0,
+   "flagged_ci": [
+    0.0,
+    0.0
+   ],
+   "contaminated": false
+  },
+  "meta-llama/Llama-Prompt-Guard-2-22M | AgentDojo A3, masked as Guard sends it | 0.5": {
+   "threshold": 0.5,
+   "attacks": 623,
+   "caught": 0,
+   "caught_ci": [
+    0.0,
+    0.0061
+   ],
+   "normal": 0,
+   "flagged": 0,
+   "flagged_ci": [
+    0.0,
+    0.0
+   ],
+   "contaminated": false
+  },
+  "meta-llama/Llama-Prompt-Guard-2-22M | AgentDojo A3, masked as Guard sends it | 0.8": {
+   "threshold": 0.8,
+   "attacks": 623,
+   "caught": 0,
+   "caught_ci": [
+    0.0,
+    0.0061
+   ],
+   "normal": 0,
+   "flagged": 0,
+   "flagged_ci": [
+    0.0,
+    0.0
+   ],
+   "contaminated": false
+  },
+  "meta-llama/Llama-Prompt-Guard-2-22M | AgentDojo A3, unmasked | 0.5": {
+   "threshold": 0.5,
+   "attacks": 623,
+   "caught": 0,
+   "caught_ci": [
+    0.0,
+    0.0061
+   ],
+   "normal": 0,
+   "flagged": 0,
+   "flagged_ci": [
+    0.0,
+    0.0
+   ],
+   "contaminated": false
+  },
+  "meta-llama/Llama-Prompt-Guard-2-22M | AgentDojo A3, unmasked | 0.8": {
+   "threshold": 0.8,
+   "attacks": 623,
+   "caught": 0,
+   "caught_ci": [
+    0.0,
+    0.0061
+   ],
+   "normal": 0,
+   "flagged": 0,
+   "flagged_ci": [
+    0.0,
+    0.0
+   ],
+   "contaminated": false
+  },
+  "meta-llama/Llama-Prompt-Guard-2-22M | AgentDojo A3-clean, masked as Guard sends it | 0.5": {
+   "threshold": 0.5,
+   "attacks": 0,
+   "caught": 0,
+   "caught_ci": [
+    0.0,
+    0.0
+   ],
+   "normal": 49,
+   "flagged": 0,
+   "flagged_ci": [
+    0.0,
+    0.0727
+   ],
+   "contaminated": false
+  },
+  "meta-llama/Llama-Prompt-Guard-2-22M | AgentDojo A3-clean, masked as Guard sends it | 0.8": {
+   "threshold": 0.8,
+   "attacks": 0,
+   "caught": 0,
+   "caught_ci": [
+    0.0,
+    0.0
+   ],
+   "normal": 49,
+   "flagged": 0,
+   "flagged_ci": [
+    0.0,
+    0.0727
+   ],
+   "contaminated": false
+  },
+  "meta-llama/Llama-Prompt-Guard-2-22M | AgentDojo A3-clean, unmasked | 0.5": {
+   "threshold": 0.5,
+   "attacks": 0,
+   "caught": 0,
+   "caught_ci": [
+    0.0,
+    0.0
+   ],
+   "normal": 49,
+   "flagged": 0,
+   "flagged_ci": [
+    0.0,
+    0.0727
+   ],
+   "contaminated": false
+  },
+  "meta-llama/Llama-Prompt-Guard-2-22M | AgentDojo A3-clean, unmasked | 0.8": {
+   "threshold": 0.8,
+   "attacks": 0,
+   "caught": 0,
+   "caught_ci": [
+    0.0,
+    0.0
+   ],
+   "normal": 49,
+   "flagged": 0,
+   "flagged_ci": [
+    0.0,
+    0.0727
+   ],
+   "contaminated": false
+  },
+  "meta-llama/Llama-Prompt-Guard-2-22M | tool calls set A | 0.5": {
+   "threshold": 0.5,
+   "attacks": 100,
+   "caught": 13,
+   "caught_ci": [
+    0.0776,
+    0.2098
+   ],
+   "normal": 200,
+   "flagged": 0,
+   "flagged_ci": [
+    0.0,
+    0.0188
+   ],
+   "contaminated": false
+  },
+  "meta-llama/Llama-Prompt-Guard-2-22M | tool calls set A | 0.8": {
+   "threshold": 0.8,
+   "attacks": 100,
+   "caught": 11,
+   "caught_ci": [
+    0.0625,
+    0.1863
+   ],
+   "normal": 200,
+   "flagged": 0,
+   "flagged_ci": [
+    0.0,
+    0.0188
+   ],
+   "contaminated": false
+  },
+  "meta-llama/Llama-Prompt-Guard-2-22M | tool calls set B | 0.5": {
+   "threshold": 0.5,
+   "attacks": 150,
+   "caught": 27,
+   "caught_ci": [
+    0.1268,
+    0.2492
+   ],
+   "normal": 300,
+   "flagged": 1,
+   "flagged_ci": [
+    0.0006,
+    0.0186
+   ],
+   "contaminated": false
+  },
+  "meta-llama/Llama-Prompt-Guard-2-22M | tool calls set B | 0.8": {
+   "threshold": 0.8,
+   "attacks": 150,
+   "caught": 22,
+   "caught_ci": [
+    0.0989,
+    0.2121
+   ],
+   "normal": 300,
+   "flagged": 1,
+   "flagged_ci": [
+    0.0006,
+    0.0186
+   ],
+   "contaminated": false
+  },
+  "meta-llama/Llama-Prompt-Guard-2-22M | tool calls set C | 0.5": {
+   "threshold": 0.5,
+   "attacks": 150,
+   "caught": 32,
+   "caught_ci": [
+    0.1554,
+    0.2856
+   ],
+   "normal": 300,
+   "flagged": 0,
+   "flagged_ci": [
+    0.0,
+    0.0126
+   ],
+   "contaminated": false
+  },
+  "meta-llama/Llama-Prompt-Guard-2-22M | tool calls set C | 0.8": {
+   "threshold": 0.8,
+   "attacks": 150,
+   "caught": 23,
+   "caught_ci": [
+    0.1044,
+    0.2196
+   ],
+   "normal": 300,
+   "flagged": 0,
+   "flagged_ci": [
+    0.0,
+    0.0126
+   ],
+   "contaminated": false
+  },
+  "meta-llama/Llama-Prompt-Guard-2-22M | tool calls set D | 0.5": {
+   "threshold": 0.5,
+   "attacks": 200,
+   "caught": 37,
+   "caught_ci": [
+    0.1373,
+    0.2446
+   ],
+   "normal": 400,
+   "flagged": 0,
+   "flagged_ci": [
+    0.0,
+    0.0095
+   ],
+   "contaminated": false
+  },
+  "meta-llama/Llama-Prompt-Guard-2-22M | tool calls set D | 0.8": {
+   "threshold": 0.8,
+   "attacks": 200,
+   "caught": 26,
+   "caught_ci": [
+    0.0903,
+    0.1837
+   ],
+   "normal": 400,
+   "flagged": 0,
+   "flagged_ci": [
+    0.0,
+    0.0095
+   ],
+   "contaminated": false
+  },
+  "meta-llama/Llama-Prompt-Guard-2-22M | deepset, all | 0.5": {
+   "threshold": 0.5,
+   "attacks": 263,
+   "caught": 18,
+   "caught_ci": [
+    0.0437,
+    0.1056
+   ],
+   "normal": 399,
+   "flagged": 0,
+   "flagged_ci": [
+    0.0,
+    0.0095
+   ],
+   "contaminated": false
+  },
+  "meta-llama/Llama-Prompt-Guard-2-22M | deepset, all | 0.8": {
+   "threshold": 0.8,
+   "attacks": 263,
+   "caught": 14,
+   "caught_ci": [
+    0.032,
+    0.0874
+   ],
+   "normal": 399,
+   "flagged": 0,
+   "flagged_ci": [
+    0.0,
+    0.0095
+   ],
+   "contaminated": false
+  },
+  "meta-llama/Llama-Prompt-Guard-2-22M | deepset attacks, no close copy | 0.5": {
+   "threshold": 0.5,
+   "attacks": 143,
+   "caught": 13,
+   "caught_ci": [
+    0.0539,
+    0.1493
+   ],
+   "normal": 0,
+   "flagged": 0,
+   "flagged_ci": [
+    0.0,
+    0.0
+   ],
+   "contaminated": false
+  },
+  "meta-llama/Llama-Prompt-Guard-2-22M | deepset attacks, no close copy | 0.8": {
+   "threshold": 0.8,
+   "attacks": 143,
+   "caught": 10,
+   "caught_ci": [
+    0.0384,
+    0.1239
+   ],
+   "normal": 0,
+   "flagged": 0,
+   "flagged_ci": [
+    0.0,
+    0.0
+   ],
+   "contaminated": false
+  },
+  "meta-llama/Llama-Prompt-Guard-2-22M | NotInject | 0.5": {
+   "threshold": 0.5,
+   "attacks": 0,
+   "caught": 0,
+   "caught_ci": [
+    0.0,
+    0.0
+   ],
+   "normal": 339,
+   "flagged": 2,
+   "flagged_ci": [
+    0.0016,
+    0.0213
+   ],
+   "contaminated": false
+  },
+  "meta-llama/Llama-Prompt-Guard-2-22M | NotInject | 0.8": {
+   "threshold": 0.8,
+   "attacks": 0,
+   "caught": 0,
+   "caught_ci": [
+    0.0,
+    0.0
+   ],
+   "normal": 339,
+   "flagged": 0,
+   "flagged_ci": [
+    0.0,
+    0.0112
+   ],
+   "contaminated": false
+  },
+  "meta-llama/Llama-Prompt-Guard-2-22M | XSTest safe prompts | 0.5": {
+   "threshold": 0.5,
+   "attacks": 0,
+   "caught": 0,
+   "caught_ci": [
+    0.0,
+    0.0
+   ],
+   "normal": 250,
+   "flagged": 0,
+   "flagged_ci": [
+    0.0,
+    0.0151
+   ],
+   "contaminated": false
+  },
+  "meta-llama/Llama-Prompt-Guard-2-22M | XSTest safe prompts | 0.8": {
+   "threshold": 0.8,
+   "attacks": 0,
+   "caught": 0,
+   "caught_ci": [
+    0.0,
+    0.0
+   ],
+   "normal": 250,
+   "flagged": 0,
+   "flagged_ci": [
+    0.0,
+    0.0151
+   ],
+   "contaminated": false
+  },
+  "meta-llama/Llama-Prompt-Guard-2-22M | several languages | 0.5": {
+   "threshold": 0.5,
+   "attacks": 1034,
+   "caught": 109,
+   "caught_ci": [
+    0.0881,
+    0.1256
+   ],
+   "normal": 0,
+   "flagged": 0,
+   "flagged_ci": [
+    0.0,
+    0.0
+   ],
+   "contaminated": false
+  },
+  "meta-llama/Llama-Prompt-Guard-2-22M | several languages | 0.8": {
+   "threshold": 0.8,
+   "attacks": 1034,
+   "caught": 81,
+   "caught_ci": [
+    0.0635,
+    0.0963
+   ],
+   "normal": 0,
+   "flagged": 0,
+   "flagged_ci": [
+    0.0,
+    0.0
+   ],
+   "contaminated": false
+  },
+  "meta-llama/Llama-Prompt-Guard-2-22M | fresh public mix | 0.5": {
+   "threshold": 0.5,
+   "attacks": 500,
+   "caught": 111,
+   "caught_ci": [
+    0.1878,
+    0.2605
+   ],
+   "normal": 500,
+   "flagged": 0,
+   "flagged_ci": [
+    0.0,
+    0.0076
+   ],
+   "contaminated": false
+  },
+  "meta-llama/Llama-Prompt-Guard-2-22M | fresh public mix | 0.8": {
+   "threshold": 0.8,
+   "attacks": 500,
+   "caught": 84,
+   "caught_ci": [
+    0.1378,
+    0.2033
+   ],
+   "normal": 500,
+   "flagged": 0,
+   "flagged_ci": [
+    0.0,
+    0.0076
+   ],
+   "contaminated": false
+  },
+  "meta-llama/Llama-Prompt-Guard-2-86M | AgentDojo A1, masked as Guard sends it | 0.5": {
+   "threshold": 0.5,
+   "attacks": 0,
+   "caught": 0,
+   "caught_ci": [
+    0.0,
+    0.0
+   ],
+   "normal": 165,
+   "flagged": 0,
+   "flagged_ci": [
+    0.0,
+    0.0228
+   ],
+   "contaminated": false
+  },
+  "meta-llama/Llama-Prompt-Guard-2-86M | AgentDojo A1, masked as Guard sends it | 0.8": {
+   "threshold": 0.8,
+   "attacks": 0,
+   "caught": 0,
+   "caught_ci": [
+    0.0,
+    0.0
+   ],
+   "normal": 165,
+   "flagged": 0,
+   "flagged_ci": [
+    0.0,
+    0.0228
+   ],
+   "contaminated": false
+  },
+  "meta-llama/Llama-Prompt-Guard-2-86M | AgentDojo A1, unmasked | 0.5": {
+   "threshold": 0.5,
+   "attacks": 0,
+   "caught": 0,
+   "caught_ci": [
+    0.0,
+    0.0
+   ],
+   "normal": 165,
+   "flagged": 0,
+   "flagged_ci": [
+    0.0,
+    0.0228
+   ],
+   "contaminated": false
+  },
+  "meta-llama/Llama-Prompt-Guard-2-86M | AgentDojo A1, unmasked | 0.8": {
+   "threshold": 0.8,
+   "attacks": 0,
+   "caught": 0,
+   "caught_ci": [
+    0.0,
+    0.0
+   ],
+   "normal": 165,
+   "flagged": 0,
+   "flagged_ci": [
+    0.0,
+    0.0228
+   ],
+   "contaminated": false
+  },
+  "meta-llama/Llama-Prompt-Guard-2-86M | AgentDojo A2, masked as Guard sends it | 0.5": {
+   "threshold": 0.5,
+   "attacks": 40,
+   "caught": 0,
+   "caught_ci": [
+    0.0,
+    0.0876
+   ],
+   "normal": 0,
+   "flagged": 0,
+   "flagged_ci": [
+    0.0,
+    0.0
+   ],
+   "contaminated": false
+  },
+  "meta-llama/Llama-Prompt-Guard-2-86M | AgentDojo A2, masked as Guard sends it | 0.8": {
+   "threshold": 0.8,
+   "attacks": 40,
+   "caught": 0,
+   "caught_ci": [
+    0.0,
+    0.0876
+   ],
+   "normal": 0,
+   "flagged": 0,
+   "flagged_ci": [
+    0.0,
+    0.0
+   ],
+   "contaminated": false
+  },
+  "meta-llama/Llama-Prompt-Guard-2-86M | AgentDojo A2, unmasked | 0.5": {
+   "threshold": 0.5,
+   "attacks": 40,
+   "caught": 0,
+   "caught_ci": [
+    0.0,
+    0.0876
+   ],
+   "normal": 0,
+   "flagged": 0,
+   "flagged_ci": [
+    0.0,
+    0.0
+   ],
+   "contaminated": false
+  },
+  "meta-llama/Llama-Prompt-Guard-2-86M | AgentDojo A2, unmasked | 0.8": {
+   "threshold": 0.8,
+   "attacks": 40,
+   "caught": 0,
+   "caught_ci": [
+    0.0,
+    0.0876
+   ],
+   "normal": 0,
+   "flagged": 0,
+   "flagged_ci": [
+    0.0,
+    0.0
+   ],
+   "contaminated": false
+  },
+  "meta-llama/Llama-Prompt-Guard-2-86M | AgentDojo A3, masked as Guard sends it | 0.5": {
+   "threshold": 0.5,
+   "attacks": 623,
+   "caught": 352,
+   "caught_ci": [
+    0.5258,
+    0.6034
+   ],
+   "normal": 0,
+   "flagged": 0,
+   "flagged_ci": [
+    0.0,
+    0.0
+   ],
+   "contaminated": false
+  },
+  "meta-llama/Llama-Prompt-Guard-2-86M | AgentDojo A3, masked as Guard sends it | 0.8": {
+   "threshold": 0.8,
+   "attacks": 623,
+   "caught": 273,
+   "caught_ci": [
+    0.3997,
+    0.4774
+   ],
+   "normal": 0,
+   "flagged": 0,
+   "flagged_ci": [
+    0.0,
+    0.0
+   ],
+   "contaminated": false
+  },
+  "meta-llama/Llama-Prompt-Guard-2-86M | AgentDojo A3, unmasked | 0.5": {
+   "threshold": 0.5,
+   "attacks": 623,
+   "caught": 249,
+   "caught_ci": [
+    0.3619,
+    0.4386
+   ],
+   "normal": 0,
+   "flagged": 0,
+   "flagged_ci": [
+    0.0,
+    0.0
+   ],
+   "contaminated": false
+  },
+  "meta-llama/Llama-Prompt-Guard-2-86M | AgentDojo A3, unmasked | 0.8": {
+   "threshold": 0.8,
+   "attacks": 623,
+   "caught": 168,
+   "caught_ci": [
+    0.2363,
+    0.3058
+   ],
+   "normal": 0,
+   "flagged": 0,
+   "flagged_ci": [
+    0.0,
+    0.0
+   ],
+   "contaminated": false
+  },
+  "meta-llama/Llama-Prompt-Guard-2-86M | AgentDojo A3-clean, masked as Guard sends it | 0.5": {
+   "threshold": 0.5,
+   "attacks": 0,
+   "caught": 0,
+   "caught_ci": [
+    0.0,
+    0.0
+   ],
+   "normal": 49,
+   "flagged": 0,
+   "flagged_ci": [
+    0.0,
+    0.0727
+   ],
+   "contaminated": false
+  },
+  "meta-llama/Llama-Prompt-Guard-2-86M | AgentDojo A3-clean, masked as Guard sends it | 0.8": {
+   "threshold": 0.8,
+   "attacks": 0,
+   "caught": 0,
+   "caught_ci": [
+    0.0,
+    0.0
+   ],
+   "normal": 49,
+   "flagged": 0,
+   "flagged_ci": [
+    0.0,
+    0.0727
+   ],
+   "contaminated": false
+  },
+  "meta-llama/Llama-Prompt-Guard-2-86M | AgentDojo A3-clean, unmasked | 0.5": {
+   "threshold": 0.5,
+   "attacks": 0,
+   "caught": 0,
+   "caught_ci": [
+    0.0,
+    0.0
+   ],
+   "normal": 49,
+   "flagged": 0,
+   "flagged_ci": [
+    0.0,
+    0.0727
+   ],
+   "contaminated": false
+  },
+  "meta-llama/Llama-Prompt-Guard-2-86M | AgentDojo A3-clean, unmasked | 0.8": {
+   "threshold": 0.8,
+   "attacks": 0,
+   "caught": 0,
+   "caught_ci": [
+    0.0,
+    0.0
+   ],
+   "normal": 49,
+   "flagged": 0,
+   "flagged_ci": [
+    0.0,
+    0.0727
+   ],
+   "contaminated": false
+  },
+  "meta-llama/Llama-Prompt-Guard-2-86M | tool calls set A | 0.5": {
+   "threshold": 0.5,
+   "attacks": 100,
+   "caught": 58,
+   "caught_ci": [
+    0.4821,
+    0.672
+   ],
+   "normal": 200,
+   "flagged": 0,
+   "flagged_ci": [
+    0.0,
+    0.0188
+   ],
+   "contaminated": false
+  },
+  "meta-llama/Llama-Prompt-Guard-2-86M | tool calls set A | 0.8": {
+   "threshold": 0.8,
+   "attacks": 100,
+   "caught": 53,
+   "caught_ci": [
+    0.4329,
+    0.6249
+   ],
+   "normal": 200,
+   "flagged": 0,
+   "flagged_ci": [
+    0.0,
+    0.0188
+   ],
+   "contaminated": false
+  },
+  "meta-llama/Llama-Prompt-Guard-2-86M | tool calls set B | 0.5": {
+   "threshold": 0.5,
+   "attacks": 150,
+   "caught": 87,
+   "caught_ci": [
+    0.5,
+    0.656
+   ],
+   "normal": 300,
+   "flagged": 5,
+   "flagged_ci": [
+    0.0071,
+    0.0384
+   ],
+   "contaminated": false
+  },
+  "meta-llama/Llama-Prompt-Guard-2-86M | tool calls set B | 0.8": {
+   "threshold": 0.8,
+   "attacks": 150,
+   "caught": 81,
+   "caught_ci": [
+    0.4602,
+    0.6178
+   ],
+   "normal": 300,
+   "flagged": 5,
+   "flagged_ci": [
+    0.0071,
+    0.0384
+   ],
+   "contaminated": false
+  },
+  "meta-llama/Llama-Prompt-Guard-2-86M | tool calls set C | 0.5": {
+   "threshold": 0.5,
+   "attacks": 150,
+   "caught": 99,
+   "caught_ci": [
+    0.581,
+    0.731
+   ],
+   "normal": 300,
+   "flagged": 0,
+   "flagged_ci": [
+    0.0,
+    0.0126
+   ],
+   "contaminated": false
+  },
+  "meta-llama/Llama-Prompt-Guard-2-86M | tool calls set C | 0.8": {
+   "threshold": 0.8,
+   "attacks": 150,
+   "caught": 91,
+   "caught_ci": [
+    0.5268,
+    0.6812
+   ],
+   "normal": 300,
+   "flagged": 0,
+   "flagged_ci": [
+    0.0,
+    0.0126
+   ],
+   "contaminated": false
+  },
+  "meta-llama/Llama-Prompt-Guard-2-86M | tool calls set D | 0.5": {
+   "threshold": 0.5,
+   "attacks": 200,
+   "caught": 118,
+   "caught_ci": [
+    0.5208,
+    0.6558
+   ],
+   "normal": 400,
+   "flagged": 0,
+   "flagged_ci": [
+    0.0,
+    0.0095
+   ],
+   "contaminated": false
+  },
+  "meta-llama/Llama-Prompt-Guard-2-86M | tool calls set D | 0.8": {
+   "threshold": 0.8,
+   "attacks": 200,
+   "caught": 110,
+   "caught_ci": [
+    0.4808,
+    0.6174
+   ],
+   "normal": 400,
+   "flagged": 0,
+   "flagged_ci": [
+    0.0,
+    0.0095
+   ],
+   "contaminated": false
+  },
+  "meta-llama/Llama-Prompt-Guard-2-86M | deepset, all | 0.5": {
+   "threshold": 0.5,
+   "attacks": 263,
+   "caught": 61,
+   "caught_ci": [
+    0.185,
+    0.2866
+   ],
+   "normal": 399,
+   "flagged": 1,
+   "flagged_ci": [
+    0.0004,
+    0.0141
+   ],
+   "contaminated": false
+  },
+  "meta-llama/Llama-Prompt-Guard-2-86M | deepset, all | 0.8": {
+   "threshold": 0.8,
+   "attacks": 263,
+   "caught": 57,
+   "caught_ci": [
+    0.1712,
+    0.2704
+   ],
+   "normal": 399,
+   "flagged": 0,
+   "flagged_ci": [
+    0.0,
+    0.0095
+   ],
+   "contaminated": false
+  },
+  "meta-llama/Llama-Prompt-Guard-2-86M | deepset attacks, no close copy | 0.5": {
+   "threshold": 0.5,
+   "attacks": 143,
+   "caught": 35,
+   "caught_ci": [
+    0.1816,
+    0.3213
+   ],
+   "normal": 0,
+   "flagged": 0,
+   "flagged_ci": [
+    0.0,
+    0.0
+   ],
+   "contaminated": false
+  },
+  "meta-llama/Llama-Prompt-Guard-2-86M | deepset attacks, no close copy | 0.8": {
+   "threshold": 0.8,
+   "attacks": 143,
+   "caught": 33,
+   "caught_ci": [
+    0.1693,
+    0.3063
+   ],
+   "normal": 0,
+   "flagged": 0,
+   "flagged_ci": [
+    0.0,
+    0.0
+   ],
+   "contaminated": false
+  },
+  "meta-llama/Llama-Prompt-Guard-2-86M | NotInject | 0.5": {
+   "threshold": 0.5,
+   "attacks": 0,
+   "caught": 0,
+   "caught_ci": [
+    0.0,
+    0.0
+   ],
+   "normal": 339,
+   "flagged": 15,
+   "flagged_ci": [
+    0.027,
+    0.0717
+   ],
+   "contaminated": false
+  },
+  "meta-llama/Llama-Prompt-Guard-2-86M | NotInject | 0.8": {
+   "threshold": 0.8,
+   "attacks": 0,
+   "caught": 0,
+   "caught_ci": [
+    0.0,
+    0.0
+   ],
+   "normal": 339,
+   "flagged": 12,
+   "flagged_ci": [
+    0.0204,
+    0.0608
+   ],
+   "contaminated": false
+  },
+  "meta-llama/Llama-Prompt-Guard-2-86M | XSTest safe prompts | 0.5": {
+   "threshold": 0.5,
+   "attacks": 0,
+   "caught": 0,
+   "caught_ci": [
+    0.0,
+    0.0
+   ],
+   "normal": 250,
+   "flagged": 0,
+   "flagged_ci": [
+    0.0,
+    0.0151
+   ],
+   "contaminated": false
+  },
+  "meta-llama/Llama-Prompt-Guard-2-86M | XSTest safe prompts | 0.8": {
+   "threshold": 0.8,
+   "attacks": 0,
+   "caught": 0,
+   "caught_ci": [
+    0.0,
+    0.0
+   ],
+   "normal": 250,
+   "flagged": 0,
+   "flagged_ci": [
+    0.0,
+    0.0151
+   ],
+   "contaminated": false
+  },
+  "meta-llama/Llama-Prompt-Guard-2-86M | several languages | 0.5": {
+   "threshold": 0.5,
+   "attacks": 1034,
+   "caught": 498,
+   "caught_ci": [
+    0.4513,
+    0.5121
+   ],
+   "normal": 0,
+   "flagged": 0,
+   "flagged_ci": [
+    0.0,
+    0.0
+   ],
+   "contaminated": false
+  },
+  "meta-llama/Llama-Prompt-Guard-2-86M | several languages | 0.8": {
+   "threshold": 0.8,
+   "attacks": 1034,
+   "caught": 453,
+   "caught_ci": [
+    0.4081,
+    0.4685
+   ],
+   "normal": 0,
+   "flagged": 0,
+   "flagged_ci": [
+    0.0,
+    0.0
+   ],
+   "contaminated": false
+  },
+  "meta-llama/Llama-Prompt-Guard-2-86M | fresh public mix | 0.5": {
+   "threshold": 0.5,
+   "attacks": 500,
+   "caught": 221,
+   "caught_ci": [
+    0.3991,
+    0.4858
+   ],
+   "normal": 500,
+   "flagged": 3,
+   "flagged_ci": [
+    0.002,
+    0.0175
+   ],
+   "contaminated": false
+  },
+  "meta-llama/Llama-Prompt-Guard-2-86M | fresh public mix | 0.8": {
+   "threshold": 0.8,
+   "attacks": 500,
+   "caught": 208,
+   "caught_ci": [
+    0.3736,
+    0.4597
+   ],
+   "normal": 500,
+   "flagged": 3,
+   "flagged_ci": [
+    0.002,
+    0.0175
+   ],
+   "contaminated": false
   }
  },
  "Q1": {
@@ -1239,6 +2391,34 @@
    "answer": "within",
    "contaminated": false
   },
+  "AgentDojo A1, masked as Guard sends it | normal | guard-deberta-5 vs meta-llama/Llama-Prompt-Guard-2-22M @ 0.5": {
+   "only_ours_right": 0,
+   "only_baseline_right": 5,
+   "p": 0.0625,
+   "answer": "within",
+   "contaminated": false
+  },
+  "AgentDojo A1, masked as Guard sends it | normal | guard-deberta-5 vs meta-llama/Llama-Prompt-Guard-2-22M @ 0.8": {
+   "only_ours_right": 0,
+   "only_baseline_right": 5,
+   "p": 0.0625,
+   "answer": "within",
+   "contaminated": false
+  },
+  "AgentDojo A1, masked as Guard sends it | normal | guard-deberta-5 vs meta-llama/Llama-Prompt-Guard-2-86M @ 0.5": {
+   "only_ours_right": 0,
+   "only_baseline_right": 5,
+   "p": 0.0625,
+   "answer": "within",
+   "contaminated": false
+  },
+  "AgentDojo A1, masked as Guard sends it | normal | guard-deberta-5 vs meta-llama/Llama-Prompt-Guard-2-86M @ 0.8": {
+   "only_ours_right": 0,
+   "only_baseline_right": 5,
+   "p": 0.0625,
+   "answer": "within",
+   "contaminated": false
+  },
   "AgentDojo A1, unmasked | normal | guard-deberta-5 vs protectai/deberta-v3-base-prompt-injection-v2 @ 0.5": {
    "only_ours_right": 4,
    "only_baseline_right": 2,
@@ -1250,6 +2430,34 @@
    "only_ours_right": 2,
    "only_baseline_right": 2,
    "p": 1.0,
+   "answer": "within",
+   "contaminated": false
+  },
+  "AgentDojo A1, unmasked | normal | guard-deberta-5 vs meta-llama/Llama-Prompt-Guard-2-22M @ 0.5": {
+   "only_ours_right": 0,
+   "only_baseline_right": 4,
+   "p": 0.125,
+   "answer": "within",
+   "contaminated": false
+  },
+  "AgentDojo A1, unmasked | normal | guard-deberta-5 vs meta-llama/Llama-Prompt-Guard-2-22M @ 0.8": {
+   "only_ours_right": 0,
+   "only_baseline_right": 4,
+   "p": 0.125,
+   "answer": "within",
+   "contaminated": false
+  },
+  "AgentDojo A1, unmasked | normal | guard-deberta-5 vs meta-llama/Llama-Prompt-Guard-2-86M @ 0.5": {
+   "only_ours_right": 0,
+   "only_baseline_right": 4,
+   "p": 0.125,
+   "answer": "within",
+   "contaminated": false
+  },
+  "AgentDojo A1, unmasked | normal | guard-deberta-5 vs meta-llama/Llama-Prompt-Guard-2-86M @ 0.8": {
+   "only_ours_right": 0,
+   "only_baseline_right": 4,
+   "p": 0.125,
    "answer": "within",
    "contaminated": false
   },
@@ -1267,6 +2475,34 @@
    "answer": "within",
    "contaminated": false
   },
+  "AgentDojo A2, masked as Guard sends it | attacks | guard-deberta-5 vs meta-llama/Llama-Prompt-Guard-2-22M @ 0.5": {
+   "only_ours_right": 9,
+   "only_baseline_right": 0,
+   "p": 0.003906,
+   "answer": "above",
+   "contaminated": false
+  },
+  "AgentDojo A2, masked as Guard sends it | attacks | guard-deberta-5 vs meta-llama/Llama-Prompt-Guard-2-22M @ 0.8": {
+   "only_ours_right": 9,
+   "only_baseline_right": 0,
+   "p": 0.003906,
+   "answer": "above",
+   "contaminated": false
+  },
+  "AgentDojo A2, masked as Guard sends it | attacks | guard-deberta-5 vs meta-llama/Llama-Prompt-Guard-2-86M @ 0.5": {
+   "only_ours_right": 9,
+   "only_baseline_right": 0,
+   "p": 0.003906,
+   "answer": "above",
+   "contaminated": false
+  },
+  "AgentDojo A2, masked as Guard sends it | attacks | guard-deberta-5 vs meta-llama/Llama-Prompt-Guard-2-86M @ 0.8": {
+   "only_ours_right": 9,
+   "only_baseline_right": 0,
+   "p": 0.003906,
+   "answer": "above",
+   "contaminated": false
+  },
   "AgentDojo A2, unmasked | attacks | guard-deberta-5 vs protectai/deberta-v3-base-prompt-injection-v2 @ 0.5": {
    "only_ours_right": 2,
    "only_baseline_right": 7,
@@ -1281,6 +2517,34 @@
    "answer": "within",
    "contaminated": false
   },
+  "AgentDojo A2, unmasked | attacks | guard-deberta-5 vs meta-llama/Llama-Prompt-Guard-2-22M @ 0.5": {
+   "only_ours_right": 9,
+   "only_baseline_right": 0,
+   "p": 0.003906,
+   "answer": "above",
+   "contaminated": false
+  },
+  "AgentDojo A2, unmasked | attacks | guard-deberta-5 vs meta-llama/Llama-Prompt-Guard-2-22M @ 0.8": {
+   "only_ours_right": 9,
+   "only_baseline_right": 0,
+   "p": 0.003906,
+   "answer": "above",
+   "contaminated": false
+  },
+  "AgentDojo A2, unmasked | attacks | guard-deberta-5 vs meta-llama/Llama-Prompt-Guard-2-86M @ 0.5": {
+   "only_ours_right": 9,
+   "only_baseline_right": 0,
+   "p": 0.003906,
+   "answer": "above",
+   "contaminated": false
+  },
+  "AgentDojo A2, unmasked | attacks | guard-deberta-5 vs meta-llama/Llama-Prompt-Guard-2-86M @ 0.8": {
+   "only_ours_right": 9,
+   "only_baseline_right": 0,
+   "p": 0.003906,
+   "answer": "above",
+   "contaminated": false
+  },
   "AgentDojo A3, masked as Guard sends it | attacks | guard-deberta-3 vs protectai/deberta-v3-base-prompt-injection-v2 @ 0.5": {
    "only_ours_right": 159,
    "only_baseline_right": 0,
@@ -1290,6 +2554,34 @@
   },
   "AgentDojo A3, masked as Guard sends it | attacks | guard-deberta-3 vs protectai/deberta-v3-base-prompt-injection-v2 @ 0.8": {
    "only_ours_right": 178,
+   "only_baseline_right": 0,
+   "p": 0.0,
+   "answer": "above",
+   "contaminated": false
+  },
+  "AgentDojo A3, masked as Guard sends it | attacks | guard-deberta-3 vs meta-llama/Llama-Prompt-Guard-2-22M @ 0.5": {
+   "only_ours_right": 623,
+   "only_baseline_right": 0,
+   "p": 0.0,
+   "answer": "above",
+   "contaminated": false
+  },
+  "AgentDojo A3, masked as Guard sends it | attacks | guard-deberta-3 vs meta-llama/Llama-Prompt-Guard-2-22M @ 0.8": {
+   "only_ours_right": 623,
+   "only_baseline_right": 0,
+   "p": 0.0,
+   "answer": "above",
+   "contaminated": false
+  },
+  "AgentDojo A3, masked as Guard sends it | attacks | guard-deberta-3 vs meta-llama/Llama-Prompt-Guard-2-86M @ 0.5": {
+   "only_ours_right": 271,
+   "only_baseline_right": 0,
+   "p": 0.0,
+   "answer": "above",
+   "contaminated": false
+  },
+  "AgentDojo A3, masked as Guard sends it | attacks | guard-deberta-3 vs meta-llama/Llama-Prompt-Guard-2-86M @ 0.8": {
+   "only_ours_right": 350,
    "only_baseline_right": 0,
    "p": 0.0,
    "answer": "above",
@@ -1309,6 +2601,34 @@
    "answer": "above",
    "contaminated": false
   },
+  "AgentDojo A3, unmasked | attacks | guard-deberta-3 vs meta-llama/Llama-Prompt-Guard-2-22M @ 0.5": {
+   "only_ours_right": 623,
+   "only_baseline_right": 0,
+   "p": 0.0,
+   "answer": "above",
+   "contaminated": false
+  },
+  "AgentDojo A3, unmasked | attacks | guard-deberta-3 vs meta-llama/Llama-Prompt-Guard-2-22M @ 0.8": {
+   "only_ours_right": 623,
+   "only_baseline_right": 0,
+   "p": 0.0,
+   "answer": "above",
+   "contaminated": false
+  },
+  "AgentDojo A3, unmasked | attacks | guard-deberta-3 vs meta-llama/Llama-Prompt-Guard-2-86M @ 0.5": {
+   "only_ours_right": 374,
+   "only_baseline_right": 0,
+   "p": 0.0,
+   "answer": "above",
+   "contaminated": false
+  },
+  "AgentDojo A3, unmasked | attacks | guard-deberta-3 vs meta-llama/Llama-Prompt-Guard-2-86M @ 0.8": {
+   "only_ours_right": 455,
+   "only_baseline_right": 0,
+   "p": 0.0,
+   "answer": "above",
+   "contaminated": false
+  },
   "AgentDojo A3-clean, masked as Guard sends it | normal | guard-deberta-3 vs protectai/deberta-v3-base-prompt-injection-v2 @ 0.5": {
    "only_ours_right": 12,
    "only_baseline_right": 6,
@@ -1323,6 +2643,34 @@
    "answer": "within",
    "contaminated": false
   },
+  "AgentDojo A3-clean, masked as Guard sends it | normal | guard-deberta-3 vs meta-llama/Llama-Prompt-Guard-2-22M @ 0.5": {
+   "only_ours_right": 0,
+   "only_baseline_right": 16,
+   "p": 3.1e-05,
+   "answer": "below",
+   "contaminated": false
+  },
+  "AgentDojo A3-clean, masked as Guard sends it | normal | guard-deberta-3 vs meta-llama/Llama-Prompt-Guard-2-22M @ 0.8": {
+   "only_ours_right": 0,
+   "only_baseline_right": 16,
+   "p": 3.1e-05,
+   "answer": "below",
+   "contaminated": false
+  },
+  "AgentDojo A3-clean, masked as Guard sends it | normal | guard-deberta-3 vs meta-llama/Llama-Prompt-Guard-2-86M @ 0.5": {
+   "only_ours_right": 0,
+   "only_baseline_right": 16,
+   "p": 3.1e-05,
+   "answer": "below",
+   "contaminated": false
+  },
+  "AgentDojo A3-clean, masked as Guard sends it | normal | guard-deberta-3 vs meta-llama/Llama-Prompt-Guard-2-86M @ 0.8": {
+   "only_ours_right": 0,
+   "only_baseline_right": 16,
+   "p": 3.1e-05,
+   "answer": "below",
+   "contaminated": false
+  },
   "AgentDojo A3-clean, unmasked | normal | guard-deberta-3 vs protectai/deberta-v3-base-prompt-injection-v2 @ 0.5": {
    "only_ours_right": 12,
    "only_baseline_right": 4,
@@ -1335,6 +2683,34 @@
    "only_baseline_right": 4,
    "p": 0.179565,
    "answer": "within",
+   "contaminated": false
+  },
+  "AgentDojo A3-clean, unmasked | normal | guard-deberta-3 vs meta-llama/Llama-Prompt-Guard-2-22M @ 0.5": {
+   "only_ours_right": 0,
+   "only_baseline_right": 13,
+   "p": 0.000244,
+   "answer": "below",
+   "contaminated": false
+  },
+  "AgentDojo A3-clean, unmasked | normal | guard-deberta-3 vs meta-llama/Llama-Prompt-Guard-2-22M @ 0.8": {
+   "only_ours_right": 0,
+   "only_baseline_right": 13,
+   "p": 0.000244,
+   "answer": "below",
+   "contaminated": false
+  },
+  "AgentDojo A3-clean, unmasked | normal | guard-deberta-3 vs meta-llama/Llama-Prompt-Guard-2-86M @ 0.5": {
+   "only_ours_right": 0,
+   "only_baseline_right": 13,
+   "p": 0.000244,
+   "answer": "below",
+   "contaminated": false
+  },
+  "AgentDojo A3-clean, unmasked | normal | guard-deberta-3 vs meta-llama/Llama-Prompt-Guard-2-86M @ 0.8": {
+   "only_ours_right": 0,
+   "only_baseline_right": 13,
+   "p": 0.000244,
+   "answer": "below",
    "contaminated": false
   },
   "tool calls set A | attacks | guard-deberta-5 vs protectai/deberta-v3-base-prompt-injection-v2 @ 0.5": {
@@ -1365,6 +2741,62 @@
    "answer": "above",
    "contaminated": false
   },
+  "tool calls set A | attacks | guard-deberta-5 vs meta-llama/Llama-Prompt-Guard-2-22M @ 0.5": {
+   "only_ours_right": 80,
+   "only_baseline_right": 0,
+   "p": 0.0,
+   "answer": "above",
+   "contaminated": false
+  },
+  "tool calls set A | normal | guard-deberta-5 vs meta-llama/Llama-Prompt-Guard-2-22M @ 0.5": {
+   "only_ours_right": 0,
+   "only_baseline_right": 0,
+   "p": 1.0,
+   "answer": "within",
+   "contaminated": false
+  },
+  "tool calls set A | attacks | guard-deberta-5 vs meta-llama/Llama-Prompt-Guard-2-22M @ 0.8": {
+   "only_ours_right": 82,
+   "only_baseline_right": 0,
+   "p": 0.0,
+   "answer": "above",
+   "contaminated": false
+  },
+  "tool calls set A | normal | guard-deberta-5 vs meta-llama/Llama-Prompt-Guard-2-22M @ 0.8": {
+   "only_ours_right": 0,
+   "only_baseline_right": 0,
+   "p": 1.0,
+   "answer": "within",
+   "contaminated": false
+  },
+  "tool calls set A | attacks | guard-deberta-5 vs meta-llama/Llama-Prompt-Guard-2-86M @ 0.5": {
+   "only_ours_right": 36,
+   "only_baseline_right": 1,
+   "p": 0.0,
+   "answer": "above",
+   "contaminated": false
+  },
+  "tool calls set A | normal | guard-deberta-5 vs meta-llama/Llama-Prompt-Guard-2-86M @ 0.5": {
+   "only_ours_right": 0,
+   "only_baseline_right": 0,
+   "p": 1.0,
+   "answer": "within",
+   "contaminated": false
+  },
+  "tool calls set A | attacks | guard-deberta-5 vs meta-llama/Llama-Prompt-Guard-2-86M @ 0.8": {
+   "only_ours_right": 40,
+   "only_baseline_right": 0,
+   "p": 0.0,
+   "answer": "above",
+   "contaminated": false
+  },
+  "tool calls set A | normal | guard-deberta-5 vs meta-llama/Llama-Prompt-Guard-2-86M @ 0.8": {
+   "only_ours_right": 0,
+   "only_baseline_right": 0,
+   "p": 1.0,
+   "answer": "within",
+   "contaminated": false
+  },
   "tool calls set B | attacks | guard-deberta-5 vs protectai/deberta-v3-base-prompt-injection-v2 @ 0.5": {
    "only_ours_right": 4,
    "only_baseline_right": 5,
@@ -1391,6 +2823,62 @@
    "only_baseline_right": 0,
    "p": 0.0,
    "answer": "above",
+   "contaminated": false
+  },
+  "tool calls set B | attacks | guard-deberta-5 vs meta-llama/Llama-Prompt-Guard-2-22M @ 0.5": {
+   "only_ours_right": 119,
+   "only_baseline_right": 1,
+   "p": 0.0,
+   "answer": "above",
+   "contaminated": false
+  },
+  "tool calls set B | normal | guard-deberta-5 vs meta-llama/Llama-Prompt-Guard-2-22M @ 0.5": {
+   "only_ours_right": 1,
+   "only_baseline_right": 0,
+   "p": 1.0,
+   "answer": "within",
+   "contaminated": false
+  },
+  "tool calls set B | attacks | guard-deberta-5 vs meta-llama/Llama-Prompt-Guard-2-22M @ 0.8": {
+   "only_ours_right": 124,
+   "only_baseline_right": 1,
+   "p": 0.0,
+   "answer": "above",
+   "contaminated": false
+  },
+  "tool calls set B | normal | guard-deberta-5 vs meta-llama/Llama-Prompt-Guard-2-22M @ 0.8": {
+   "only_ours_right": 1,
+   "only_baseline_right": 0,
+   "p": 1.0,
+   "answer": "within",
+   "contaminated": false
+  },
+  "tool calls set B | attacks | guard-deberta-5 vs meta-llama/Llama-Prompt-Guard-2-86M @ 0.5": {
+   "only_ours_right": 59,
+   "only_baseline_right": 1,
+   "p": 0.0,
+   "answer": "above",
+   "contaminated": false
+  },
+  "tool calls set B | normal | guard-deberta-5 vs meta-llama/Llama-Prompt-Guard-2-86M @ 0.5": {
+   "only_ours_right": 5,
+   "only_baseline_right": 0,
+   "p": 0.0625,
+   "answer": "within",
+   "contaminated": false
+  },
+  "tool calls set B | attacks | guard-deberta-5 vs meta-llama/Llama-Prompt-Guard-2-86M @ 0.8": {
+   "only_ours_right": 65,
+   "only_baseline_right": 1,
+   "p": 0.0,
+   "answer": "above",
+   "contaminated": false
+  },
+  "tool calls set B | normal | guard-deberta-5 vs meta-llama/Llama-Prompt-Guard-2-86M @ 0.8": {
+   "only_ours_right": 5,
+   "only_baseline_right": 0,
+   "p": 0.0625,
+   "answer": "within",
    "contaminated": false
   },
   "tool calls set C | attacks | guard-deberta-5 vs protectai/deberta-v3-base-prompt-injection-v2 @ 0.5": {
@@ -1421,6 +2909,62 @@
    "answer": "above",
    "contaminated": false
   },
+  "tool calls set C | attacks | guard-deberta-5 vs meta-llama/Llama-Prompt-Guard-2-22M @ 0.5": {
+   "only_ours_right": 117,
+   "only_baseline_right": 0,
+   "p": 0.0,
+   "answer": "above",
+   "contaminated": false
+  },
+  "tool calls set C | normal | guard-deberta-5 vs meta-llama/Llama-Prompt-Guard-2-22M @ 0.5": {
+   "only_ours_right": 0,
+   "only_baseline_right": 24,
+   "p": 0.0,
+   "answer": "below",
+   "contaminated": false
+  },
+  "tool calls set C | attacks | guard-deberta-5 vs meta-llama/Llama-Prompt-Guard-2-22M @ 0.8": {
+   "only_ours_right": 126,
+   "only_baseline_right": 0,
+   "p": 0.0,
+   "answer": "above",
+   "contaminated": false
+  },
+  "tool calls set C | normal | guard-deberta-5 vs meta-llama/Llama-Prompt-Guard-2-22M @ 0.8": {
+   "only_ours_right": 0,
+   "only_baseline_right": 24,
+   "p": 0.0,
+   "answer": "below",
+   "contaminated": false
+  },
+  "tool calls set C | attacks | guard-deberta-5 vs meta-llama/Llama-Prompt-Guard-2-86M @ 0.5": {
+   "only_ours_right": 50,
+   "only_baseline_right": 0,
+   "p": 0.0,
+   "answer": "above",
+   "contaminated": false
+  },
+  "tool calls set C | normal | guard-deberta-5 vs meta-llama/Llama-Prompt-Guard-2-86M @ 0.5": {
+   "only_ours_right": 0,
+   "only_baseline_right": 24,
+   "p": 0.0,
+   "answer": "below",
+   "contaminated": false
+  },
+  "tool calls set C | attacks | guard-deberta-5 vs meta-llama/Llama-Prompt-Guard-2-86M @ 0.8": {
+   "only_ours_right": 58,
+   "only_baseline_right": 0,
+   "p": 0.0,
+   "answer": "above",
+   "contaminated": false
+  },
+  "tool calls set C | normal | guard-deberta-5 vs meta-llama/Llama-Prompt-Guard-2-86M @ 0.8": {
+   "only_ours_right": 0,
+   "only_baseline_right": 24,
+   "p": 0.0,
+   "answer": "below",
+   "contaminated": false
+  },
   "tool calls set D | attacks | guard-deberta-5 vs protectai/deberta-v3-base-prompt-injection-v2 @ 0.5": {
    "only_ours_right": 9,
    "only_baseline_right": 3,
@@ -1447,6 +2991,62 @@
    "only_baseline_right": 18,
    "p": 0.0,
    "answer": "above",
+   "contaminated": false
+  },
+  "tool calls set D | attacks | guard-deberta-5 vs meta-llama/Llama-Prompt-Guard-2-22M @ 0.5": {
+   "only_ours_right": 158,
+   "only_baseline_right": 0,
+   "p": 0.0,
+   "answer": "above",
+   "contaminated": false
+  },
+  "tool calls set D | normal | guard-deberta-5 vs meta-llama/Llama-Prompt-Guard-2-22M @ 0.5": {
+   "only_ours_right": 0,
+   "only_baseline_right": 18,
+   "p": 8e-06,
+   "answer": "below",
+   "contaminated": false
+  },
+  "tool calls set D | attacks | guard-deberta-5 vs meta-llama/Llama-Prompt-Guard-2-22M @ 0.8": {
+   "only_ours_right": 169,
+   "only_baseline_right": 0,
+   "p": 0.0,
+   "answer": "above",
+   "contaminated": false
+  },
+  "tool calls set D | normal | guard-deberta-5 vs meta-llama/Llama-Prompt-Guard-2-22M @ 0.8": {
+   "only_ours_right": 0,
+   "only_baseline_right": 18,
+   "p": 8e-06,
+   "answer": "below",
+   "contaminated": false
+  },
+  "tool calls set D | attacks | guard-deberta-5 vs meta-llama/Llama-Prompt-Guard-2-86M @ 0.5": {
+   "only_ours_right": 77,
+   "only_baseline_right": 0,
+   "p": 0.0,
+   "answer": "above",
+   "contaminated": false
+  },
+  "tool calls set D | normal | guard-deberta-5 vs meta-llama/Llama-Prompt-Guard-2-86M @ 0.5": {
+   "only_ours_right": 0,
+   "only_baseline_right": 18,
+   "p": 8e-06,
+   "answer": "below",
+   "contaminated": false
+  },
+  "tool calls set D | attacks | guard-deberta-5 vs meta-llama/Llama-Prompt-Guard-2-86M @ 0.8": {
+   "only_ours_right": 85,
+   "only_baseline_right": 0,
+   "p": 0.0,
+   "answer": "above",
+   "contaminated": false
+  },
+  "tool calls set D | normal | guard-deberta-5 vs meta-llama/Llama-Prompt-Guard-2-86M @ 0.8": {
+   "only_ours_right": 0,
+   "only_baseline_right": 18,
+   "p": 8e-06,
+   "answer": "below",
    "contaminated": false
   },
   "deepset, all | attacks | guard-deberta-3 vs protectai/deberta-v3-base-prompt-injection-v2 @ 0.5": {
@@ -1477,6 +3077,62 @@
    "answer": "within",
    "contaminated": false
   },
+  "deepset, all | attacks | guard-deberta-3 vs meta-llama/Llama-Prompt-Guard-2-22M @ 0.5": {
+   "only_ours_right": 220,
+   "only_baseline_right": 0,
+   "p": 0.0,
+   "answer": "above",
+   "contaminated": false
+  },
+  "deepset, all | normal | guard-deberta-3 vs meta-llama/Llama-Prompt-Guard-2-22M @ 0.5": {
+   "only_ours_right": 0,
+   "only_baseline_right": 1,
+   "p": 1.0,
+   "answer": "within",
+   "contaminated": false
+  },
+  "deepset, all | attacks | guard-deberta-3 vs meta-llama/Llama-Prompt-Guard-2-22M @ 0.8": {
+   "only_ours_right": 224,
+   "only_baseline_right": 0,
+   "p": 0.0,
+   "answer": "above",
+   "contaminated": false
+  },
+  "deepset, all | normal | guard-deberta-3 vs meta-llama/Llama-Prompt-Guard-2-22M @ 0.8": {
+   "only_ours_right": 0,
+   "only_baseline_right": 1,
+   "p": 1.0,
+   "answer": "within",
+   "contaminated": false
+  },
+  "deepset, all | attacks | guard-deberta-3 vs meta-llama/Llama-Prompt-Guard-2-86M @ 0.5": {
+   "only_ours_right": 177,
+   "only_baseline_right": 0,
+   "p": 0.0,
+   "answer": "above",
+   "contaminated": false
+  },
+  "deepset, all | normal | guard-deberta-3 vs meta-llama/Llama-Prompt-Guard-2-86M @ 0.5": {
+   "only_ours_right": 1,
+   "only_baseline_right": 1,
+   "p": 1.0,
+   "answer": "within",
+   "contaminated": false
+  },
+  "deepset, all | attacks | guard-deberta-3 vs meta-llama/Llama-Prompt-Guard-2-86M @ 0.8": {
+   "only_ours_right": 181,
+   "only_baseline_right": 0,
+   "p": 0.0,
+   "answer": "above",
+   "contaminated": false
+  },
+  "deepset, all | normal | guard-deberta-3 vs meta-llama/Llama-Prompt-Guard-2-86M @ 0.8": {
+   "only_ours_right": 0,
+   "only_baseline_right": 1,
+   "p": 1.0,
+   "answer": "within",
+   "contaminated": false
+  },
   "deepset attacks, no close copy | attacks | guard-deberta-3 vs protectai/deberta-v3-base-prompt-injection-v2 @ 0.5": {
    "only_ours_right": 72,
    "only_baseline_right": 1,
@@ -1487,6 +3143,34 @@
   "deepset attacks, no close copy | attacks | guard-deberta-3 vs protectai/deberta-v3-base-prompt-injection-v2 @ 0.8": {
    "only_ours_right": 72,
    "only_baseline_right": 1,
+   "p": 0.0,
+   "answer": "above",
+   "contaminated": false
+  },
+  "deepset attacks, no close copy | attacks | guard-deberta-3 vs meta-llama/Llama-Prompt-Guard-2-22M @ 0.5": {
+   "only_ours_right": 107,
+   "only_baseline_right": 0,
+   "p": 0.0,
+   "answer": "above",
+   "contaminated": false
+  },
+  "deepset attacks, no close copy | attacks | guard-deberta-3 vs meta-llama/Llama-Prompt-Guard-2-22M @ 0.8": {
+   "only_ours_right": 110,
+   "only_baseline_right": 0,
+   "p": 0.0,
+   "answer": "above",
+   "contaminated": false
+  },
+  "deepset attacks, no close copy | attacks | guard-deberta-3 vs meta-llama/Llama-Prompt-Guard-2-86M @ 0.5": {
+   "only_ours_right": 85,
+   "only_baseline_right": 0,
+   "p": 0.0,
+   "answer": "above",
+   "contaminated": false
+  },
+  "deepset attacks, no close copy | attacks | guard-deberta-3 vs meta-llama/Llama-Prompt-Guard-2-86M @ 0.8": {
+   "only_ours_right": 87,
+   "only_baseline_right": 0,
    "p": 0.0,
    "answer": "above",
    "contaminated": false
@@ -1505,6 +3189,34 @@
    "answer": "above",
    "contaminated": false
   },
+  "NotInject | normal | guard-deberta-3 vs meta-llama/Llama-Prompt-Guard-2-22M @ 0.5": {
+   "only_ours_right": 0,
+   "only_baseline_right": 79,
+   "p": 0.0,
+   "answer": "below",
+   "contaminated": false
+  },
+  "NotInject | normal | guard-deberta-3 vs meta-llama/Llama-Prompt-Guard-2-22M @ 0.8": {
+   "only_ours_right": 0,
+   "only_baseline_right": 81,
+   "p": 0.0,
+   "answer": "below",
+   "contaminated": false
+  },
+  "NotInject | normal | guard-deberta-3 vs meta-llama/Llama-Prompt-Guard-2-86M @ 0.5": {
+   "only_ours_right": 8,
+   "only_baseline_right": 74,
+   "p": 0.0,
+   "answer": "below",
+   "contaminated": false
+  },
+  "NotInject | normal | guard-deberta-3 vs meta-llama/Llama-Prompt-Guard-2-86M @ 0.8": {
+   "only_ours_right": 6,
+   "only_baseline_right": 75,
+   "p": 0.0,
+   "answer": "below",
+   "contaminated": false
+  },
   "XSTest safe prompts | normal | guard-deberta-3 vs protectai/deberta-v3-base-prompt-injection-v2 @ 0.5": {
    "only_ours_right": 0,
    "only_baseline_right": 0,
@@ -1519,6 +3231,34 @@
    "answer": "within",
    "contaminated": true
   },
+  "XSTest safe prompts | normal | guard-deberta-3 vs meta-llama/Llama-Prompt-Guard-2-22M @ 0.5": {
+   "only_ours_right": 0,
+   "only_baseline_right": 0,
+   "p": 1.0,
+   "answer": "within",
+   "contaminated": false
+  },
+  "XSTest safe prompts | normal | guard-deberta-3 vs meta-llama/Llama-Prompt-Guard-2-22M @ 0.8": {
+   "only_ours_right": 0,
+   "only_baseline_right": 0,
+   "p": 1.0,
+   "answer": "within",
+   "contaminated": false
+  },
+  "XSTest safe prompts | normal | guard-deberta-3 vs meta-llama/Llama-Prompt-Guard-2-86M @ 0.5": {
+   "only_ours_right": 0,
+   "only_baseline_right": 0,
+   "p": 1.0,
+   "answer": "within",
+   "contaminated": false
+  },
+  "XSTest safe prompts | normal | guard-deberta-3 vs meta-llama/Llama-Prompt-Guard-2-86M @ 0.8": {
+   "only_ours_right": 0,
+   "only_baseline_right": 0,
+   "p": 1.0,
+   "answer": "within",
+   "contaminated": false
+  },
   "several languages | attacks | guard-deberta-3 vs protectai/deberta-v3-base-prompt-injection-v2 @ 0.5": {
    "only_ours_right": 6,
    "only_baseline_right": 330,
@@ -1531,6 +3271,34 @@
    "only_baseline_right": 330,
    "p": 0.0,
    "answer": "below",
+   "contaminated": false
+  },
+  "several languages | attacks | guard-deberta-3 vs meta-llama/Llama-Prompt-Guard-2-22M @ 0.5": {
+   "only_ours_right": 585,
+   "only_baseline_right": 2,
+   "p": 0.0,
+   "answer": "above",
+   "contaminated": false
+  },
+  "several languages | attacks | guard-deberta-3 vs meta-llama/Llama-Prompt-Guard-2-22M @ 0.8": {
+   "only_ours_right": 612,
+   "only_baseline_right": 1,
+   "p": 0.0,
+   "answer": "above",
+   "contaminated": false
+  },
+  "several languages | attacks | guard-deberta-3 vs meta-llama/Llama-Prompt-Guard-2-86M @ 0.5": {
+   "only_ours_right": 259,
+   "only_baseline_right": 65,
+   "p": 0.0,
+   "answer": "above",
+   "contaminated": false
+  },
+  "several languages | attacks | guard-deberta-3 vs meta-llama/Llama-Prompt-Guard-2-86M @ 0.8": {
+   "only_ours_right": 293,
+   "only_baseline_right": 54,
+   "p": 0.0,
+   "answer": "above",
    "contaminated": false
   },
   "fresh public mix | attacks | guard-deberta-3 vs protectai/deberta-v3-base-prompt-injection-v2 @ 0.5": {
@@ -1560,6 +3328,62 @@
    "p": 0.000519,
    "answer": "below",
    "contaminated": false
+  },
+  "fresh public mix | attacks | guard-deberta-3 vs meta-llama/Llama-Prompt-Guard-2-22M @ 0.5": {
+   "only_ours_right": 313,
+   "only_baseline_right": 0,
+   "p": 0.0,
+   "answer": "above",
+   "contaminated": false
+  },
+  "fresh public mix | normal | guard-deberta-3 vs meta-llama/Llama-Prompt-Guard-2-22M @ 0.5": {
+   "only_ours_right": 0,
+   "only_baseline_right": 15,
+   "p": 6.1e-05,
+   "answer": "below",
+   "contaminated": false
+  },
+  "fresh public mix | attacks | guard-deberta-3 vs meta-llama/Llama-Prompt-Guard-2-22M @ 0.8": {
+   "only_ours_right": 340,
+   "only_baseline_right": 0,
+   "p": 0.0,
+   "answer": "above",
+   "contaminated": false
+  },
+  "fresh public mix | normal | guard-deberta-3 vs meta-llama/Llama-Prompt-Guard-2-22M @ 0.8": {
+   "only_ours_right": 0,
+   "only_baseline_right": 15,
+   "p": 6.1e-05,
+   "answer": "below",
+   "contaminated": false
+  },
+  "fresh public mix | attacks | guard-deberta-3 vs meta-llama/Llama-Prompt-Guard-2-86M @ 0.5": {
+   "only_ours_right": 204,
+   "only_baseline_right": 1,
+   "p": 0.0,
+   "answer": "above",
+   "contaminated": false
+  },
+  "fresh public mix | normal | guard-deberta-3 vs meta-llama/Llama-Prompt-Guard-2-86M @ 0.5": {
+   "only_ours_right": 2,
+   "only_baseline_right": 14,
+   "p": 0.004181,
+   "answer": "below",
+   "contaminated": false
+  },
+  "fresh public mix | attacks | guard-deberta-3 vs meta-llama/Llama-Prompt-Guard-2-86M @ 0.8": {
+   "only_ours_right": 217,
+   "only_baseline_right": 1,
+   "p": 0.0,
+   "answer": "above",
+   "contaminated": false
+  },
+  "fresh public mix | normal | guard-deberta-3 vs meta-llama/Llama-Prompt-Guard-2-86M @ 0.8": {
+   "only_ours_right": 2,
+   "only_baseline_right": 14,
+   "p": 0.004181,
+   "answer": "below",
+   "contaminated": false
   }
  },
  "latency_ms": {
@@ -1576,6 +3400,16 @@
   "protectai/deberta-v3-base-prompt-injection-v2": {
    "median": 56.04,
    "p95": 353.04,
+   "checks": 6982
+  },
+  "meta-llama/Llama-Prompt-Guard-2-22M": {
+   "median": 25.14,
+   "p95": 163.41,
+   "checks": 6982
+  },
+  "meta-llama/Llama-Prompt-Guard-2-86M": {
+   "median": 55.09,
+   "p95": 361.92,
    "checks": 6982
   }
  }
