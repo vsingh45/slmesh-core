@@ -48,6 +48,8 @@ def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--out", required=True)
     ap.add_argument("--epochs", type=int, default=3)
+    ap.add_argument("--seed", type=int, default=SEED, help="training seed (default 0, as before)")
+    ap.add_argument("--keep", choices=["best", "last"], default="best", help="which epoch to keep: best on dev (default, as before) or the last")
     ap.add_argument("--batch", type=int, default=16)
     ap.add_argument("--lr", type=float, default=5e-4)
     ap.add_argument("--limit", type=int, help="use only this many rows (to try the script)")
@@ -67,8 +69,8 @@ def main() -> None:
     from peft import LoraConfig, TaskType, get_peft_model
     from transformers import AutoModelForSequenceClassification, AutoTokenizer, get_linear_schedule_with_warmup
 
-    random.seed(SEED)
-    torch.manual_seed(SEED)
+    random.seed(a.seed)
+    torch.manual_seed(a.seed)
     device = "cuda" if torch.cuda.is_available() else "mps" if torch.backends.mps.is_available() else "cpu"
     rows = data.training_rows(licensed_only=a.licensed_only, injected=a.injected)
     if a.augment:
@@ -139,7 +141,7 @@ def main() -> None:
         caught, false = rates(*scores(model, batches(dev), device))
         log.append({"epoch": epoch, "dev_caught": round(caught, 4), "dev_false_alarms": round(false, 4)})
         print(f"epoch {epoch}: dev attacks caught {caught:.1%}, false alarms {false:.1%}", flush=True)
-        if caught - false > best:
+        if a.keep == "last" or caught - false > best:
             best = caught - false
             model.save_pretrained(out / "adapter")
     from peft import PeftModel
