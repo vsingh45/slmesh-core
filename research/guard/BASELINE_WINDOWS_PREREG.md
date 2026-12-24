@@ -1,4 +1,4 @@
-# Baselines on our windows: pass bar (DRAFT, not run; approved to draft 2026-12-21)
+# Baselines on our windows: pass bar (registered 2026-12-24, before any 256-window score; drafted 2026-12-21)
 
 Second review: "score the baselines with the same windows". Registered outside scores read the baselines in **512-token
 windows overlapping 32** (`outside_score.py`); our models read **256-token windows overlapping 32**.
