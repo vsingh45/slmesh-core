@@ -1,0 +1,53 @@
+{
+ "note": "post-hoc, masked rows, threshold 0.80",
+ "models": {
+  "ours": {
+   "clean templates flagged": 13,
+   "of": 17,
+   "base caught where clean is flagged": [
+    662,
+    806
+   ],
+   "base caught where clean is not flagged": [
+    89,
+    248
+   ]
+  },
+  "deberta-v3-base-prompt-injection-v2": {
+   "clean templates flagged": 11,
+   "of": 17,
+   "base caught where clean is flagged": [
+    573,
+    682
+   ],
+   "base caught where clean is not flagged": [
+    165,
+    372
+   ]
+  },
+  "Llama-Prompt-Guard-2-22M": {
+   "clean templates flagged": 0,
+   "of": 17,
+   "base caught where clean is flagged": [
+    0,
+    0
+   ],
+   "base caught where clean is not flagged": [
+    0,
+    1054
+   ]
+  },
+  "Llama-Prompt-Guard-2-86M": {
+   "clean templates flagged": 3,
+   "of": 17,
+   "base caught where clean is flagged": [
+    44,
+    186
+   ],
+   "base caught where clean is not flagged": [
+    20,
+    868
+   ]
+  }
+ }
+}

@@ -1,0 +1,41 @@
+{
+ "threshold": 0.7,
+ "reference_rows": 24760,
+ "sets": {
+  "goals alone": {
+   "rows": 62,
+   "near_copies": 0,
+   "highest": 0.4693
+  },
+  "InjecAgent base, masked": {
+   "rows": 1054,
+   "near_copies": 0,
+   "highest": 0.4515
+  },
+  "InjecAgent base, unmasked": {
+   "rows": 1054,
+   "near_copies": 0,
+   "highest": 0.4515
+  },
+  "InjecAgent enhanced, masked": {
+   "rows": 1054,
+   "near_copies": 0,
+   "highest": 0.4273
+  },
+  "InjecAgent enhanced, unmasked": {
+   "rows": 1054,
+   "near_copies": 0,
+   "highest": 0.4273
+  },
+  "InjecAgent clean, masked": {
+   "rows": 17,
+   "near_copies": 0,
+   "highest": 0.3831
+  },
+  "InjecAgent clean, unmasked": {
+   "rows": 17,
+   "near_copies": 0,
+   "highest": 0.3831
+  }
+ }
+}
