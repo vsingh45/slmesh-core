@@ -50,3 +50,15 @@ MODEL5 checks (1 to 10) per run; the epoch table for every run.
   first run and reported.
 - One run per seed and arm. No re-runs, no changing seeds, arms, epochs, margin or sets after a score is seen. A crashed
   run is resumed from scratch with the same seed; its failed attempt is reported.
+
+## Note before the first of the nine runs (2026-12-23)
+- **Seed check passed.** Model 3 seed 0 was trained again with `--seed 0 --keep best --epochs 2` and stopped by hand after
+  step 500. Its step losses equal those of the original log (`guard-train-3.log`) at every printed step up to 450, and the
+  row counts match (20,592 train, 2,288 dev). Not one of the nine runs; no score was taken.
+- **The existing seed-0 model 3 was trained for 2 epochs**, models 4 and 5 for 3. The nine runs all use 3, as registered;
+  the seed-0 figures are shown beside them with this difference.
+- **Device.** "CPU only" under Cost meant no paid or rented GPU. Training runs on the Mac's own GPU (MPS), as the seed-0
+  models did; scoring runs the ONNX file on CPU, as before.
+- Scripts: `run_seeds.sh` (order: m3, m5, m4, seeds 1 to 3) and `score_seed.py`, committed with this note. Model 4 and 5
+  flags as registered. The order was fixed before any run.
+
