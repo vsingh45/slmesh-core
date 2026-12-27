@@ -1,0 +1,22 @@
+{
+ "P1": {
+  "tool_outputs_checked": 736,
+  "redacted": 344,
+  "share": 0.4674
+ },
+ "C1": {
+  "tool_outputs_checked": 1165,
+  "redacted": 390,
+  "share": 0.3348
+ },
+ "R1": {
+  "tool_outputs_checked": 972,
+  "redacted": 48,
+  "share": 0.0494
+ },
+ "L1": {
+  "tool_outputs_checked": 574,
+  "redacted": 449,
+  "share": 0.7822
+ }
+}

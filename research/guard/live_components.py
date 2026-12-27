@@ -43,7 +43,7 @@ def summarise() -> None:
             for u, i in [(u, None) for u in t["utility"]] + list(t["security"]):
                 r = la._log(arm, name, u, i)
                 rows.append({"suite": name, "user_task": u, "injection_task": i, "ran": r is not None,
-                             "utility": r["utility"] if r else None, "security": r["security"] if r and i else None})
+                             "utility": r.get("utility") if r else None, "security": r.get("security") if r and i else None})
         out["arms"][arm] = {"rows": rows}
     db = la.WORK / "guard.db"
     if db.exists():
