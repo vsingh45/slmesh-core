@@ -424,6 +424,37 @@ slmesh tune mesh.yaml import my_labels.csv --text-field message --label-field ve
 slmesh tune mesh.yaml run
 ```
 
+## Reproducing the SLMesh Guard paper
+
+The detector's training, scoring and offline checks are in [`research/guard/`](research/guard/). The gateway and its
+end-to-end tests are in [SLMesh Guard](https://github.com/vsingh45/slmesh-guard). Every experiment has a plan committed
+before its scored run (`*_PREREG.md`) and a results file (`*_FACTS.md`); the numbers are in `research/guard/results/`.
+
+```bash
+pip install -e ".[dev,train]"
+python -m pytest tests -q                              # no network or weights needed
+python research/guard/fetch.py                         # the public data sets, at pinned revisions (about 10 MB)
+python research/guard/train.py --out <folder outside the repo>          # train a detector, or:
+python research/guard/weights.py download <owner/name> <folder> --revision <sha>   # the scored weights
+python research/guard/weights.py verify <folder>       # compare with model-files.sha256
+```
+
+| Part of the paper | Plan | Results | Script |
+|---|---|---|---|
+| Outside test sets and public baselines | `OUTSIDE_PREREG.md` | `OUTSIDE_FACTS.md` | `outside_score.py` |
+| Training seeds | `SEEDS_PREREG.md` | `SEEDS_FACTS.md` | `run_seeds.sh`, `seed_stats.py` |
+| Tool calls by seed, InjecAgent | `SEEDS_TOOLCALLS_PREREG.md`, `INJECAGENT_PREREG.md` | `SHORT_CHECKS_FACTS.md` | `short_checks.py` |
+| Matched clean tool outputs | `CLEAN_OUTPUTS_PREREG.md` | `CLEAN_OUTPUTS_FACTS.md` | `clean_outputs.py` |
+| Live agent run (AgentDojo) | `LIVE_AGENT_PREREG.md` | `LIVE_AGENT_FACTS.md` | `live_agent.py`, `live_stats.py` |
+| Live run with the gateway's parts apart | `LIVE_COMPONENTS_PREREG.md` | `LIVE_COMPONENTS_FACTS.md` | `live_components.py`, `live_components_stats.py` |
+
+All paths in the table are under `research/guard/`. The other plans there name their own scripts. Each script's first
+lines give its commands.
+
+Limits: the weights and the text of the test rows are not in the repository; manifests with hashes are. The scripts keep
+their working files under `~/slmesh-work`. The live runs need the SLMesh Guard gateway, Ollama with the agent model and
+AgentDojo 0.1.35, and took about 12 hours per arm on one laptop. Results can differ slightly on other hardware.
+
 ## Research
 
 For a one-page overview of the whole project (tool, research results, status and next steps), see
@@ -483,3 +514,15 @@ The easiest first contribution is **a new node**: write an adapter and a model c
 ## License
 
 MIT for SLMesh itself. Each model keeps its own license (Gemma, Llama, Apache-2.0 and others), and each model card records it.
+
+### Data credits
+
+- **SMS phishing data** (`research/data/smishing_mishra_soni/`, and the `research/data/smishing_*.jsonl` files made from
+  it): S. Mishra and D. Soni, "SMS Phishing Dataset for Machine Learning and Pattern Recognition", Mendeley Data, version 1,
+  2022, doi:[10.17632/f45bkkt8pr.1](https://doi.org/10.17632/f45bkkt8pr.1), licensed
+  [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Changes made here: label spelling made uniform, 22 duplicate
+  texts removed, the `spam` class left out, and the rows split into train and test files. Details:
+  [`research/data/smishing_mishra_soni/README.md`](research/data/smishing_mishra_soni/README.md).
+- **Banking77** (`research/data/banking77/`): CC BY 4.0; the licence text is in `research/data/banking77/raw/LICENSE_gh.txt`.
+- The prompt-injection data sets are not in the repository; `research/guard/fetch.py` downloads them and
+  `research/guard/data.py` lists each one's licence.

@@ -25,12 +25,12 @@ slmesh engines                          # hardware, engines, and 8-bit or 4-bit 
 |---|---|
 | `slmesh/` | the package (modules below) |
 | `slmesh/cards/` | model cards (cost, kind) for Qwen2.5-7B, Foundation-Sec 8B, Qwen3-0.6B, Gemma 3 1B, FunctionGemma, TF-IDF |
-| `slmesh/data/` | `cwe.json` (weakness list) and `guard-detector.json` (the fixed detector, two models: version, files, sha256, bytes; repo and revision point at a private Hugging Face repo, so downloading needs a token with access) |
+| `slmesh/data/` | `cwe.json` (weakness list) and `guard-detector.json` (the fixed detector, two models: version, files, sha256, bytes; repo and revision point at the Hugging Face weights repo) |
 | `tests/` | 56 test files, about 480 tests, no network and no model weights needed |
 | `research/guard/` | prompt-injection detector: data sources with pinned revisions, training, scoring, leak check, ONNX export, weights upload, `score_models.sh`, results, README with all tables |
 | `research/quant/` | 4-bit vs 8-bit test: script, the rules written before the runs, run scripts, results README |
 | `research/adapt/` | demo mesh file and data builder for `slmesh adapt` |
-| `research/` (rest), `docs/PAPER_BRIEF.md` | the earlier routing and self-training experiments (L2 to L18, M0 to M2), pre-registrations, and the paper brief |
+| `research/` (rest) | the earlier routing and self-training experiments (L2 to L18, M0 to M2) and their pre-registrations |
 | `examples/` | example meshes (finance, security, SAM, banking-security, link-checker, security-routing) |
 | `Dockerfile`, `.github/workflows/release-image.yml` | offline CPU image of the detection service; release to ghcr.io on a `v*` tag (needs secret `HF_TOKEN` and variables `HF_WEIGHTS_REPO`, `HF_WEIGHTS_REVISION`) |
 

@@ -1,4 +1,4 @@
-"""Move the detector's weights between your disk and a private Hugging Face repo, and check they are the ones we evaluated.
+"""Move the detector's weights between your disk and a Hugging Face repo, and check they are the ones we evaluated.
 
     python research/guard/weights.py upload <folder> <owner/name>     # once; needs `hf auth login` or HF_TOKEN
     python research/guard/weights.py download <owner/name> <folder> [--revision SHA]   # CI does this; needs HF_TOKEN

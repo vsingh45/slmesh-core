@@ -1,7 +1,7 @@
 {
  "SYNTHETIC": true,
  "mesh": "examples/security-routing/mesh.topic2.yaml",
- "test_file": "/Users/vivekkumarsingh/slmesh-work/route-data/fresh_test_58.jsonl",
+ "test_file": "/home/user/slmesh-work/route-data/fresh_test_58.jsonl",
  "summary": {
   "n": 58,
   "security_total": 30,
